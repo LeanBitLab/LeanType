@@ -163,7 +163,9 @@ fun VoiceModelDownloadDialog(
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = if (isCustomWhisperInstalled) stringResource(R.string.voice_imported_and_ready) else stringResource(R.string.voice_load_external_bin),
+                            text = if (isCustomWhisperInstalled)
+                                listOfNotNull(stringResource(R.string.voice_imported_and_ready), prefs.getString(VoiceModelRegistry.PREF_IMPORTED_WHISPER_FILE, null)).joinToString(": ")
+                            else stringResource(R.string.voice_load_external_bin),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (isCustomWhisperInstalled)
                                 MaterialTheme.colorScheme.primary
@@ -175,7 +177,7 @@ fun VoiceModelDownloadDialog(
                     if (isCustomWhisperInstalled) {
                         Button(
                             onClick = {
-                                prefs.edit().remove("installed_model_${VoiceConstants.ENGINE_WHISPER}").apply()
+                                prefs.edit().remove("installed_model_${VoiceConstants.ENGINE_WHISPER}").remove(VoiceModelRegistry.PREF_IMPORTED_WHISPER_FILE).apply()
                                 pluginManager.deleteModel(VoiceConstants.ENGINE_WHISPER)
                                 Toast.makeText(context, context.getString(R.string.voice_custom_model_removed), Toast.LENGTH_SHORT).show()
                                 onRefresh()

@@ -1310,7 +1310,10 @@ class VoiceInputManager(
         if (stoppedAt <= 0L || recordingStartedAt <= 0L) return
         val now = System.currentTimeMillis()
         fun seconds(millis: Long) = String.format(java.util.Locale.getDefault(), "%.1f", millis / 1000.0)
-        val lines = mutableListOf(ims.getString(R.string.voice_stats_recording, seconds(stoppedAt - recordingStartedAt)))
+        val lines = mutableListOf<String>()
+        // which model, for comparing (not for cloud recognition)
+        if (!isCurrentSessionOnline) VoiceModelRegistry.installedWhisperName(ims.prefs())?.let { lines.add(ims.getString(R.string.voice_stats_model, it)) }
+        lines.add(ims.getString(R.string.voice_stats_recording, seconds(stoppedAt - recordingStartedAt)))
         val lastSpeech = lastSpeechAt
         if (lastSpeech in recordingStartedAt..stoppedAt)
             lines.add(ims.getString(R.string.voice_stats_silence, seconds(stoppedAt - lastSpeech)))

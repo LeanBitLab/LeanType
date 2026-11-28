@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import android.content.SharedPreferences
 import com.leanbitlab.leantype.voice.VoiceConstants
 
 data class VoiceModelItem(
@@ -16,6 +17,16 @@ data class VoiceModelItem(
 )
 
 object VoiceModelRegistry {
+    /** file name of an imported Whisper model (the plugin stores every model under the same name) */
+    const val PREF_IMPORTED_WHISPER_FILE = "installed_model_file_${VoiceConstants.ENGINE_WHISPER}"
+
+    /** Name of the Whisper model in use: the listed model, or the file name of an imported one; null if unknown */
+    fun installedWhisperName(prefs: SharedPreferences): String? {
+        val id = prefs.getString("installed_model_${VoiceConstants.ENGINE_WHISPER}", null) ?: return null
+        whisperModels.firstOrNull { it.id == id }?.let { return it.displayName }
+        return prefs.getString(PREF_IMPORTED_WHISPER_FILE, null)
+    }
+
     val whisperModels = listOf(
         VoiceModelItem(
             id = "whisper-tiny.en-q5_1",

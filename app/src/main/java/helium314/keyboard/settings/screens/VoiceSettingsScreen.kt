@@ -266,6 +266,12 @@ fun VoiceSettingsScreen(
                 val pfd = context.contentResolver.openFileDescriptor(uri, "r")
                 if (pfd != null) {
                     val size = pfd.statSize
+                    // the plugin keeps only the model, the file name tells which one it is
+                    val fileName = try {
+                        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                            if (it.moveToFirst()) it.getString(0) else null
+                        }
+                    } catch (_: Exception) { null }
                     val request = ModelImportRequest(
                         engineType = VoiceConstants.ENGINE_WHISPER,
                         language = "multilingual",
@@ -276,7 +282,9 @@ fun VoiceSettingsScreen(
                     val success = pluginManager.bindAndImport(request)
                     withContext(Dispatchers.Main) {
                         if (success) {
-                            prefs.edit().putString("installed_model_${VoiceConstants.ENGINE_WHISPER}", "custom").apply()
+                            prefs.edit().putString("installed_model_${VoiceConstants.ENGINE_WHISPER}", "custom")
+                                .apply { if (fileName != null) putString(helium314.keyboard.latin.voice.VoiceModelRegistry.PREF_IMPORTED_WHISPER_FILE, fileName) else remove(helium314.keyboard.latin.voice.VoiceModelRegistry.PREF_IMPORTED_WHISPER_FILE) }
+                                .apply()
                             Toast.makeText(context, context.getString(R.string.voice_whisper_import_dispatched), Toast.LENGTH_SHORT).show()
                         } else {
                             Toast.makeText(context, context.getString(R.string.voice_plugin_import_failed), Toast.LENGTH_SHORT).show()
@@ -803,7 +811,8 @@ fun VoiceSettingsScreen(
 
                                 Preference(
                                     name = stringResource(R.string.voice_manage_download_models),
-                                    description = null,
+                                    // which model is in use
+                                    description = if (whisperState != null) helium314.keyboard.latin.voice.VoiceModelRegistry.installedWhisperName(prefs) else null,
                                     icon = R.drawable.sym_keyboard_voice_holo,
                                     onClick = {
                                         showModelDownloadDialog = true
