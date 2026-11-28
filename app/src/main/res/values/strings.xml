@@ -2490,6 +2490,8 @@ New dictionary:
     <string name="voice_show_stats_summary">After each dictation: recording time, waiting for silence after the last word, recognition time</string>
     <string name="voice_stats_model">Model %s</string>
     <string name="voice_stats_recording">Recording %s s</string>
+    <string name="voice_stats_threads">%d threads</string>
+    <string name="voice_model_imported_unnamed">Own model (import it again to show its name)</string>
     <string name="voice_stats_silence">waited for silence after the last word %s s</string>
     <string name="voice_stats_recognition">recognition after the recording %s s</string>
     <string name="voice_stats_total">text there %s s after the last word</string>

@@ -1312,7 +1312,11 @@ class VoiceInputManager(
         fun seconds(millis: Long) = String.format(java.util.Locale.getDefault(), "%.1f", millis / 1000.0)
         val lines = mutableListOf<String>()
         // which model, for comparing (not for cloud recognition)
-        if (!isCurrentSessionOnline) VoiceModelRegistry.installedWhisperName(ims.prefs())?.let { lines.add(ims.getString(R.string.voice_stats_model, it)) }
+        if (!isCurrentSessionOnline) {
+            val threads = ims.prefs().getString(VoiceConstants.PREF_VOICE_CPU_THREADS, "4")?.toIntOrNull() ?: 4
+            val model = VoiceModelRegistry.installedWhisperLabel(ims, ims.prefs())?.let { ims.getString(R.string.voice_stats_model, it) }
+            lines.add(listOfNotNull(model, ims.getString(R.string.voice_stats_threads, threads)).joinToString(" · "))
+        }
         lines.add(ims.getString(R.string.voice_stats_recording, seconds(stoppedAt - recordingStartedAt)))
         val lastSpeech = lastSpeechAt
         if (lastSpeech in recordingStartedAt..stoppedAt)

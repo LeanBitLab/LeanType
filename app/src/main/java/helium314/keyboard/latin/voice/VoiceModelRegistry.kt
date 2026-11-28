@@ -27,6 +27,12 @@ object VoiceModelRegistry {
         return prefs.getString(PREF_IMPORTED_WHISPER_FILE, null)
     }
 
+    /** like [installedWhisperName], but a model imported before the name was stored gets a hint instead of nothing */
+    fun installedWhisperLabel(context: android.content.Context, prefs: SharedPreferences): String? =
+        installedWhisperName(prefs)
+            ?: if (prefs.getString("installed_model_${VoiceConstants.ENGINE_WHISPER}", null) == "custom")
+                context.getString(helium314.keyboard.latin.R.string.voice_model_imported_unnamed) else null
+
     val whisperModels = listOf(
         VoiceModelItem(
             id = "whisper-tiny.en-q5_1",

@@ -1733,6 +1733,8 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="voice_show_stats_summary">Nach jedem Diktat: Aufnahmezeit, Warten auf Stille nach dem letzten Wort, Erkennungszeit</string>
     <string name="voice_stats_model">Modell %s</string>
     <string name="voice_stats_recording">Aufnahme %s s</string>
+    <string name="voice_stats_threads">%d Threads</string>
+    <string name="voice_model_imported_unnamed">Eigenes Modell (einmal neu importieren, dann steht hier der Name)</string>
     <string name="voice_stats_silence">Stille abgewartet nach dem letzten Wort %s s</string>
     <string name="voice_stats_recognition">Erkennung nach der Aufnahme %s s</string>
     <string name="voice_stats_total">Text da %s s nach dem letzten Wort</string>

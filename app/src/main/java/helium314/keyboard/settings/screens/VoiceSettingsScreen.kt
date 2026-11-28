@@ -812,7 +812,7 @@ fun VoiceSettingsScreen(
                                 Preference(
                                     name = stringResource(R.string.voice_manage_download_models),
                                     // which model is in use
-                                    description = if (whisperState != null) helium314.keyboard.latin.voice.VoiceModelRegistry.installedWhisperName(prefs) else null,
+                                    description = if (whisperState != null) helium314.keyboard.latin.voice.VoiceModelRegistry.installedWhisperLabel(context, prefs) else null,
                                     icon = R.drawable.sym_keyboard_voice_holo,
                                     onClick = {
                                         showModelDownloadDialog = true
