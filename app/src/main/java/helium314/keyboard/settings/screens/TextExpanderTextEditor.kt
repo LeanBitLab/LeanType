@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,7 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -168,26 +170,6 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
                     actions = {
                         // default icon button size and color, like in the top bar of the other settings screens
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (hasPrevious) {
-                                IconButton(onClick = { askRestore = true }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_undo),
-                                        contentDescription = stringResource(R.string.text_expander_restore_previous)
-                                    )
-                                }
-                            }
-                            IconButton(onClick = { loadFile.launch(arrayOf("text/*")) }) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_file_upload),
-                                    contentDescription = stringResource(R.string.text_expander_load_file)
-                                )
-                            }
-                            IconButton(onClick = { saveFile.launch(context.getString(R.string.text_expander_file_name)) }) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_file_download),
-                                    contentDescription = stringResource(R.string.text_expander_save_file)
-                                )
-                            }
                             IconButton(
                                 onClick = {
                                     val result = TextExpanderText.parse(value.text, current)
@@ -204,6 +186,29 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
                                     contentDescription = stringResource(R.string.save),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
+                            }
+                            // like the menu of the other settings screens, with the file actions named: arrows alone read like cloud sync
+                            Box {
+                                var showMenu by remember { mutableStateOf(false) }
+                                IconButton(onClick = { showMenu = true }) {
+                                    Icon(painterResource(R.drawable.ic_more_vert), "menu")
+                                }
+                                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.text_expander_load_file)) },
+                                        onClick = { showMenu = false; loadFile.launch(arrayOf("text/*")) }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.text_expander_save_file)) },
+                                        onClick = { showMenu = false; saveFile.launch(context.getString(R.string.text_expander_file_name)) }
+                                    )
+                                    if (hasPrevious) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.text_expander_restore_previous)) },
+                                            onClick = { showMenu = false; askRestore = true }
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -238,7 +243,7 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
                                 // filled and borderless like the placeholder tags below
                                 border = null,
                                 colors = SuggestionChipDefaults.suggestionChipColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                    containerColor = textExpanderChipColor()
                                 )
                             )
                         }
@@ -311,12 +316,12 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
     }
 
     errors?.let { list ->
-        AlertDialog(
+        ThreeButtonAlertDialog(
             onDismissRequest = { errors = null },
-            confirmButton = { TextButton(onClick = { errors = null }) { Text(stringResource(android.R.string.ok)) } },
+            onConfirmed = {},
             title = { Text(stringResource(R.string.text_expander_errors_title)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            content = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     list.forEach {
                         Text(
                             text = errorText(it),
@@ -325,28 +330,27 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
                         )
                     }
                 }
-            }
+            },
+            scrollContent = true,
         )
     }
 
     pending?.let { (result, diff) ->
-        AlertDialog(
+        ThreeButtonAlertDialog(
             onDismissRequest = { pending = null },
-            confirmButton = {
-                Button(onClick = {
-                    prefs.edit(commit = true) {
-                        putString(TextExpanderUtils.PREF_DATA_PREVIOUS, prefs.getString(TextExpanderUtils.PREF_DATA, null) ?: "{}")
-                    }
-                    TextExpanderUtils.saveShortcuts(context, inStoredOrder(current, result.entries))
-                    changedSomething = true
-                    pending = null
-                    reload()
-                    toast(context, R.string.text_expander_saved)
-                }) { Text(stringResource(R.string.save)) }
+            onConfirmed = {
+                prefs.edit(commit = true) {
+                    putString(TextExpanderUtils.PREF_DATA_PREVIOUS, prefs.getString(TextExpanderUtils.PREF_DATA, null) ?: "{}")
+                }
+                TextExpanderUtils.saveShortcuts(context, inStoredOrder(current, result.entries))
+                changedSomething = true
+                reload()
+                toast(context, R.string.text_expander_saved)
             },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(android.R.string.cancel)) } },
+            confirmButtonText = stringResource(R.string.save),
+            cancelButtonText = stringResource(android.R.string.cancel),
             title = { Text(stringResource(R.string.text_expander_save_question)) },
-            text = {
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = stringResource(R.string.text_expander_changes, diff.added.size, diff.changed.size, diff.removed.size),
@@ -360,45 +364,39 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
                         )
                     }
                 }
-            }
+            },
+            scrollContent = true,
         )
     }
 
     if (askRestore) {
-        AlertDialog(
+        ThreeButtonAlertDialog(
             onDismissRequest = { askRestore = false },
-            confirmButton = {
-                Button(onClick = {
-                    val now = prefs.getString(TextExpanderUtils.PREF_DATA, null) ?: "{}"
-                    val previous = prefs.getString(TextExpanderUtils.PREF_DATA_PREVIOUS, null) ?: "{}"
-                    prefs.edit(commit = true) {
-                        putString(TextExpanderUtils.PREF_DATA, previous)
-                        putString(TextExpanderUtils.PREF_DATA_PREVIOUS, now)
-                    }
-                    TextExpanderUtils.clearCache()
-                    changedSomething = true
-                    askRestore = false
-                    reload()
-                }) { Text(stringResource(R.string.text_expander_restore_previous)) }
+            onConfirmed = {
+                val now = prefs.getString(TextExpanderUtils.PREF_DATA, null) ?: "{}"
+                val previous = prefs.getString(TextExpanderUtils.PREF_DATA_PREVIOUS, null) ?: "{}"
+                prefs.edit(commit = true) {
+                    putString(TextExpanderUtils.PREF_DATA, previous)
+                    putString(TextExpanderUtils.PREF_DATA_PREVIOUS, now)
+                }
+                TextExpanderUtils.clearCache()
+                changedSomething = true
+                reload()
             },
-            dismissButton = { TextButton(onClick = { askRestore = false }) { Text(stringResource(android.R.string.cancel)) } },
-            text = { Text(stringResource(R.string.text_expander_restore_previous_confirm)) }
+            confirmButtonText = stringResource(R.string.text_expander_restore_previous),
+            cancelButtonText = stringResource(android.R.string.cancel),
+            content = { Text(stringResource(R.string.text_expander_restore_previous_confirm)) },
         )
     }
 
     if (askDiscard) {
-        AlertDialog(
+        ThreeButtonAlertDialog(
             onDismissRequest = { askDiscard = false },
-            confirmButton = {
-                TextButton(onClick = { askDiscard = false; onClose(changedSomething) }) {
-                    Text(
-                        text = stringResource(R.string.text_expander_discard),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            },
-            dismissButton = { TextButton(onClick = { askDiscard = false }) { Text(stringResource(android.R.string.cancel)) } },
-            text = { Text(stringResource(R.string.text_expander_discard_title)) }
+            onConfirmed = { onClose(changedSomething) },
+            confirmButtonText = stringResource(R.string.text_expander_discard),
+            confirmButtonColor = MaterialTheme.colorScheme.error,
+            cancelButtonText = stringResource(android.R.string.cancel),
+            content = { Text(stringResource(R.string.text_expander_discard_title)) },
         )
     }
 }

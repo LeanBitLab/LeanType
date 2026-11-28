@@ -7,6 +7,7 @@
 
 package helium314.keyboard.keyboard.emoji
 
+import helium314.keyboard.latin.utils.applyKeyboardStyle
 import helium314.keyboard.latin.utils.keyboardSearchBarBackground
 import androidx.core.graphics.ColorUtils
 import android.view.Gravity
@@ -422,6 +423,7 @@ class EmojiPalettesView @JvmOverloads constructor(
                     window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
                 }
                 dialog.show()
+                dialog.applyKeyboardStyle()
                 true
             }
         }

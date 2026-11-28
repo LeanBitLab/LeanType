@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -474,35 +473,22 @@ fun TextExpanderScreen(onClickBack: () -> Unit) {
         val cleanName = if (shortcutKey.startsWith(TextExpanderUtils.REGEX_PREFIX)) {
             shortcutKey.substring(TextExpanderUtils.REGEX_PREFIX.length)
         } else shortcutKey
-        AlertDialog(
+        ThreeButtonAlertDialog(
             onDismissRequest = { shortcutToDelete = null },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val updated = shortcutsMap.toMutableMap()
-                        updated.remove(shortcutKey)
-                        shortcutsMap = updated
-                        TextExpanderUtils.saveShortcuts(context, updated)
-                        if (entry.imageUri != null) {
-                            TextExpanderImageUtils.deleteImageIfUnreferenced(context, entry.imageUri, updated)
-                        }
-                        shortcutToDelete = null
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.delete),
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Bold
-                    )
+            onConfirmed = {
+                val updated = shortcutsMap.toMutableMap()
+                updated.remove(shortcutKey)
+                shortcutsMap = updated
+                TextExpanderUtils.saveShortcuts(context, updated)
+                if (entry.imageUri != null) {
+                    TextExpanderImageUtils.deleteImageIfUnreferenced(context, entry.imageUri, updated)
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { shortcutToDelete = null }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
+            confirmButtonText = stringResource(R.string.delete),
+            confirmButtonColor = MaterialTheme.colorScheme.error,
+            cancelButtonText = stringResource(android.R.string.cancel),
             title = { Text(stringResource(R.string.text_expander_delete_confirm_title)) },
-            text = { Text(stringResource(R.string.text_expander_delete_confirm_message, cleanName)) }
+            content = { Text(stringResource(R.string.text_expander_delete_confirm_message, cleanName)) },
         )
     }
 
@@ -831,6 +817,10 @@ internal fun <V> inStoredOrder(stored: Map<String, V>, edited: Map<String, V>): 
 }
 
 /** Placeholder tags, a tap inserts the tag at the cursor */
+// a light tint of the text color: container colors can be dark in a light theme, for example monochrome system colors
+@Composable
+internal fun textExpanderChipColor() = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
+
 @Composable
 internal fun PlaceholderTagsRow(
     value: TextFieldValue,
@@ -858,7 +848,7 @@ internal fun PlaceholderTagsRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
+                    .background(textExpanderChipColor())
                     .clickable {
                         val text = editingTemplate.text
                         val selection = editingTemplate.selection

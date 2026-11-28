@@ -1,5 +1,6 @@
 package helium314.keyboard.latin
 
+import helium314.keyboard.latin.utils.applyKeyboardStyle
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
@@ -1540,6 +1541,7 @@ class LatinIME : InputMethodService(),
             optionsDialog = dialog
             try {
                 dialog.show()
+                dialog.applyKeyboardStyle()
                 return true
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to show optionsDialog", e)
