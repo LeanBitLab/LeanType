@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin.suggestions
 
+import helium314.keyboard.latin.utils.applyKeyboardStyle
 import helium314.keyboard.latin.utils.keyboardCornerRadiusPx
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
@@ -1374,6 +1375,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
         }
         dialog.show()
+        dialog.applyKeyboardStyle()
     }
 
     fun showTranslateLanguageSelector() {
