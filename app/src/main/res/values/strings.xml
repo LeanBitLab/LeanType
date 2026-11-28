@@ -2486,6 +2486,13 @@ New dictionary:
     <string name="style_active_none">None (Plain text)</string>
     <string name="voice_transcribe_while_speaking_title">Transcribe while speaking</string>
     <string name="voice_transcribe_while_speaking_summary">Shorter wait for long dictations</string>
+    <string name="voice_show_stats_title">Show speed</string>
+    <string name="voice_show_stats_summary">After each dictation: recording time, waiting for silence after the last word, recognition time</string>
+    <string name="voice_stats_recording">Recording %s s</string>
+    <string name="voice_stats_silence">waited for silence after the last word %s s</string>
+    <string name="voice_stats_recognition">recognition after the recording %s s</string>
+    <string name="voice_stats_total">text there %s s after the last word</string>
+    <string name="voice_stats_pieces">%d parts recognized while speaking</string>
     <string name="voice_piecewise_field_changed">Dictation stopped: the text field changed, the rest was not inserted</string>
     <!-- Long press on a search result in the settings (accessibility action) -->
     <string name="settings_search_show_in_screen">Show in its screen</string>
