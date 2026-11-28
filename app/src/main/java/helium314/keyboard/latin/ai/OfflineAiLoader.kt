@@ -307,6 +307,22 @@ object OfflineAiLoader {
         }
     }
 
+    /**
+     * Numbers of the last generation for the speed display, if the plugin has lastStats() (not in
+     * interface version 1, so called by name); null for other plugins.
+     */
+    fun lastStats(): String? {
+        val provider = activeProvider ?: return null
+        return try {
+            provider.javaClass.getMethod("lastStats").invoke(provider) as? String
+        } catch (_: NoSuchMethodException) {
+            null
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not get the stats from the plugin", e)
+            null
+        }
+    }
+
     fun onTrimMemory() {
         if (isBusy) {
             Log.i(TAG, "Skipping memory trim: offline AI is currently busy")
