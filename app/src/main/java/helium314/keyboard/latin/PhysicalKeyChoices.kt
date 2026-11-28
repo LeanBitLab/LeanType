@@ -49,6 +49,16 @@ class PhysicalKeyChoices(choices: List<String>) : SuggestedWords(
             }.filter { !it.isNullOrBlank() && it != StringUtils.newSingleCodePointString(typed) }.distinct()
         }
 
+        /**
+         * Keyboards without number keys (like the Titan 2 Elite) type digits with Alt, so the key code of a
+         * selection shortcut is a letter's. [unicodeChar] is what the key types with the pressed modifiers.
+         * @return the position picked by that digit, or null if this is not such a shortcut for [mode]
+         */
+        fun altDigitPosition(mode: String, isAltPressed: Boolean, isCtrlPressed: Boolean, unicodeChar: Int): Int? {
+            if ((mode != "alt" && mode != "number") || !isAltPressed || isCtrlPressed) return null
+            return if (unicodeChar in '1'.code..'9'.code) unicodeChar - '1'.code else null
+        }
+
         private fun lower(text: String, locale: Locale): String {
             val lower = text.lowercase(locale)
             return if (lower.codePointCount(0, lower.length) == 1) lower else text
