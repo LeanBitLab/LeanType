@@ -15,6 +15,7 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import helium314.keyboard.latin.cjk.CjkInputManager
 import helium314.keyboard.accessibility.AccessibilityUtils
 import helium314.keyboard.accessibility.PopupKeysKeyboardAccessibilityDelegate
 import helium314.keyboard.keyboard.emoji.EmojiViewCallback
@@ -259,15 +260,17 @@ open class PopupKeysKeyboardView @JvmOverloads constructor(
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 listener.onTextInput(key.outputText)
             } else if (code != KeyCode.NOT_SPECIFIED) {
-                if (keyboard?.hasProximityCharsCorrection(code) == true) {
-                    listener.onCodeInput(code, x, y, false /* isKeyRepeat */)
-                } else {
-                    listener.onCodeInput(
-                        code,
-                        Constants.NOT_A_COORDINATE,
-                        Constants.NOT_A_COORDINATE,
-                        false /* isKeyRepeat */
-                    )
+                CjkInputManager.sendPopupKey((keyboard as? PopupKeysKeyboard)?.parentCode, code) {
+                    if (keyboard?.hasProximityCharsCorrection(code) == true) {
+                        listener.onCodeInput(code, x, y, false /* isKeyRepeat */)
+                    } else {
+                        listener.onCodeInput(
+                            code,
+                            Constants.NOT_A_COORDINATE,
+                            Constants.NOT_A_COORDINATE,
+                            false /* isKeyRepeat */
+                        )
+                    }
                 }
             }
         } else {

@@ -36,6 +36,23 @@ class CjkEngineTest {
     }
 
     @Test
+    fun testOnlyLatinCommaAndPeriodOfJapaneseOnesAreKeptLatin() {
+        fun picked(parent: Char?, char: Char): Boolean {
+            var result = false
+            CjkInputManager.sendPopupKey(parent?.code, char.code) { result = CjkInputManager.pickedLatinPunctuation == char.code }
+            assertFalse(CjkInputManager.pickedLatinPunctuation == char.code) // only while the key is sent
+            return result
+        }
+        assertTrue(picked('、', ','))
+        assertTrue(picked('。', '.'))
+        assertFalse(picked('、', '.'))
+        assertFalse(picked('。', ','))
+        assertFalse(picked('@', ','))
+        assertFalse(picked('n', '!'))
+        assertFalse(picked(null, '.'))
+    }
+
+    @Test
     fun testMockPinyinEngineComposition() {
         val engine = MockPinyinEngine()
         engine.init(androidx.test.core.app.ApplicationProvider.getApplicationContext(), "", "")
