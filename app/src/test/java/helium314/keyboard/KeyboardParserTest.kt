@@ -557,6 +557,19 @@ f""", // no newline at the end
         }
     }
 
+    @Test fun `alt typing a digit picks a held key choice on keyboards without number keys`() {
+        fun pos(mode: String, alt: Boolean, ctrl: Boolean, char: Char) =
+            PhysicalKeyChoices.altDigitPosition(mode, alt, ctrl, char.code)
+        assertEquals(0, pos("alt", true, false, '1'))
+        assertEquals(8, pos("number", true, false, '9'))
+        assertEquals(null, pos("alt", true, false, '0'))
+        assertEquals(null, pos("alt", true, false, '@'))
+        assertEquals(null, pos("alt", false, false, '1'))
+        assertEquals(null, pos("alt", true, true, '1'))
+        assertEquals(null, pos("ctrl", true, false, '1'))
+        assertEquals(null, pos("disabled", true, false, '1'))
+    }
+
     @Test fun `dvorak has 4 rows`() {
         val editorInfo = EditorInfo()
         val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "dvorak", true)

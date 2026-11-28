@@ -181,9 +181,14 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
 
         val mode = settings.current.mPhysicalKeyboardSuggestionShortcuts
-        if (mode != "disabled" && keyCode >= KeyEvent.KEYCODE_1 && keyCode <= KeyEvent.KEYCODE_9) {
-            val visualPos = keyCode - KeyEvent.KEYCODE_1
-            val isMatchingTrigger = when (mode) {
+        val isShowingChoices = latinIME.isShowingPhysicalKeyChoices
+        // only for the choices of a held key, otherwise Alt must keep typing the digit
+        val altDigitPos = if (!isShowingChoices) null
+            else PhysicalKeyChoices.altDigitPosition(mode, keyEvent.isAltPressed, keyEvent.isCtrlPressed, keyEvent.unicodeChar)
+        val isNumberKey = keyCode >= KeyEvent.KEYCODE_1 && keyCode <= KeyEvent.KEYCODE_9
+        if (mode != "disabled" && (isNumberKey || altDigitPos != null)) {
+            val visualPos = altDigitPos ?: (keyCode - KeyEvent.KEYCODE_1)
+            val isMatchingTrigger = altDigitPos != null || when (mode) {
                 "alt" -> keyEvent.isAltPressed && !keyEvent.isCtrlPressed
                 "ctrl" -> keyEvent.isCtrlPressed && !keyEvent.isAltPressed
                 "number" -> inputLogic.isComposingWord || (keyboardSwitcher.suggestionStripView?.visibility == android.view.View.VISIBLE)
@@ -193,6 +198,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 val picked = keyboardSwitcher.suggestionStripView?.pickSuggestionByVisualPosition(visualPos) ?: false
                 if (picked) {
                     mConsumedPhysicalKeys.add(keyCode)
+                    // repeats of the shortcut must not type anything after the choice
+                    if (isShowingChoices) mChoicesKeyCode = keyCode
                     return true
                 }
             }
