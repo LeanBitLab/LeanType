@@ -67,6 +67,16 @@ class CjkInputManager private constructor(private val context: Context) {
             localeEngine = engine
         }
 
+        // the Japanese engine would turn the picked , or . back into 、 or 。
+        if (lang == "ja" && event.codePoint == pickedLatinPunctuation) {
+            if (isComposing) {
+                engine.processKey(KeycodeTranslator.XK_RETURN) // commit like Enter, so a final "n" becomes ん
+                syncStateWithInputConnection(engine, ic)
+                clearComposition(ic) // in case the engine did not commit
+            }
+            return false
+        }
+
         val keysym = KeycodeTranslator.toKeysym(event)
         if (keysym == 0) return false
 
@@ -195,6 +205,23 @@ class CjkInputManager private constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "CjkInputManager"
+
+        private const val NONE = -2 // not a code point, and not Event.NOT_A_CODE_POINT
+
+        /** Set while the Latin comma or period of a 、 or 。 popup is being typed. */
+        var pickedLatinPunctuation = NONE
+            private set
+
+        /** Runs [send] for the popup key [code] of the key [parentCode], remembering a picked Latin , or . */
+        fun sendPopupKey(parentCode: Int?, code: Int, send: Runnable) {
+            val isLatin = (parentCode == '、'.code && code == ','.code) || (parentCode == '。'.code && code == '.'.code)
+            if (isLatin) pickedLatinPunctuation = code
+            try {
+                send.run()
+            } finally {
+                pickedLatinPunctuation = NONE
+            }
+        }
 
         @SuppressLint("StaticFieldLeak") // holds the application context
         @Volatile

@@ -23,6 +23,9 @@ class PopupKeysKeyboard(params: PopupKeysKeyboardParams) : Keyboard(params) {
 
     fun getDefaultCoordX(): Int = mDefaultKeyCoordX
 
+    /** Code of the key these popup keys belong to. */
+    val parentCode: Int = params.mParentCode
+
     class PopupKeysKeyboardParams : KeyboardParams() {
         var mIsPopupKeysFixedOrder = false
         var mTopRowAdjustment = 0
@@ -32,6 +35,7 @@ class PopupKeysKeyboard(params: PopupKeysKeyboardParams) : Keyboard(params) {
         var mLeftKeys = 0
         var mRightKeys = 0 // includes default key.
         var mDividerWidth = 0
+        var mParentCode = 0
         var mColumnWidth = 0
 
         /**
@@ -238,6 +242,7 @@ class PopupKeysKeyboard(params: PopupKeysKeyboardParams) : Keyboard(params) {
     ) : KeyboardBuilder<PopupKeysKeyboardParams>(context, PopupKeysKeyboardParams()) {
 
         init {
+            mParams.mParentCode = mParentKey.code
             keyboard?.mId?.let { mParams.mId = it }
             val template = keyboard?.mPopupKeysTemplate ?: 0
             if (template != 0) {
