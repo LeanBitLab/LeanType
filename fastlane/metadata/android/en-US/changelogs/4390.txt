@@ -1,10 +1,10 @@
-- Added: Hold physical keys for popups (off by default, please test)
-- Added: Learned words screen
-- Added: Sort text expander shortcuts
-- Added: Long-press space can switch language
-- Added: Cursor swipe distance setting
-- Changed: Clipboard long press no longer dims the list
-- Fixed: Learned words keep apostrophes
-- Fixed: Floating mode is kept if an app closes the keyboard
-- Fixed: Undone corrections are all remembered
-- Fixed: Held delete in slow apps
+- Changed: Keyboard panels follow key corner radius
+- Changed: Keyboard dialogs follow the theme
+- Changed: Settings dialogs stay above keyboard
+- Fixed: Clipboard and calculator chips visible
+- Fixed: Unreadable buttons and GIF tab
+- Fixed: Missing plugin screens fit and OCR closes
+- Fixed: Search bars have a background
+- Fixed: Learned words keep real letters and accents
+- Changed: Text expander dialogs restyled
+- Changed: Bulk editor actions in a named menu
