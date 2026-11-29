@@ -24,8 +24,16 @@ object VoiceModelRegistry {
     fun installedWhisperName(prefs: SharedPreferences): String? {
         val id = prefs.getString("installed_model_${VoiceConstants.ENGINE_WHISPER}", null) ?: return null
         whisperModels.firstOrNull { it.id == id }?.let { return it.displayName }
-        return prefs.getString(PREF_IMPORTED_WHISPER_FILE, null)
+        return prefs.getString(PREF_IMPORTED_WHISPER_FILE, null)?.let { cleanFileName(it) }
     }
+
+    /**
+     * A file name from the document picker as safe display text: it comes from whatever app provides the
+     * file, so no control or direction characters (they could reorder what is shown) and a sane length.
+     */
+    fun cleanFileName(name: String): String? = name
+        .filter { val type = Character.getType(it); type != Character.CONTROL.toInt() && type != Character.FORMAT.toInt() }
+        .trim().take(80).ifEmpty { null }
 
     /** like [installedWhisperName], but a model imported before the name was stored gets a hint instead of nothing */
     fun installedWhisperLabel(context: android.content.Context, prefs: SharedPreferences): String? =

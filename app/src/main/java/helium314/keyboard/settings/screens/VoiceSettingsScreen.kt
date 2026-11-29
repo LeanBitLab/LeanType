@@ -271,7 +271,7 @@ fun VoiceSettingsScreen(
                         context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                             if (it.moveToFirst()) it.getString(0) else null
                         }
-                    } catch (_: Exception) { null }
+                    } catch (_: Exception) { null }?.let { helium314.keyboard.latin.voice.VoiceModelRegistry.cleanFileName(it) }
                     val request = ModelImportRequest(
                         engineType = VoiceConstants.ENGINE_WHISPER,
                         language = "multilingual",
