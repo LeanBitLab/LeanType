@@ -64,16 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Changed: Keyboard panels follow key corner radius",
-    "• Changed: Keyboard dialogs follow the theme",
-    "• Changed: Settings dialogs stay above keyboard",
-    "• Fixed: Clipboard and calculator chips visible",
-    "• Fixed: Unreadable buttons and GIF tab",
-    "• Fixed: Missing plugin screens fit and OCR closes",
-    "• Fixed: Search bars have a background",
-    "• Fixed: Learned words keep real letters and accents",
-    "• Changed: Text expander dialogs restyled",
-    "• Changed: Bulk editor actions in a named menu"
+    "• Added: Japanese 12-key kana layout",
+    "• Added: Hold physical keys for popup characters",
+    "• Added: Learned words screen",
+    "• Added: Space long press can switch language",
+    "• Added: Clipboard history entry limit",
+    "• Added: Cursor swipe distance setting",
+    "• Added: Text expander sorting, better settings search",
+    "• Changed: Consistent keyboard shapes and dialogs",
+    "• Fixed: Browser suggestions, capital I, held delete",
+    "• Fixed: Split keyboard settings on tablets"
 )
 
 @Composable

@@ -445,9 +445,13 @@ Manage your entire shortcut collection simultaneously as plain text:
   ```
 - **Jump Bar Navigation**: Instant navigation pills (`# ;email`, `# ;date`) jump and smoothly scroll to any shortcut block.
 - **File Export & Import**: Save your shortcuts to `.txt` files or import existing collections using the Android Storage Access Framework (SAF).
+- **Same Order as the List**: Shortcuts appear in the order chosen with **Sort by**; saving keeps the order in which they were added.
 - **Line-Numbered Validation**: Pre-checks for syntax errors, spaces in shortcut triggers, empty templates, duplicate shortcuts, or invalid regex patterns before saving.
 - **Diff Confirmation**: Shows a breakdown of added, updated, and deleted shortcuts before applying changes.
 - **Safety Net (1-Tap Undo)**: Automatically saves a snapshot before every save, allowing you to instantly restore the previous state.
+
+### Sorting the Shortcut List
+**Sort by** above the shortcut list shows shortcuts as Oldest (default), Last added or Alphabetical. It only changes the order shown.
 
 ### Configuration & Trigger Options
 - **Enable Text Expander**: Master switch to turn auto-expansion on or off.
@@ -475,6 +479,7 @@ LeanType features a comprehensive, privacy-first clipboard manager with rich ges
 - **🗑️ Swipe-Left to Delete with Undo**: Swipe left on any clip to remove it, backed by a 5-second timed undo bar to restore accidental deletions.
 - **📌 Pin / Unpin & Folding**: Long-press a clip and tap **Pin** in the action pill. Enable **Fold pinned items by default** to keep pinned clips collapsed under an expandable `▶ Pinned (N)` header.
 - **🖼️ Image & Screenshot History**: Captures and displays copied images and screenshots with rich visual thumbnails.
+- **⏳ History Retention**: **Settings → Preferences → History retention** sets how long unpinned clips are kept (1-120 minutes or no limit) and how many (10-500, no limit by default). Pinned clips are kept and don't count toward the number. The oldest clips above it are removed, but not while the clipboard is shown.
 
 ---
 
@@ -686,6 +691,7 @@ LeanType provides a premium, fully-integrated experience for external Bluetooth 
 - **Smart Toolbar Elevation**: The smart toolbar automatically elevates above the system navigation bar and IME switcher buttons when a physical keyboard is detected.
 - **Advanced Keycode Resolution**: Native support for physical numpad keycodes, NumLock modifier composing, and dead-key combining for complex international layouts.
 - **Language Switching Shortcut**: Ctrl+Space switches the keyboard language.
+- **Hold for Popup Characters**: Turn on **Settings → Advanced → Hold physical keys for popup characters** (off by default, under Physical keyboards and experimental). The first press types as usual; holding the key shows the popup characters of the matching on-screen key in the suggestion strip. Tap one or use the candidate shortcut to replace the typed character, without a space, learning or auto-correction. With the shortcut set to `Alt` + number or the number keys, `Alt` plus a key that types 1-9 also picks, for keyboards without number keys. Other typing or a cursor move keeps the typed character. Not available with CJK or Korean keyboards.
 
 ---
 
@@ -949,6 +955,7 @@ LeanType expands multilingual capabilities to East Asian languages through a mod
   - Pinyin input with syllable segmentation and phrase candidates.
 - **Japanese** *(CJK plugin)*:
   - Romaji typing on the QWERTY layout, converted to kana.
+  - **12-key (かな) layout**: A four-row kana grid with its own side keys, selectable as the layout of a Japanese keyboard under **Settings → Languages & Layouts**. Long-press a key for the rest of its kana row, including voiced and small kana. Split mode and gesture typing are off on this grid. Kanji suggestions for it need CJK plugin v1.0.3 or later.
   - Dynamic Kana-to-Kanji candidate conversion engine with live dictionary candidate lookups.
 - **Korean** *(built into LeanType, no plugin needed)*:
   - Hangul layouts: 2-set (Dubeolsik), phonetic, and 3-set (Sebeolsik 390 and Final).
@@ -1097,6 +1104,7 @@ LeanType modernizes settings navigation using progressive disclosure across majo
 - **Expandable Fine-Tuning Drawers**: Advanced and secondary controls are neatly organized into expandable sections with animated rotating chevron indicators.
 - **Reduced Visual Clutter**: Keeps top-level screens (Appearance, Preferences, Toolbar, Gestures & swipes, Advanced) clean and approachable for everyday users.
 - **Full Discoverability**: All nested preferences remain instantly discoverable and accessible via the global in-settings search bar.
+- **Wider Search Matches**: Terms of 3 or more letters also match parts of words in titles and descriptions, and some settings are found by extra related words in English and German.
 - **Tidy Start**: Fine-tuning sections are closed again when you open a settings page from the main page.
 
 ---
@@ -1186,6 +1194,7 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 - **Back to the main keyboard on reopen**: **Settings → Text correction → Switch to main keyboard after…** now has a **Reopening the keyboard** option, so the keyboard always opens on the letters layout instead of the symbols or numpad layout you left it on.
 - **What's New dialog**: After an update, LeanType shows what changed in the new version once. The same list is in **Settings → Updates**.
 - **Restart keyboard**: **Settings → About → Restart keyboard** restarts the keyboard process and reloads all models, plugins and background services.
+- **Language switch on space long press**: **Settings → Preferences → Change input method with space key** offers Choose input method (default), Switch language (follows **Language switch key behavior**) or None. It applies when the space key has no popup keys of its own.
 
 ---
 

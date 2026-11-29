@@ -70,11 +70,11 @@ All builds, Lite included, run on Android 6.0+.
 | **Translation** | Translate in the keyboard with the Translation plugin (offline ML Kit) or your AI provider |
 | **Voice & handwriting** | On-device Whisper voice typing with a live waveform; handwriting canvas with offline models |
 | **Camera & screenshots** | Scan text with an in-keyboard camera; a pill offers 1-tap text from new screenshots, with cleanup options |
-| **Typing** | Gesture typing (needs a separately loaded library), full-keyboard and backspace swipe gestures, touchpad mode, text editing panel, inline math, smart learning |
-| **Clipboard & shortcuts** | Searchable clipboard history with pinning and OTP filtering; text expander with `%date%`, `%clipboard%` and more; emoji search; GIF and sticker search (GIF plugin) |
+| **Typing** | Gesture typing (needs a separately loaded library), full-keyboard and backspace swipe gestures, touchpad mode, text editing panel, inline math, smart learning with a learned words list; hold a physical key for its popup characters (opt-in) |
+| **Clipboard & shortcuts** | Searchable clipboard history with pinning, OTP filtering and limits by time and number of clips; sortable text expander with `%date%`, `%clipboard%` and more; emoji search; GIF and sticker search (GIF plugin) |
 | **Look & feel** | Themes, wallpaper blur, key shape and spacing controls, sound packs, hexagonal layouts, floating keyboard (automatic in landscape), split suggestions |
-| **Languages** | Downloadable dictionaries, built-in Korean Hangul, Chinese Pinyin and Japanese romaji-to-kana input (CJK plugin), Gboard dictionary import |
-| **Control** | Per-app profiles (**Settings → Advanced → App Profiles**), selective backup with optional (unencrypted) API key export, storage and cache cleanup, word blacklist with regex |
+| **Languages** | Downloadable dictionaries, built-in Korean Hangul, Chinese Pinyin and Japanese input from romaji or a 12-key kana layout (CJK plugin; kanji from the 12-key layout needs v1.0.3+), optional language switch on space long press, Gboard dictionary import |
+| **Control** | Per-app profiles (**Settings → Advanced → App Profiles**), selective backup with optional (unencrypted) API key export, storage and cache cleanup, word blacklist with regex, settings search |
 
 Every feature and setting is described in the [full feature guide](docs/FEATURES.md).
 
