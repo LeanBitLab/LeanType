@@ -130,6 +130,8 @@ class VoiceInputManager(
     @Volatile private var lastSpeechAt = 0L
     private var recordingStoppedAt = 0L
     private var piecesTranscribed = 0
+    // whether the dictation for the speed display was cloud recognition (cleanupSession resets the flag before)
+    private var statsOnline = false
     private var needsCapitalStart = true
     private var sessionEmittedText = ""
 
@@ -175,6 +177,11 @@ class VoiceInputManager(
         }
         // a new session must not let a later Retry resend older audio
         clearFailedAudio()
+        // no times of the previous dictation in the speed display
+        recordingStartedAt = 0L
+        lastSpeechAt = 0L
+        recordingStoppedAt = 0L
+        piecesTranscribed = 0
 
         if (state != VoiceState.IDLE && state != VoiceState.ERROR) {
             Log.w(TAG, "Resetting previous state $state for new voice session")
@@ -765,6 +772,7 @@ class VoiceInputManager(
         Log.i(TAG, "stopVoice() called, state=$state, isOnline=$isCurrentSessionOnline")
         if (state == VoiceState.RECORDING || state == VoiceState.STARTING_SESSION || state == VoiceState.CONNECTING_PLUGIN) {
             recordingStoppedAt = System.currentTimeMillis()
+            statsOnline = isCurrentSessionOnline
             updateState(VoiceState.PROCESSING_FINAL)
             scheduleProcessingTimeout()
             stopAudioLoop()
@@ -784,6 +792,7 @@ class VoiceInputManager(
 
         if (pcmBytes.size < 3200) { // Less than 100ms of audio
             Log.i(TAG, "Online voice audio too short (${pcmBytes.size} bytes), skipping")
+            recordingStoppedAt = 0L
             cleanupSession()
             updateState(VoiceState.IDLE)
             return
@@ -889,6 +898,7 @@ class VoiceInputManager(
         Log.i(TAG, "cancelVoice() called, state=$state, isOnline=$isCurrentSessionOnline")
         if (state != VoiceState.IDLE || isRecording.get() || audioThread != null || audioRecord != null) {
             val wasOffline = !isCurrentSessionOnline
+            recordingStoppedAt = 0L // cancelled: no speed display
             cleanupSession()
             pluginManager.cancelSession()
             clearComposingText()
@@ -1034,6 +1044,7 @@ class VoiceInputManager(
                         // say so instead of silently dropping it
                         android.widget.Toast.makeText(ims, ims.getString(R.string.voice_piecewise_field_changed), android.widget.Toast.LENGTH_LONG).show()
                         pendingPieces.clear()
+                        recordingStoppedAt = 0L
                         pluginManager.cancelSession()
                         cleanupSession()
                         updateState(VoiceState.IDLE)
@@ -1312,7 +1323,7 @@ class VoiceInputManager(
         fun seconds(millis: Long) = String.format(java.util.Locale.getDefault(), "%.1f", millis / 1000.0)
         val lines = mutableListOf<String>()
         // which model, for comparing (not for cloud recognition)
-        if (!isCurrentSessionOnline) {
+        if (!statsOnline) {
             val threads = ims.prefs().getString(VoiceConstants.PREF_VOICE_CPU_THREADS, "4")?.toIntOrNull() ?: 4
             val model = VoiceModelRegistry.installedWhisperLabel(ims, ims.prefs())?.let { ims.getString(R.string.voice_stats_model, it) }
             lines.add(listOfNotNull(model, ims.getString(R.string.voice_stats_threads, threads)).joinToString(" · "))
@@ -1326,7 +1337,7 @@ class VoiceInputManager(
             lines.add(ims.getString(R.string.voice_stats_total, seconds(now - lastSpeech)))
         if (piecesTranscribed > 0) lines.add(ims.getString(R.string.voice_stats_pieces, piecesTranscribed))
         val text = lines.joinToString("\n")
-        mainHandler.post { helium314.keyboard.keyboard.KeyboardSwitcher.getInstance().showLongToast(text, 6000) }
+        mainHandler.post { helium314.keyboard.keyboard.KeyboardSwitcher.getInstance().showToast(text, false) }
     }
 
     private fun notifyError(message: String, canRetry: Boolean = true) {
