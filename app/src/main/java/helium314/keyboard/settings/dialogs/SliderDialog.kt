@@ -67,58 +67,54 @@ fun SliderDialog(
                 LocalTextStyle provides MaterialTheme.typography.bodyLarge
             ) {
                 Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(
-                            onClick = {
-                                sliderPosition = snapToStep(sliderPosition - step)
-                                onValueChanged(sliderPosition)
-                            },
-                            enabled = sliderPosition > range.start
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_minus),
-                                contentDescription = "Decrease"
-                            )
-                        }
-                        if (intermediateSteps == null) {
-                            Slider(
-                                value = sliderPosition,
-                                onValueChange = { sliderPosition = snapToStep(it) },
-                                onValueChangeFinished = { onValueChanged(sliderPosition) },
-                                valueRange = range,
-                                modifier = Modifier.weight(1f)
-                            )
-                        } else {
-                            Slider(
-                                value = sliderPosition,
-                                onValueChange = { sliderPosition = snapToStep(it) },
-                                onValueChangeFinished = { onValueChanged(sliderPosition) },
-                                valueRange = range,
-                                steps = intermediateSteps,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        IconButton(
-                            onClick = {
-                                sliderPosition = snapToStep(sliderPosition + step)
-                                onValueChanged(sliderPosition)
-                            },
-                            enabled = sliderPosition < range.endInclusive
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_plus),
-                                contentDescription = "Increase"
-                            )
-                        }
-                    }
+                    SliderWithButtons(
+                        value = sliderPosition,
+                        range = range,
+                        step = step,
+                        intermediateSteps = intermediateSteps,
+                        onValueChange = { sliderPosition = snapToStep(it) },
+                        onValueChangeFinished = { onValueChanged(sliderPosition) },
+                    )
                     Text(positionString(sliderPosition))
                 }
             }
         },
     )
+}
+
+/** A slider between buttons that move it by one [step]. */
+@Composable
+fun SliderWithButtons(
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    step: Float,
+    onValueChange: (Float) -> Unit,
+    intermediateSteps: Int? = null,
+    onValueChangeFinished: () -> Unit = { },
+) {
+    fun stepBy(delta: Float) {
+        onValueChange((value + delta).coerceIn(range))
+        onValueChangeFinished()
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = { stepBy(-step) }, enabled = value > range.start) {
+            Icon(painter = painterResource(R.drawable.ic_minus), contentDescription = "Decrease")
+        }
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            valueRange = range,
+            steps = intermediateSteps ?: 0,
+            modifier = Modifier.weight(1f)
+        )
+        IconButton(onClick = { stepBy(step) }, enabled = value < range.endInclusive) {
+            Icon(painter = painterResource(R.drawable.ic_plus), contentDescription = "Increase")
+        }
+    }
 }
 
 @Preview

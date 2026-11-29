@@ -91,7 +91,6 @@
     <string name="settings_no_limit">Nessun limite</string>
     <string name="enable_clipboard_history">Attiva la cronologia appunti</string>
     <string name="enable_clipboard_history_summary">Se disattivata, il tasto \'Appunti\' incolla direttamente l\'ultimo contenuto</string>
-    <string name="clipboard_history_retention_time">Durata dei contenuti nella cronologia</string>
     <string name="spell_checker_service_name">Controllo ortografico LeanType</string>
     <string name="android_spell_checker_settings">Impostazioni del controllo ortografico LeanType</string>
     <string name="number_row">Riga dei numeri</string>
@@ -1789,4 +1788,5 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="auto_add_learned_words_summary">Salva nel dizionario personale del dispositivo le parole che la tastiera impara dalla digitazione</string>
     <string name="prefs_physical_key_long_press_popup">Tieni premuti i tasti fisici per i caratteri popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Tenere premuto un tasto fisico mostra i caratteri del suo popup nella barra dei suggerimenti; sceglievi uno per sostituire la lettera digitata</string>
+    <string name="clipboard_history_retention">Conservazione della cronologia</string>
 </resources>

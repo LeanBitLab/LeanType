@@ -95,7 +95,6 @@
     <string name="settings_category_clipboard_history">Historia schowka</string>
     <string name="enable_clipboard_history">Włącz historię schowka</string>
     <string name="incognito">Wymuś tryb incognito</string>
-    <string name="clipboard_history_retention_time">Czas przechowywania historii</string>
     <string name="number_row_summary">Zawsze pokazuj rząd numeryczny</string>
     <string name="prefs_long_press_keyboard_to_change_lang">Zmień metodę wprowadzania za pomocą spacji</string>
     <string name="show_hints_summary">Pokazuj wskazówki dotyczące długiego naciśnięcia przycisku</string>
@@ -1820,4 +1819,5 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="auto_add_learned_words_summary">Zapisuj słowa, których klawiatura uczy się z twojego pisania, w osobistym słowniku urządzenia</string>
     <string name="prefs_physical_key_long_press_popup">Przytrzymaj klawisze fizyczne, aby wyświetlić znaki z menu</string>
     <string name="prefs_physical_key_long_press_popup_summary">Przytrzymanie klawisza fizycznego pokazuje znaki z jego menu na pasku sugestii; wybierz jeden, aby zastąpić wpisaną literę</string>
+    <string name="clipboard_history_retention">Okres przechowywania historii</string>
 </resources>

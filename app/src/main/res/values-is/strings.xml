@@ -278,7 +278,7 @@
     <string name="prefs_language_swipe_distance">Þröskuldur fyrir lárétt strok</string>
     <string name="customize_toolbar_key_codes">Sérsníða lyklakóða verkfærastiku</string>
     <string name="auto_hide_toolbar">Fela verkfærastiku sjálfvirkt</string>
-    <string name="clipboard_history_retention_time">Tími sem á að geyma breytingaferil</string>
+    <string name="clipboard_history_retention">Geymsla breytingaferils</string>
     <string name="subtype_generic_student">%s (námsmanna)</string>
     <string name="autospace_after_punctuation">Sjálfvirkt bil á eftir greinamerkjum</string>
     <string name="custom_font">Velja sérsniðið letur úr skrá</string>

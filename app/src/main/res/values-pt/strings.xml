@@ -115,7 +115,6 @@
     <string name="abbreviation_unit_minutes">%s min</string>
     <string name="settings_no_limit">Sem Limite</string>
     <string name="enable_clipboard_history">Ativar histórico da área de transferência</string>
-    <string name="clipboard_history_retention_time">Tempo de retenção do histórico</string>
     <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <string name="undo">"Desfazer"</string>
     <string name="redo">"Refazer"</string>
@@ -1780,4 +1779,5 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="auto_add_learned_words_summary">Guardar no dicionário pessoal do dispositivo as palavras que o teclado aprende com a sua escrita</string>
     <string name="prefs_physical_key_long_press_popup">Manter premidas as teclas físicas para caracteres de pop-up</string>
     <string name="prefs_physical_key_long_press_popup_summary">Manter premida uma tecla física mostra os caracteres do seu pop-up na barra de sugestões; escolha um para substituir a letra escrita</string>
+    <string name="clipboard_history_retention">Retenção do histórico</string>
 </resources>

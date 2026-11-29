@@ -350,7 +350,6 @@
     <string name="gesture_trail_fadeout_duration">Thời gian tồn tại của vệt cử chỉ</string>
     <string name="enable_clipboard_history">Bật lịch sử bộ nhớ tạm</string>
     <string name="enable_clipboard_history_summary">Nếu tắt, phím bộ nhớ tạm sẽ dán nội dung bộ nhớ tạm (nếu có)</string>
-    <string name="clipboard_history_retention_time">Thời gian lưu lịch sử</string>
     <string name="clipboard_history_pinned_first">Hiển thị mục đã ghim lên đầu</string>
     <string name="clipboard_fold_pinned">Thu gọn mục đã ghim theo mặc định</string>
     <string name="clear_clipboard_icon">Biểu tượng xóa bộ nhớ tạm</string>
@@ -1710,4 +1709,5 @@ Từ điển mới:
     <string name="auto_add_learned_words_summary">Lưu các từ bàn phím học được từ quá trình gõ của bạn vào từ điển cá nhân của thiết bị</string>
     <string name="prefs_physical_key_long_press_popup">Nhấn giữ phím vật lý để hiện ký tự popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Khi nhấn giữ phím vật lý, các ký tự trong popup của phím đó sẽ hiện trên thanh gợi ý. Chọn một ký tự để thay thế chữ cái đã gõ</string>
+    <string name="clipboard_history_retention">Thời gian lưu lịch sử</string>
 </resources>

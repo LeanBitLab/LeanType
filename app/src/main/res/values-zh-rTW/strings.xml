@@ -1674,7 +1674,6 @@
     <string name="gesture_trail_fadeout_duration">滑行軌跡持續時間</string>
     <string name="enable_clipboard_history">啟用剪貼簿記錄</string>
     <string name="enable_clipboard_history_summary">停用時，剪貼簿按鍵將直接貼上剪貼簿內容（若有）</string>
-    <string name="clipboard_history_retention_time">記錄保留時間</string>
     <string name="clipboard_history_pinned_first">已釘選項目置頂</string>
     <string name="clipboard_fold_pinned">預設摺疊已釘選項目</string>
     <string name="clear_clipboard_icon">清除剪貼簿圖示</string>
@@ -1737,4 +1736,5 @@
     <string name="auto_add_learned_words_summary">將鍵盤從你的輸入中學到的字詞儲存到裝置的個人字典中</string>
     <string name="prefs_physical_key_long_press_popup">長按實體按鍵顯示彈出字元</string>
     <string name="prefs_physical_key_long_press_popup_summary">長按實體按鍵時，建議列會顯示該按鍵彈出視窗中的字元，選取其中一個即可取代已輸入的字母</string>
+    <string name="clipboard_history_retention">歷史記錄保留時間</string>
 </resources>

@@ -108,7 +108,6 @@
     <string name="prefs_always_show_suggestions">Afișează sugestii întotdeauna</string>
     <string name="more_autocorrect">Mai multă auto-corecție</string>
     <string name="auto_correction_confidence">Încrederea în corecție automată</string>
-    <string name="clipboard_history_retention_time">Timpul de păstrare a istoricului</string>
     <string name="spell_checker_service_name">Verificator ortografic LeanType</string>
     <string name="android_spell_checker_settings">Setări pentru verificarea ortografică LeanType</string>
     <string name="settings_category_clipboard_history">Istoric clipboard</string>
@@ -1810,4 +1809,5 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="auto_add_learned_words_summary">Salvează în dicționarul personal al dispozitivului cuvintele pe care tastatura le învață din modul în care scrii</string>
     <string name="prefs_physical_key_long_press_popup">Ține apăsate tastele fizice pentru caractere pop-up</string>
     <string name="prefs_physical_key_long_press_popup_summary">Ținerea apăsată a unei taste fizice afișează caracterele ferestrei sale pop-up în bara de sugestii; alege unul pentru a înlocui litera tastată</string>
+    <string name="clipboard_history_retention">Păstrarea istoricului</string>
 </resources>

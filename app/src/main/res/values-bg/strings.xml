@@ -138,7 +138,6 @@
     <string name="incognito">Принудителен режим инкогнито</string>
     <string name="enable_clipboard_history">Активиране историята на клипборда</string>
     <string name="enable_clipboard_history_summary">Ако е деактивиран, клавишът за клипборда ще постави съдържанието на клипборда, ако има такова</string>
-    <string name="clipboard_history_retention_time">Време за запазване на историята</string>
     <string name="suggest_clipboard_content">Предложете съдържание на клипборда</string>
     <string name="suggest_clipboard_content_summary">Показване на наскоро копирано съдържание на клипборда като предложение</string>
     <string name="gesture_fast_typing_cooldown_instant">Винаги започвайте веднага</string>
@@ -1810,4 +1809,5 @@
     <string name="auto_add_learned_words_summary">Запазване на думите, които клавиатурата научава от въвеждането ви, в личния речник на устройството</string>
     <string name="prefs_physical_key_long_press_popup">Задържане на физически клавиши за знаци от изскачащото меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Задържането на физически клавиш показва знаците от неговото изскачащо меню в лентата с предложения; изберете един, за да замените въведената буква</string>
+    <string name="clipboard_history_retention">Период на запазване на историята</string>
 </resources>

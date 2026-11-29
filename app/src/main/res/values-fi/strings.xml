@@ -116,7 +116,7 @@
     <string name="add_dictionary">Valitse lisättävä sanakirja. Sanakirjoja .dict-muodossa voi ladata %s.</string>
     <string name="select_color_key_background">Näppäimen tausta</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Pyöristetty</string>
-    <string name="clipboard_history_retention_time">Historian säilytysaika</string>
+    <string name="clipboard_history_retention">Historian säilytys</string>
     <string name="url_detection_title">URL-osoitteen havaitseminen</string>
     <string name="internal_dictionary_summary">Sisäinen pääsanakirja</string>
     <string name="customize_currencies">Mukauta valuuttoja</string>

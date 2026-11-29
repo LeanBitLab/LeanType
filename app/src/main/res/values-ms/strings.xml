@@ -321,7 +321,6 @@
     <string name="gesture_trail_fadeout_duration">Tempoh kekal jejak gerak isyarat</string>
     <string name="enable_clipboard_history">Dayakan sejarah papan keratan</string>
     <string name="enable_clipboard_history_summary">Jika dilumpuhkan, kekunci papan keratan akan menampal kandungan papan keratan jika ada</string>
-    <string name="clipboard_history_retention_time">Tempoh simpanan sejarah</string>
     <string name="clipboard_history_pinned_first">Tunjukkan item disemat di atas</string>
     <string name="clipboard_fold_pinned">Lipat item disemat secara lalai</string>
     <string name="clear_clipboard_icon">Ikon kosongkan papan keratan</string>
@@ -1712,4 +1711,5 @@ Kamus baharu:
     <string name="auto_add_learned_words_summary">Simpan perkataan yang dipelajari papan kekunci daripada taipan anda ke kamus peribadi peranti</string>
     <string name="prefs_physical_key_long_press_popup">Tekan lama kekunci fizikal untuk aksara popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Menahan kekunci fizikal akan menunjukkan aksara popupnya dalam bar cadangan; pilih satu untuk menggantikan huruf yang ditaip</string>
+    <string name="clipboard_history_retention">Pengekalan sejarah</string>
 </resources>

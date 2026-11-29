@@ -111,7 +111,6 @@
     <string name="abbreviation_unit_minutes">%s min</string>
     <string name="enable_clipboard_history">Enable clipboard history</string>
     <string name="enable_clipboard_history_summary">If disabled, clipboard key will paste clipboard content if any</string>
-    <string name="clipboard_history_retention_time">History retention time</string>
     <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <string name="autospace_after_punctuation">Autospace after punctuation</string>
     <string name="autospace_after_punctuation_summary">Automatically insert space after punctuation when typing a new word</string>

@@ -89,7 +89,7 @@
     <string name="settings_no_limit">Ingen grænse</string>
     <string name="enable_clipboard_history">Aktivér udklipsholderhistorik</string>
     <string name="enable_clipboard_history_summary">Hvis deaktiveret, indsætter udklipsholdertasten eventuelt indhold af udklipsholderen</string>
-    <string name="clipboard_history_retention_time">Opbevaringstid for historik</string>
+    <string name="clipboard_history_retention">Opbevaring af historik</string>
     <string name="key_borders">Tastekanter</string>
     <string name="day_night_mode">Automatisk dag-/nattilstand</string>
     <string name="day_night_mode_summary">Udseende følger systemindstillinger</string>

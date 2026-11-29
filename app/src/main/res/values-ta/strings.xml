@@ -145,7 +145,6 @@
     <string name="gesture_trail_fadeout_duration">சைகை பாதையின் ஆயுட்காலம்</string>
     <string name="enable_clipboard_history">இடைநிலைப்பலகை வரலாற்றை இயக்கு</string>
     <string name="enable_clipboard_history_summary">முடக்கப்பட்டிருந்தால், இடைநிலைப்பலகை விசை ஏதேனும் இருந்தால் இடைநிலைப்பலகை உள்ளடக்கத்தை ஒட்டும்</string>
-    <string name="clipboard_history_retention_time">வரலாற்றைத் தக்கவைக்கும் நேரம்</string>
     <string name="clipboard_history_pinned_first">பின் செய்யப்பட்ட பொருட்களை மேலே காட்டு</string>
     <string name="delete_swipe">ச்வைப் செய்வதை நீக்கு</string>
     <string name="delete_swipe_summary">ஒரே நேரத்தில் உரையின் பெரிய பகுதிகளைத் தேர்ந்தெடுத்து அகற்ற, நீக்கு விசையிலிருந்து ச்வைப் செய்யவும்</string>
@@ -1670,4 +1669,5 @@
     <string name="auto_add_learned_words_summary">விசைப்பலகை உங்கள் தட்டச்சிலிருந்து கற்கும் சொற்களை சாதனத்தின் தனிப்பட்ட அகராதியில் சேமிக்கவும்</string>
     <string name="prefs_physical_key_long_press_popup">உருவ விசைகளை அழுத்திப் பிடித்து பாப்அப் எழுத்துகளைப் பெறவும்</string>
     <string name="prefs_physical_key_long_press_popup_summary">இயற்பியல் விசையை அழுத்திப் பிடிக்கும்போது அதன் பாப்அப் எழுத்துகள் பரிந்துரைப் பட்டியில் காட்டப்படும்; தட்டச்சு செய்த எழுத்தை மாற்ற ஒன்றைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="clipboard_history_retention">வரலாறு தக்கவைப்பு</string>
 </resources>

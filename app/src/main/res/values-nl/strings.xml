@@ -89,7 +89,6 @@
     <string name="settings_category_clipboard_history">Klembordgeschiedenis</string>
     <string name="settings_category_experimental">Experimenteel</string>
     <string name="settings_no_limit">Geen limiet</string>
-    <string name="clipboard_history_retention_time">Bewaartijd van de geschiedenis</string>
     <string name="delete_swipe">Verwijderen met veegbeweging</string>
     <string name="enable_clipboard_history">Klembordgeschiedenis inschakelen</string>
     <string name="more_keys_strip_description">Meer toetsen</string>
@@ -1823,4 +1822,5 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="auto_add_learned_words_summary">Woorden die het toetsenbord leert uit je typen opslaan in het persoonlijke woordenboek van het apparaat</string>
     <string name="prefs_physical_key_long_press_popup">Fysieke toetsen ingedrukt houden voor pop-uptekens</string>
     <string name="prefs_physical_key_long_press_popup_summary">Als je een fysieke toets ingedrukt houdt, worden de tekens van de pop-up in de suggestiebalk getoond. Kies er een om de getypte letter te vervangen</string>
+    <string name="clipboard_history_retention">Geschiedenis bewaren</string>
 </resources>

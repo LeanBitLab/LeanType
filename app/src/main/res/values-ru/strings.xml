@@ -115,7 +115,6 @@
     <string name="abbreviation_unit_minutes">%s мин.</string>
     <string name="ime_settings">LeanType</string>
     <string name="settings_no_limit">Без ограничений</string>
-    <string name="clipboard_history_retention_time">Время хранения журнала буфера обмена</string>
     <string name="subtype_akkhor_bn_BD">%s (Акхор)</string>
     <string name="subtype_dru">Даргинский (Урахи)</string>
     <string name="key_borders">Контуры клавиш</string>
@@ -1782,4 +1781,5 @@
     <string name="auto_add_learned_words_summary">Сохранять слова, которые клавиатура запоминает при наборе текста, в личный словарь устройства</string>
     <string name="prefs_physical_key_long_press_popup">Удерживайте физические клавиши для символов из всплывающего меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">При удержании физической клавиши символы её всплывающего меню появляются в строке подсказок. Выберите один из них, чтобы заменить введённую букву</string>
+    <string name="clipboard_history_retention">Срок хранения истории</string>
 </resources>

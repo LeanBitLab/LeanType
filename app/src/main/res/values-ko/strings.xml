@@ -101,7 +101,6 @@
     <string name="settings_category_clipboard_history">클립보드 기록</string>
     <string name="settings_no_limit">제한 없음</string>
     <string name="enable_clipboard_history_summary">비활성화시 클립보드 콘텐츠가 있는 경우 클립보드 키로 붙여넣습니다</string>
-    <string name="clipboard_history_retention_time">기록 보존 시간</string>
     <string name="incognito">강제 시크릿 모드</string>
     <string name="more_keys_strip_description">더 많은 키</string>
     <string name="number_row_summary">항상 숫자 행 표시</string>
@@ -1711,4 +1710,5 @@
     <string name="auto_add_learned_words_summary">키보드가 입력하면서 학습한 단어를 기기의 개인 사전에 저장합니다</string>
     <string name="prefs_physical_key_long_press_popup">물리 키를 길게 눌러 팝업 문자 입력</string>
     <string name="prefs_physical_key_long_press_popup_summary">물리 키를 길게 누르면 추천 바에 해당 키 팝업의 문자가 표시되며, 하나를 선택하면 입력한 글자를 대체합니다</string>
+    <string name="clipboard_history_retention">기록 보관 기간</string>
 </resources>

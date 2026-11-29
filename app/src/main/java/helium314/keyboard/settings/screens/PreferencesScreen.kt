@@ -54,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.content.edit
 import helium314.keyboard.latin.common.splitOnWhitespace
 import helium314.keyboard.latin.utils.checkTimestampFormat
+import helium314.keyboard.settings.dialogs.ClipboardRetentionDialog
 import helium314.keyboard.settings.dialogs.TextInputDialog
 import helium314.keyboard.settings.preferences.TextInputPreference
 import helium314.keyboard.settings.previewDark
@@ -316,18 +317,14 @@ fun createPreferencesSettings(context: Context) = listOf(
         R.string.clipboard_skip_sensitive, R.string.clipboard_skip_sensitive_summary) {
         SwitchPreference(it, Defaults.PREF_CLIPBOARD_SKIP_SENSITIVE)
     },
-    Setting(context, Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, R.string.clipboard_history_retention_time) { setting ->
+    Setting(context, Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, R.string.clipboard_history_retention) { setting ->
         val ctx = LocalContext.current
-        SliderPreference(
-            name = setting.title,
-            key = setting.key,
-            default = Defaults.PREF_CLIPBOARD_HISTORY_RETENTION_TIME,
-            description = {
-                if (it > 120) stringResource(R.string.settings_no_limit)
-                else stringResource(R.string.abbreviation_unit_minutes, it.toString())
-            },
-            range = 1f..121f,
-        ) { ClipboardDao.getInstance(ctx)?.clearOldClips(true) }
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        Preference(name = setting.title, onClick = { showDialog = true })
+        if (showDialog)
+            ClipboardRetentionDialog(onDismissRequest = { showDialog = false }) {
+                ClipboardDao.getInstance(ctx)?.clearOldClips(true)
+            }
     },
     Setting(context, Settings.PREF_CLIPBOARD_HISTORY_PINNED_FIRST, R.string.clipboard_history_pinned_first) {
         SwitchPreference(it, Defaults.PREF_CLIPBOARD_HISTORY_PINNED_FIRST)
