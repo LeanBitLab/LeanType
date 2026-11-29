@@ -29,11 +29,22 @@ object VoiceModelRegistry {
 
     /**
      * A file name from the document picker as safe display text: it comes from whatever app provides the
-     * file, so no control or direction characters (they could reorder what is shown) and a sane length.
+     * file, so no control characters, line breaks or direction overrides (they could reorder what is shown),
+     * and at most 80 characters, cut between whole characters.
      */
-    fun cleanFileName(name: String): String? = name
-        .filter { val type = Character.getType(it); type != Character.CONTROL.toInt() && type != Character.FORMAT.toInt() }
-        .trim().take(80).ifEmpty { null }
+    fun cleanFileName(name: String): String? {
+        val sb = StringBuilder()
+        var i = 0
+        while (i < name.length && sb.codePointCount(0, sb.length) < 80) {
+            val cp = name.codePointAt(i)
+            val type = Character.getType(cp)
+            val bidiControl = cp == 0x061C || cp == 0x200E || cp == 0x200F || cp in 0x202A..0x202E || cp in 0x2066..0x2069
+            if (type != Character.CONTROL.toInt() && type != Character.LINE_SEPARATOR.toInt() &&
+                type != Character.PARAGRAPH_SEPARATOR.toInt() && !bidiControl) sb.appendCodePoint(cp)
+            i += Character.charCount(cp)
+        }
+        return sb.toString().trim().ifEmpty { null }
+    }
 
     /** like [installedWhisperName], but a model imported before the name was stored gets a hint instead of nothing */
     fun installedWhisperLabel(context: android.content.Context, prefs: SharedPreferences): String? =

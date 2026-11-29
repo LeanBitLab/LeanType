@@ -173,7 +173,7 @@ fun VoiceModelDownloadDialog(
                         )
                         Text(
                             text = if (isCustomWhisperInstalled)
-                                listOfNotNull(stringResource(R.string.voice_imported_and_ready), prefs.getString(VoiceModelRegistry.PREF_IMPORTED_WHISPER_FILE, null)).joinToString(": ")
+                                listOfNotNull(stringResource(R.string.voice_imported_and_ready), prefs.getString(VoiceModelRegistry.PREF_IMPORTED_WHISPER_FILE, null)?.let { VoiceModelRegistry.cleanFileName(it) }).joinToString(": ")
                             else stringResource(R.string.voice_load_external_bin),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (isCustomWhisperInstalled)
