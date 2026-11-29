@@ -2400,9 +2400,9 @@ New dictionary:
     <string name="voice_performance_advanced_category">Performance &amp; Advanced</string>
     <string name="voice_cpu_threads_title">CPU Inference Threads</string>
     <string name="voice_cpu_threads_2">2 threads (Battery saver)</string>
-    <string name="voice_cpu_threads_4">4 threads (Recommended)</string>
-    <string name="voice_cpu_threads_6">6 threads (High performance)</string>
-    <string name="voice_cpu_threads_8">8 threads (Maximum speed)</string>
+    <string name="voice_cpu_threads_4">4 threads (recommended: the fast cores)</string>
+    <string name="voice_cpu_threads_6">6 threads</string>
+    <string name="voice_cpu_threads_8">8 threads (all cores, usually slower)</string>
 
     <string name="voice_custom_prompt_title">Vocabulary &amp; Context Prompt</string>
     <string name="voice_custom_prompt_desc">Guide Whisper with technical terms, names, slang, or jargon</string>
@@ -2419,6 +2419,7 @@ New dictionary:
     <string name="voice_model_import_failed_format">Model import failed: %s</string>
     <string name="voice_model_multilingual">Multilingual</string>
     <string name="voice_futo_models_title">FUTO Voice Models (ACFT)</string>
+    <string name="voice_futo_models_recommended">Recommended: fastest and most accurate in our tests (German, one phone), e.g. Multilingual-244: text 1.5 s after the last word</string>
     <string name="button_browse">Browse</string>
 
     <!-- GIF Plugin & Picker -->

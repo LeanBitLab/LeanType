@@ -117,14 +117,23 @@ fun VoiceModelDownloadDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.voice_futo_models_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
+                    Column(
                         modifier = Modifier
                             .weight(1f)
                             .padding(end = 8.dp)
-                    )
+                    ) {
+                        Text(
+                            text = stringResource(R.string.voice_futo_models_title),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        // what worked best in our tests, so nobody has to try all models
+                        Text(
+                            text = stringResource(R.string.voice_futo_models_recommended),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
 
                     OutlinedButton(
                         onClick = {

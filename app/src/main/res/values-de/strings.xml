@@ -1483,9 +1483,9 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="voice_performance_advanced_category">Leistung und Fortschritt</string>
     <string name="voice_cpu_threads_title">CPU-Inferenzthreads</string>
     <string name="voice_cpu_threads_2">2 Threads (Batteriesparmodus)</string>
-    <string name="voice_cpu_threads_4">4 Threads (empfohlen)</string>
-    <string name="voice_cpu_threads_6">6 Threads (Hohe Leistung)</string>
-    <string name="voice_cpu_threads_8">8 Threads (maximale Geschwindigkeit)</string>
+    <string name="voice_cpu_threads_4">4 Threads (empfohlen: die schnellen Kerne)</string>
+    <string name="voice_cpu_threads_6">6 Threads</string>
+    <string name="voice_cpu_threads_8">8 Threads (alle Kerne, meist langsamer)</string>
     <string name="voice_custom_prompt_title">Wortschatz- und Kontext-Eingabeaufforderung</string>
     <string name="voice_custom_prompt_desc">Guide Whisper mit Fachbegriffen, Namen, Slang oder Fachjargon</string>
     <string name="voice_whisper_keep_loaded_title">Halten Sie Whisper geladen</string>
@@ -1727,6 +1727,7 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="text_expander_prefix_autocomplete_summary">Schlagen Sie Teilübereinstimmungen für Text- und Bildverknüpfungen ohne Präfix vor, nachdem Sie mehr als zwei Zeichen eingegeben haben (Verknüpfungen mit Präfix werden auch automatisch vervollständigt).</string>
     <string name="unfolded_side_padding_scale">Aufgeklappte Seitenpolsterung</string>
     <string name="voice_futo_models_title">FUTO-Sprachmodelle (ACFT)</string>
+    <string name="voice_futo_models_recommended">Empfohlen: in unseren Tests am schnellsten und genauesten (Deutsch, ein Handy), z. B. Multilingual-244: Text 1,5 s nach dem letzten Wort</string>
     <string name="button_browse">Durchsuchen</string>
     <string name="voice_transcribe_while_speaking_title">Schon beim Sprechen erkennen</string>
     <string name="voice_show_stats_title">Leistungsanzeige</string>
