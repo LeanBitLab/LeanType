@@ -94,7 +94,6 @@
     <string name="settings_category_additional_keys">További billentyűk</string>
     <string name="delete_swipe_summary">A törlés billentyűről való csúsztatással nagyobb szövegrészleteket jelölhet ki és távolíthat el</string>
     <string name="enable_clipboard_history_summary">Ha le van tiltva, a vágólapbillentyű beilleszti a vágólap tartalmát, ha van</string>
-    <string name="clipboard_history_retention_time">Előzmények megőrzésének ideje</string>
     <string name="prefs_keyboard_height_scale">Billentyűzet magassága</string>
     <string name="number_row_summary">A számsor mindig jelenjen meg</string>
     <string name="show_hints">Billentyűtippek megjelenítése</string>
@@ -1773,4 +1772,5 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="auto_add_learned_words_summary">Az billentyűzet által a gépelésből tanult szavak mentése az eszköz személyes szótárába</string>
     <string name="prefs_physical_key_long_press_popup">Fizikai billentyűk tartása a felugró karakterekhez</string>
     <string name="prefs_physical_key_long_press_popup_summary">Fizikai billentyű tartása esetén a felugró karakterei megjelennek a javaslatsávban; válasszon egyet a beírt betű helyettesítéséhez</string>
+    <string name="clipboard_history_retention">Előzmények megőrzése</string>
 </resources>

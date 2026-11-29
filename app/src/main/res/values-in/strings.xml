@@ -88,7 +88,6 @@
     <string name="settings_category_clipboard_history">Riwayat papan klip</string>
     <string name="settings_no_limit">Tidak ada batas</string>
     <string name="enable_clipboard_history">Aktifkan riwayat papan klip</string>
-    <string name="clipboard_history_retention_time">Waktu simpan riwayat</string>
     <string name="show_hints">Tampilkan petunjuk tombol</string>
     <string name="number_row_summary">Selalu tampilkan baris angka</string>
     <string name="abbreviation_unit_minutes">%s mnt</string>
@@ -1773,4 +1772,5 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="auto_add_learned_words_summary">Simpan kata yang dipelajari keyboard dari pengetikan Anda ke kamus pribadi perangkat</string>
     <string name="prefs_physical_key_long_press_popup">Tahan tombol fisik untuk karakter popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Menahan tombol fisik menampilkan karakter dari popupnya di bilah saran, pilih salah satu untuk mengganti huruf yang diketik</string>
+    <string name="clipboard_history_retention">Retensi riwayat</string>
 </resources>

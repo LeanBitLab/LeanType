@@ -97,7 +97,6 @@
     <string name="show_emoji_key">Emoji tuşu</string>
     <string name="enable_clipboard_history">Pano geçmişini etkinleştir</string>
     <string name="enable_clipboard_history_summary">Devre dışı bırakılırsa, pano tuşu varsa pano içeriğini yapıştıracaktır</string>
-    <string name="clipboard_history_retention_time">Geçmiş saklama süresi</string>
     <string name="number_row_summary">Her zaman sayı satırını göster</string>
     <string name="more_keys_strip_description">Diğer tuşlar</string>
     <string name="show_hints">Tuş ipuçlarını göster</string>
@@ -1749,4 +1748,5 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="auto_add_learned_words_summary">Klavyenin yazdığınız metinden öğrendiği kelimeleri cihazın kişisel sözlüğüne kaydet</string>
     <string name="prefs_physical_key_long_press_popup">Fiziksel tuşları basılı tutarak açılır karakterleri göster</string>
     <string name="prefs_physical_key_long_press_popup_summary">Fiziksel bir tuşu basılı tutmak, o tuşun açılır karakterlerini öneri çubuğunda gösterir; birini seçerek yazılan harfin yerine koyabilirsiniz</string>
+    <string name="clipboard_history_retention">Geçmişi saklama süresi</string>
 </resources>

@@ -173,7 +173,6 @@
     <string name="gesture_trail_fadeout_duration">اشارے کی لکیر کی مدت</string>
     <string name="enable_clipboard_history">کلپ بورڈ کی تاریخ فعال کریں</string>
     <string name="enable_clipboard_history_summary">اگر غیر فعال ہو تو کلپ بورڈ کلید کلپ بورڈ کا مواد پیسٹ کرے گی اگر موجود ہو</string>
-    <string name="clipboard_history_retention_time">تاریخ برقرار رکھنے کا وقت</string>
     <string name="clipboard_history_pinned_first">پن کی گئی اشیاء سب سے اوپر دکھائیں</string>
     <string name="clipboard_fold_pinned">بطور طے شدہ پن کی گئی اشیاء کو فولڈ کریں</string>
     <string name="clear_clipboard_icon">کلپ بورڈ صاف کرنے کا آئیکن</string>
@@ -1814,4 +1813,5 @@
     <string name="auto_add_learned_words_summary">وہ الفاظ محفوظ کریں جو کی بورڈ آپ کی ٹائپنگ سے سیکھتا ہے، آلے کی ذاتی لغت میں</string>
     <string name="prefs_physical_key_long_press_popup">پاپ اپ حروف کے لیے فزیکل کیز کو دبائے رکھیں</string>
     <string name="prefs_physical_key_long_press_popup_summary">فزیکل کی کو دبانے سے تجاویز کی پٹی میں اس کے پاپ اپ کے حروف دکھائی دیتے ہیں، ٹائپ کیے گئے حرف کی جگہ لینے کے لیے کوئی ایک منتخب کریں</string>
+    <string name="clipboard_history_retention">ہسٹری برقرار رکھنے کی مدت</string>
 </resources>

@@ -105,7 +105,7 @@
     <string name="subtype_akkhor_bn_BD">%s (Акхор)</string>
     <string name="settings_no_limit">Без лимита</string>
     <string name="enable_clipboard_history">Омогући историју међуспремника</string>
-    <string name="clipboard_history_retention_time">Време задржавања историје</string>
+    <string name="clipboard_history_retention">Задржавање историје</string>
     <string name="prefs_keyboard_height_scale">Висина тастатуре</string>
     <string name="abbreviation_unit_minutes">%sмин</string>
     <string name="show_hints_summary">Прикажи савете за дуги притисак</string>

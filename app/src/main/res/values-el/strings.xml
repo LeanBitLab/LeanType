@@ -86,7 +86,6 @@
     <string name="settings_category_experimental">Πειραματικό</string>
     <string name="settings_no_limit">Κανένα όριο</string>
     <string name="enable_clipboard_history">Ενεργοποίηση ιστορικού προχείρου</string>
-    <string name="clipboard_history_retention_time">Χρόνος διατήρησης ιστορικού</string>
     <string name="prefs_long_press_keyboard_to_change_lang_summary">Πατώντας παρατεταμένο το πλήκτρο διαστήματος θα εμφανιστεί το μενού επιλογής μεθόδου εισαγωγής</string>
     <string name="spell_checker_service_name">Ορθογραφικός Έλεγχος LeanType</string>
     <string name="delete_swipe">Διαγραφή ολίσθησης</string>
@@ -1823,4 +1822,5 @@
     <string name="auto_add_learned_words_summary">Αποθήκευση λέξεων που μαθαίνει το πληκτρολόγιο από την πληκτρολόγησή σας στο προσωπικό λεξικό της συσκευής</string>
     <string name="prefs_physical_key_long_press_popup">Παρατεταμένο πάτημα φυσικών πλήκτρων για χαρακτήρες popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Το παρατεταμένο πάτημα ενός φυσικού πλήκτρου εμφανίζει τους χαρακτήρες του popup του στη λωρίδα προτάσεων. Επιλέξτε έναν για να αντικαταστήσετε το πληκτρολογημένο γράμμα</string>
+    <string name="clipboard_history_retention">Διατήρηση ιστορικού</string>
 </resources>

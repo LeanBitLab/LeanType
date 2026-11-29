@@ -88,7 +88,6 @@
     <string name="settings_category_experimental">实验性</string>
     <string name="settings_no_limit">无限制</string>
     <string name="enable_clipboard_history">启用剪贴板历史</string>
-    <string name="clipboard_history_retention_time">历史保留时间</string>
     <string name="delete_swipe_summary">从删除键滑动，一次选择并删除较大的文本部分</string>
     <string name="incognito">强制隐身模式</string>
     <string name="show_hints_summary">显示长按提示</string>
@@ -1777,4 +1776,5 @@
     <string name="auto_add_learned_words_summary">将键盘从您的输入中学到的词语保存到设备的个人词典中</string>
     <string name="prefs_physical_key_long_press_popup">按住实体键显示弹出字符</string>
     <string name="prefs_physical_key_long_press_popup_summary">按住实体键时，候选栏会显示其弹出字符，选择一个即可替换已输入的字母</string>
+    <string name="clipboard_history_retention">历史记录保留时间</string>
 </resources>

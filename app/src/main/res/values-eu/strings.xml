@@ -93,7 +93,7 @@
     <string name="show_hints_summary">Erakutsi sakatze luzeen iradokizunak</string>
     <string name="enable_clipboard_history">Gaitu arbelaren historia</string>
     <string name="enable_clipboard_history_summary">Desgaituta badago, arbeleko teklak arbeleko edukia itsatsiko du halakorik badago</string>
-    <string name="clipboard_history_retention_time">Historikoa gordetzeko denbora</string>
+    <string name="clipboard_history_retention">Historikoa gordetzea</string>
     <string name="prefs_force_incognito_mode_summary">Desgaitu hitz berrien ikasketa</string>
     <string name="more_keys_strip_description">Tekla gehiago</string>
     <string name="number_row">Zenbakien errenkada</string>

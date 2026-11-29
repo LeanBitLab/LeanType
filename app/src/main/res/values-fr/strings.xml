@@ -224,7 +224,6 @@ Nouveau dictionnaire:
     <string name="settings_category_additional_keys">Touches supplémentaires</string>
     <string name="settings_category_clipboard_history">Historique du presse-papier</string>
     <string name="settings_no_limit">Sans limite</string>
-    <string name="clipboard_history_retention_time">Temps de rétention de l\'historique</string>
     <string name="enable_clipboard_history_summary">Si désactivé, l\'appui sur la touche presse-papier collera l’éventuel contenu du presse-papier</string>
     <string name="enable_clipboard_history">Activer l\'historique</string>
     <string name="abbreviation_unit_minutes">%s min.</string>
@@ -1778,4 +1777,5 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="auto_add_learned_words_summary">Enregistrer dans le dictionnaire personnel de l\'appareil les mots que le clavier apprend de votre saisie</string>
     <string name="prefs_physical_key_long_press_popup">Maintenir les touches physiques pour afficher les caractères</string>
     <string name="prefs_physical_key_long_press_popup_summary">Maintenir une touche physique affiche les caractères de son appui prolongé dans la barre de suggestions ; choisissez-en un pour remplacer la lettre saisie</string>
+    <string name="clipboard_history_retention">Conservation de l\'historique</string>
 </resources>

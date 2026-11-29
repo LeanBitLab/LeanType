@@ -103,7 +103,6 @@
     <string name="abbreviation_unit_minutes">%s хвилин</string>
     <string name="enable_clipboard_history">Увімкнути історію буфера обміну</string>
     <string name="enable_clipboard_history_summary">Якщо вимкнено, клавіша буфера обміну вставляє вміст, якщо він є</string>
-    <string name="clipboard_history_retention_time">Час зберігання історії</string>
     <string name="theme_navbar">Колір навігаційної панелі</string>
     <string name="theme_name_light">Світла</string>
     <string name="theme_name_dark">Темна</string>
@@ -1776,4 +1775,5 @@
     <string name="auto_add_learned_words_summary">Зберігати слова, які клавіатура вивчає з вашого набору тексту, у персональний словник пристрою</string>
     <string name="prefs_physical_key_long_press_popup">Утримуйте фізичні клавіші для символів із спливаючого меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Утримання фізичної клавіші показує символи її спливаючого меню в смужці підказок. Виберіть один, щоб замінити введену літеру</string>
+    <string name="clipboard_history_retention">Зберігання історії</string>
 </resources>

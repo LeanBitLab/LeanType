@@ -131,7 +131,7 @@
     <string name="enable_clipboard_history">Tillate utklippstavlehistorikk</string>
     <string name="button_backup">Sikkerhetskopi</string>
     <string name="enable_clipboard_history_summary">Hvis deaktivert så vil utklippstavlen lime inn innhold hvis det finnes</string>
-    <string name="clipboard_history_retention_time">Bevaringstid for utklipptavle</string>
+    <string name="clipboard_history_retention">Bevaring av utklippstavle</string>
     <string name="backup_restore_title">Sikkerhetskopiering og gjenooppretting</string>
     <string name="backup_restore_message">Lagre eller last fra fil. Advarsel: gjenoppretting vil overskrive gjeldende data</string>
     <string name="backup_error">Sikkerhetskopieringsfeil: %s</string>

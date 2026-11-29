@@ -96,7 +96,6 @@
     <string name="spell_checker_service_name">Праверка правапісу LeanType</string>
     <string name="enable_clipboard_history">Ўключыць гісторыю буфера абмену</string>
     <string name="enable_clipboard_history_summary">Калі выключана, клавіша буфера абмену будзе ўстаўляць змесціва буфера абмену, калі яно ёсць</string>
-    <string name="clipboard_history_retention_time">Час захоўвання гісторыі буфера абмену</string>
     <string name="prefs_force_incognito_mode_summary">Адключыць вывучэнне новых слоў</string>
     <string name="backup_restore_title">Рэзервовае капіраванне і аднаўленне</string>
     <string name="backup_restore_message">Захавайце ці загрузіце з файла. Ўвага: аднаўленне перазапіша існуючыя дадзеныя</string>
@@ -1810,4 +1809,5 @@
     <string name="auto_add_learned_words_summary">Захоўваць у асабісты слоўнік прылады словы, якія клавіятура вывучае з вашага набору тэксту</string>
     <string name="prefs_physical_key_long_press_popup">Утрымліванне фізічных клавіш для символаў са спліўнога меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Утрыманне фізічнай клавішы паказвае сімвалы яе спліўнога меню ў радку падказак; выберыце адзін, каб замяніць уведзеную літару</string>
+    <string name="clipboard_history_retention">Захаванне гісторыі</string>
 </resources>

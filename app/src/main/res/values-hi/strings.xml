@@ -849,7 +849,6 @@
     <string name="gesture_trail_fadeout_duration">जेस्चर ट्रेल जीवनकाल</string>
     <string name="enable_clipboard_history">क्लिपबोर्ड इतिहास सक्षम करें</string>
     <string name="enable_clipboard_history_summary">यदि अक्षम है, तो क्लिपबोर्ड कुंजी क्लिपबोर्ड सामग्री, यदि कोई हो, चिपका देगी</string>
-    <string name="clipboard_history_retention_time">इतिहास अवधारण समय</string>
     <string name="clipboard_history_pinned_first">शीर्ष पर पिन किए गए आइटम दिखाएं</string>
     <string name="clipboard_fold_pinned">पिन किए गए आइटम को डिफ़ॉल्ट रूप से मोड़ें</string>
     <string name="clear_clipboard_icon">क्लिपबोर्ड आइकन साफ़ करें</string>
@@ -1813,4 +1812,5 @@
     <string name="auto_add_learned_words_summary">कीबोर्ड आपकी टाइपिंग से जो शब्द सीखता है, उन्हें डिवाइस के निजी शब्दकोश में सहेजें</string>
     <string name="prefs_physical_key_long_press_popup">फ़िज़िकल कुंजियों को दबाकर रखें, पॉपअप अक्षरों के लिए</string>
     <string name="prefs_physical_key_long_press_popup_summary">फ़िज़िकल कुंजी दबाकर रखने पर उसके पॉपअप के अक्षर सुझाव पट्टी में दिखते हैं; टाइप किए गए अक्षर की जगह कोई एक चुनें</string>
+    <string name="clipboard_history_retention">इतिहास प्रतिधारण</string>
 </resources>

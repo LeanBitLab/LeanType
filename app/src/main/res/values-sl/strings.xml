@@ -96,7 +96,7 @@
     <string name="settings_no_limit">Brez omejitve</string>
     <string name="abbreviation_unit_minutes">%smin.</string>
     <string name="enable_clipboard_history">Omogoči tipko odložišča</string>
-    <string name="clipboard_history_retention_time">Čas shranjevanja zgodovine</string>
+    <string name="clipboard_history_retention">Hramba zgodovine</string>
     <string name="enable_clipboard_history_summary">Onemogočite, da boste s tipko odložišča lahko prilepili vsebino</string>
     <string name="more_keys_strip_description">Več tipk</string>
     <string name="android_spell_checker_settings">Nastavitve pregledovalnika črkovanja LeanType</string>

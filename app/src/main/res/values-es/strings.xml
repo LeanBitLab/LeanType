@@ -108,7 +108,6 @@
     <string name="settings_category_clipboard_history">Historial del portapapeles</string>
     <string name="settings_no_limit">Sin límite</string>
     <string name="enable_clipboard_history">Habilitar el historial del portapapeles</string>
-    <string name="clipboard_history_retention_time">Tiempo de retención del historial</string>
     <string name="abbreviation_unit_minutes">%s min</string>
     <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <string name="enable_clipboard_history_summary">Si se desactiva, la tecla del portapapeles pegará el contenido disponible si lo hay</string>
@@ -1772,4 +1771,5 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="auto_add_learned_words_summary">Guardar en el diccionario personal del dispositivo las palabras que el teclado aprende de tu escritura</string>
     <string name="prefs_physical_key_long_press_popup">Mantener pulsadas las teclas físicas para caracteres emergentes</string>
     <string name="prefs_physical_key_long_press_popup_summary">Mantener pulsada una tecla física muestra los caracteres de su menú emergente en la barra de sugerencias; elige uno para reemplazar la letra escrita</string>
+    <string name="clipboard_history_retention">Retención del historial</string>
 </resources>

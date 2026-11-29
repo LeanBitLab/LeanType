@@ -654,7 +654,7 @@ internal fun getCategoryForPrefKey(key: String): BackupCategory {
     
     val clipboardKeys = setOf(
         "enable_clipboard_history", "suggest_screenshots", "compress_screenshots",
-        "clipboard_history_retention_time", "clipboard_history_pinned_first",
+        "clipboard_history_retention_time", "clipboard_history_max_entries", "clipboard_history_pinned_first",
         "clipboard_fold_pinned", "clear_clipboard_icon", "clipboard_skip_sensitive", "clipboard_font_scale"
     )
     if (clipboardKeys.contains(key)) return BackupCategory.CLIPBOARD

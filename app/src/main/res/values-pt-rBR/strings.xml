@@ -90,7 +90,6 @@
     <string name="auto_correction_summary">A barra de espaço e a pontuação corrigem automaticamente as palavras escritas incorretamente</string>
     <string name="bigram_prediction_summary">Usar a palavra anterior para criar sugestões</string>
     <string name="prefs_long_press_keyboard_to_change_lang">Alterar método de entrada com a tecla de espaço</string>
-    <string name="clipboard_history_retention_time">Tempo de retenção do histórico</string>
     <string name="number_row">Linha de números</string>
     <string name="subtype_no_language">Nenhum idioma</string>
     <string name="setup_welcome_title">Bem-vindo ao %s</string>
@@ -1728,4 +1727,5 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="auto_add_learned_words_summary">Salvar no dicionário pessoal do dispositivo as palavras que o teclado aprende com a sua digitação</string>
     <string name="prefs_physical_key_long_press_popup">Manter pressionadas as teclas físicas para caracteres de pop-up</string>
     <string name="prefs_physical_key_long_press_popup_summary">Manter uma tecla física pressionada mostra os caracteres do seu pop-up na barra de sugestões; escolha um para substituir a letra digitada</string>
+    <string name="clipboard_history_retention">Retenção do histórico</string>
 </resources>

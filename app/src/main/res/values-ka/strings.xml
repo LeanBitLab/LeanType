@@ -112,7 +112,7 @@
     <string name="settings_category_experimental">ექსპერიმენტალური</string>
     <string name="number_row_summary">რიცხვებიანი მწკრივის ყოველთვის ჩვენება</string>
     <string name="abbreviation_unit_minutes">%sწთ.</string>
-    <string name="clipboard_history_retention_time">ისტორიის შენახვის დრო</string>
+    <string name="clipboard_history_retention">ისტორიის შენახვა</string>
     <string name="more_keys_strip_description">მეტი ღილაკი</string>
     <string name="prefs_keyboard_height_scale">კლავიატურის სიმაღლის მასშტაბი</string>
     <string name="key_borders">ღილაკის კონტურები</string>

@@ -129,7 +129,6 @@
     <string name="gesture_floating_preview_dynamic_summary">ゲスチャー中にプレビューが動ける</string>
     <string name="gesture_fast_typing_cooldown">急速入力クールダウン</string>
     <string name="enable_clipboard_history">クリップボード履歴をイネーブルする</string>
-    <string name="clipboard_history_retention_time">履歴を保つ時間</string>
     <string name="delete_swipe">デリートスワイプ</string>
     <string name="load_gesture_library_button_delete">ライブラリーをデリートする</string>
     <string name="autospace_before_gesture_typing">ゲスチャー入力の前に自動にスペースする</string>
@@ -1713,4 +1712,5 @@
     <string name="auto_add_learned_words_summary">キーボードが入力から学習した単語を、端末の個人用辞書に保存します</string>
     <string name="prefs_physical_key_long_press_popup">物理キーを長押しでポップアップ文字を表示</string>
     <string name="prefs_physical_key_long_press_popup_summary">物理キーを長押しすると、そのポップアップの文字を候補バーに表示します。いずれかを選ぶと入力した文字と置き換わります</string>
+    <string name="clipboard_history_retention">履歴の保持期間</string>
 </resources>

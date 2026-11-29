@@ -139,7 +139,6 @@
     <string name="center_suggestion_text_to_enter">Alati kasuta keskmist soovitust</string>
     <string name="center_suggestion_text_to_enter_summary">Tühiku- või punktiklahvi vajutusel sisestame keskmise soovituse</string>
     <string name="enable_clipboard_history_summary">Kui see eelistus pole kasutusel, siis lõikelaua klahv asetab selle, mis lõikelaual parasjagu leidub</string>
-    <string name="clipboard_history_retention_time">Lõikelaua ajaloo salvestamise aeg</string>
     <string name="enable_clipboard_history">Luba lõikelaua ajaloo salvestamine</string>
     <string name="load_gesture_library_button_delete">Kustuta viibete teek</string>
     <string name="backup_restore_title">Varundamine ja taastamine</string>
@@ -1810,4 +1809,5 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="auto_add_learned_words_summary">Salvesta seadme isiklikku sõnastikku sõnad, mida klaviatuur sinu sisestusest õpib</string>
     <string name="prefs_physical_key_long_press_popup">Füüsiliste klahvide hoidmisel kuvatakse hüpikakna tähemärgid</string>
     <string name="prefs_physical_key_long_press_popup_summary">Füüsilise klahvi hoidmisel kuvatakse soovitusribal selle hüpikakna tähemärgid; valige üks, et trükitud täht asendada</string>
+    <string name="clipboard_history_retention">Ajaloo säilitamine</string>
 </resources>

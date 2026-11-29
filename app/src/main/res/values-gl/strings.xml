@@ -160,7 +160,7 @@
     <string name="auto_correction_confidence">Confianza na auto-corrección</string>
     <string name="enable_clipboard_history">Activar historial do portapapeis</string>
     <string name="enable_clipboard_history_summary">Se o desactivas, a tecla de portapapeis pegará o contido que exista no portapapeis</string>
-    <string name="clipboard_history_retention_time">Período de retención do historial</string>
+    <string name="clipboard_history_retention">Retención do historial</string>
     <string name="delete_swipe">Borrar ao desprazar</string>
     <string name="delete_swipe_summary">Fai un xesto de desprazamento desde a tecla eliminar e elimina anacos grandes de texto dunha pasada</string>
     <string name="backup_restore_title">Copia de apoio e restablecer</string>

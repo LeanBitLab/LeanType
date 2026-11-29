@@ -89,7 +89,7 @@
     <string name="settings_no_limit">Geen beperking</string>
     <string name="enable_clipboard_history">Aktiveer knipbord geskiedenis</string>
     <string name="enable_clipboard_history_summary">Indien gedeaktiveerd, sal knipbord sleutel plak as dit inhoud het</string>
-    <string name="clipboard_history_retention_time">Geskiedenis behou tyd</string>
+    <string name="clipboard_history_retention">Geskiedenisbehoud</string>
     <string name="key_borders">Sleutelgrense</string>
     <string name="spell_checker_service_name">LeanType Spell Checker</string>
     <string name="android_spell_checker_settings">LeanType Spell Checker Settings</string>

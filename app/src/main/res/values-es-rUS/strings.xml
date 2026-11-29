@@ -83,7 +83,6 @@
     <string name="user_dict_settings_edit_dialog_title">"Editar palabra"</string>
     <string name="user_dict_settings_all_languages">"Todos los idiomas"</string>
     <string name="enable_clipboard_history">Habilitar historial del portapapeles</string>
-    <string name="clipboard_history_retention_time">Tiempo para mantener el historial</string>
     <string name="abbreviation_unit_minutes">%smin.</string>
     <string name="spell_checker_service_name">Corrector ortográfico de LeanType</string>
     <string name="android_spell_checker_settings">Ajustes del corrector ortográfico de LeanType</string>
@@ -1789,4 +1788,5 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="auto_add_learned_words_summary">Guardar en el diccionario personal del dispositivo las palabras que el teclado aprende de lo que escribes</string>
     <string name="prefs_physical_key_long_press_popup">Mantener pulsadas las teclas físicas para caracteres emergentes</string>
     <string name="prefs_physical_key_long_press_popup_summary">Al mantener pulsada una tecla física, se muestran los caracteres de su ventana emergente en la barra de sugerencias; elige uno para reemplazar la letra escrita</string>
+    <string name="clipboard_history_retention">Retención del historial</string>
 </resources>
