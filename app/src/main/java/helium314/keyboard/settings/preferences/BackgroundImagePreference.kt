@@ -59,6 +59,7 @@ fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
         scope.launch(Dispatchers.IO) {
             val success = setBackgroundImage(ctx, uri, isNight, isLandscape)
             withContext(Dispatchers.Main) {
+                Settings.adjustNavBarColorForWallpaper(ctx, success)
                 // rebuilds the keyboard views, so main thread only
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()
                 if (!success) showErrorDialog = true
@@ -111,6 +112,7 @@ fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
             onNeutral = {
                 getFile().delete()
                 Settings.clearCachedBackgroundImages(ctx)
+                Settings.adjustNavBarColorForWallpaper(ctx, false)
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()
                 showSelectionDialog = false
             }

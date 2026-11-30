@@ -1,6 +1,5 @@
 package helium314.keyboard.latin
 
-import helium314.keyboard.latin.utils.CenterCropDrawable
 import helium314.keyboard.latin.utils.applyKeyboardStyle
 import android.Manifest
 import android.annotation.SuppressLint
@@ -2289,10 +2288,7 @@ class LatinIME : InputMethodService(),
             window.isNavigationBarContrastEnforced = true
         }
         val settingsValues = settings.current
-        // from Android 15 the keyboard extends behind the navigation bar, so leave a wallpaper visible there
-        val showsWallpaper = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
-                && inputView?.findViewById<View>(R.id.main_keyboard_frame)?.background is CenterCropDrawable
-        if (!settingsValues.mCustomNavBarColor || showsWallpaper) {
+        if (!settingsValues.mCustomNavBarColor) {
             setNavigationBarFrameBackground(null)
             clearNavigationBarColor()
             return

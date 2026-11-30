@@ -20,6 +20,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Build
+import androidx.core.content.edit
 import android.view.ContextThemeWrapper
 import android.view.inputmethod.EditorInfo
 import androidx.annotation.StringRes
@@ -542,6 +543,8 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_ADD_TO_PERSONAL_DICT_THRESHOLD = "add_to_personal_dict_threshold"
         const val PREF_USER_DICT_SORT_ORDER = "user_dict_sort_order"
         const val PREF_NAVBAR_COLOR = "navbar_color"
+        /** set while the navigation bar color is off only because a wallpaper was set */
+        const val PREF_NAVBAR_COLOR_OFF_FOR_WALLPAPER = "navbar_color_off_for_wallpaper"
         const val PREF_NARROW_KEY_GAPS = "narrow_key_gaps"
         const val PREF_NARROW_KEY_GAPS_LEVEL = "narrow_key_gaps_level"
         const val PREF_ENABLED_SUBTYPES = "enabled_subtypes"
@@ -978,6 +981,29 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
                     File(dir, "custom_background_image_night").isFile ||
                     File(dir, "custom_background_image_landscape").isFile ||
                     File(dir, "custom_background_image_landscape_night").isFile
+        }
+
+        /**
+         * From Android 15 the keyboard extends behind the navigation bar, and coloring the bar covers the wallpaper.
+         * So setting a wallpaper switches the color off, the user can switch it on again. Removing the last
+         * wallpaper restores it, unless the user changed the setting in the meantime.
+         */
+        fun adjustNavBarColorForWallpaper(context: Context, wallpaperWasSet: Boolean) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+            val prefs = context.prefs()
+            if (wallpaperWasSet) {
+                if (prefs.getBoolean(PREF_NAVBAR_COLOR, Defaults.PREF_NAVBAR_COLOR))
+                    prefs.edit {
+                        putBoolean(PREF_NAVBAR_COLOR, false)
+                        putBoolean(PREF_NAVBAR_COLOR_OFF_FOR_WALLPAPER, true)
+                    }
+            } else if (prefs.getBoolean(PREF_NAVBAR_COLOR_OFF_FOR_WALLPAPER, false) && !hasCustomBackgroundImage(context)
+                && !prefs.getBoolean(PREF_USE_SYSTEM_WALLPAPER, Defaults.PREF_USE_SYSTEM_WALLPAPER)) {
+                prefs.edit {
+                    putBoolean(PREF_NAVBAR_COLOR, true)
+                    remove(PREF_NAVBAR_COLOR_OFF_FOR_WALLPAPER)
+                }
+            }
         }
 
         fun clearCachedBackgroundImages(context: Context? = null) {

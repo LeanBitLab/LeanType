@@ -359,7 +359,10 @@ fun createAppearanceSettings(context: Context) = listOf(
         SwitchPreference(it, Defaults.PREF_THEME_DAY_NIGHT) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_NAVBAR_COLOR, R.string.theme_navbar, R.string.day_night_mode_summary) {
-        SwitchPreference(it, Defaults.PREF_NAVBAR_COLOR)
+        SwitchPreference(it, Defaults.PREF_NAVBAR_COLOR) {
+            // the user decided, so removing the wallpaper must not change it
+            context.prefs().edit { remove(Settings.PREF_NAVBAR_COLOR_OFF_FOR_WALLPAPER) }
+        }
     },
     Setting(context, SettingsWithoutKey.BACKGROUND_IMAGE, R.string.customize_background_image) {
         BackgroundImagePref(it, false)
@@ -403,8 +406,9 @@ fun createAppearanceSettings(context: Context) = listOf(
                     true
                 }
             }
-        ) {
+        ) { enabled ->
             Settings.clearCachedBackgroundImages(context)
+            Settings.adjustNavBarColorForWallpaper(context, enabled)
             KeyboardSwitcher.getInstance().setThemeNeedsReload()
         }
         if (showRestrictedDialog) {
