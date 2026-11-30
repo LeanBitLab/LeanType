@@ -464,7 +464,9 @@ internal class SuggestionStripLayoutHelper(
                 suggestedWords, maxSuggestions
             )
         }
-        if (wordCountToShow == 1 || getTextScaleX(centerWordView.text, centerWidth, centerWordView.paint) < MIN_TEXT_XSCALE) {
+        val centerInfo = (centerWordView.tag as? Int)?.let { suggestedWords.getInfo(it) }
+        if (wordCountToShow == 1 || (!isExpanderPreview(centerInfo)
+                    && getTextScaleX(centerWordView.text, centerWidth, centerWordView.paint) < MIN_TEXT_XSCALE)) {
             val countInStrip = 1
             mMoreSuggestionsAvailable = wordCountToShow > countInStrip
             layoutWord(context, mCenterPositionInStrip, stripWidth - mPadding, suggestedWords)
@@ -647,6 +649,11 @@ internal class SuggestionStripLayoutHelper(
             bitmapDrawable.setTargetDensity(canvas)
             return bitmapDrawable
         }
+
+        // Text expander previews may be ellipsized, so a long one must not hide the other suggestions.
+        // Dictionary shortcuts have no display label: they are committed as shown and need to be readable.
+        fun isExpanderPreview(info: SuggestedWords.SuggestedWordInfo?): Boolean =
+            info != null && info.isKindOf(SuggestedWords.SuggestedWordInfo.KIND_SHORTCUT) && info.mDisplayLabel != null
 
         fun shouldOmitTypedWord(
             inputStyle: Int,
