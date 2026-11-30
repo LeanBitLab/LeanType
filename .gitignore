@@ -104,3 +104,7 @@ CLAUDE.local.md
 # Python caches
 __pycache__/
 *.pyc
+
+# local auto-correction benchmark for Waydroid and devices (debug receiver and host scripts)
+tools/autocorrect_bench/
+app/src/debug/java/helium314/keyboard/latin/bench/
