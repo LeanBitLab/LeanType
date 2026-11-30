@@ -50,7 +50,7 @@ class TextExpanderTabTest {
 
         // Prefixed text shortcuts: keep prefix autocomplete ("shortcut: preview") -> exact shows only preview
         val prefixedMatches = TextExpanderUtils.getMatchingSuggestions("ad", ";ad", context)
-        assertEquals("addr: 456 Oak Ave", prefixedMatches.first().previewLabel)
+        assertEquals("456 Oak Ave", prefixedMatches.first().previewLabel)
         val prefixedFullMatches = TextExpanderUtils.getMatchingSuggestions("addr", ";addr", context)
         assertEquals("456 Oak Ave", prefixedFullMatches.first().previewLabel)
 
@@ -71,8 +71,8 @@ class TextExpanderTabTest {
         assertEquals(emptyList<TextExpanderUtils.SuggestionMatch>(), TextExpanderUtils.getMatchingSuggestions("a", "a", context))
         assertEquals(emptyList<TextExpanderUtils.SuggestionMatch>(), TextExpanderUtils.getMatchingSuggestions("c", "c", context))
         assertEquals(emptyList<TextExpanderUtils.SuggestionMatch>(), TextExpanderUtils.getMatchingSuggestions("d", "d", context))
-        assertEquals("addr: 123 Main St", TextExpanderUtils.getMatchingSuggestions("ad", "ad", context).first().previewLabel)
-        assertEquals("Olp: H", TextExpanderUtils.getMatchingSuggestions("Ol", "Ol", context).first().previewLabel)
+        assertEquals("123 Main St", TextExpanderUtils.getMatchingSuggestions("ad", "ad", context).first().previewLabel)
+        assertEquals("H", TextExpanderUtils.getMatchingSuggestions("Ol", "Ol", context).first().previewLabel)
         assertEquals("123 Main St", TextExpanderUtils.getMatchingSuggestions("addr", "addr", context).first().previewLabel)
         assertEquals("H", TextExpanderUtils.getMatchingSuggestions("olp", "olp", context).first().previewLabel)
         assertEquals("Cute Kitty", TextExpanderUtils.getMatchingSuggestions("ca", "ca", context).first().previewLabel)
@@ -136,7 +136,7 @@ class TextExpanderTabTest {
         val prefixedTextPrefix = TextExpanderUtils.getMatchingSuggestions("c", ";c", context)
         assertEquals(1, prefixedTextPrefix.size)
         assertEquals(1, prefixedTextPrefix.single().prefixLength)
-        assertEquals("cic: Hello world", prefixedTextPrefix.single().previewLabel)
+        assertEquals("Hello world", prefixedTextPrefix.single().previewLabel)
 
         val prefixedTextExact = TextExpanderUtils.getMatchingSuggestions("cic", ";cic", context)
         assertEquals(1, prefixedTextExact.size)
@@ -187,7 +187,13 @@ class TextExpanderTabTest {
         val matchesHashPartial = TextExpanderUtils.getMatchingSuggestions("to", "note #to", context)
         assertEquals(1, matchesHashPartial.size)
         assertEquals(1, matchesHashPartial.single().prefixLength) // '#' needs to be deleted
-        assertEquals("#todo: Task list:", matchesHashPartial.single().previewLabel)
+        assertEquals("Task list:", matchesHashPartial.single().previewLabel)
+
+        // a blank expansion falls back to the shortcut instead of an empty chip
+        TextExpanderUtils.saveShortcuts(context, mutableMapOf(
+            "nl" to TextExpanderUtils.ShortcutEntry(template = "\n", prefix = "")
+        ))
+        assertEquals("nl", TextExpanderUtils.getMatchingSuggestions("nl", "nl", context).single().previewLabel)
     }
 
     @Test

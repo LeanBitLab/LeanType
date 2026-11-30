@@ -769,10 +769,9 @@ object TextExpanderUtils {
                         }
                         val label = if (isImage) {
                             if (entry.template.isNotBlank()) formatPreview(entry.template) else ""
-                        } else if (isExactMatch) {
-                            formatPreview(entry.template)
                         } else {
-                            "$shortcut: ${formatPreview(entry.template)}"
+                            // a blank expansion (e.g. only a line break) would give an empty chip
+                            formatPreview(entry.template).ifEmpty { shortcut }
                         }
                         matches.add(
                             RankedSuggestion(

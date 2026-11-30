@@ -2,11 +2,15 @@
 package helium314.keyboard.latin.suggestions
 
 import helium314.keyboard.latin.SuggestedWords
+import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.suggestions.SuggestionStripLayoutHelper.Companion.getPositionInSuggestionStrip
+import helium314.keyboard.latin.suggestions.SuggestionStripLayoutHelper.Companion.isExpanderPreview
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class SuggestionStripLayoutHelperTest {
@@ -45,5 +49,17 @@ class SuggestionStripLayoutHelperTest {
     @Test fun typedWordIsInCenterWithFiveSuggestions() {
         val positions = (1..5).map { position(it, willAutoCorrect = true, centerTypedWord = true, center = 2, left = 1) }
         assertEquals(listOf(1, 2, 3, 0, 4), positions)
+    }
+
+    private fun info(kind: Int, label: String?) = SuggestedWords.SuggestedWordInfo(
+        "Upashahar, sylhet", "", SuggestedWords.SuggestedWordInfo.MAX_SCORE, kind, Dictionary.DICTIONARY_USER_TYPED,
+        SuggestedWords.SuggestedWordInfo.NOT_AN_INDEX, SuggestedWords.SuggestedWordInfo.NOT_A_CONFIDENCE, label
+    )
+
+    @Test fun onlyExpanderChipsMayBeEllipsizedInsteadOfCollapsingTheStrip() {
+        assertTrue(isExpanderPreview(info(SuggestedWords.SuggestedWordInfo.KIND_SHORTCUT, "Add3: Upashahar, sylhet")))
+        assertFalse(isExpanderPreview(info(SuggestedWords.SuggestedWordInfo.KIND_SHORTCUT, null)))
+        assertFalse(isExpanderPreview(info(SuggestedWords.SuggestedWordInfo.KIND_CORRECTION, null)))
+        assertFalse(isExpanderPreview(null))
     }
 }
