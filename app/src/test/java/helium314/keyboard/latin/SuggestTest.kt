@@ -441,6 +441,20 @@ class SuggestTest {
         assert(!result.last())
     }
 
+    @Test fun `unknown short word is only corrected if it looks like a typing slip`() {
+        val neighbors = { a: Char, b: Char -> "$a$b" in setOf("re", "oi") }
+        // the pref in shouldBeAutoCorrected below does not reach suggest, so set the (default) threshold here
+        suggest.setAutoCorrectionThreshold(0.067f)
+        // the shadow score is score / 1000000, weighted by 2/3 for one wrong letter in three
+        fun corrects(typed: String, word: String, score: Int, areNeighbors: (Char, Char) -> Boolean = neighbors) =
+            shouldBeAutoCorrected(typed, listOf(suggestion(word, score, Locale.ENGLISH)), null, null, Locale.ENGLISH,
+                0.067f, areNeighbors).last()
+        assert(corrects("hry", "hey", 300000)) // 0.2
+        assert(!corrects("omg", "img", 180000)) // 0.12: above the user threshold, but too weak for a short word
+        assert(!corrects("hry", "hey", 900000) { _, _ -> false }) // confident, but not a neighbor key
+        assert(corrects("teh", "the", 300000) { _, _ -> false }) // swapped letters don't need neighbor keys
+    }
+
     @Test fun `moving emojis out of the first two places keeps the order of words`() {
         val words = mutableListOf(suggestion("\uD83D\uDE00", 900, Locale.ENGLISH), suggestion("one", 800, Locale.ENGLISH),
             suggestion("two", 700, Locale.ENGLISH), suggestion("\uD83D\uDE01", 600, Locale.ENGLISH))
@@ -453,7 +467,8 @@ class SuggestTest {
                               firstSuggestionForEmpty: SuggestedWordInfo?, // first suggestion if typed word would be empty (null if none)
                               typedWordSuggestionForEmpty: SuggestedWordInfo?, // suggestion for actually typed word if typed word would be empty (null if none)
                               typingLocale: Locale, // used for checking whether suggestion locale is the same, relevant e.g. for English i -> I shortcut, but we want Polish i
-                              autoCorrectThreshold: Float
+                              autoCorrectThreshold: Float,
+                              areNeighborKeys: (Char, Char) -> Boolean = { _, _ -> false }
     ): List<Boolean> {
         latinIME.prefs().edit { putFloat(Settings.PREF_AUTO_CORRECT_THRESHOLD, autoCorrectThreshold) }
         // enable "more autocorrect" so we actually have autocorrect even though we don't set a compatible input type
@@ -479,7 +494,8 @@ class SuggestTest {
             WordComposer.getComposerForTest(false),
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,
-            typedWordFirstOccurrenceWordInfo
+            typedWordFirstOccurrenceWordInfo,
+            areNeighborKeys
         ).toList()
     }
 }
