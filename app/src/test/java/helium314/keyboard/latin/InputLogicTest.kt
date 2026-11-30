@@ -2733,6 +2733,14 @@ class InputLogicTest {
         assertEquals("first line\n\nAnswer.", text)
     }
 
+    @Test fun `custom AI key result does not overwrite text selected during the request when appending`() {
+        reset()
+        setText("first line")
+        setCursorPosition(6, 10) // "line", up to the end of the text
+        latinIME.mInputLogic.insertCustomAiResult("Answer.", shouldAppend = true, hasSelection = false)
+        assertEquals("first line\n\nAnswer.", text)
+    }
+
     @Test fun `custom AI key result replaces the selection`() {
         reset()
         setText("one teh two")
