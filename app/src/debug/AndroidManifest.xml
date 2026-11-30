@@ -4,5 +4,10 @@
         <service
             android:name="helium314.keyboard.latin.voice.DebugVoiceEngineService"
             android:exported="false" />
+        <!-- driven by tools/autocorrect_bench; DUMP limits senders to adb and the system -->
+        <receiver
+            android:name="helium314.keyboard.latin.bench.AutocorrectBenchReceiver"
+            android:permission="android.permission.DUMP"
+            android:exported="true" />
     </application>
 </manifest>
