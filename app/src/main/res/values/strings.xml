@@ -2067,6 +2067,8 @@ New dictionary:
     <string name="cjk_lang_korean_title">Korean (Hangul)</string>
     <string name="cjk_lang_korean_summary">Native Hangul combiner for 2-Bulshik and Sebeolsik layouts</string>
     <string name="cjk_engine_options_title">Engine Utilities</string>
+    <string name="cjk_tappable_preedit_title">Tappable pre-edit text</string>
+    <string name="cjk_tappable_preedit_summary">Tap the bracketed pinyin on the left to commit it as raw text, same as pressing Enter</string>
     <string name="cjk_mock_engine_title">Enable Mock Engine (Debug)</string>
     <string name="cjk_mock_engine_summary">Use built-in mock engine when companion plugin is not installed</string>
     <string name="cjk_clear_user_dict_title">Clear CJK User History</string>

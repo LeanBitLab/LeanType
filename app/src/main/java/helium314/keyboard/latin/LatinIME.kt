@@ -564,6 +564,9 @@ class LatinIME : InputMethodService(),
         cjkCandidateStripView?.onCandidateClickListener = { index ->
             CjkInputManager.getInstance(this).selectCandidate(index, currentInputConnection)
         }
+        cjkCandidateStripView?.onPreeditClickListener = {
+            CjkInputManager.getInstance(this).commitRawInput(currentInputConnection)
+        }
 
         CjkInputManager.getInstance(this).setUiListener(object : CjkInputManager.CjkUiListener {
             override fun onUpdateCandidates(candidates: List<CjkCandidate>, selectedIndex: Int, preedit: String) {

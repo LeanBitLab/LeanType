@@ -13,6 +13,7 @@ import android.widget.TextView
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 
 /**
  * Horizontally scrollable candidate bar for CJK input.
@@ -33,6 +34,8 @@ class CjkCandidateStripView @JvmOverloads constructor(
     private val nextButton: ImageButton
 
     var onCandidateClickListener: ((index: Int) -> Unit)? = null
+    var onPreeditClickListener: (() -> Unit)? = null
+    private var preeditText: String = ""
 
     init {
         orientation = HORIZONTAL
@@ -44,6 +47,15 @@ class CjkCandidateStripView @JvmOverloads constructor(
         candidatesContainer = findViewById(R.id.cjk_strip_candidates_container)
         prevButton = findViewById(R.id.cjk_strip_prev_page)
         nextButton = findViewById(R.id.cjk_strip_next_page)
+
+        val ripple = android.util.TypedValue()
+        if (context.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
+            preeditView.setBackgroundResource(ripple.resourceId)
+        }
+        preeditView.isClickable = true
+        preeditView.setOnClickListener {
+            if (preeditText.isNotEmpty()) onPreeditClickListener?.invoke()
+        }
 
         prevButton.setOnClickListener {
             scrollView.smoothScrollBy(-scrollView.width / 2, 0)
@@ -88,6 +100,9 @@ class CjkCandidateStripView @JvmOverloads constructor(
         colors?.setBackground(this, ColorType.STRIP_BACKGROUND)
 
         // 1. Update Pre-edit string
+        preeditText = preedit
+        preeditView.isClickable = context.prefs()
+            .getBoolean(PREF_TAPPABLE_PREEDIT, DEFAULT_TAPPABLE_PREEDIT)
         if (preedit.isNotEmpty()) {
             preeditView.text = "[$preedit]"
             preeditView.setTextColor(accentColor)
@@ -147,11 +162,18 @@ class CjkCandidateStripView @JvmOverloads constructor(
      * Clears candidate list and pre-edit text from the strip.
      */
     fun clear() {
+        preeditText = ""
         preeditView.text = ""
         preeditView.visibility = View.GONE
         dividerView.visibility = View.GONE
         candidatesContainer.removeAllViews()
         prevButton.visibility = View.GONE
         nextButton.visibility = View.GONE
+    }
+
+    companion object {
+        /** Whether tapping the pre-edit text commits it as raw input. */
+        const val PREF_TAPPABLE_PREEDIT = "pref_cjk_tappable_preedit"
+        const val DEFAULT_TAPPABLE_PREEDIT = true
     }
 }

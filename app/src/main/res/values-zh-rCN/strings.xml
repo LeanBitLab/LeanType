@@ -1534,6 +1534,8 @@
     <string name="cjk_lang_korean_title">韩语（韩文）</string>
     <string name="cjk_lang_korean_summary">用于 2-Bulshik 和 Sebeolsik 布局的本机 Hangul 组合器</string>
     <string name="cjk_engine_options_title">发动机实用程序</string>
+    <string name="cjk_tappable_preedit_title">原文可点击提交</string>
+    <string name="cjk_tappable_preedit_summary">点按候选栏左侧的 [拼音] 将其作为原始文本提交，效果与回车相同</string>
     <string name="cjk_mock_engine_title">启用模拟引擎（调试）</string>
     <string name="cjk_mock_engine_summary">未安装配套插件时使用内置模拟引擎</string>
     <string name="cjk_clear_user_dict_title">清除 CJK 用户历史记录</string>

@@ -149,6 +149,18 @@ class CjkInputManager private constructor(private val context: Context) {
     }
 
     /**
+     * Commits the current raw pre-edit text by replaying the Enter key, which the engines treat
+     * as "commit pre-edit as-is".
+     */
+    fun commitRawInput(ic: InputConnection?): Boolean {
+        if (!isComposing) return false
+        val engine = CjkPluginLoader.getEngine(context) ?: return false
+        if (!engine.processKey(KeycodeTranslator.XK_RETURN)) return false
+        syncStateWithInputConnection(engine, ic)
+        return true
+    }
+
+    /**
      * Clears active composition in both the engine and the InputConnection.
      */
     fun clearComposition(ic: InputConnection? = null) {

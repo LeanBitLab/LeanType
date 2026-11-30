@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.cjk.CjkCandidateStripView
 import helium314.keyboard.latin.cjk.CjkPluginLoader
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.preferences.LoadCjkPluginPreference
@@ -131,6 +132,13 @@ fun CjkSettingsScreen(
                             default = BuildConfig.DEBUG
                         )
                     }
+
+                    SwitchPreference(
+                        name = stringResource(R.string.cjk_tappable_preedit_title),
+                        description = stringResource(R.string.cjk_tappable_preedit_summary),
+                        key = CjkCandidateStripView.PREF_TAPPABLE_PREEDIT,
+                        default = CjkCandidateStripView.DEFAULT_TAPPABLE_PREEDIT
+                    )
 
                     Preference(
                         name = stringResource(R.string.cjk_clear_user_dict_title),
