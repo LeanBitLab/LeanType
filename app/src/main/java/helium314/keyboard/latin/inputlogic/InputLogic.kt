@@ -116,6 +116,7 @@ class InputLogic(
     private var mLastExpandedCursorPosition = -1
     private var mLastExpandedCursorOffset = -1
     private var mJustRevertedExpandedShortcut: String? = null
+    private var mRevertedShortcutEnd = -1 // cursor position right after the reverted shortcut
     private var mJustRevertedACommit = false
     /** a swiped word removed with backspace, for learning from the word typed in its place, see [recordRetypedSwipeCorrection] */
     private var mDeletedSwipe: DeletedSwipe? = null
@@ -151,6 +152,7 @@ class InputLogic(
             StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode())
         }
         mWordComposer.restartCombining(combiningSpec)
+        mJustRevertedExpandedShortcut = null
         resetComposingState(true)
         mDeleteCount = 0
         mSpaceState = SpaceState.NONE
@@ -498,6 +500,9 @@ class InputLogic(
             mLastShortcutText = null
             mLastExpandedCursorPosition = -1
             mLastExpandedCursorOffset = -1
+        }
+        if (mConnection.expectedSelectionEnd < mRevertedShortcutEnd) {
+            // part of the reverted shortcut was deleted, so typing it again may expand it
             mJustRevertedExpandedShortcut = null
         }
         mLastKeyTime = inputTransaction.timestamp
@@ -1342,7 +1347,7 @@ class InputLogic(
                     val textStr = textBefore.toString()
                     val result = TextExpanderUtils.getExpandedWordForTyped(typedWord, textStr, mLatinIME)
                     if (result != null && (result.imageUri == null || mLatinIME.acceptsAnyImage())) {
-                        if (mJustRevertedExpandedShortcut != null && result.matchedString.equals(mJustRevertedExpandedShortcut, ignoreCase = true)) {
+                        if (isRevertedShortcut(result.matchedString)) {
                             // Skip re-expanding
                         } else {
                             if (result.imageUri != null) {
@@ -1399,7 +1404,7 @@ class InputLogic(
                 if (textBefore != null) {
                     val result = TextExpanderUtils.getExpandedWordForTyped(null, textBefore.toString(), mLatinIME)
                     if (result != null && (result.imageUri == null || mLatinIME.acceptsAnyImage())) {
-                        if (mJustRevertedExpandedShortcut != null && result.matchedString.equals(mJustRevertedExpandedShortcut, ignoreCase = true)) {
+                        if (isRevertedShortcut(result.matchedString)) {
                             // Skip re-expanding
                         } else {
                             mConnection.deleteTextBeforeCursor(result.matchedString.length)
@@ -1531,9 +1536,7 @@ class InputLogic(
             if (textBefore != null) {
                 val result = TextExpanderUtils.getExpandedWordForTyped(null, textBefore.toString(), mLatinIME)
                 if (result != null && (result.imageUri == null || mLatinIME.acceptsAnyImage())) {
-                    if (mJustRevertedExpandedShortcut == null
-                        || !result.matchedString.equals(mJustRevertedExpandedShortcut, ignoreCase = true)
-                    ) {
+                    if (!isRevertedShortcut(result.matchedString)) {
                         mConnection.deleteTextBeforeCursor(result.matchedString.length)
                         if (result.imageUri != null) {
                             dispatchExpandedImage(result.imageUri)
@@ -1812,8 +1815,14 @@ class InputLogic(
                     && textAfter != null && textAfter.toString() == expectedAfter
                 ) {
                     mJustRevertedExpandedShortcut = mLastShortcutText
+                    // deleting the space after an expansion resumes composing its last word, end that first
+                    if (mWordComposer.isComposingWord()) {
+                        mConnection.finishComposingText()
+                        resetComposingState(true)
+                    }
                     mConnection.deleteSurroundingText(beforeLen, afterLen)
                     mConnection.commitText(mLastShortcutText ?: "", 1)
+                    mRevertedShortcutEnd = mConnection.expectedSelectionEnd
                     mLastExpandedText = null
                     mLastShortcutText = null
                     mLastExpandedCursorPosition = -1
@@ -1880,7 +1889,7 @@ class InputLogic(
                     if (textBefore != null) {
                         val result = TextExpanderUtils.getExpandedWordForTyped(typedWord, textBefore.toString(), mLatinIME)
                         if (result != null && result.imageUri == null) {
-                            if (mJustRevertedExpandedShortcut == null || !result.matchedString.equals(mJustRevertedExpandedShortcut, ignoreCase = true)) {
+                            if (!isRevertedShortcut(result.matchedString)) {
                                 if (result.prefixLength > 0) {
                                     mConnection.commitText("", 1)
                                     mConnection.deleteTextBeforeCursor(result.prefixLength)
@@ -1936,9 +1945,8 @@ class InputLogic(
             updateInlineEmojiSearch()
             inputTransaction.setRequiresUpdateSuggestions()
         } else {
-            if (mJustRevertedExpandedShortcut != null) {
+            if (mJustRevertedExpandedShortcut != null && mConnection.expectedSelectionEnd == mRevertedShortcutEnd) {
                 mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD
-                mJustRevertedExpandedShortcut = null
             }
             if (mLastComposedWord.canRevertCommit()
                 && inputTransaction.settingsValues.mBackspaceRevertsAutocorrect
@@ -3024,9 +3032,7 @@ class InputLogic(
                 val plainWord = UnicodeStyleEngine.toPlainText(chosenWord)
                 val result = TextExpanderUtils.getExpandedWordForTyped(plainWord, textStr, mLatinIME)
                 if (result != null && (result.imageUri == null || (separatorString.isNotEmpty() && mLatinIME.acceptsAnyImage()))) {
-                    if (mJustRevertedExpandedShortcut != null
-                        && result.matchedString.equals(mJustRevertedExpandedShortcut, ignoreCase = true)
-                    ) {
+                    if (isRevertedShortcut(result.matchedString)) {
                         // Skip re-expanding
                     } else {
                         mConnection.commitText(getTextWithSuggestionSpan(mLatinIME, chosenWord, mSuggestedWords, getDictionaryFacilitatorLocale()), 1)
@@ -3518,6 +3524,10 @@ class InputLogic(
         resetComposingState(true)
         mSpaceState = SpaceState.NONE
     }
+
+    /** @return whether [matched] is the shortcut the user just got back with backspace, still at the cursor */
+    private fun isRevertedShortcut(matched: String) = mConnection.expectedSelectionEnd == mRevertedShortcutEnd
+            && matched.equals(mJustRevertedExpandedShortcut, ignoreCase = true)
 
     private fun commitExpandedText(shortcut: String, expanded: String): Boolean {
         val cursorOffset = expanded.indexOf("%cursor%")
