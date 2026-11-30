@@ -475,6 +475,23 @@ class SuggestTest {
         assert(correctsWhitelisted("i", "I"))
     }
 
+    @Test fun `swiped word is not committed in all caps`() {
+        fun swiped(vararg words: String, capitalizeFirst: Boolean = false): List<String> {
+            val candidates = words.map { suggestion(it, 1000, Locale.ENGLISH) }.toMutableList()
+            Suggest.putNonAllCapsFirst(candidates, capitalizeFirst, Locale.ENGLISH)
+            return candidates.map { it.mWord }
+        }
+        assertEquals(listOf("tv", "TV", "to"), swiped("TV", "to"))
+        assertEquals(listOf("Btw", "BTW"), swiped("BTW", capitalizeFirst = true))
+        assertEquals(listOf("ok", "OK"), swiped("OK", "ok")) // no duplicate
+        listOf("I", "London", "hello", "iPhone").forEach { assertEquals(listOf(it), swiped(it)) }
+
+        val dictionary = suggestion("a", 1, Locale.ENGLISH).mSourceDict
+        val whitelisted = mutableListOf(SuggestedWordInfo("TV", "", 1000, SuggestedWordInfo.KIND_WHITELIST, dictionary, 0, 0))
+        Suggest.putNonAllCapsFirst(whitelisted, false, Locale.ENGLISH)
+        assertEquals(listOf("TV"), whitelisted.map { it.mWord })
+    }
+
     @Test fun `moving emojis out of the first two places keeps the order of words`() {
         val words = mutableListOf(suggestion("\uD83D\uDE00", 900, Locale.ENGLISH), suggestion("one", 800, Locale.ENGLISH),
             suggestion("two", 700, Locale.ENGLISH), suggestion("\uD83D\uDE01", 600, Locale.ENGLISH))

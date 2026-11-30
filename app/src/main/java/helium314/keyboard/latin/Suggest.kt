@@ -375,7 +375,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             // Don't turn a word into all caps if it wasn't typed like that: "btw" may be meant as written, even
             // if the dictionary only knows "BTW". It stays available as suggestion.
             if (isAllCapsVariant(consideredWord, firstSuggestion.mWord) && !wordComposer.isAllUpperCase()
-                && !firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST) && !isExactShortcut(firstSuggestion)) {
+                && !isWantedAllCaps(firstSuggestion) && !isExactShortcut(firstSuggestion)) {
                 return true to false
             }
 
@@ -542,6 +542,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             removeTitleCaseVariants(null, suggestionsContainer, mDictionaryFacilitator.currentLocale)
         }
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
+        // Same as for typing: don't commit a swiped word in all caps unless shift lock asks for it
+        if (!shouldMakeSuggestionsAllUpperCase) {
+            val capitalizeFirst = shouldMakeSuggestionsOnlyFirstCharCapitalized
+                || keyboardShiftMode != WordComposer.CAPS_MODE_OFF || wordComposer.wasAutoCapitalized()
+            putNonAllCapsFirst(suggestionsContainer, capitalizeFirst, mDictionaryFacilitator.currentLocale)
+        }
 
         // For some reason some suggestions with MIN_VALUE are making their way here.
         // TODO: Find a more robust way to detect distracters.
@@ -730,6 +736,27 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         private fun isAllCapsVariant(typed: String, word: String): Boolean =
             word != typed && word.equals(typed, ignoreCase = true)
                 && word.count { it.isUpperCase() } > 1 && word.none { it.isLowerCase() }
+
+        /** Whether the all caps form was asked for: a dictionary replacement, or added to the personal dictionary */
+        private fun isWantedAllCaps(info: SuggestedWordInfo): Boolean =
+            info.isKindOf(SuggestedWordInfo.KIND_WHITELIST) || info.isKindOf(SuggestedWordInfo.KIND_SHORTCUT)
+                || info.mSourceDict.mDictType == Dictionary.TYPE_USER
+
+        /**
+         * If the first candidate is all caps ("TV"), puts the same word without all caps ("tv", or "Tv" with
+         * [capitalizeFirst]) in front of it. The all caps word stays available as the next suggestion.
+         */
+        // public for testing
+        fun putNonAllCapsFirst(candidates: MutableList<SuggestedWordInfo>, capitalizeFirst: Boolean, currentLocale: Locale) {
+            val first = candidates.firstOrNull() ?: return
+            val locale = first.mSourceDict.mLocale ?: currentLocale
+            val lowercase = first.mWord.lowercase(locale)
+            val word = if (capitalizeFirst) lowercase.replaceFirstChar { it.titlecase(locale) } else lowercase
+            if (!isAllCapsVariant(word, first.mWord) || isWantedAllCaps(first)) return
+            candidates.removeAll { it.mWord == word }
+            candidates.add(0, SuggestedWordInfo(word, first.mPrevWordsContext, first.mScore, first.mKindAndFlags,
+                first.mSourceDict, first.mIndexOfTouchPointOfSecondWord, first.mAutoCommitFirstWordConfidence))
+        }
 
         private fun isDeveloperTokenOrSpecialSyntax(word: String): Boolean {
             if (word.isEmpty()) return false
