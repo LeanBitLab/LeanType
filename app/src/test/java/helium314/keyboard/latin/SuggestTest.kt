@@ -411,6 +411,21 @@ class SuggestTest {
         assertEquals(listOf("Noe"), candidates.map { it.mWord })
     }
 
+    @Test fun `no autocorrect into three or more words with several languages`() {
+        val en = Locale.ENGLISH
+        fun corrects(word: String) = shouldBeAutoCorrected("hotovogratulujem", listOf(suggestion(word, 1500000, en)),
+            null, null, en, thresholdVeryAggressive).last()
+        val longSplit = "hot of rat you"
+        assertEquals(true, corrects(longSplit))
+        languagesAndConfidences = "en 1, sk 1"
+        try {
+            assertEquals(false, corrects(longSplit))
+            assertEquals(true, corrects("hotovo gratulujem"))
+        } finally {
+            languagesAndConfidences = null
+        }
+    }
+
     @Test fun `likely slip is promoted only over dictionary words for an unknown typed word`() {
         val en = Locale.ENGLISH
         fun candidates(first: SuggestedWords.SuggestedWordInfo = suggestion("nobles", 345934, en)) =
@@ -559,6 +574,7 @@ class SuggestTest {
 }
 
 private var currentTypingLocale = Locale.ENGLISH
+private var languagesAndConfidences: String? = null // null for a single language
 
 /** A shortcut whose key was typed exactly, as flagged by the native dictionary */
 fun exactShortcut(word: String, score: Int, locale: Locale, dictType: String = Dictionary.TYPE_USER) = SuggestedWordInfo(word, "",
@@ -585,6 +601,8 @@ fun suggestion(word: String, score: Int, locale: Locale, shortcut: Boolean = fal
 class ShadowFacilitator {
     @Implementation
     fun getCurrentLocale(): Locale = currentTypingLocale
+    @Implementation
+    fun localesAndConfidences(): String? = languagesAndConfidences
     @Implementation
     fun hasAtLeastOneInitializedMainDictionary() = true // otherwise no autocorrect
 }
