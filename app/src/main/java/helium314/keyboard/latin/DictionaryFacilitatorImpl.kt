@@ -1321,12 +1321,12 @@ private class DictionaryGroup(
 
     // might need some more tuning
     fun getWeightForLocale(groups: List<DictionaryGroup>, step: Float): Float {
-        if (groups.size == 1) return 1f
-        if (confidence < 2) return 1f - step * (MAX_CONFIDENCE - confidence)
-        for (group in groups) {
-            if (group !== this && group.confidence >= confidence) return 1f - step / 2f
-        }
-        return 1f
+        // The most likely language (the first one when tied) must keep the full weight: below 0.99 the native
+        // decoder doesn't correct a missing space or a letter typed instead of space, and searches less.
+        // Only one: a second dictionary searched fully has so many candidates that it wins over the right ones.
+        if (groups.maxBy { it.confidence } === this) return 1f
+        if (confidence < MAX_CONFIDENCE) return 1f - step * (MAX_CONFIDENCE - confidence)
+        return 1f - step / 2f
     }
 
     // --------------- Blacklist -------------------
