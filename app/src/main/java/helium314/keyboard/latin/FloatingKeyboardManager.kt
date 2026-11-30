@@ -8,8 +8,11 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import androidx.core.graphics.ColorUtils
+import helium314.keyboard.latin.utils.CenterCropDrawable
 import android.os.Build
 import android.view.Gravity
 import android.view.MotionEvent
@@ -194,25 +197,9 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         KeyboardLayoutSet.clearKeyboardCache()
 
         val colors = Settings.getValues().mColors
-        val bgColor = colors.get(ColorType.MAIN_BACKGROUND)
         val textColor = colors.get(ColorType.KEY_TEXT)
         val cornerRadius = CORNER_RADIUS_DP * density
         val bottomBarHeight = (BOTTOM_BAR_HEIGHT_DP * density).toInt()
-
-        // Configure or create bottom bar inside main_keyboard_frame
-        val bottomContainer = frame.findViewById<FrameLayout>(R.id.floating_bottom_bar)
-        if (bottomContainer != null) {
-            val bottomLp = bottomContainer.layoutParams as? LinearLayout.LayoutParams
-                ?: LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, bottomBarHeight)
-            bottomLp.width = LinearLayout.LayoutParams.MATCH_PARENT
-            bottomLp.height = bottomBarHeight
-            bottomContainer.layoutParams = bottomLp
-            bottomContainer.setPadding(0, 0, 0, 0)
-            bottomContainer.removeAllViews()
-            bottomBar = createBottomBar(bottomBarHeight, bgColor, textColor, density, cornerRadius)
-            bottomContainer.addView(bottomBar)
-            bottomContainer.visibility = View.VISIBLE
-        }
 
         // Configure FrameLayout layoutParams
         val lp = frame.layoutParams as? FrameLayout.LayoutParams ?: FrameLayout.LayoutParams(
@@ -236,20 +223,36 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         frame.translationX = posX.toFloat()
         frame.translationY = posY.toFloat()
 
-        // Background styling: rounded corners and elevation
-        val bgDrawable = GradientDrawable().apply {
-            setColor(bgColor)
-            cornerRadii = floatArrayOf(
-                cornerRadius, cornerRadius,
-                cornerRadius, cornerRadius,
-                cornerRadius, cornerRadius,
-                cornerRadius, cornerRadius
-            )
+        // Background styling: the same background as docked (color or wallpaper), with rounded corners and elevation.
+        // The corners come from the outline, as a wallpaper has no rounded shape of its own.
+        frame.background = null
+        colors.setBackground(frame, ColorType.MAIN_BACKGROUND)
+        // a wallpaper can have any color, so the controls need their own backing to stay visible
+        val controlBacking = if (frame.background is CenterCropDrawable)
+            ColorUtils.setAlphaComponent(colors.get(ColorType.MAIN_BACKGROUND), 0xFF)
+        else Color.TRANSPARENT
+        frame.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, cornerRadius)
+            }
         }
-        frame.background = bgDrawable
         frame.clipToOutline = true
-        frame.outlineProvider = ViewOutlineProvider.BACKGROUND
         frame.elevation = 8f * density
+
+        // Configure or create bottom bar inside main_keyboard_frame
+        val bottomContainer = frame.findViewById<FrameLayout>(R.id.floating_bottom_bar)
+        if (bottomContainer != null) {
+            val bottomLp = bottomContainer.layoutParams as? LinearLayout.LayoutParams
+                ?: LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, bottomBarHeight)
+            bottomLp.width = LinearLayout.LayoutParams.MATCH_PARENT
+            bottomLp.height = bottomBarHeight
+            bottomContainer.layoutParams = bottomLp
+            bottomContainer.setPadding(0, 0, 0, 0)
+            bottomContainer.removeAllViews()
+            bottomBar = createBottomBar(bottomBarHeight, textColor, controlBacking, density)
+            bottomContainer.addView(bottomBar)
+            bottomContainer.visibility = View.VISIBLE
+        }
 
         KeyboardSwitcher.getInstance().reloadKeyboard()
 
@@ -428,10 +431,9 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
     @SuppressLint("ClickableViewAccessibility")
     private fun createBottomBar(
         height: Int,
-        bgColor: Int,
         textColor: Int,
-        density: Float,
-        cornerRadius: Float
+        controlBacking: Int,
+        density: Float
     ): FrameLayout {
         val dm = context.resources.displayMetrics
         val minHeight = (120 * density).toInt()
@@ -441,15 +443,6 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 height
             )
-            background = GradientDrawable().apply {
-                setColor(bgColor)
-                cornerRadii = floatArrayOf(
-                    0f, 0f,
-                    0f, 0f,
-                    cornerRadius, cornerRadius,
-                    cornerRadius, cornerRadius
-                )
-            }
         }
 
         // Sleek drag handle pill in center
@@ -462,8 +455,14 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
             this.cornerRadius = 2.5f * density
             setColor(defaultPillColor)
         }
+        // the pill is too thin to draw on a backing of its own, so it gets an outline in that color
+        val pillOutline = if (controlBacking == Color.TRANSPARENT) 0 else (2 * density).toInt()
+        if (pillOutline > 0) {
+            dragHandleBg.setStroke(pillOutline, controlBacking)
+            dragHandleBg.cornerRadius = pillHeight / 2f + pillOutline
+        }
         val dragHandle = View(context).apply {
-            layoutParams = FrameLayout.LayoutParams(pillWidth, pillHeight).apply {
+            layoutParams = FrameLayout.LayoutParams(pillWidth + 2 * pillOutline, pillHeight + 2 * pillOutline).apply {
                 gravity = Gravity.CENTER
             }
             background = dragHandleBg
@@ -485,7 +484,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 this.cornerRadius = keyboardCornerRadiusPx(context.resources)
-                setColor((textColor and 0x00FFFFFF) or 0x1A000000.toInt())
+                setColor(ColorUtils.compositeColors((textColor and 0x00FFFFFF) or 0x1A000000, controlBacking))
             }
             contentDescription = context.getString(R.string.floating_keyboard_dock_handle)
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
@@ -494,8 +493,8 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         bottomBar.addView(dockBtn)
 
         // Corner Resize Handle (Bottom-Right / End)
-        val defaultBgColor = (textColor and 0x00FFFFFF) or 0x1A000000.toInt()
-        val activeBgColor = (textColor and 0x00FFFFFF) or 0x55000000.toInt()
+        val defaultBgColor = ColorUtils.compositeColors((textColor and 0x00FFFFFF) or 0x1A000000, controlBacking)
+        val activeBgColor = ColorUtils.compositeColors((textColor and 0x00FFFFFF) or 0x55000000, controlBacking)
 
         val resizeBg = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
