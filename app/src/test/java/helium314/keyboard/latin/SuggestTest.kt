@@ -411,6 +411,27 @@ class SuggestTest {
         assertEquals(listOf("Noe"), candidates.map { it.mWord })
     }
 
+    @Test fun `likely slip is promoted only over dictionary words for an unknown typed word`() {
+        val en = Locale.ENGLISH
+        fun candidates(first: SuggestedWords.SuggestedWordInfo = suggestion("nobles", 345934, en)) =
+            mutableListOf(first, suggestion("movies", 283794, en), suggestion("novels", 279162, en))
+        fun promoted(typedInfo: SuggestedWords.SuggestedWordInfo?, list: MutableList<SuggestedWords.SuggestedWordInfo>) =
+            list.also { Suggest.promoteLikelySlip("novles", typedInfo, it) }.map { it.mWord }
+
+        assertEquals(listOf("novels", "nobles", "movies"), promoted(null, candidates()))
+        // the typed word is valid
+        assertEquals(listOf("nobles", "movies", "novels"), promoted(suggestion("novles", 100, en), candidates()))
+        // dictionary replacements and the user's own words stay first
+        assertEquals("nobles", promoted(null, candidates(suggestion("nobles", 345934, en, shortcut = true))).first())
+        assertEquals("nobles", promoted(null, candidates(exactShortcut("nobles", 345934, en))).first())
+        val personal = SuggestedWords.SuggestedWordInfo("nobles", "", 345934, SuggestedWords.SuggestedWordInfo.KIND_CORRECTION,
+            TestDict(en, Dictionary.TYPE_USER_HISTORY), 0, 0)
+        assertEquals("nobles", promoted(null, candidates(personal)).first())
+        // nothing to promote
+        assertEquals(emptyList(), promoted(null, mutableListOf()))
+        assertEquals(listOf("nobles"), promoted(null, mutableListOf(suggestion("nobles", 345934, en))))
+    }
+
     @Test fun `missing apostrophe contraction is moved first, so auto-correct commits it`() {
         val candidates = mutableListOf(suggestion("did", 1000000, Locale.ENGLISH), suggestion("didn't", 900000, Locale.ENGLISH))
         Suggest.promoteMissingApostropheContraction("didnt", null, candidates)
