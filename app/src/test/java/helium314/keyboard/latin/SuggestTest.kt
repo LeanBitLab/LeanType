@@ -455,6 +455,26 @@ class SuggestTest {
         assert(corrects("teh", "the", 300000) { _, _ -> false }) // swapped letters don't need neighbor keys
     }
 
+    @Test fun `word is not auto-corrected to all caps unless the dictionary asks for it`() {
+        suggest.setAutoCorrectionThreshold(0.067f)
+        fun corrects(typed: String, word: String) = shouldBeAutoCorrected(typed,
+            listOf(suggestion(word, 1500000, Locale.ENGLISH)), null, null, Locale.ENGLISH, 0.067f).last()
+        // lower case, and with only the first letter capitalized at a sentence start
+        listOf("btw" to "BTW", "Btw" to "BTW", "tv" to "TV", "usa" to "USA", "nasa" to "NASA").forEach { (typed, word) ->
+            assert(!corrects(typed, word)) { "$typed -> $word" }
+        }
+        // capitalizing the first letter still works
+        listOf("london" to "London", "uhr" to "Uhr").forEach { (typed, word) ->
+            assert(corrects(typed, word)) { "$typed -> $word" }
+        }
+        // a whitelist entry is a replacement the dictionary asks for
+        fun correctsWhitelisted(typed: String, word: String) = shouldBeAutoCorrected(typed,
+            listOf(SuggestedWordInfo(word, "", 1500000, SuggestedWordInfo.KIND_WHITELIST,
+                suggestion("a", 1, Locale.ENGLISH).mSourceDict, 0, 0)), null, null, Locale.ENGLISH, 0.067f).last()
+        assert(correctsWhitelisted("btw", "BTW"))
+        assert(correctsWhitelisted("i", "I"))
+    }
+
     @Test fun `moving emojis out of the first two places keeps the order of words`() {
         val words = mutableListOf(suggestion("\uD83D\uDE00", 900, Locale.ENGLISH), suggestion("one", 800, Locale.ENGLISH),
             suggestion("two", 700, Locale.ENGLISH), suggestion("\uD83D\uDE01", 600, Locale.ENGLISH))
