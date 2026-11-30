@@ -11,8 +11,8 @@ Checked against real taps on Waydroid (2026-11-30): 39 of 40 committed words mat
 
 - Waydroid session (or `--serial`) with the debug app installed and selected as keyboard.
 - The keyboard was shown once since the app started (open any text field).
-- Profile: only English (US) in the selected keyboard (no multilingual language), emoji and multi-word suggestions
-  on. `bench.py` refuses to run otherwise, `--any-profile` skips the check.
+- Profile: English (US) selected without a multilingual language (or the ones given with `--locales`), emoji and
+  multi-word suggestions on. `bench.py` refuses to run otherwise, `--any-profile` skips the check.
 - The word list for generating cases is downloaded once to `~/.cache/autocorrect_bench/`.
 
 ## Loop
@@ -38,6 +38,7 @@ Without `--seed`, each run takes a new one, so the cases are rewritten every ite
   letters, short words, a missing space or a letter hit instead of it, typos after a likely previous word.
   Typos that are dictionary words are skipped.
 - Keep: common to rare words that must not change.
+- Slovak (`--suite slovak`): typos, words typed without accents, missing space, correct words.
 - Fixed: common misspellings, apostrophes, slang, names, romanized Malayalam and Hindi.
 
 `ok%` is the committed word. For misses, `no_sugg`: the word is not among the first candidates, `low`: it is
@@ -52,10 +53,24 @@ so compare per category, not only the total.
   instead of 90%.
 - Compare runs of the same suite, seed and word list only.
 
-## Open (baseline 2026-11-30, seed 1003)
+## Multilingual
 
-- Multilingual (English + Slovak experimental): typos 66% instead of 91%, no missing space is found (0%) and no
-  swap in 3 letter words (0%).
-- Unknown words meant to stay are often changed: 56 of 169 in the fixed set (names, slang, other languages).
+Set the second language on the keyboard, then pass `--locales en_US,sk`. `--history "words"` feeds committed words
+first, which sets the confidence of each language like typing does. Measure fresh (no history, a tie), after words of
+each language, with `--suite generated` (English) and `--suite slovak`.
+
+Learned (2026-11-30, English + Slovak):
+- Below a language weight of 0.99 the native decoder corrects no missing space and searches less.
+- Giving both tied languages the full weight halved the English result: only the leading one gets it.
+- The experimental Slovak list has 97 of the 100 most frequent English words, many at its top frequency, and no
+  bigrams. After 21 English words the confidences were 21 and 19. With English leading, about 90% of the failed
+  English typos came from Slovak entries (a Slovak word chosen, or the typo counted as valid).
+
+## Open
+
+- Multilingual with English leading: typos 76% (seed 2003), English alone about 91% (seed 1003). Needs a cleaner
+  Slovak word list; not tried with another second language.
+- No missing space is found for the language that is not leading.
+- Unknown words meant to stay are often changed: 57 of 169 in the fixed set (names, slang, other languages).
 - Swaps in 3 letter words are often not suggested at all ("yuo", "fwe").
-- Shift lock typing uses the shifted keyboard: not measured yet.
+- Shift lock typing uses the shifted keyboard, gestures: not measured.

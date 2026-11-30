@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -23,7 +24,7 @@ PACKAGE = "com.leanbitlab.leantype.debug"
 RECEIVER = f"{PACKAGE}/helium314.keyboard.latin.bench.AutocorrectBenchReceiver"
 REMOTE = f"/sdcard/Android/data/{PACKAGE}/files"
 # the settings results are comparable in
-PROFILE = ("locales=en_US", "emojis=true", "multiword=true")
+PROFILE = ("emojis=true", "multiword=true")
 DEFAULT_SERIAL = "192.168.240.112:5555"
 
 QWERTY = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
@@ -34,15 +35,18 @@ NEIGHBORS = {a: [b for b, (bx, by) in POSITIONS.items() if a != b and abs(ax - b
              for a, (ax, ay) in POSITIONS.items()}
 
 
-def load_wordlist():
+SLOVAK_URL = WORDLIST_URL.replace("main_en_US", "main_sk__experimental")
+
+
+def load_wordlist(name="en_US", url=WORDLIST_URL):
     """words as (word, frequency) sorted by frequency, and bigrams as word -> following words"""
-    path = CACHE / "en_US.combined"
+    path = CACHE / f"{name}.combined"
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(WORDLIST_URL, path)
+        urllib.request.urlretrieve(url, path)
     words, bigrams, current = {}, defaultdict(list), None
     for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith(" word="):
+        if line.lstrip().startswith("word="):
             fields = dict(f.split("=", 1) for f in line.strip().split(",") if "=" in f)
             current = fields["word"]
             if fields.get("possibly_offensive") == "true" or fields.get("not_a_word") == "true":
@@ -187,6 +191,45 @@ class Generator:
         return cases
 
 
+def slovak_cases(generator, per_typo=60, per_keep=80):
+    """typos and correct words in Slovak, for the second language of the multilingual setup"""
+    ranked, _, _ = load_wordlist("sk", SLOVAK_URL)
+    everything = {w.lower() for w, _ in ranked} | generator.valid
+    # the Slovak list also has most English words: leave those out, they test nothing Slovak
+    own = [w for w, _ in ranked if w.islower() and w.isalpha() and w not in generator.valid]
+    plain = [w for w in own if w.isascii()]
+    cases = []
+
+    def add(category, typed, expected):
+        cases.append({"id": f"{category}-{len(cases)}", "category": category, "previous": "", "typed": typed,
+                      "expected": expected, "offsets": offsets or generator.jitter(typed)})
+
+    for name, make, minimum in (("sub1", generator.sub, 4), ("transpose", generator.transpose, 4),
+                                ("omit", generator.omit, 5), ("double", generator.double, 4)):
+        made = 0
+        while made < per_typo:
+            word = generator.rng.choice(plain[:3000])
+            result = make(word) if len(word) >= minimum else None
+            if result and result[0] not in everything:
+                offsets = result[1]
+                add(f"{name}.slovak", result[0], word)
+                made += 1
+    offsets = None
+    # typed without accents, like most people do
+    accented = [(unicodedata.normalize("NFD", w).encode("ascii", "ignore").decode(), w)
+                for w in own[:60000] if not w.isascii()]
+    accented = [(bare, w) for bare, w in accented if len(bare) == len(w) >= 4 and bare not in everything]
+    for bare, word in generator.rng.sample(accented, min(per_typo, len(accented))):
+        add("accents.slovak", bare, word)
+    for _ in range(per_typo // 2):
+        first, second = generator.rng.choice(plain[:600]), generator.rng.choice(plain[:600])
+        if first + second not in everything:
+            add("space.slovak", first + second, f"{first} {second}")
+    for word in generator.rng.sample(plain[:20000], per_keep):
+        add("keep.slovak", word, word)
+    return cases
+
+
 def fixed_cases(generator):
     """hand written cases from fixed_cases.tsv: category, previous words, typed, expected"""
     cases = []
@@ -203,7 +246,7 @@ def adb(serial, *args, check=True):
     return subprocess.run(["adb", "-s", serial, *args], capture_output=True, text=True, check=check).stdout
 
 
-def replay(serial, cases, threshold):
+def replay(serial, cases, threshold, history=""):
     """returns {id: (typed, committed, candidates)} and the header written by the app"""
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp) / "bench_in.tsv"
@@ -215,6 +258,10 @@ def replay(serial, cases, threshold):
         adb(serial, "push", str(source), f"{REMOTE}/bench_in.tsv")
         adb(serial, "shell", "rm", "-f", f"{REMOTE}/bench_out.tsv")
         extra = ["--es", "threshold", str(threshold)] if threshold is not None else []
+        if history:
+            if not re.fullmatch(r"[\w ]+", history):
+                sys.exit("history: words and spaces only")
+            extra += ["--es", "history", f"'{history}'"]
         adb(serial, "shell", "am", "broadcast", "-n", RECEIVER, *extra)
         deadline = time.time() + 600
         while "bench_out.tsv" not in adb(serial, "shell", "ls", REMOTE, check=False):
@@ -233,7 +280,8 @@ def replay(serial, cases, threshold):
         if line and not line.startswith("#"):
             identifier, typed, committed, candidates = line.split("\t")
             results[identifier] = (typed, committed, [c.rsplit("~", 4) for c in candidates.split("|")])
-    return results, lines[0]
+    timing = next((f"\tmsPerKey={line.split(chr(9))[1]}" for line in lines if line.startswith("#time")), "")
+    return results, lines[0] + timing
 
 
 def score(case, typed, committed, candidates):
@@ -291,9 +339,12 @@ def next_seed():
 def run(args):
     seed = args.seed if args.seed is not None else next_seed()
     generator = Generator(seed)
-    cases = fixed_cases(generator) if args.suite == "fixed" else generator.cases()
-    results, header = replay(args.serial, cases, args.threshold)
-    missing = [setting for setting in PROFILE if setting not in header.split("\t")]
+    suites = {"fixed": lambda: fixed_cases(generator), "generated": generator.cases,
+              "slovak": lambda: slovak_cases(generator)}
+    cases = suites[args.suite]()
+    results, header = replay(args.serial, cases, args.threshold, args.history)
+    profile = (f"locales={args.locales}", *PROFILE)
+    missing = [setting for setting in profile if setting not in header.split("\t")]
     if missing and not args.any_profile:
         sys.exit(f"keyboard settings differ from the benchmark profile, expected {missing}: {header}")
     rows = []
@@ -308,6 +359,7 @@ def run(args):
     label = args.label or f"{args.suite}-s{seed}"
     (OUT / f"{label}.json").write_text(json.dumps(
         {"suite": args.suite, "seed": seed, "code": git_state(), "wordlist": generator.digest,
+         "history": args.history,
          "device": header, "rows": rows}, ensure_ascii=False, indent=0))
     print(f"{label}: suite={args.suite} seed={seed} code={git_state()}\n{header}")
     print_summary(summarize(rows))
@@ -355,7 +407,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("run", help="generate cases, replay them in the app, save and summarize the result")
-    p.add_argument("--suite", choices=("generated", "fixed"), default="generated")
+    p.add_argument("--suite", choices=("generated", "fixed", "slovak"), default="generated")
+    p.add_argument("--locales", default="en_US", help="languages the keyboard must be set to, e.g. en_US,sk")
+    p.add_argument("--history", default="", help="words committed before the cases, to set language confidence")
     p.add_argument("--seed", type=int, help="default: one higher than any saved run, so the cases are new")
     p.add_argument("--threshold", type=float, help="auto-correction threshold, default 0.067 (the app's default)")
     p.add_argument("--serial", default=DEFAULT_SERIAL)
