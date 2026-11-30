@@ -680,10 +680,13 @@ object TextExpanderUtils {
         return null
     }
 
+    private const val MIN_SUGGESTION_MATCHES = 3
+
     fun getMatchingSuggestions(
         typedWord: String,
         textBeforeCursor: String,
-        context: Context
+        context: Context,
+        suggestionsInStrip: Int = MIN_SUGGESTION_MATCHES
     ): List<SuggestionMatch> {
         if (!isEnabled(context) || !isSuggestionsEnabled(context) || typedWord.isEmpty()) {
             return emptyList()
@@ -791,7 +794,8 @@ object TextExpanderUtils {
                 .thenByDescending { it.specificity }
                 .thenBy { it.shortcutLength }
         )
-        return matches.take(3).map { it.match }
+        // with fewer slots in the strip, the remaining matches are still reachable in more suggestions
+        return matches.take(maxOf(suggestionsInStrip, MIN_SUGGESTION_MATCHES)).map { it.match }
     }
 
     private fun formatPreview(template: String): String {
