@@ -2523,4 +2523,6 @@ New dictionary:
         <item>background_image|picture photo wallpaper</item>
         <item>navbar_color|buttons</item>
     </string-array>
+    <string name="automation_broadcasts">Allow switching by other apps</string>
+    <string name="automation_broadcasts_summary">Automation apps (Tasker, MacroDroid, ADB) may switch the language, layout or mode, e.g. to the clipboard. Any installed app can do this when switched on</string>
 </resources>

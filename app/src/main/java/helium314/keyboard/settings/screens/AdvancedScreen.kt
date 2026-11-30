@@ -86,6 +86,7 @@ fun AdvancedSettingsScreen(
         listOfNotNull(
             // Primary
             Settings.PREF_ALWAYS_INCOGNITO_MODE,
+            Settings.PREF_AUTOMATION_BROADCASTS,
             Settings.PREF_DISABLE_NETWORK,
             SettingsWithoutKey.APP_QUIRKS,
             SettingsWithoutKey.BACKGROUND_SERVICES,
@@ -147,6 +148,9 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         R.string.incognito, R.string.prefs_force_incognito_mode_summary)
     {
         SwitchPreference(it, Defaults.PREF_ALWAYS_INCOGNITO_MODE) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_AUTOMATION_BROADCASTS, R.string.automation_broadcasts, R.string.automation_broadcasts_summary) {
+        SwitchPreference(it, Defaults.PREF_AUTOMATION_BROADCASTS)
     },
     Setting(context, Settings.PREF_PHYSICAL_KEYBOARD_LAYOUT, R.string.prefs_physical_keyboard_layout,
         R.string.prefs_physical_keyboard_layout_summary) { setting ->
