@@ -16,6 +16,35 @@ import java.util.Locale
 class DictionaryGroupTest {
 
     @Test
+    fun testWeightForLocale() {
+        val dictGroupClass = Class.forName("helium314.keyboard.latin.DictionaryGroup")
+        val constructor = dictGroupClass.declaredConstructors.first { it.parameterCount == 4 }
+        constructor.isAccessible = true
+        val confidence = dictGroupClass.getDeclaredField("confidence").apply { isAccessible = true }
+        val weight = dictGroupClass.getDeclaredMethod("getWeightForLocale", List::class.java, Float::class.java)
+        weight.isAccessible = true
+        fun weights(vararg confidences: Int): List<Float> {
+            val groups = confidences.map { value ->
+                constructor.newInstance(Locale.ENGLISH, null, emptyMap<String, ExpandableBinaryDictionary>(), null)
+                    .also { confidence.setInt(it, value) }
+            }
+            return groups.map { weight.invoke(it, groups, 0.15f) as Float }
+        }
+
+        // a single language and the leading one keep the full weight
+        assertEquals(listOf(1f), weights(0))
+        assertEquals(listOf(1f, 1f - 0.15f), weights(2, 1))
+        assertEquals(listOf(1f, 1f - 0.15f * 2), weights(1, 0))
+        assertEquals(listOf(1f, 1f - 0.15f / 2), weights(21, 19))
+        assertEquals(listOf(1f - 0.15f / 2, 1f, 1f - 0.15f * 2), weights(2, 17, 0))
+        // when tied, only the first one does
+        assertEquals(listOf(1f, 1f - 0.15f), weights(1, 1))
+        assertEquals(listOf(1f, 1f - 0.15f * 2), weights(0, 0))
+        assertEquals(listOf(1f, 1f - 0.15f / 2), weights(7, 7))
+        assertEquals(listOf(1f - 0.15f, 1f, 1f - 0.15f / 2), weights(1, 2, 2))
+    }
+
+    @Test
     fun testCloseDict_MainDict() {
         val dictGroupClass = Class.forName("helium314.keyboard.latin.DictionaryGroup")
         val constructor = dictGroupClass.declaredConstructors.first { it.parameterCount == 4 }
