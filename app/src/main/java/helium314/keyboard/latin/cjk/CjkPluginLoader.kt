@@ -207,6 +207,8 @@ object CjkPluginLoader {
             val userDir = File(context.filesDir, "cjk/user").apply { mkdirs() }
             val nativeLibDir = getNativeLibDir(context, apkFile)
 
+            // check before anything of the plugin is extracted or loaded
+            helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
             extractPluginAssetsAndLibs(apkFile, nativeLibDir, sharedDir)
 
             val libDirPath = nativeLibDir.absolutePath

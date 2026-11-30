@@ -124,6 +124,10 @@ object TranslationLoader {
             TranslationModelImporter.migrateLegacyModels(context)
             ensureWorkManagerInitialized(context)
             val nativeLibDir = getNativeLibDir(context, apkFile)
+            // check before anything of the plugin is extracted or loaded
+            helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
+            // check before anything of the plugin is extracted or loaded
+            helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
             extractNativeLibs(apkFile, nativeLibDir)
             val cachedLoader = cachedClassLoader
             val classLoader = if (cachedLoader != null && cachedApkModified == apkFile.lastModified()) {
@@ -179,7 +183,7 @@ object TranslationLoader {
                     val prefix = "lib/$targetAbi/"
                     for (entry in zip.entries().asSequence()) {
                         if (entry.name.startsWith(prefix) && entry.name.endsWith(".so")) {
-                            val fileName = entry.name.substring(prefix.length)
+                            val fileName = entry.name.substringAfterLast('/') // no path from the zip, e.g. "../"
                             val outFile = File(outputDir, fileName)
                             if (!outFile.exists() || outFile.length() != entry.size) {
                                 zip.getInputStream(entry).use { input ->

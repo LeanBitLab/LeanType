@@ -125,6 +125,8 @@ object OfflineAiLoader {
         return try {
             apkFile.setReadOnly()
             val nativeLibDir = getNativeLibDir(context, apkFile)
+            // check before anything of the plugin is extracted or loaded
+            helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
             extractNativeLibs(apkFile, nativeLibDir)
             val classLoader = PluginClassLoader(
                 apkFile.absolutePath,
