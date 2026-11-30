@@ -392,6 +392,13 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 return true to true
             }
 
+            // With several languages, a word of one language is easily split into short words of another one
+            // ("hotovogratulujem" -> "hot of of rat you men"). Such a split stays available as suggestion.
+            if (firstSuggestion.mWord.count { it == ' ' } > 1 && !firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
+                    && mDictionaryFacilitator.localesAndConfidences() != null) { // null for a single language
+                return true to false
+            }
+
             if (!AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord, mAutoCorrectionThreshold)) {
                 // Score is too low for autocorrect — but for long words, the normalized score
                 // formula penalizes proportionally (weight = 1 - editDist/len), so a single typo
