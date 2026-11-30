@@ -286,7 +286,7 @@ private fun backupLauncher(
                     zipStream.closeEntry()
 
                     val filteredProtectedPrefs = ctx.protectedPrefs().all.filter {
-                        selectedCategories.contains(getCategoryForPrefKey(it.key))
+                        it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key))
                     }
                     zipStream.putNextEntry(ZipEntry(PROTECTED_PREFS_FILE_NAME))
                     settingsToJsonStream(filteredProtectedPrefs, zipStream)
