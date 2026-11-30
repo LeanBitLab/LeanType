@@ -175,7 +175,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val ime = LatinIME.getInstance()
         if (ime != null && TextExpanderUtils.isEnabled(ime) && TextExpanderUtils.isSuggestionsEnabled(ime) && typedWordString.isNotEmpty()) {
             val textBefore = ime.inputLogic.connection.getTextBeforeCursor(50, 0)?.toString() ?: ""
-            val matches = TextExpanderUtils.getMatchingSuggestions(typedWordString, textBefore, ime)
+            val matches = TextExpanderUtils.getMatchingSuggestions(
+                typedWordString, textBefore, ime, Settings.getValues().mSuggestionsCountInStrip
+            )
             // Keep INDEX_OF_AUTO_CORRECTION (index 1) intact when auto-correct is active.
             var insertPos = if (hasAutoCorrection) {
                 minOf(2, suggestionsContainer.size)

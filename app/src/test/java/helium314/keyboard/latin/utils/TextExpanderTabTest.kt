@@ -189,6 +189,14 @@ class TextExpanderTabTest {
         assertEquals(1, matchesHashPartial.single().prefixLength) // '#' needs to be deleted
         assertEquals("Task list:", matchesHashPartial.single().previewLabel)
 
+        // the match limit follows the number of suggestions setting, but is at least 3
+        TextExpanderUtils.saveShortcuts(context, (1..7).associate {
+            "add$it" to TextExpanderUtils.ShortcutEntry(template = "Address $it", prefix = "")
+        }.toMutableMap())
+        listOf(2 to 3, 3 to 3, 5 to 5, 6 to 6).forEach { (inStrip, expected) ->
+            assertEquals(expected, TextExpanderUtils.getMatchingSuggestions("add", "add", context, inStrip).size)
+        }
+
         // a blank expansion falls back to the shortcut instead of an empty chip
         TextExpanderUtils.saveShortcuts(context, mutableMapOf(
             "nl" to TextExpanderUtils.ShortcutEntry(template = "\n", prefix = "")
