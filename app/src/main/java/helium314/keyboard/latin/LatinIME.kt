@@ -1014,6 +1014,8 @@ class LatinIME : InputMethodService(),
             handler.cancelUpdateSuggestionStrip()
             setNeutralSuggestionStrip()
             if (currentSettingsValues.mToolbarMode == ToolbarMode.EXPANDABLE && (currentSettingsValues.mAutoShowToolbar || currentSettingsValues.mAutoShowToolbarNoSuggestions) && suggestionStripView?.isExternalSuggestionVisible != true) {
+                // "on open" applies only here: later updates keep it open until auto-hide or the user closes it
+                if (currentSettingsValues.mAutoShowToolbar) suggestionStripView?.isToolbarManuallyOpen = true
                 suggestionStripView?.setToolbarVisibility(true)
             }
             if (currentSettingsValues.isSuggestionsEnabledPerUserSettings() && shouldRequestInitialPredictions(currentSettingsValues) && suggestionStripView?.isExternalSuggestionVisible != true) {
@@ -2026,7 +2028,6 @@ class LatinIME : InputMethodService(),
                                 val shouldShow = when {
                                     currentSettings.mToolbarMode == ToolbarMode.TOOLBAR_KEYS -> true
                                     strip.isToolbarManuallyOpen -> true
-                                    currentSettings.mAutoShowToolbar -> true
                                     currentSettings.mAutoShowToolbarNoSuggestions -> true
                                     currentSettings.mAutoHideToolbar -> false
                                     else -> false
@@ -2056,7 +2057,6 @@ class LatinIME : InputMethodService(),
                 val shouldShow = when {
                     currentSettings.mToolbarMode == ToolbarMode.TOOLBAR_KEYS -> true
                     strip.isToolbarManuallyOpen -> true
-                    currentSettings.mAutoShowToolbar -> true
                     currentSettings.mAutoShowToolbarNoSuggestions -> true
                     currentSettings.mAutoHideToolbar -> false
                     else -> false

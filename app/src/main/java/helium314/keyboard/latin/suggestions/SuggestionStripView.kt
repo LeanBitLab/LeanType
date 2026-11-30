@@ -588,7 +588,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val hasNoSuggestions = (suggestions.isEmpty || suggestions.isPunctuationSuggestions) && !isMissingDict
             val shouldShow = when {
                 isToolbarManuallyOpen -> true
-                settingsValues.mAutoShowToolbar -> true
                 settingsValues.mAutoShowToolbarNoSuggestions && hasNoSuggestions -> true
                 settingsValues.mAutoHideToolbar && !hasNoSuggestions -> false
                 else -> false
@@ -617,7 +616,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             clear()
             isExternalSuggestionVisible = false
             updateSplitToolbarState()
-            setToolbarVisibility(isToolbarManuallyOpen || Settings.getValues().mAutoShowToolbar)
+            setToolbarVisibility(isToolbarManuallyOpen)
             return
         }
         if (isVoiceActive) return
@@ -1315,7 +1314,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         suggestionsStrip.isVisible = true
 
         // Show the toolbar if no suggestions are left and the auto-show setting is enabled
-        if (this.suggestedWords.isEmpty && (Settings.getValues().mAutoShowToolbarNoSuggestions || Settings.getValues().mAutoShowToolbar)) {
+        if (this.suggestedWords.isEmpty && Settings.getValues().mAutoShowToolbarNoSuggestions) {
             setToolbarVisibility(true, saveState = false)
         }
     }
@@ -2027,7 +2026,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         if (settingsValues.mToolbarMode == ToolbarMode.EXPANDABLE && !settingsValues.mSplitToolbar) {
             val shouldShow = when {
                 isToolbarManuallyOpen -> true
-                settingsValues.mAutoShowToolbar -> true
                 settingsValues.mAutoShowToolbarNoSuggestions -> true
                 settingsValues.mAutoHideToolbar -> false
                 else -> false
