@@ -293,14 +293,18 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         var items by remember { mutableStateOf(helium314.keyboard.latin.utils.ProofreadService.AVAILABLE_MODELS.map { it to it }) }
         var selectedModel by remember { mutableStateOf(service.getModelName()) }
 
+        var isLoading by remember { mutableStateOf(true) }
+
         LaunchedEffect(Unit) {
             val models = service.fetchAvailableModels(helium314.keyboard.latin.utils.ProofreadService.AIProvider.GEMINI)
             items = withSavedModel(models.map { it to it }, selectedModel)
+            isLoading = false
         }
 
         ListPreference(
             setting = setting,
             items = items,
+            isLoading = isLoading,
             default = selectedModel,
             onChanged = { newModel ->
                 service.setModelName(newModel)
@@ -421,14 +425,18 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         var items by remember { mutableStateOf(helium314.keyboard.latin.utils.GroqModels.AVAILABLE_MODELS.map { it to it }) }
         var selectedModel by remember { mutableStateOf(service.getGroqModel()) }
 
+        var isLoading by remember { mutableStateOf(true) }
+
         LaunchedEffect(Unit) {
             val models = service.fetchAvailableModels(helium314.keyboard.latin.utils.ProofreadService.AIProvider.GROQ)
             items = withSavedModel(models.map { it to it }, selectedModel)
+            isLoading = false
         }
         
         ListPreference(
             setting = setting,
             items = items,
+            isLoading = isLoading,
             default = selectedModel,
             onChanged = { newModel ->
                 service.setGroqModel(newModel)
@@ -864,14 +872,18 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         var items by remember { mutableStateOf(listOf(ctx.getString(R.string.default_proofreading) to "") + helium314.keyboard.latin.utils.ProofreadService.AVAILABLE_MODELS.map { it to it }) }
         var selectedModel by remember { mutableStateOf(service.getTranslateModelName()) }
 
+        var isLoading by remember { mutableStateOf(true) }
+
         LaunchedEffect(Unit) {
             val models = service.fetchAvailableModels(helium314.keyboard.latin.utils.ProofreadService.AIProvider.GEMINI)
             items = withSavedModel(listOf(ctx.getString(R.string.default_proofreading) to "") + models.map { it to it }, selectedModel)
+            isLoading = false
         }
 
         ListPreference(
             setting = setting,
             items = items,
+            isLoading = isLoading,
             default = selectedModel,
             onChanged = { newModel ->
                 service.setTranslateModelName(newModel)
@@ -885,14 +897,18 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         var items by remember { mutableStateOf(listOf(ctx.getString(R.string.default_proofreading) to "") + helium314.keyboard.latin.utils.GroqModels.AVAILABLE_MODELS.map { it to it }) }
         var selectedModel by remember { mutableStateOf(service.getTranslateGroqModel()) }
 
+        var isLoading by remember { mutableStateOf(true) }
+
         LaunchedEffect(Unit) {
             val models = service.fetchAvailableModels(helium314.keyboard.latin.utils.ProofreadService.AIProvider.GROQ)
             items = withSavedModel(listOf(ctx.getString(R.string.default_proofreading) to "") + models.map { it to it }, selectedModel)
+            isLoading = false
         }
         
         ListPreference(
             setting = setting,
             items = items,
+            isLoading = isLoading,
             default = selectedModel,
             onChanged = { newModel ->
                 service.setTranslateGroqModel(newModel)
@@ -927,14 +943,18 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         var items by remember { mutableStateOf(listOf(defaultGeminiLabel to "") + listOf("gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest").map { it to it }) }
         var selectedModel by remember { mutableStateOf(service.getVoiceGeminiModel()) }
 
+        var isLoading by remember { mutableStateOf(true) }
+
         LaunchedEffect(Unit) {
             val models = service.fetchAvailableVoiceModels(helium314.keyboard.latin.utils.ProofreadService.AIProvider.GEMINI)
             items = withSavedModel(listOf(defaultGeminiLabel to "") + models.map { it to it }, selectedModel)
+            isLoading = false
         }
 
         ListPreference(
             setting = setting,
             items = items,
+            isLoading = isLoading,
             default = selectedModel,
             onChanged = { newModel ->
                 service.setVoiceGeminiModel(newModel)
@@ -949,14 +969,18 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         var items by remember { mutableStateOf(listOf(defaultGroqVoiceLabel to "") + helium314.keyboard.latin.utils.GroqModels.VOICE_MODELS.map { it to it }) }
         var selectedModel by remember { mutableStateOf(service.getVoiceGroqModel()) }
 
+        var isLoading by remember { mutableStateOf(true) }
+
         LaunchedEffect(Unit) {
             val models = service.fetchAvailableVoiceModels(helium314.keyboard.latin.utils.ProofreadService.AIProvider.GROQ)
             items = withSavedModel(listOf(defaultGroqVoiceLabel to "") + models.map { it to it }, selectedModel)
+            isLoading = false
         }
 
         ListPreference(
             setting = setting,
             items = items,
+            isLoading = isLoading,
             default = selectedModel,
             onChanged = { newModel ->
                 service.setVoiceGroqModel(newModel)
