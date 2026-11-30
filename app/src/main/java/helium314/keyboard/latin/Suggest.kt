@@ -372,6 +372,13 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 }
             }
 
+            // Don't turn a word into all caps if it wasn't typed like that: "btw" may be meant as written, even
+            // if the dictionary only knows "BTW". It stays available as suggestion.
+            if (isAllCapsVariant(consideredWord, firstSuggestion.mWord) && !wordComposer.isAllUpperCase()
+                && !firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST) && !isExactShortcut(firstSuggestion)) {
+                return true to false
+            }
+
             // Suppress repeating auto-corrections recently reverted by the user (Issue #415)
             if (RevertedCorrectionHistory.isRecentlyReverted(consideredWord, firstSuggestion.mWord)) {
                 return true to false
@@ -718,6 +725,11 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             val index = candidates.indexOfFirst { it.mWord.equals(contraction, ignoreCase = true) }
             if (index > 0) candidates.add(0, candidates.removeAt(index))
         }
+
+        /** Whether [word] is [typed] written in all caps. A single capital letter like "I" does not count. */
+        private fun isAllCapsVariant(typed: String, word: String): Boolean =
+            word != typed && word.equals(typed, ignoreCase = true)
+                && word.count { it.isUpperCase() } > 1 && word.none { it.isLowerCase() }
 
         private fun isDeveloperTokenOrSpecialSyntax(word: String): Boolean {
             if (word.isEmpty()) return false
