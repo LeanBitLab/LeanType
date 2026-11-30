@@ -126,8 +126,6 @@ object TranslationLoader {
             val nativeLibDir = getNativeLibDir(context, apkFile)
             // check before anything of the plugin is extracted or loaded
             helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
-            // check before anything of the plugin is extracted or loaded
-            helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
             extractNativeLibs(apkFile, nativeLibDir)
             val cachedLoader = cachedClassLoader
             val classLoader = if (cachedLoader != null && cachedApkModified == apkFile.lastModified()) {
@@ -239,6 +237,7 @@ object TranslationLoader {
             // Verify the plugin loads successfully
             ensureWorkManagerInitialized(context)
             val nativeLibDir = getNativeLibDir(context, apkFile)
+            helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
             extractNativeLibs(apkFile, nativeLibDir)
             val classLoader = PluginClassLoader(
                 apkFile.absolutePath,

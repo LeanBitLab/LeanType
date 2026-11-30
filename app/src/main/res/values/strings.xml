@@ -2523,4 +2523,6 @@ New dictionary:
         <item>background_image|picture photo wallpaper</item>
         <item>navbar_color|buttons</item>
     </string-array>
+    <string name="plugin_not_loaded">Plugin not loaded: %s</string>
+    <string name="plugin_not_used">Plugin not used: %s</string>
 </resources>

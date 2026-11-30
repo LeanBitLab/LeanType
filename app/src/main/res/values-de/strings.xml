@@ -1802,4 +1802,6 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="prefs_physical_key_long_press_popup">Lange auf physische Tasten drücken, um Popup-Zeichen anzuzeigen</string>
     <string name="prefs_physical_key_long_press_popup_summary">Beim Halten einer physischen Taste werden die Zeichen ihres Popups in der Vorschlagsleiste angezeigt. Wählen Sie eines aus, um den getippten Buchstaben zu ersetzen</string>
     <string name="clipboard_history_retention">Verlaufsspeicherung</string>
+    <string name="plugin_not_loaded">Plugin nicht geladen: %s</string>
+    <string name="plugin_not_used">Plugin nicht verwendet: %s</string>
 </resources>

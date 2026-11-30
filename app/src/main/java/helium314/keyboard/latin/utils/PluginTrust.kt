@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
+import helium314.keyboard.latin.R
 import java.io.File
 import java.security.MessageDigest
 
@@ -51,7 +52,7 @@ object PluginTrust {
     /** The LeanBitLab keys and the key of the keyboard itself */
     private fun trustedSigners(context: Context): Set<String> {
         val own = ownSigners ?: try {
-            packageSigners(context.packageManager, context.packageName).toSet()
+            packageSigners(context.packageManager, context.packageName).certs.toSet()
         } catch (e: Exception) {
             Log.w(TAG, "could not read the own signature", e)
             emptySet()
@@ -61,22 +62,30 @@ object PluginTrust {
 
     /** files already checked in this process, by path, size and modification time */
     private val checked = HashSet<String>()
+    /** files refused in this process, with the reason: not checked again, the message is shown once */
+    private val refused = HashMap<String, String>()
 
     /** Throws a [SecurityException] if [apk] is not an official plugin; call before loading any code of it */
     fun requireTrusted(context: Context, apk: File) {
         val id = "${apk.absolutePath}:${apk.length()}:${apk.lastModified()}"
-        synchronized(checked) { if (id in checked) return }
+        synchronized(checked) {
+            if (id in checked) return
+            refused[id]?.let { throw SecurityException("untrusted plugin ${apk.name}: $it") }
+        }
         val reason = untrustedReason(context, apk)
         if (reason == null) {
             synchronized(checked) { checked.add(id) }
             return
         }
+        synchronized(checked) { refused[id] = reason }
         Log.e(TAG, "not loading ${apk.name}: $reason")
-        val appContext = context.applicationContext ?: context
-        Handler(Looper.getMainLooper()).post {
-            Toast.makeText(appContext, "Plugin not loaded: $reason", Toast.LENGTH_LONG).show()
-        }
+        showMessage(context, context.getString(R.string.plugin_not_loaded, reason))
         throw SecurityException("untrusted plugin ${apk.name}: $reason")
+    }
+
+    private fun showMessage(context: Context, message: String) {
+        val appContext = context.applicationContext ?: context
+        Handler(Looper.getMainLooper()).post { Toast.makeText(appContext, message, Toast.LENGTH_LONG).show() }
     }
 
     /** null if [apk] is an official plugin, otherwise why not */
@@ -85,12 +94,11 @@ object PluginTrust {
             signerDigests(context, apk)
         } catch (e: Exception) {
             Log.w(TAG, "could not read the signature of ${apk.name}", e)
-            emptySet()
+            Signers(emptyList(), false)
         }
-        if (signers.isNotEmpty()) {
-            val trusted = trustedSigners(context)
-            if (signers.all { it in trusted }) return null
-            return "unknown signing key ${signers.first().take(16)}…"
+        if (signers.certs.isNotEmpty()) {
+            if (signers.isTrusted(trustedSigners(context))) return null
+            return "unknown signing key ${signers.certs.first().take(16)}…"
         }
         val fileHash = try { sha256(apk) } catch (e: Exception) { return "file can't be read" }
         if (fileHash in TRUSTED_UNSIGNED_FILES) return null
@@ -100,10 +108,9 @@ object PluginTrust {
     /** installed plugin apps already checked, by package and update time */
     private val checkedPackages = HashSet<String>()
 
-    /**
-     * Whether the installed app [packageName] (a plugin that runs as its own app, like the voice plugin)
-     * is signed with a known LeanBitLab key. Shows a message and returns false otherwise.
-     */
+    /** installed plugin apps already refused, by package and update time: the message is shown once */
+    private val refusedPackages = HashSet<String>()
+
     /**
      * Whether [packageName] is installed but not signed with a trusted key. A package that is not installed
      * is not refused here: Android cannot bind to it anyway (and tests use such fake components).
@@ -119,6 +126,10 @@ object PluginTrust {
         return !isTrustedPackage(context, packageName)
     }
 
+    /**
+     * Whether the installed app [packageName] (a plugin that runs as its own app, like the voice plugin)
+     * is signed with a known LeanBitLab key. Shows a message (once) and returns false otherwise.
+     */
     fun isTrustedPackage(context: Context, packageName: String): Boolean {
         val pm = context.packageManager
         val updated = try {
@@ -132,49 +143,57 @@ object PluginTrust {
         val signers = try {
             packageSigners(pm, packageName)
         } catch (e: Exception) {
-            emptyList()
+            Signers(emptyList(), false)
         }
-        val trusted = trustedSigners(context)
-        if (signers.isNotEmpty() && signers.all { it in trusted }) {
+        if (signers.certs.isNotEmpty() && signers.isTrusted(trustedSigners(context))) {
             synchronized(checkedPackages) { checkedPackages.add(id) }
             return true
         }
-        val reason = if (signers.isEmpty()) "signature can't be read" else "unknown signing key ${signers.first().take(16)}…"
+        val reason = if (signers.certs.isEmpty()) "signature can't be read" else "unknown signing key ${signers.certs.first().take(16)}…"
         Log.e(TAG, "not using $packageName: $reason")
-        val appContext = context.applicationContext ?: context
-        Handler(Looper.getMainLooper()).post {
-            Toast.makeText(appContext, "Plugin not used: $reason", Toast.LENGTH_LONG).show()
-        }
+        val firstTime = synchronized(checkedPackages) { refusedPackages.add(id) }
+        if (firstTime) showMessage(context, context.getString(R.string.plugin_not_used, reason))
         return false
     }
 
-    /** SHA-256 (upper case) of the certificates the installed app [packageName] is signed with */
-    private fun packageSigners(pm: PackageManager, packageName: String): List<String> {
-        val certs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val signing = pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo
-            if (signing == null) emptyList()
-            else (if (signing.hasMultipleSigners()) signing.apkContentsSigners else signing.signingCertificateHistory)?.toList() ?: emptyList()
-        } else {
-            @Suppress("DEPRECATION")
-            pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures?.toList() ?: emptyList()
-        }
-        return certs.map { hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())).uppercase() }
+    /**
+     * SHA-256 (upper case) of the signing certificates. With one signer, [certs] is its key history (key
+     * rotation), and a trusted key anywhere in it is enough: only the owner of that key can add a newer one.
+     * With several signers, all of them must be trusted.
+     */
+    private class Signers(val certs: List<String>, val multiple: Boolean) {
+        fun isTrusted(trusted: Set<String>) = if (multiple) certs.all { it in trusted } else certs.any { it in trusted }
     }
 
-    /** SHA-256 of the certificates that signed [apk], verified by Android; empty if it is not (validly) signed */
-    private fun signerDigests(context: Context, apk: File): Set<String> {
-        val pm = context.packageManager
-        val certs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            @Suppress("WrongConstant")
-            val info = pm.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
-            val signing = info?.signingInfo ?: return emptySet()
-            if (signing.hasMultipleSigners()) signing.apkContentsSigners else signing.signingCertificateHistory
-        } else {
-            @Suppress("DEPRECATION")
-            pm.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNATURES)?.signatures
-        } ?: return emptySet()
-        return certs.map { hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())).uppercase() }.toSet()
+    private fun digests(certs: Array<android.content.pm.Signature>?) =
+        certs.orEmpty().map { hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())).uppercase() }
+
+    @Suppress("DEPRECATION")
+    private fun signersOf(info: android.content.pm.PackageInfo?): Signers {
+        if (info == null) return Signers(emptyList(), false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signing = info.signingInfo
+            if (signing != null) {
+                return if (signing.hasMultipleSigners()) Signers(digests(signing.apkContentsSigners), true)
+                else Signers(digests(signing.signingCertificateHistory), false)
+            }
+        }
+        val old = digests(info.signatures)
+        return Signers(old, old.size > 1)
     }
+
+    /** Flags for reading signatures; both, since some Android 9 versions fill signingInfo only with GET_SIGNATURES */
+    @Suppress("DEPRECATION")
+    private val signatureFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+        PackageManager.GET_SIGNATURES or PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+
+    /** Signing certificates of the installed app [packageName] */
+    private fun packageSigners(pm: PackageManager, packageName: String): Signers =
+        signersOf(pm.getPackageInfo(packageName, signatureFlags))
+
+    /** Signing certificates of [apk], verified by Android; empty if it is not (validly) signed */
+    private fun signerDigests(context: Context, apk: File): Signers =
+        signersOf(context.packageManager.getPackageArchiveInfo(apk.absolutePath, signatureFlags))
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")

@@ -241,6 +241,8 @@ object HandwritingLoader {
         val apkModified = apkFile.lastModified()
         cachedClassLoader?.let { if (cachedApkModified == apkModified) return it }
         val nativeLibDir = getNativeLibDir(context, apkFile)
+        // check before anything of the plugin is extracted or loaded (every load and import comes here)
+        helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
         extractNativeLibs(apkFile, nativeLibDir)
         val nativeLoaderDex = getNativeLoaderDex(context)
         val dexPaths = "${apkFile.absolutePath}${File.pathSeparator}${nativeLoaderDex.absolutePath}"
@@ -276,10 +278,6 @@ object HandwritingLoader {
 
         try {
             ensureWorkManagerInitialized(context)
-            // check before anything of the plugin is extracted or loaded
-            helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
-            // check before anything of the plugin is extracted or loaded
-            helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
             val classLoader = getOrCreateClassLoader(context, apkFile)
             val clazz = classLoader.loadClass(PLUGIN_CLASS_NAME)
             val recognizer = clazz.getDeclaredConstructor().newInstance() as HandwritingRecognizer
