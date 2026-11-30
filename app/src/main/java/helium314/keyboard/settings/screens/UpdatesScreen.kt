@@ -64,15 +64,15 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Fixed: More three letter typos auto-corrected",
+    "• Fixed: Swapped and doubled letter typos",
+    "• Fixed: Auto-correction with several languages",
     "• Fixed: Unwanted all caps when typing or swiping",
+    "• Fixed: More three letter typos auto-corrected",
+    "• Fixed: Custom AI keys losing results",
+    "• Fixed: Retired Groq models replaced",
     "• Fixed: Undone expander shortcuts stay as typed",
-    "• Fixed: Expander matches follow suggestion count",
-    "• Fixed: Several expansions stay visible",
     "• Fixed: Toolbar returning over suggestions",
-    "• Fixed: Wallpaper in floating mode",
-    "• Fixed: Wallpaper behind the navigation bar",
-    "• Fixed: Crash when picking a wallpaper",
+    "• Fixed: Wallpaper display and picker crash",
     "• Changed: Matching suggestion strip chips"
 )
 

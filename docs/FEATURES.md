@@ -377,6 +377,7 @@ LeanType features an advanced **Native IME Floating Window** architecture that r
   - **Center Drag Pill**: Smooth, fluid multi-touch drag handle to position the keyboard anywhere on the screen.
   - **`[⤢]` Corner Resize Handle**: Proportional live resizing (0.4×–2.5× scale) with instantaneous key scaling and zero layout jumps.
 - **Zero Dead-Space Layout (v4.2.6)**: Insets interception, deferred layout recalculation, and dynamic padding clamping completely eliminate docked-mode vertical dead space in apps like Telegram, ensuring the keyboard frame tightly wraps keys and controls across all display densities.
+- **Keyboard Wallpaper**: The floating keyboard has the same background as the docked one, including your own background image, with rounded corners.
 - **Persistent Floating Memory**: Optionally preserve floating mode and window coordinates across keyboard dismissals and app switches (**Settings → Preferences → Remember floating mode**).
 - **Instant Activation**: Tap the **Floating Keyboard** icon on the toolbar or trigger it via custom shortcuts.
 
@@ -456,8 +457,8 @@ Manage your entire shortcut collection simultaneously as plain text:
 ### Configuration & Trigger Options
 - **Enable Text Expander**: Master switch to turn auto-expansion on or off.
 - **Expand Immediately**: Expand shortcuts the moment their characters are typed without requiring Space or punctuation.
-- **Backspace Undoes Expansion**: Pressing Backspace right after an expansion immediately reverts the text back to the original shortcut trigger.
-- **Show in Suggestions**: Shows expandable shortcuts in the keyboard suggestion strip while typing for quick 1-tap insertion.
+- **Backspace Undoes Expansion**: Pressing Backspace right after an expansion immediately reverts the text back to the original shortcut trigger. It then stays unexpanded until you delete part of it or move the cursor.
+- **Show in Suggestions**: Shows expandable shortcuts in the keyboard suggestion strip while typing for quick 1-tap insertion. The number of matches follows **Settings → Suggestions → Number of suggestions**, with at least 3.
 - **Suggestion Only Mode**: Disables automatic insertion so expansions only trigger when explicitly tapped in the suggestion strip.
 - **Custom Prefixes**: Add custom characters (e.g. `;`, `//`, `.` or blank) to prevent accidental expansions during everyday typing.
 
@@ -1033,6 +1034,7 @@ Create a keyboard theme that seamlessly blends with your Android desktop aesthet
 - **Wallpaper Background**: Enable via **Settings → Appearance → Use system wallpaper**. The keyboard renders a blurred representation of your current home screen wallpaper (a still image) beneath the keys.
 - **FastBlurEngine**: Blurs the wallpaper in the app with downscaling and a box blur, and reuses the blurred image.
 - **Adjustable Blur Intensity**: Fine-tune background diffusion using the blur radius slider, ranging from subtle frosted glass effects to deep, opaque tinting.
+- **Navigation Bar (Android 15+)**: Setting a background image or the system wallpaper switches **Settings → Appearance → Color navigation bar** off, so the wallpaper shows behind the navigation bar. You can switch it on again. Removing the last wallpaper restores it, unless you changed it in the meantime.
 
 ---
 

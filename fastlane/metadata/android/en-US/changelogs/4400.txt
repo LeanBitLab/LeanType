@@ -1,7 +1,8 @@
-- Fixed: Typing slips in more three letter words are auto-corrected
+- Fixed: Better typo and multilingual auto-correction
 - Fixed: No unwanted all caps when typing or swiping
-- Fixed: Undone text expander shortcuts stay unexpanded
-- Fixed: Expander matches follow your suggestion count and stay visible
+- Fixed: Custom AI keys keep results and save any prompt
+- Fixed: Retired Groq models replaced
+- Fixed: Text expander undo and suggestion matches
 - Fixed: Auto-hidden toolbar no longer returns over suggestions
 - Fixed: Wallpaper in floating mode and behind the navigation bar, picker crash
-- Changed: Matching suggestion strip chips, titles for untitled dialogs
+- Changed: Matching suggestion chips, AI model list progress, dialog titles
