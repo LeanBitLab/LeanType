@@ -299,6 +299,57 @@ class InputLogicTest {
         }
     }
 
+    private fun withAutoShownToolbar(autoHide: Boolean, block: (SuggestionStripView) -> Unit) {
+        reset()
+        latinIME.prefs().edit {
+            putBoolean(Settings.PREF_AUTO_SHOW_TOOLBAR, true)
+            putBoolean(Settings.PREF_AUTO_HIDE_TOOLBAR, autoHide)
+        }
+        latinIME.settings.loadSettings(latinIME, Locale.US, settingsValues.mInputAttributes, ScriptUtils.SCRIPT_LATIN)
+        val strip = SuggestionStripView(latinIME, null)
+        strip.setListener(latinIME, MainKeyboardView(latinIME, null).apply { id = R.id.keyboard_view })
+        val stripField = LatinIME::class.java.getDeclaredField("suggestionStripView").apply { isAccessible = true }
+        val originalStrip = stripField.get(latinIME)
+        stripField.set(latinIME, strip)
+        try {
+            assertTrue(strip.isToolbarShowing) // open when the keyboard appears
+            block(strip)
+        } finally {
+            stripField.set(latinIME, originalStrip)
+            latinIME.prefs().edit {
+                remove(Settings.PREF_AUTO_SHOW_TOOLBAR)
+                remove(Settings.PREF_AUTO_HIDE_TOOLBAR)
+            }
+            latinIME.settings.loadSettings(latinIME, Locale.US, settingsValues.mInputAttributes, ScriptUtils.SCRIPT_LATIN)
+        }
+    }
+
+    private fun predictions(): SuggestedWords {
+        val info = SuggestedWordInfo("next", "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
+        return SuggestedWords(arrayListOf(info), null, null, false, false, false, SuggestedWords.INPUT_STYLE_PREDICTION, 0)
+    }
+
+    @Test fun `auto show on open does not reopen the toolbar over predictions`() = withAutoShownToolbar(true) { strip ->
+        strip.foldToolbar() // what auto-hide does while a word is typed
+        strip.setSuggestions(predictions(), false)
+        assertFalse(strip.isToolbarShowing)
+    }
+
+    @Test fun `neutral strip does not reopen a folded toolbar`() = withAutoShownToolbar(true) { strip ->
+        strip.foldToolbar()
+        latinIME.setNeutralSuggestionStrip()
+        handleMessages()
+        assertFalse(strip.isToolbarShowing)
+    }
+
+    @Test fun `auto shown toolbar stays open without auto-hide`() = withAutoShownToolbar(false) { strip ->
+        strip.setSuggestions(predictions(), false)
+        assertTrue(strip.isToolbarShowing)
+        latinIME.setNeutralSuggestionStrip()
+        handleMessages()
+        assertTrue(strip.isToolbarShowing)
+    }
+
     @Test @Config(sdk = [32, 35])
     fun capsControlsHaveIconsInEveryStyleAndRespectUncasedLocales() {
         reset()
