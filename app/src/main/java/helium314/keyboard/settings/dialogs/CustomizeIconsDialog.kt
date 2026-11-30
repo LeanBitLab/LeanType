@@ -193,6 +193,7 @@ fun CustomizeIconsDialog(
     }
     if (showDeletePrefConfirmDialog) {
         ConfirmationDialog(
+            title = { Text(stringResource(R.string.app_quirks_reset_default)) },
             onDismissRequest = { showDeletePrefConfirmDialog = false },
             onConfirmed = {
                 showDeletePrefConfirmDialog = false

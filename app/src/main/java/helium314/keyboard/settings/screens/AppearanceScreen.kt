@@ -414,6 +414,7 @@ fun createAppearanceSettings(context: Context) = listOf(
         if (showRestrictedDialog) {
             InfoDialog(
                 message = stringResource(R.string.system_wallpaper_restricted),
+                title = stringResource(android.R.string.dialog_alert_title),
                 onDismissRequest = { showRestrictedDialog = false }
             )
         }

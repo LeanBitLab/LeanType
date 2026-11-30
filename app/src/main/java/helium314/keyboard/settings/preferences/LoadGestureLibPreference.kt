@@ -296,6 +296,7 @@ fun LoadGestureLibPreference(
     val currentTempPath = tempFilePath
     if (currentTempPath != null)
         ConfirmationDialog(
+            title = { Text(stringResource(R.string.backup_api_keys_warning_title)) },
             onDismissRequest = {
                 File(currentTempPath).delete()
                 tempFilePath = null
