@@ -3484,7 +3484,8 @@ class InputLogic(
             Log.e(TAG, "Failed to get text after cursor: $e")
             0
         }
-        if (after > 0) mConnection.setSelection(end + after, end + after)
+        // also collapse a selection made during the request, the result would replace it
+        if (after > 0 || mConnection.expectedSelectionStart != end) mConnection.setSelection(end + after, end + after)
     }
 
     private fun tryJumpToNextPlaceholder(): Boolean {
