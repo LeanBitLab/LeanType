@@ -69,7 +69,6 @@ class MathSuggestionManager(private val latinIME: LatinIME) {
         val colors = latinIME.mSettings.current.mColors
         textView.setTextColor(colors.get(ColorType.KEY_TEXT))
         colors.setColor(closeButton, ColorType.REMOVE_SUGGESTION_ICON)
-        colors.setBackground(binding.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
 
         mathSuggestionView = binding.root
         return mathSuggestionView

@@ -7,7 +7,6 @@
     android:layout_width="wrap_content"
     android:layout_height="match_parent"
     android:background="@drawable/clipboard_suggestion_background"
-    android:layout_marginVertical="3dp"
     android:layout_marginHorizontal="4dp"
     android:paddingStart="4dp"
     tools:ignore="RtlSymmetry">
