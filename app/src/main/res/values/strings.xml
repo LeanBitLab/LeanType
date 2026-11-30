@@ -2416,10 +2416,18 @@ New dictionary:
 
     <string name="voice_ai_provider_model_title">AI Provider &amp; Voice Model</string>
     <string name="voice_whisper_import_dispatched">Whisper model import dispatched</string>
+    <string name="voice_model_importing">Importing the model…</string>
+    <string name="voice_model_import_ready">Model ready: %s</string>
+    <string name="voice_model_import_failed_reason">Import failed: %s. The previous model stays.</string>
+    <string name="voice_model_import_reason_not_whisper">not a Whisper model file</string>
+    <string name="voice_model_import_reason_load">the model could not be loaded</string>
+    <string name="voice_model_import_reason_copy">copying the file failed</string>
+    <string name="voice_model_import_plugin_stopped">The voice plugin stopped during the import (crash or not enough memory)</string>
+    <string name="voice_model_import_timeout">The import is taking very long. Check the model state again later</string>
     <string name="voice_model_import_failed_format">Model import failed: %s</string>
     <string name="voice_model_multilingual">Multilingual</string>
     <string name="voice_futo_models_title">FUTO Voice Models (ACFT)</string>
-    <string name="voice_futo_models_recommended">Recommended: fastest and most accurate in our tests (German, one phone), e.g. Multilingual-244: text 1.5 s after the last word</string>
+    <string name="voice_futo_models_recommended">Recommended: fastest in our tests (German, one phone), e.g. Multilingual-244: text 1.5 s after the last word</string>
     <string name="button_browse">Browse</string>
 
     <!-- GIF Plugin & Picker -->

@@ -743,6 +743,8 @@ class VoiceInputManager(
                 Log.w(TAG, "Voice processing timed out (${timeoutMs / 1000}s)")
                 notifyError("Voice processing timed out")
                 val wasOffline = !isCurrentSessionOnline
+                // stop the plugin's recognition too: it would hold up the next dictation
+                if (wasOffline) pluginManager.cancelSession()
                 cleanupSession()
                 updateState(VoiceState.ERROR)
                 if (wasOffline) {

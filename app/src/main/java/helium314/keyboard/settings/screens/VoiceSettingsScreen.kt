@@ -261,7 +261,8 @@ fun VoiceSettingsScreen(
     }
 
     val whisperPicker = filePicker { uri ->
-        scope.launch(Dispatchers.IO) {
+        // not tied to the screen: a large import keeps running (and is reported) when the screen is left
+        kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
             try {
                 val pfd = context.contentResolver.openFileDescriptor(uri, "r")
                 if (pfd != null) {
@@ -279,16 +280,39 @@ fun VoiceSettingsScreen(
                         sizeBytes = size,
                         file = pfd
                     )
-                    val success = pluginManager.bindAndImport(request)
                     withContext(Dispatchers.Main) {
-                        if (success) {
+                        Toast.makeText(context, context.getString(R.string.voice_model_importing), Toast.LENGTH_SHORT).show()
+                    }
+                    // waits until the plugin has copied and test-loaded the model, so the outcome can be shown
+                    val result = pluginManager.importAndConfirm(request)
+                    withContext(Dispatchers.Main) {
+                        val ready = result is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.Ready ||
+                            result is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.Unconfirmed
+                        if (ready) {
                             prefs.edit().putString("installed_model_${VoiceConstants.ENGINE_WHISPER}", "custom")
                                 .apply { if (fileName != null) putString(helium314.keyboard.latin.voice.VoiceModelRegistry.PREF_IMPORTED_WHISPER_FILE, fileName) else remove(helium314.keyboard.latin.voice.VoiceModelRegistry.PREF_IMPORTED_WHISPER_FILE) }
                                 .apply()
-                            Toast.makeText(context, context.getString(R.string.voice_whisper_import_dispatched), Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(context, context.getString(R.string.voice_plugin_import_failed), Toast.LENGTH_SHORT).show()
                         }
+                        val message = when (result) {
+                            is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.Ready ->
+                                context.getString(R.string.voice_model_import_ready, fileName ?: "")
+                            is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.Unconfirmed ->
+                                context.getString(R.string.voice_whisper_import_dispatched)
+                            is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.Failed ->
+                                context.getString(R.string.voice_model_import_failed_reason, when (result.reason) {
+                                    "not a Whisper model file" -> context.getString(R.string.voice_model_import_reason_not_whisper)
+                                    "the model could not be loaded" -> context.getString(R.string.voice_model_import_reason_load)
+                                    "copying the file failed" -> context.getString(R.string.voice_model_import_reason_copy)
+                                    else -> result.reason
+                                })
+                            is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.PluginStopped ->
+                                context.getString(R.string.voice_model_import_plugin_stopped)
+                            is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.TimedOut ->
+                                context.getString(R.string.voice_model_import_timeout)
+                            is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.NotConnected ->
+                                context.getString(R.string.voice_plugin_import_failed)
+                        }
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                         updatePluginStatus()
                     }
                 }
