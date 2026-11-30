@@ -766,6 +766,97 @@ class InputLogicTest {
         assertEquals("", composingText)
     }
 
+    private fun setUpRevertableShortcut(immediate: Boolean) {
+        reset()
+        latinIME.prefs().edit().apply {
+            putBoolean(helium314.keyboard.latin.utils.TextExpanderUtils.PREF_ENABLED, true)
+            putBoolean(helium314.keyboard.latin.utils.TextExpanderUtils.PREF_IMMEDIATE, immediate)
+            putBoolean(helium314.keyboard.latin.utils.TextExpanderUtils.PREF_BACKSPACE_REVERTS, true)
+        }.commit()
+        val shortcuts = mapOf("brb" to helium314.keyboard.latin.utils.TextExpanderUtils.ShortcutEntry("be right back", ""))
+        helium314.keyboard.latin.utils.TextExpanderUtils.saveShortcuts(latinIME, shortcuts)
+    }
+
+    private fun revertExpansion() {
+        typeNoAssert("brb")
+        assertEquals("be right back", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("brb", text)
+    }
+
+    @Test fun `space does not expand a shortcut reverted by backspace`() {
+        setUpRevertableShortcut(immediate = true)
+        revertExpansion()
+        typeNoAssert(" ")
+        assertEquals("brb ", text)
+        checkConnectionConsistency()
+    }
+
+    @Test fun `punctuation does not expand a shortcut reverted by backspace`() {
+        setUpRevertableShortcut(immediate = true)
+        revertExpansion()
+        typeNoAssert(".")
+        assertEquals("brb.", text)
+    }
+
+    @Test fun `functional key keeps a reverted shortcut unexpanded`() {
+        setUpRevertableShortcut(immediate = true)
+        revertExpansion()
+        functionalKeyPress(KeyCode.SHIFT)
+        typeNoAssert(" ")
+        assertEquals("brb ", text)
+    }
+
+    @Test fun `shortcut expands again when typed again after a revert`() {
+        setUpRevertableShortcut(immediate = true)
+        revertExpansion()
+        typeNoAssert(" brb")
+        assertEquals("brb be right back", text)
+    }
+
+    @Test fun `deleting the space after a reverted shortcut keeps it unexpanded`() {
+        setUpRevertableShortcut(immediate = true)
+        revertExpansion()
+        typeNoAssert(" ")
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("brb", text)
+        typeNoAssert(" ")
+        assertEquals("brb ", text)
+    }
+
+    @Test fun `retyping part of a reverted shortcut expands it again`() {
+        setUpRevertableShortcut(immediate = true)
+        revertExpansion()
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("br", text)
+        typeNoAssert("b")
+        assertEquals("be right back", text)
+    }
+
+    @Test fun `reverted number shortcut expands again when typed again`() {
+        setUpRevertableShortcut(immediate = true)
+        helium314.keyboard.latin.utils.TextExpanderUtils.saveShortcuts(latinIME,
+            mapOf("123" to helium314.keyboard.latin.utils.TextExpanderUtils.ShortcutEntry("numbers", "")))
+        typeNoAssert("123")
+        assertEquals("numbers", text)
+        functionalKeyPress(KeyCode.DELETE)
+        typeNoAssert(" ")
+        assertEquals("123 ", text)
+        typeNoAssert("123")
+        assertEquals("123 numbers", text)
+    }
+
+    @Test fun `space does not repeat a reverted expansion made on space`() {
+        setUpRevertableShortcut(immediate = false)
+        typeNoAssert("brb ")
+        assertEquals("be right back ", text)
+        functionalKeyPress(KeyCode.DELETE) // the space
+        functionalKeyPress(KeyCode.DELETE) // the expansion
+        assertEquals("brb", text)
+        typeNoAssert(" ")
+        assertEquals("brb ", text)
+    }
+
     @Test fun `immediate text expansion uses full segmented thai word`() {
         reset()
         latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("th".constructLocale()).first())
