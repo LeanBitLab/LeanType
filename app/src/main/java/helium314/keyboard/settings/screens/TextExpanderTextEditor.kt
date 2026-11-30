@@ -371,6 +371,7 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
 
     if (askRestore) {
         ThreeButtonAlertDialog(
+            title = { Text(stringResource(R.string.button_restore)) },
             onDismissRequest = { askRestore = false },
             onConfirmed = {
                 val now = prefs.getString(TextExpanderUtils.PREF_DATA, null) ?: "{}"
@@ -396,7 +397,7 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
             confirmButtonText = stringResource(R.string.text_expander_discard),
             confirmButtonColor = MaterialTheme.colorScheme.error,
             cancelButtonText = stringResource(android.R.string.cancel),
-            content = { Text(stringResource(R.string.text_expander_discard_title)) },
+            title = { Text(stringResource(R.string.text_expander_discard_title)) },
         )
     }
 }

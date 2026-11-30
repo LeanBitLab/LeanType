@@ -236,6 +236,7 @@ private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected:
             }
             if (showDialog)
                 ConfirmationDialog(
+                    title = { Text(stringResource(R.string.storage_delete_confirm_title)) },
                     onDismissRequest = { showDialog = false },
                     content = { Text(stringResource(R.string.delete_confirmation, item)) },
                     onConfirmed = {

@@ -46,7 +46,7 @@ fun NewDictionaryDialog(
 ) {
     val (error, header) = checkDict(cachedFile)
     if (error != null) {
-        InfoDialog(stringResource(error), onDismissRequest)
+        InfoDialog(stringResource(error), onDismissRequest = onDismissRequest)
         cachedFile.delete()
     } else if (header != null) {
         val ctx = LocalContext.current

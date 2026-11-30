@@ -163,6 +163,7 @@ fun createSuggestionsSettings(context: Context) = listOf(
         if (showConfirmDialog) {
             val prefs = LocalContext.current.prefs()
             ConfirmationDialog(
+                title = { Text(stringResource(R.string.clear_learned_words_title)) },
                 onDismissRequest = { showConfirmDialog = false },
                 onConfirmed = {
                     prefs.edit { putBoolean(setting.key, false) }

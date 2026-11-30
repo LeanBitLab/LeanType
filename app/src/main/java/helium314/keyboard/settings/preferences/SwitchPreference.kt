@@ -103,6 +103,7 @@ fun SwitchPreferenceWithEmojiDictWarning(setting: Setting, default: Boolean) {
         val link = stringResource(R.string.dictionary_link_text).withHtmlLink(Links.DICTIONARY_URL + Links.DICTIONARY_DOWNLOAD_SUFFIX.replace("raw", "src")
             + Links.DICTIONARY_EMOJI_CLDR_SUFFIX)
         val message = stringResource(R.string.emoji_dictionary_required, link)
-        InfoDialog(message.htmlToAnnotated(), onDismissRequest = { showWarningDialog = false })
+        InfoDialog(message.htmlToAnnotated(), stringResource(android.R.string.dialog_alert_title),
+            onDismissRequest = { showWarningDialog = false })
     }
 }

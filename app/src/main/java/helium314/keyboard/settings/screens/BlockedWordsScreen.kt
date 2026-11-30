@@ -387,6 +387,7 @@ fun BlockedWordsScreen(
 
     if (showClearAllDialog) {
         ConfirmationDialog(
+            title = { Text(stringResource(R.string.storage_delete_confirm_title)) },
             onDismissRequest = { showClearAllDialog = false },
             onConfirmed = {
                 showClearAllDialog = false
