@@ -2,7 +2,6 @@
 
 package helium314.keyboard.latin
 
-import helium314.keyboard.latin.utils.withKeyboardCorners
 import helium314.keyboard.latin.utils.keyboardCornerRadiusPx
 import android.content.ClipboardManager
 import android.content.Context
@@ -722,8 +721,6 @@ class ClipboardHistoryManager(
         latinIME.mSettings.getCustomTypeface()?.let { textView.typeface = it }
         textView.text = (if (isClipSensitive(inputType)) "*".repeat(content.length) else content)
             .take(200) // truncate displayed text for performance reasons
-        val clipIcon = latinIME.mKeyboardSwitcher.keyboard?.mIconsSet?.getIconDrawable(ToolbarKey.PASTE.name.lowercase())
-        textView.setCompoundDrawablesRelativeWithIntrinsicBounds(clipIcon, null, null, null)
         textView.setOnClickListener {
             dontShowCurrentSuggestion = true
             latinIME.onTextInput(content.toString())
@@ -743,10 +740,7 @@ class ClipboardHistoryManager(
 
         val colors = latinIME.mSettings.current.mColors
         textView.setTextColor(colors.get(ColorType.KEY_TEXT))
-        clipIcon?.let { colors.setColor(it, ColorType.KEY_ICON) }
         colors.setColor(closeButton, ColorType.REMOVE_SUGGESTION_ICON)
-        binding.root.background = binding.root.background?.withKeyboardCorners(latinIME.resources)
-        colors.setBackground(binding.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
 
         return binding.root
     }
@@ -897,8 +891,6 @@ class ClipboardHistoryManager(
         }
 
         val colors = latinIME.mSettings.current.mColors
-        binding.root.background = binding.root.background?.withKeyboardCorners(latinIME.resources)
-        colors.setBackground(binding.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
         colors.setColor(extractButton, ColorType.REMOVE_SUGGESTION_ICON)
         colors.setColor(closeButton, ColorType.REMOVE_SUGGESTION_ICON)
 

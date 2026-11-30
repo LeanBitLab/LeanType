@@ -6,7 +6,6 @@
 
 package helium314.keyboard.latin.suggestions
 
-import helium314.keyboard.latin.utils.withKeyboardCorners
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Bitmap
@@ -36,7 +35,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import helium314.keyboard.accessibility.AccessibilityUtils
 import helium314.keyboard.keyboard.KeyboardSwitcher
@@ -66,6 +64,8 @@ internal class SuggestionStripLayoutHelper(
     val mDividerWidth: Int
     val mSuggestionsStripHeight: Int
     private var mSuggestionsCountInStrip: Int
+    /** visible height of text expander chips, set by the strip view as it depends on the toolbar key size */
+    var chipHeight = 0
     val mMoreSuggestionsRowHeight: Int
     private var mMaxMoreSuggestionsRow: Int
     val mMinMoreSuggestionsWidth: Float
@@ -510,11 +510,7 @@ internal class SuggestionStripLayoutHelper(
         thumbW: Int,
         thumbH: Int
     ) {
-        val colors = Settings.getValues().mColors
-        val chipBg = ContextCompat.getDrawable(context, R.drawable.clipboard_suggestion_background)?.withKeyboardCorners(context.resources)
-        if (chipBg != null) {
-            colors.setColor(chipBg, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
-        }
+        val chipBg = SuggestionChip.background(context, chipHeight)
         if (thumb != null && chipBg != null) {
             val layerDrawable = LayerDrawable(arrayOf(chipBg, thumb)).apply {
                 setLayerGravity(1, Gravity.CENTER)
@@ -564,20 +560,20 @@ internal class SuggestionStripLayoutHelper(
             }
             wordView.isEnabled = true
             return wordView
-        } else if (isImage && hasLabel) {
-            wordView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null)
-            wordView.compoundDrawablePadding = 0
+        } else if ((isImage || isExpanderPreview(wordInfo)) && hasLabel) {
             val padH = 10.dpToPx(context.resources)
+            wordView.background = SuggestionChip.background(context, chipHeight)
+            // set after the background, which would otherwise define the padding
             wordView.setPadding(padH, 0, padH, 0)
-
-            val colors = Settings.getValues().mColors
-            val chipBg = ContextCompat.getDrawable(context, R.drawable.clipboard_suggestion_background)?.withKeyboardCorners(context.resources)
-            if (chipBg != null) {
-                colors.setColor(chipBg, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
+            if (positionInStrip == mCenterPositionInStrip && mMoreSuggestionsAvailable) {
+                wordView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, mMoreSuggestionsHint)
+                wordView.compoundDrawablePadding = -mMoreSuggestionsHint.intrinsicHeight
+            } else {
+                wordView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null)
+                wordView.compoundDrawablePadding = 0
             }
-            wordView.background = chipBg
 
-            val textWidth = (width - 16.dpToPx(context.resources)).coerceAtLeast(10)
+            val textWidth = (width - 2 * padH).coerceAtLeast(10)
             val text = getEllipsizedTextWithSettingScaleX(word, textWidth, wordView.paint)
             val scaleX = wordView.textScaleX
             wordView.text = text

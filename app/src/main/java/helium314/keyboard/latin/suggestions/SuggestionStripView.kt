@@ -579,6 +579,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             getMissingDictPromptView(currentLocale, isCompact)
         } else null
 
+        layoutHelper.chipHeight = SuggestionChip.height(getEffectiveKeyDimension(), resources)
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
             context, suggestedWords, suggestionsStrip, this, promptView
         )
@@ -626,6 +627,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         if (isShowingEmojiSuggestions) return
         clear()
         isExternalSuggestionVisible = true
+        SuggestionChip.apply(view, getEffectiveKeyDimension())
 
         val targetView = if (addCloseButton) {
             val wrapper = LinearLayout(context)
