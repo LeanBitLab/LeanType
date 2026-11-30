@@ -295,7 +295,7 @@ fun VoiceSettingsScreen(
                         }
                         val message = when (result) {
                             is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.Ready ->
-                                context.getString(R.string.voice_model_import_ready, fileName ?: "")
+                                context.getString(R.string.voice_model_import_ready, fileName ?: "Whisper")
                             is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.Unconfirmed ->
                                 context.getString(R.string.voice_whisper_import_dispatched)
                             is helium314.keyboard.latin.voice.VoicePluginManager.ImportResult.Failed ->
