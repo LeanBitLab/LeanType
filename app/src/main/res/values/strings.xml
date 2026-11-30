@@ -2491,6 +2491,7 @@ New dictionary:
     <string name="settings_search_show_in_screen">Show in its screen</string>
     <!-- Additional search words for settings: "setting key|word word ...". Only words the search doesn't find in title and description (also not as part of a word) -->
     <string-array name="settings_search_keywords">
+        <item>automation_broadcasts|tasker macrodroid automation intent broadcast adb</item>
         <item>theme_colors|theme design colour dark light look skin</item>
         <item>theme_colors_night|theme design colour dark look skin</item>
         <item>theme_style|design look shape rounded</item>
