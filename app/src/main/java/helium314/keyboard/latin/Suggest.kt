@@ -127,6 +127,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
         promoteMissingApostropheContraction(typedWordString.dropLast(trailingSingleQuotesCount),
             typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+        promoteLikelySlip(typedWordString.dropLast(trailingSingleQuotesCount),
+            typedWordFirstOccurrenceWordInfo, suggestionsContainer)
         promoteExactShortcut(suggestionsContainer)
 
         val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
@@ -730,6 +732,26 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             val contraction = COMMON_CONTRACTIONS[consideredWord.lowercase(Locale.ROOT)] ?: return
             val index = candidates.indexOfFirst { it.mWord.equals(contraction, ignoreCase = true) }
             if (index > 0) candidates.add(0, candidates.removeAt(index))
+        }
+
+        /**
+         * Moves a candidate that explains an unknown typed word much better than the first one to the front,
+         * see [LikelySlip]. Only the next two candidates are considered. Dictionary replacements, shortcuts, contractions
+         * and the user's own words stay first.
+         */
+        // public for testing
+        fun promoteLikelySlip(typed: String, typedWordInfo: SuggestedWordInfo?, candidates: MutableList<SuggestedWordInfo>) {
+            val first = candidates.firstOrNull() ?: return
+            if (typedWordInfo != null || first.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
+                    || first.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) || first.mWord.contains('\'')) return
+            // the user's own words stay first
+            val dictType = first.mSourceDict.mDictType
+            if (dictType == Dictionary.TYPE_USER || dictType == Dictionary.TYPE_USER_HISTORY) return
+            val index = (1..minOf(2, candidates.lastIndex)).firstOrNull {
+                val other = candidates[it]
+                LikelySlip.isBetterExplanation(typed, first.mWord, first.mScore, other.mWord, other.mScore)
+            } ?: return
+            candidates.add(0, candidates.removeAt(index))
         }
 
         /** Whether [word] is [typed] written in all caps. A single capital letter like "I" does not count. */
