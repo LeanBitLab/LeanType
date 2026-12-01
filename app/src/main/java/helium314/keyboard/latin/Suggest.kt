@@ -306,9 +306,10 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             || !allowsToBeAutoCorrected // If we are doing prediction, then we never auto-correct of course
             || !wordComposer.isComposingWord() // If we don't have suggestion results, we can't evaluate the first suggestion
             // for auto-correction
-            || suggestionResults.isEmpty() // If the word has digits, we never auto-correct because it's likely the word
-            // was type with a lot of care
-            || wordComposer.hasDigits() // If the word is mostly caps, we never auto-correct because this is almost
+            || suggestionResults.isEmpty() // If the word has digits, we don't auto-correct because it's likely the word
+            // was type with a lot of care, unless the user wants it
+            || (wordComposer.hasDigits() && !Settings.getValues().mAutoCorrectWordsWithNumbers)
+            // If the word is mostly caps, we never auto-correct because this is almost
             // certainly intentional (and careful input)
             || (wordComposer.isMostlyCaps() && !wordComposer.isAllUpperCase()) // We never auto-correct when suggestions are resumed because it would be unexpected
             || wordComposer.isResumed() // If we don't have a main dictionary, we never want to auto-correct. The reason

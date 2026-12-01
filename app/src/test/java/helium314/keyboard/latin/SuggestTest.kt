@@ -7,6 +7,8 @@ import helium314.keyboard.ShadowInputMethodManager2
 import helium314.keyboard.ShadowLocaleManagerCompat
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.common.ComposedData
+import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.common.CoordinateUtils
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.settings.Settings
@@ -50,6 +52,18 @@ class SuggestTest {
         ShadowLog.stream = System.out
         DeviceProtectedUtils.getSharedPreferences(latinIME)
             .edit { putBoolean(Settings.PREF_AUTO_CORRECTION, true) } // need to enable, off by default
+    }
+
+    @Test fun `words with digits are only autocorrected if the setting is on`() {
+        fun isCorrected() = shouldBeAutoCorrected(
+            "typ8ng", listOf(suggestion("typing", 1800000, Locale.ENGLISH)), null, null, Locale.ENGLISH,
+            thresholdVeryAggressive
+        ).last()
+        assert(!isCorrected()) // off by default
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS, true) }
+        assert(isCorrected())
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS, false) }
+        assert(!isCorrected())
     }
 
     // with only an emoji dictionary (no word list), emojis are the only candidates for any unknown word
@@ -564,7 +578,13 @@ class SuggestTest {
             suggestionsContainer.firstOrNull(), // todo: get from suggestions? mostly it's just removing the typed word, right?
             { firstSuggestionForEmpty to typedWordSuggestionForEmpty },
             true, // doesn't make sense otherwise
-            WordComposer.getComposerForTest(false),
+            // the composer only needs the actual word if it has digits
+            if (word.none { it.isDigit() }) WordComposer.getComposerForTest(false)
+            else WordComposer().apply {
+                val codePoints = StringUtils.toCodePointArray(word)
+                setComposingWord(codePoints, CoordinateUtils.newCoordinateArray(
+                    codePoints.size, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE), false)
+            },
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,
             typedWordFirstOccurrenceWordInfo,
