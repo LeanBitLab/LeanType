@@ -72,9 +72,8 @@ class InputView @JvmOverloads constructor(
             @Suppress("DEPRECATION")
             insets.systemWindowInsetBottom
         }
-        if (navInsets > 0) {
-            mNavBarBottomInsets = navInsets
-        }
+        // zero is a value too: the bar can move to the side, e.g. 3 button navigation in landscape
+        mNavBarBottomInsets = navInsets
         if (isFloatingMode()) {
             resetChildrenFloatingPadding()
             updateBottomPadding()
