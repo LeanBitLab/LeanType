@@ -1252,7 +1252,7 @@ class InputLogic(
         val first = replacement.codePointAt(0)
         mConnection.beginBatchEdit()
         if (mWordComposer.isComposingWord() && replacement.length == Character.charCount(first) && Character.isLetter(first)) {
-            mWordComposer.replaceLastCodePoint(typed, first)
+            mWordComposer.replaceLastCodePoint(first)
             setComposingTextInternal(getTextWithUnderline(mWordComposer.getTypedWord()), 1)
         } else {
             if (mWordComposer.isComposingWord()) {

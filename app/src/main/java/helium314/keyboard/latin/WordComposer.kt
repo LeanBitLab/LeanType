@@ -41,8 +41,6 @@ class WordComposer {
     // Cache these values for performance.
     private var mTypedWordCache: CharSequence = ""
     private var mCodePointArrayCache: IntArray? = null
-    private var mCapsCount = 0
-    private var mDigitsCount = 0
     private var mCapitalizedMode = CAPS_MODE_OFF
 
     // This is the number of code points entered so far. This is not limited to MAX_WORD_LENGTH.
@@ -99,8 +97,6 @@ class WordComposer {
         mCombinerChain.reset()
         mEvents.clear()
         mAutoCorrection = null
-        mCapsCount = 0
-        mDigitsCount = 0
         mIsOnlyFirstCharCapitalized = false
         mIsResumed = false
         mIsBatchMode = false
@@ -198,20 +194,15 @@ class WordComposer {
             } else {
                 mIsOnlyFirstCharCapitalized && !Character.isUpperCase(primaryCode)
             }
-
-            if (Character.isUpperCase(primaryCode)) mCapsCount++
-            if (Character.isDigit(primaryCode)) mDigitsCount++
         }
 
         mAutoCorrection = null
     }
 
-    /** Replaces the last letter of the composing word, [oldCodePoint], as if [newCodePoint] had been typed instead. */
-    fun replaceLastCodePoint(oldCodePoint: Int, newCodePoint: Int) {
+    /** Replaces the last letter of the composing word, as if [newCodePoint] had been typed instead. */
+    fun replaceLastCodePoint(newCodePoint: Int) {
         applyProcessedEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DELETE, 0,
             Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
-        // deleting doesn't lower the count
-        if (Character.isUpperCase(oldCodePoint)) mCapsCount--
         applyProcessedEvent(Event.createSoftwareKeypressEvent(newCodePoint, KeyCode.NOT_SPECIFIED, 0,
             Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
     }
@@ -359,7 +350,7 @@ class WordComposer {
             return mCapitalizedMode == CAPS_MODE_AUTO_SHIFT_LOCKED ||
                     mCapitalizedMode == CAPS_MODE_MANUAL_SHIFT_LOCKED
         }
-        return mCapsCount == size()
+        return capsCount() == size()
     }
 
     fun wasShiftedNoLock(): Boolean {
@@ -375,12 +366,15 @@ class WordComposer {
     /**
      * Returns true if more than one character is upper case.
      */
-    fun isMostlyCaps(): Boolean = mCapsCount > 1
+    fun isMostlyCaps(): Boolean = capsCount() > 1
+
+    // counted from the current word, so deleted characters don't count
+    private fun capsCount(): Int = mCodePointArrayCache?.count { Character.isUpperCase(it) } ?: 0
 
     /**
      * Returns true if we have digits in the composing word.
      */
-    fun hasDigits(): Boolean = mDigitsCount > 0
+    fun hasDigits(): Boolean = mCodePointArrayCache?.any { Character.isDigit(it) } == true
 
     /**
      * Saves the caps mode at the start of composing.
@@ -456,8 +450,6 @@ class WordComposer {
             lastComposedWord.deactivate()
         }
 
-        mCapsCount = 0
-        mDigitsCount = 0
         mIsBatchMode = false
         mCombinerChain.reset()
         events.clear()
