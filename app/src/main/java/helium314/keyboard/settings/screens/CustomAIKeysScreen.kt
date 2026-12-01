@@ -245,13 +245,16 @@ fun ConfigCustomAIKeyScreen(
     val modifiersList = listOf(
         "#outputonly" to stringResource(R.string.custom_ai_keyword_outputonly_label),
         "#append" to stringResource(R.string.custom_ai_keyword_append_label),
+        "#prepend" to stringResource(R.string.custom_ai_keyword_prepend_label),
         "#showthought" to stringResource(R.string.custom_ai_keyword_showthought_label)
     )
 
     val allKeywords = (modes.map { it.first } + modifiersList.map { it.first })
     
     // Split initial prompt into custom text and keywords
-    val initialKeywords = initialPrompt.split(" ").filter { it in allKeywords }.toSet()
+    val parsedKeywords = initialPrompt.split(" ").filter { it in allKeywords }.toSet()
+    // #append and #prepend are mutually exclusive; matches InputLogic where #prepend wins
+    val initialKeywords = if ("#prepend" in parsedKeywords) parsedKeywords - "#append" else parsedKeywords
     val initialCustomText = initialPrompt.split(" ").filter { it !in allKeywords }.joinToString(" ")
     
     var customText by remember { mutableStateOf(initialCustomText) }
@@ -269,6 +272,7 @@ fun ConfigCustomAIKeyScreen(
         "#generate" to stringResource(R.string.custom_ai_keyword_generate_desc),
         "#outputonly" to stringResource(R.string.custom_ai_keyword_outputonly_desc),
         "#append" to stringResource(R.string.custom_ai_keyword_append_desc),
+        "#prepend" to stringResource(R.string.custom_ai_keyword_prepend_desc),
         "#showthought" to stringResource(R.string.custom_ai_keyword_showthought_desc)
     )
 
@@ -420,7 +424,13 @@ fun ConfigCustomAIKeyScreen(
                             selectedKeywords = if (isSelected) {
                                 selectedKeywords - keyword
                             } else {
-                                selectedKeywords + keyword
+                                // the result goes either after or before the text
+                                val exclusive = when (keyword) {
+                                    "#append" -> "#prepend"
+                                    "#prepend" -> "#append"
+                                    else -> null
+                                }
+                                selectedKeywords - setOfNotNull(exclusive) + keyword
                             }
                         },
                         label = { Text(label) },
