@@ -5,14 +5,21 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +37,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +76,14 @@ import kotlinx.serialization.json.Json
 import java.util.EnumMap
 import androidx.core.content.edit
 
+private sealed interface PickerItem {
+    val key: String
+    data object Add : PickerItem { override val key = "add" }
+    data class Theme(val name: String, val isUser: Boolean) : PickerItem {
+        override val key = if (isUser) "user:$name" else "default:$name"
+    }
+}
+
 @Composable
 fun ColorThemePickerDialog(
     onDismissRequest: () -> Unit,
@@ -95,10 +112,14 @@ fun ColorThemePickerDialog(
     if (selectedColor !in defaultColors)
         userColors.add(selectedColor) // there are cases where we have no settings for a user theme
 
-    val colors = listOf("") + userColors + defaultColors
+    val pickerItems = buildList {
+        add(PickerItem.Add)
+        userColors.forEach { add(PickerItem.Theme(it, isUser = true)) }
+        defaultColors.forEach { add(PickerItem.Theme(it, isUser = false)) }
+    }
     val state = rememberLazyListState()
     LaunchedEffect(selectedColor) {
-        val index = colors.indexOf(selectedColor)
+        val index = pickerItems.indexOfFirst { it is PickerItem.Theme && it.name == selectedColor }
         if (index >= 5) state.animateScrollToItem(index, -state.layoutInfo.viewportSize.height / 3)
     }
     var showLoadDialog by remember { mutableStateOf(false) }
@@ -116,11 +137,12 @@ fun ColorThemePickerDialog(
                 LocalTextStyle provides MaterialTheme.typography.bodyLarge
             ) {
                 LazyColumn(state = state) {
-                    items(colors, key = { it }) { item ->
-                        if (item == "") {
-                            AddColorRow(onDismissRequest, userColors, targetScreen, setting.key)
-                        } else {
-                            ColorItemRow(onDismissRequest, item, item == selectedColor, item in userColors, targetScreen, setting.key)
+                    items(pickerItems, key = { it.key }) { item ->
+                        when (item) {
+                            PickerItem.Add -> AddColorRow(onDismissRequest, userColors, targetScreen, setting.key)
+                            is PickerItem.Theme -> ColorItemRow(
+                                onDismissRequest, item.name, item.name == selectedColor, item.isUser, targetScreen, setting.key, isNight, b?.value
+                            )
                         }
                     }
                 }
@@ -168,7 +190,12 @@ fun ColorThemePickerDialog(
 }
 
 @Composable
-private fun AddColorRow(onDismissRequest: () -> Unit, userColors: Collection<String>, targetScreen: String, prefKey: String) {
+private fun AddColorRow(
+    onDismissRequest: () -> Unit,
+    userColors: Collection<String>,
+    targetScreen: String,
+    prefKey: String,
+) {
     var textValue by remember { mutableStateOf(TextFieldValue()) }
     val prefs = LocalContext.current.prefs()
     val defaultName = KeyboardTheme.getUnusedThemeName(stringResource(R.string.theme_name_user), prefs)
@@ -188,7 +215,7 @@ private fun AddColorRow(onDismissRequest: () -> Unit, userColors: Collection<Str
             label = label,
             textStyle = contentTextDirectionStyle,
         )
-        EditButton(currentName.isNotBlank() && currentName !in userColors) {
+        EditButton(currentName.isNotBlank() && currentName !in userColors && currentName !in KeyboardTheme.ALL_DEFAULT_THEMES) {
             onDismissRequest()
             prefs.edit { putString(prefKey, currentName) }
             KeyboardTheme.writeUserMoreColors(prefs, currentName, Defaults.PREF_USER_MORE_COLORS) // write sth so theme is stored
@@ -199,40 +226,59 @@ private fun AddColorRow(onDismissRequest: () -> Unit, userColors: Collection<Str
 }
 
 @Composable
-private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected: Boolean, isUser: Boolean, targetScreen: String, prefKey: String) {
+private fun ColorItemRow(
+    onDismissRequest: () -> Unit,
+    item: String,
+    isSelected: Boolean,
+    isUser: Boolean,
+    targetScreen: String,
+    prefKey: String,
+    isNight: Boolean,
+    prefChanged: Int?,
+) {
     val ctx = LocalContext.current
     val prefs = ctx.prefs()
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val selectTheme = {
+        onDismissRequest()
+        prefs.edit { putString(prefKey, item) }
+        KeyboardSwitcher.getInstance().setThemeNeedsReload()
+    }
+    Column(
         modifier = Modifier
-            .clickable {
-                onDismissRequest()
-                prefs.edit {putString(prefKey, item)}
-                KeyboardSwitcher.getInstance().setThemeNeedsReload()
-            }
+            .fillMaxWidth()
+            .clickable(onClick = selectTheme)
             .padding(start = 6.dp)
-            .heightIn(min = 40.dp)
     ) {
-        RadioButton(
-            selected = isSelected,
-            onClick = {
-                onDismissRequest()
-                prefs.edit { putString(prefKey, item) }
-                KeyboardSwitcher.getInstance().setThemeNeedsReload()
-            }
-        )
-        Text(
-            text = item.getStringResourceOrName("theme_name_", ctx),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 40.dp)
+        ) {
+            RadioButton(
+                selected = isSelected,
+                onClick = selectTheme
+            )
+            Text(
+                text = item.getStringResourceOrName("theme_name_", ctx),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            ThemeSwatch(item, isNight, prefChanged)
+        }
         if (isUser) {
             var showDialog by remember { mutableStateOf(false) }
-            DeleteButton { showDialog = true }
-            EditButton {
-                onDismissRequest()
-                SettingsDestination.navigateTo(targetScreen + item)
+            Row(
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                DeleteButton { showDialog = true }
+                EditButton {
+                    onDismissRequest()
+                    SettingsDestination.navigateTo(targetScreen + item)
+                }
             }
             if (showDialog)
                 ConfirmationDialog(
@@ -251,6 +297,28 @@ private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected:
                     }
                 )
         }
+    }
+}
+
+/** Small preview of a color theme: background with a key, a functional key and the accent color */
+@Composable
+private fun ThemeSwatch(themeName: String, isNight: Boolean, prefChanged: Int?) {
+    val ctx = LocalContext.current
+    val colors = remember(themeName, isNight, prefChanged) { KeyboardTheme.getThemeColorsForPreview(themeName, ctx, isNight) } ?: return
+    val shape = RoundedCornerShape(4.dp)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(end = 4.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color(colors.get(ColorType.MAIN_BACKGROUND)))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
+            .padding(5.dp)
+    ) {
+        Box(Modifier.size(width = 14.dp, height = 18.dp).clip(shape).background(Color(colors.get(ColorType.KEY_BACKGROUND))))
+        Box(Modifier.size(width = 14.dp, height = 18.dp).clip(shape).background(Color(colors.get(ColorType.FUNCTIONAL_KEY_BACKGROUND))))
+        Box(Modifier.size(width = 14.dp, height = 18.dp).clip(shape).background(Color(colors.get(ColorType.ACTION_KEY_BACKGROUND))))
     }
 }
 
