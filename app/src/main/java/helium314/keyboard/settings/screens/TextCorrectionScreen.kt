@@ -60,6 +60,7 @@ fun TextCorrectionScreen(
             Settings.PREF_AUTO_CORRECTION,
             if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_AGGRESSIVENESS else null,
             if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_TRIGGER else null,
+            if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS else null,
             if (autocorrectEnabled) Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT else null,
             if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_INDICATOR_UNDERLINE else null,
             Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS,
@@ -197,6 +198,11 @@ fun createCorrectionSettings(context: Context) = listOf(
                 prefs.edit { putInt(Settings.PREF_AUTO_CORRECT_AGGRESSIVENESS, level) }
             }
         )
+    },
+    Setting(Settings.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS, // "Auto-correction: Numbers", from existing strings
+        "${context.getString(R.string.autocorrect)}: ${context.getString(R.string.layout_number)}"
+    ) {
+        SwitchPreference(it, Defaults.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS)
     },
     Setting(context, Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT, R.string.backspace_reverts_autocorrect) {
         SwitchPreference(it, Defaults.PREF_BACKSPACE_REVERTS_AUTOCORRECT)

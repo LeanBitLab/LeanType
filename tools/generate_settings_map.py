@@ -96,11 +96,17 @@ def build():
     S = load_strings()
     kt = {f: f.read_text(encoding="utf-8") for f in SETTINGS.rglob("*.kt")}
     defre = re.compile(r"Setting\(\s*context,\s*([\w.]+),\s*R\.string\.(\w+)")
+    combined_re = re.compile(r'Setting\(\s*(Settings\.\w+),[^\n]*\n\s*"\$\{context\.getString\(R\.string\.(\w+)\)\}: '
+                             r'\$\{context\.getString\(R\.string\.(\w+)\)\}"')
     key_title = {}
     for t in kt.values():
         for k, s in defre.findall(t):
             if s in S:
                 key_title.setdefault(k.split(".")[-1], S[s])
+        # titles combined from two existing strings: Setting(KEY, "${...R.string.a)}: ${...R.string.b)}")
+        for k, a, b in combined_re.findall(t):
+            if a in S and b in S:
+                key_title.setdefault(k.split(".")[-1], f"{S[a]}: {S[b]}")
     fun_file = {}
     for f, t in kt.items():
         for fn in re.findall(r"^fun (\w+)\(", t, re.M):
