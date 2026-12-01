@@ -115,7 +115,10 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
             Log.i(TAG, "loadSettings")
             helium314.keyboard.latin.style.UnicodeStyleEngine.setCustomStyles(prefs.getString(PREF_CUSTOM_TEXT_STYLES, Defaults.PREF_CUSTOM_TEXT_STYLES) ?: "")
             val actualLocale = locale ?: context.resources.configuration.locale()
-            mSettingsValues = runInLocale(appContext, actualLocale) { ctx ->
+            // application context to not keep the caller alive, but with the caller's configuration:
+            // the application's own one can lag behind while the screen rotates
+            val configContext = appContext.createConfigurationContext(Configuration(context.resources.configuration))
+            mSettingsValues = runInLocale(configContext, actualLocale) { ctx ->
                 SettingsValues(ctx, prefs, ctx.resources, inputAttributes, currentKeyboardScript)
             }
         } finally {

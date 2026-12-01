@@ -310,6 +310,7 @@ class LatinIME : InputMethodService(),
             locale == lastSettingsLocale &&
             inputType == lastInputType &&
             orientation == lastOrientation &&
+            orientation == settings.current.mDisplayOrientation && // others also load settings
             nightMode == lastNightMode &&
             packageName == lastPackageName &&
             imeOptions == lastImeOptions &&
