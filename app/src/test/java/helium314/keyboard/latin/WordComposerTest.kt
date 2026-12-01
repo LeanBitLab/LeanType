@@ -1,5 +1,7 @@
 package helium314.keyboard.latin
 
+import helium314.keyboard.event.Event
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.CoordinateUtils
 import helium314.keyboard.latin.define.DebugFlags
@@ -72,5 +74,34 @@ class WordComposerTest {
         } finally {
             DebugFlags.DEBUG_ENABLED = originalDebugState
         }
+    }
+
+    @Test
+    fun deletedDigitsAndCapitalsDoNotCount() {
+        val wordComposer = WordComposer()
+        fun type(text: String) = text.forEach {
+            wordComposer.applyProcessedEvent(wordComposer.processEvent(Event.createEventForCodePointFromUnknownSource(it.code)))
+        }
+        fun delete(count: Int) = repeat(count) {
+            val event = Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DELETE, 0,
+                Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+            wordComposer.applyProcessedEvent(wordComposer.processEvent(event))
+        }
+        type("typ8")
+        assertTrue(wordComposer.hasDigits())
+        delete(1)
+        assertFalse(wordComposer.hasDigits())
+        type("AB")
+        assertTrue(wordComposer.isMostlyCaps())
+        delete(2)
+        type("ing")
+        assertFalse(wordComposer.isMostlyCaps())
+        assertFalse(wordComposer.isAllUpperCase())
+        delete(6)
+        type("AB")
+        assertTrue(wordComposer.isAllUpperCase())
+        wordComposer.replaceLastCodePoint('c'.code)
+        assertEquals("Ac", wordComposer.typedWord)
+        assertFalse(wordComposer.isMostlyCaps())
     }
 }
