@@ -64,16 +64,11 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Fixed: Swapped and doubled letter typos",
-    "• Fixed: Auto-correction with several languages",
-    "• Fixed: Unwanted all caps when typing or swiping",
-    "• Fixed: More three letter typos auto-corrected",
-    "• Fixed: Custom AI keys losing results",
-    "• Fixed: Retired Groq models replaced",
-    "• Fixed: Undone expander shortcuts stay as typed",
-    "• Fixed: Toolbar returning over suggestions",
-    "• Fixed: Wallpaper display and picker crash",
-    "• Changed: Matching suggestion strip chips"
+    "• Added: Auto-correct words with numbers (optional)",
+    "• Fixed: Auto-correction after deleting a number",
+    "• Fixed: Deleted capitals no longer counted",
+    "• Fixed: Landscape layout staying in portrait",
+    "• Fixed: Possible fix for landscape empty strip"
 )
 
 @Composable

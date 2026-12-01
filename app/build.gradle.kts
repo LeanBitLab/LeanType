@@ -24,8 +24,8 @@ android {
         minSdk = 23
         targetSdk = 35
         // ponytail: release version 4.3.3
-        versionCode = 4400
-        versionName = "4.4.0"
+        versionCode = 4410
+        versionName = "4.4.1"
 
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         
