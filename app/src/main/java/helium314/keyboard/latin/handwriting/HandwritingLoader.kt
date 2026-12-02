@@ -241,6 +241,8 @@ object HandwritingLoader {
         val apkModified = apkFile.lastModified()
         cachedClassLoader?.let { if (cachedApkModified == apkModified) return it }
         val nativeLibDir = getNativeLibDir(context, apkFile)
+        // check before anything of the plugin is extracted or loaded (every load and import comes here)
+        helium314.keyboard.latin.utils.PluginTrust.requireTrusted(context, apkFile)
         extractNativeLibs(apkFile, nativeLibDir)
         val nativeLoaderDex = getNativeLoaderDex(context)
         val dexPaths = "${apkFile.absolutePath}${File.pathSeparator}${nativeLoaderDex.absolutePath}"
@@ -307,7 +309,7 @@ object HandwritingLoader {
                     val prefix = "lib/$targetAbi/"
                     for (entry in zip.entries().asSequence()) {
                         if (entry.name.startsWith(prefix) && entry.name.endsWith(".so")) {
-                            val fileName = entry.name.substring(prefix.length)
+                            val fileName = entry.name.substringAfterLast('/') // no path from the zip, e.g. "../"
                             val outFile = File(outputDir, fileName)
                             if (!outFile.exists() || outFile.length() != entry.size) {
                                 zip.getInputStream(entry).use { input ->
