@@ -336,7 +336,8 @@ fun <T: Any?> SearchScreen(
                                         ) { Icon(painterResource(R.drawable.ic_more_vert), "menu") }
                                         DropdownMenu(
                                             expanded = showMenu,
-                                            onDismissRequest = { showMenu = false }
+                                            onDismissRequest = { showMenu = false },
+                                            shape = dropdownMenuShape
                                         ) {
                                             menu.forEach {
                                                 DropdownMenuItem(

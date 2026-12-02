@@ -3,6 +3,7 @@ package helium314.keyboard.settings
 
 import android.graphics.drawable.VectorDrawable
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -111,7 +112,8 @@ fun <T>DropDownField(
     }
     DropdownMenu(
         expanded = expanded,
-        onDismissRequest = { expanded = false }
+        onDismissRequest = { expanded = false },
+        shape = dropdownMenuShape
     ) {
         items.forEach {
             DropdownMenuItem(
@@ -121,6 +123,9 @@ fun <T>DropDownField(
         }
     }
 }
+
+/** Rounded like the cards, Material's default for menus is nearly square */
+val dropdownMenuShape = RoundedCornerShape(16.dp)
 
 @Composable
 fun isWideScreen(): Boolean {

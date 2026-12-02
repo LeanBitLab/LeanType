@@ -76,6 +76,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import helium314.keyboard.latin.R
+import helium314.keyboard.settings.dropdownMenuShape
 import helium314.keyboard.latin.utils.TextExpanderText
 import helium314.keyboard.latin.utils.TextExpanderUtils
 import helium314.keyboard.latin.utils.prefs
@@ -193,7 +194,7 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
                                 IconButton(onClick = { showMenu = true }) {
                                     Icon(painterResource(R.drawable.ic_more_vert), "menu")
                                 }
-                                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }, shape = dropdownMenuShape) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.text_expander_load_file)) },
                                         onClick = { showMenu = false; loadFile.launch(arrayOf("text/*")) }
