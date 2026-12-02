@@ -47,8 +47,17 @@ class ShortWordGuardTest {
         assertFalse(ShortWordGuard.isNeighborKeySlip("hay", "hey", ::areNeighbors)) // not neighbors
         assertFalse(ShortWordGuard.isNeighborKeySlip("hrt", "hey", ::areNeighbors)) // two letters differ
         assertFalse(ShortWordGuard.isNeighborKeySlip("hr", "he", ::areNeighbors)) // two letter words stay
-        assertFalse(ShortWordGuard.isNeighborKeySlip("hr1", "he1", ::areNeighbors)) // only letters
+        assertFalse(ShortWordGuard.isNeighborKeySlip("hr1", "he1", ::areNeighbors)) // digits in the word stay
+        assertTrue(ShortWordGuard.isNeighborKeySlip("th3", "the") { a, b -> a == '3' && b == 'e' })
+        assertFalse(ShortWordGuard.isNeighborKeySlip("t3e", "the") { a, b -> a == '3' && b == 'e' })
         assertFalse(ShortWordGuard.isNeighborKeySlip("hey", "hey", ::areNeighbors))
+    }
+
+    @Test
+    fun onlyTapsNearTheBottomOfADigitKeyAreSlips() {
+        assertFalse(ShortWordGuard.isLowOnKey(50, 0, 100)) // middle of the key
+        assertTrue(ShortWordGuard.isLowOnKey(75, 0, 100))
+        assertFalse(ShortWordGuard.isLowOnKey(-1, 0, 100)) // no touch coordinate
     }
 
     @Test

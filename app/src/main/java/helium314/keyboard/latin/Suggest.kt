@@ -147,7 +147,11 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,
             typedWordFirstOccurrenceWordInfo
-        ) { first, second -> ShortWordGuard.areNeighborKeys(keyboard, first, second) }
+        ) { first, second ->
+            ShortWordGuard.areNeighborKeys(keyboard, first, second)
+                && (!first.isDigit() || ShortWordGuard.isLowTap(keyboard, first,
+                    wordComposer.getComposedDataSnapshot().mInputPointers, wordComposer.typedWord.indexOf(first)))
+        }
          val typedWordInfo = SuggestedWordInfo(capitalizedTypedWord, "", SuggestedWordInfo.MAX_SCORE,
             SuggestedWordInfo.KIND_TYPED, typedWordFirstOccurrenceWordInfo?.mSourceDict ?: Dictionary.DICTIONARY_USER_TYPED,
             SuggestedWordInfo.NOT_AN_INDEX , SuggestedWordInfo.NOT_A_CONFIDENCE)
