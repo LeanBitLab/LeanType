@@ -28,6 +28,7 @@ import kotlin.math.roundToInt
 object SuggestionChip {
     /** inset of toolbar_key_background, so a chip is as high as the visible background of a toolbar key */
     private const val TOOLBAR_KEY_INSET_DP = 3
+    private const val IMAGE_MARGIN_DP = 3
     private const val CLOSE_BACKGROUND_MARGIN_DP = 3
     // how far the close button background is moved towards white; dark chips need much less to stand out
     private const val CLOSE_LIGHTEN_ON_LIGHT = 0.55f
@@ -36,6 +37,13 @@ object SuggestionChip {
 
     fun height(toolbarKeySize: Int, res: Resources): Int =
         (toolbarKeySize - 2 * TOOLBAR_KEY_INSET_DP.dpToPx(res)).coerceAtLeast(1)
+
+    /** Size of an image filling a chip of [chipHeight] in a view of [width], with the same margin on all sides. */
+    fun imageSize(width: Int, chipHeight: Int, res: Resources): Pair<Int, Int> {
+        val margin = IMAGE_MARGIN_DP.dpToPx(res)
+        return (width - 2 * (TOOLBAR_KEY_INSET_DP.dpToPx(res) + margin)).coerceAtLeast(1) to
+            (chipHeight - 2 * margin).coerceAtLeast(1)
+    }
 
     /** The chip keeps [height] and stays vertically centered, no matter how high the view is. */
     fun background(context: Context, height: Int): Drawable? {
@@ -61,15 +69,19 @@ object SuggestionChip {
         root.background = background(root.context, height)
         // set after the background, which would otherwise define the padding
         val thumbnail = root.findViewById<View>(R.id.screenshot_paste_button)
+        val extract = root.findViewById<View>(R.id.screenshot_extract_text_button)?.takeIf { it.visibility == View.VISIBLE }
         // no extra padding at the end, so the close button sits at the edge of the chip
-        root.setPaddingRelative(if (thumbnail == null) side else side + 4.dpToPx(res), 0, side, 0)
+        val startExtra = if (thumbnail != null && extract == null) 4.dpToPx(res) else 0
+        root.setPaddingRelative(side + startExtra, 0, side, 0)
         thumbnail?.updateLayoutParams<LinearLayout.LayoutParams> {
             this.height = height - 2 * CLOSE_BACKGROUND_MARGIN_DP.dpToPx(res)
             gravity = Gravity.CENTER_VERTICAL
             topMargin = 0
             bottomMargin = 0
         }
-        root.findViewById<View>(R.id.screenshot_extract_text_button)?.updateLayoutParams<LinearLayout.LayoutParams> {
+        // as wide as the close button, so the thumbnail between them is centered in the chip
+        extract?.updateLayoutParams<LinearLayout.LayoutParams> {
+            width = height
             this.height = height
             gravity = Gravity.CENTER_VERTICAL
         }

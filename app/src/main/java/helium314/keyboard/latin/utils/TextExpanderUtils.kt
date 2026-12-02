@@ -241,14 +241,6 @@ object TextExpanderUtils {
             cachedRawJson = jsonStr
             cachedShortcuts = map
             cachedCompiledList = compiled
-            val thumbW = 40.dpToPx(context.resources)
-            val thumbH = 26.dpToPx(context.resources)
-            for (entry in map.values) {
-                val uri = entry.imageUri
-                if (!uri.isNullOrBlank() && TextExpanderImageUtils.getCachedThumbnailDrawable(context, uri, thumbW, thumbH) == null) {
-                    TextExpanderImageUtils.preloadThumbnailAsync(context, uri, thumbW, thumbH)
-                }
-            }
             return map to compiled
         }
     }
