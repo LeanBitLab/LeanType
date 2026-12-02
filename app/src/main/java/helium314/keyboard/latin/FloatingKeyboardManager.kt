@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import androidx.core.graphics.ColorUtils
 import helium314.keyboard.latin.utils.CenterCropDrawable
 import android.os.Build
@@ -502,15 +503,23 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
             setColor(defaultBgColor)
         }
 
+        // the bar around it starts a drag, so the view that resizes is larger than the button it draws:
+        // the whole bar height, up to the corner, and some room towards the middle
+        val resizeExtraStart = (24 * density).toInt()
+        val resizeEnd = (8 * density).toInt()
+        val resizeInsetV = (height - btnSize) / 2
         val resizeBtn = ImageButton(context).apply {
-            layoutParams = FrameLayout.LayoutParams(btnSize, btnSize).apply {
+            layoutParams = FrameLayout.LayoutParams(resizeExtraStart + btnSize + resizeEnd, height).apply {
                 gravity = Gravity.CENTER_VERTICAL or Gravity.END
-                marginEnd = (8 * density).toInt()
             }
-            setPadding(dockPadding, dockPadding, dockPadding, dockPadding)
             setImageResource(R.drawable.ic_floating_resize)
             setColorFilter(textColor)
-            background = resizeBg
+            val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            background = InsetDrawable(resizeBg, if (rtl) resizeEnd else resizeExtraStart, resizeInsetV,
+                if (rtl) resizeExtraStart else resizeEnd, height - btnSize - resizeInsetV)
+            // set after the background, which would otherwise define the padding
+            setPaddingRelative(resizeExtraStart + dockPadding, resizeInsetV + dockPadding,
+                resizeEnd + dockPadding, height - btnSize - resizeInsetV + dockPadding)
             contentDescription = context.getString(R.string.floating_keyboard_resize_handle)
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
