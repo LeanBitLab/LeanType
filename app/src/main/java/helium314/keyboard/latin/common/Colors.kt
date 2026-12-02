@@ -43,6 +43,8 @@ interface Colors {
     val themeStyle: String
     /** used in parser to decide background of ZWNJ key */
     val hasKeyBorders: Boolean
+    /** whether the user set an image behind the keyboard */
+    val hasBackgroundImage: Boolean
 
     /** use to check whether colors have changed, for colors (in)directly derived from context,
      *  e.g. night mode or potentially changing system colors */
@@ -107,6 +109,7 @@ private val appliedRadii = java.util.WeakHashMap<Drawable, Float>()
 
 @RequiresApi(Build.VERSION_CODES.S)
 class DynamicColors(context: Context, override val themeStyle: String, override val hasKeyBorders: Boolean, private var keyboardBackground: Drawable? = null) : Colors {
+    override val hasBackgroundImage = keyboardBackground != null
 
     companion object {
         fun getFreshContext(context: Context): Context =
@@ -462,6 +465,7 @@ class DefaultColors (
     private val stripBackgroundOverride: Int? = null,
     private val toolbarKeyOverride: Int? = null,
 ) : Colors {
+    override val hasBackgroundImage = keyboardBackground != null
     private val navBar: Int
     /** brightened or darkened variant of [background], to be used if exact background color would be
      *  bad contrast, e.g. popup keys popup or no border space bar */
@@ -663,6 +667,7 @@ class DefaultColors (
 }
 
 class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val themeStyle: String, override val hasKeyBorders: Boolean, backgroundImage: Drawable?) : Colors {
+    override val hasBackgroundImage = backgroundImage != null
     private var keyboardBackground: Drawable? = backgroundImage
     private val stateListMap = EnumMap<ColorType, ColorStateList>(ColorType::class.java)
     private var backgroundSetupDone = false
