@@ -133,7 +133,6 @@
     <string name="prefs_narrow_key_gaps">Smalle toetsruimte</string>
     <string name="split_spacer_scale">Scheidingsruimte</string>
     <string name="language_switch_key_switch_both">Beide</string>
-    <string name="disable_personalized_dicts_message">Waarschuwing: Als u deze instelling uitschakelt, worden de geleerde gegevens gewist</string>
     <string name="prefs_always_show_suggestions">Altijd suggesties tonen</string>
     <string name="more_autocorrect_summary">Automatisch corrigeren, zelfs als dit niet expliciet wordt gevraagd door het invoerveld</string>
     <string name="more_autocorrect">Meer autocorrectie</string>

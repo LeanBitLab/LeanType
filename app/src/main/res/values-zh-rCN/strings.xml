@@ -166,7 +166,6 @@
     <string name="select_color_suggestion">建议条文本</string>
     <string name="split_spacer_scale">分离距离</string>
     <string name="language_switch_key_switch_both">切换两者</string>
-    <string name="disable_personalized_dicts_message">警告：禁用此设置将清除学习数据</string>
     <string name="prefs_always_show_suggestions">始终显示建议</string>
     <string name="prefs_always_show_suggestions_summary">忽略其他应用禁用建议的请求（可能会导致问题）</string>
     <string name="more_autocorrect_summary">即使输入字段没有明确要求，也会自动更正</string>

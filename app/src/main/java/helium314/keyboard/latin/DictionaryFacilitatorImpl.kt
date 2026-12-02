@@ -33,6 +33,7 @@ import helium314.keyboard.latin.dictionary.WordConsumer
 import helium314.keyboard.latin.permissions.PermissionsUtil
 import helium314.keyboard.latin.personalization.GestureWordBias
 import helium314.keyboard.latin.personalization.SessionWordBoost
+import helium314.keyboard.latin.personalization.PersonalizationHelper
 import helium314.keyboard.latin.personalization.UserHistoryDictionary
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
@@ -1050,16 +1051,24 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
     }
 
+    // also with personalized suggestions off, when the history is kept but not loaded for typing
+    private fun learnedHistory(group: DictionaryGroup): ExpandableBinaryDictionary? =
+        group.getSubDict(Dictionary.TYPE_USER_HISTORY)
+            ?: App.getApp()?.let { PersonalizationHelper.getUserHistoryDictionary(it, group.locale) }
+
     override fun getLearnedWords(): List<LearnedWord> = dictionaryGroups.flatMap { group ->
-        val dict = group.getSubDict(Dictionary.TYPE_USER_HISTORY) ?: return@flatMap emptyList()
+        val dict = learnedHistory(group) ?: return@flatMap emptyList()
         dict.getWordPropertiesForSyncing(LEARNED_WORDS_TIMEOUT_MS)
             .filter { !it.mIsNotAWord && !it.mIsBeginningOfSentence && it.mWord.isNotEmpty() }
-            .map { LearnedWord(it.mWord, group.locale, it.mProbabilityInfo.mCount) }
+            .map { LearnedWord(it.mWord, group.locale, it.mProbabilityInfo.mCount, it.mProbabilityInfo.mTimestamp) }
     }
 
     override fun removeLearnedWord(word: String, locale: Locale) {
         for (group in dictionaryGroups) {
-            if (group.locale == locale) group.getSubDict(Dictionary.TYPE_USER_HISTORY)?.removeUnigramEntryDynamically(word)
+            if (group.locale != locale) continue
+            val dict = learnedHistory(group) ?: continue
+            dict.removeUnigramEntryDynamically(word)
+            dict.onFinishInput() // write it now, a history that is not used for typing is not flushed otherwise
         }
         sessionWordBoost?.removeWord(word)
     }

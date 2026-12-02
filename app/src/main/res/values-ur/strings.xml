@@ -124,7 +124,6 @@
     <string name="settings_no_limit">کوئی حد نہیں</string>
     <string name="use_apps_dict">ایپ کے نام تلاش کریں</string>
     <string name="use_apps_dict_summary">تجاویز اور تصحیح کے لیے انسٹال شدہ ایپس کے نام استعمال کریں</string>
-    <string name="disable_personalized_dicts_message">انتباہ: اس ترتیب کو غیر فعال کرنے سے سیکھا ہوا ڈیٹا صاف ہو جائے گا</string>
     <string name="edit_blocked_words">مسدود الفاظ</string>
     <string name="add_blocked_word">ایک لفظ مسدود کریں</string>
     <string name="blocked_word_already_present">لفظ پہلے ہی مسدود ہے</string>

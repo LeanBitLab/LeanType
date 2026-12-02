@@ -127,7 +127,6 @@
     <string name="label_wait_key">"Esp."</string>
     <string name="split_spacer_scale">Distancia de dividido</string>
     <string name="language_switch_key_switch_both">Intercambiar ambos</string>
-    <string name="disable_personalized_dicts_message">Advertencia: Desactivar esta opción eliminará la información aprendida</string>
     <string name="prefs_always_show_suggestions">Siempre mostrar sugerencias</string>
     <string name="more_autocorrect_summary">Autocorrección incluso cuando el campo de entrada no lo solicita explícitamente</string>
     <string name="more_autocorrect">Más autocorrecciones</string>

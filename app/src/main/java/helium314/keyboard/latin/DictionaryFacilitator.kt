@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
  * and fetch suggestions.
  */
 /** a word in the learning history; [count] is how often it was used (decays over time) */
-data class LearnedWord(val word: String, val locale: Locale, val count: Int)
+data class LearnedWord(val word: String, val locale: Locale, val count: Int, val timestamp: Int = 0)
 
 interface DictionaryFacilitator {
 

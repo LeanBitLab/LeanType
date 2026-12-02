@@ -72,7 +72,7 @@ private fun PreviewConfirmDialog() {
             onConfirmed = {},
             neutralButtonText = "hi",
             confirmButtonText = "I don't care",
-            content = { Text(stringResource(R.string.disable_personalized_dicts_message)) }
+            content = { Text(stringResource(R.string.learned_words_summary)) }
         )
     }
 }

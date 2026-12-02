@@ -169,7 +169,6 @@
     <string name="use_personalized_dicts_summary">Aprender de suas comunicações e dados digitados para melhorar sugestões</string>
     <string name="version">Versão</string>
     <string name="prefs_always_show_suggestions">Sempre mostrar sugestões</string>
-    <string name="disable_personalized_dicts_message">Alerta: Desativar esta opção limpará dados aprendidos</string>
     <string name="prefs_always_show_suggestions_summary">Ignorar a solicitação de outros apps de desativar as sugestões (pode causar problemas)</string>
     <string name="delete_layout">Deseja realmente apagar o layout customizado %s?</string>
     <string name="customize_background_image">Configurar imagem de fundo</string>

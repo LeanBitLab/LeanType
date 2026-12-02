@@ -37,9 +37,17 @@ import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** most used first, then alphabetical */
-internal fun sortLearnedWords(words: List<LearnedWord>): List<LearnedWord> =
-    words.sortedWith(compareByDescending<LearnedWord> { it.count }.thenBy { it.word.lowercase(it.locale) })
+internal enum class LearnedWordSort { MOST_USED, ALPHABETICAL, LAST_ADDED }
+
+/** [LearnedWordSort.MOST_USED] by default, words that compare equal are alphabetical */
+internal fun sortLearnedWords(words: List<LearnedWord>, sort: LearnedWordSort = LearnedWordSort.MOST_USED): List<LearnedWord> {
+    val first = when (sort) {
+        LearnedWordSort.MOST_USED -> compareByDescending<LearnedWord> { it.count }
+        LearnedWordSort.ALPHABETICAL -> Comparator { _, _ -> 0 }
+        LearnedWordSort.LAST_ADDED -> compareByDescending { it.timestamp }
+    }
+    return words.sortedWith(first.thenBy { it.word.lowercase(it.locale) })
+}
 
 /** The learning history of the keyboard's current languages: view, search and delete single words (#948). */
 @Composable
@@ -47,25 +55,27 @@ fun LearnedWordsScreen(onClickBack: () -> Unit) {
     val ctx = LocalContext.current
     var words: List<LearnedWord>? by remember { mutableStateOf(null) }
     var showClearDialog by remember { mutableStateOf(false) }
+    var sort by remember { mutableStateOf(LearnedWordSort.MOST_USED) } // not saved, the default is back next time
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         // again on every return to the screen: words are learned while typing in other apps (#1042)
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             // the history is held by the running keyboard, reading it waits for its dictionary thread
             words = withContext(Dispatchers.IO) {
-                sortLearnedWords(LatinIME.getInstance()?.getDictionaryFacilitator()?.getLearnedWords().orEmpty())
+                LatinIME.getInstance()?.getDictionaryFacilitator()?.getLearnedWords().orEmpty()
             }
         }
     }
-    val list = words
+    val list = words?.let { sortLearnedWords(it, sort) }
     SearchScreen(
         onClickBack = onClickBack,
         title = { Text(if (list == null) stringResource(R.string.learned_words) else "${stringResource(R.string.learned_words)} (${list.size})") },
         filteredItems = { term -> list.orEmpty().filter { it.word.startsWith(term, ignoreCase = true) } },
-        actions = {
-            IconButton(onClick = { showClearDialog = true }) {
-                Icon(painterResource(R.drawable.ic_bin), stringResource(R.string.clear_learned_words_title))
-            }
+        menu = listOf(stringResource(R.string.clear_all) to { showClearDialog = true }) + listOf(
+            LearnedWordSort.ALPHABETICAL to R.string.user_dict_sort_alphabetical,
+            LearnedWordSort.LAST_ADDED to R.string.user_dict_sort_last_added
+        ).map { (order, label) ->
+            "${stringResource(R.string.user_dict_sort_title)}: ${stringResource(label)}" to { sort = order }
         },
         content = if (list != null && list.isEmpty()) { {
             Text(

@@ -170,7 +170,6 @@
     <string name="language_and_layouts_title">Мови та розкладки</string>
     <string name="split_spacer_scale">Відстань розділення</string>
     <string name="switch_language">Змінити мову</string>
-    <string name="disable_personalized_dicts_message">Попередження: Вимкнення цього параметра призведе до видалення отриманих даних</string>
     <string name="language_switch_key_switch_both">Зміна обох</string>
     <string name="theme_name_cloudy" tools:keep="@string/theme_name_cloudy">Хмарний</string>
     <string name="theme_name_forest" tools:keep="@string/theme_name_forest">Ліс</string>

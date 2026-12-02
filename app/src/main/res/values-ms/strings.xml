@@ -118,7 +118,6 @@
     <string name="settings_no_limit">Tiada had</string>
     <string name="use_apps_dict">Rujuk nama aplikasi</string>
     <string name="use_apps_dict_summary">Guna nama aplikasi dipasang untuk cadangan dan pembetulan</string>
-    <string name="disable_personalized_dicts_message">Amaran: Menyahdayakan tetapan ini akan mengosongkan data yang telah dipelajari</string>
     <string name="delete_swipe_summary">Sapu daripada kekunci padam untuk memilih dan membuang teks yang lebih banyak sekaligus</string>
     <string name="backup_restore_title">Sandarkan dan pulihkan</string>
     <string name="backup_restore_message">Simpan atau muat daripada fail. Amaran: pemulihan akan menimpa data sedia ada</string>

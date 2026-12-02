@@ -134,5 +134,4 @@
     <string name="localized_number_row">Локализуј ред бројева</string>
     <string name="show_popup_keys_more">Додај уобичајене варијанте</string>
     <string name="switch_language">Промена језика</string>
-    <string name="disable_personalized_dicts_message">Упозорење: онемогућавање овог подешавања ће обрисати научене податке</string>
 </resources>

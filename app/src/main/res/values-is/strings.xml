@@ -286,7 +286,6 @@
     <string name="toolbar_keys">Veldu lykla á verkfærastiku</string>
     <string name="clipboard_toolbar_keys">Veldu klippispjaldslykla á verkfærastiku</string>
     <string name="customize_currencies_detail">Stilltu aðal- og allt að 6 viðbótar gjaldmiðlatákn, aðskilin með bilum</string>
-    <string name="disable_personalized_dicts_message">Aðvörun: Sé þessi stilling gerð óvirk verða öll lærð gögn hreinsuð</string>
     <string name="dictionary_file_error">Villa: Valin skrá er ekki gild orðasafnsskrá</string>
     <string name="center_suggestion_text_to_enter">Alltaf nota miðjutillögu</string>
     <string name="hidden_features_summary">Birta eiginleika sem annars væri kannski ekki tekið eftir</string>

@@ -109,8 +109,6 @@
     <string name="use_apps_dict_summary">Use names of installed apps for suggestions and corrections</string>
     <!-- Option name for enabling the use by the keyboards of sent/received messages, e-mail and typing history to improve suggestion accuracy -->
     <string name="use_personalized_dicts">Personalized suggestions</string>
-    <!-- Dialog message informing that dictionaries will be deleted on changing the setting -->
-    <string name="disable_personalized_dicts_message">Warning: Disabling this setting will clear learned data</string>
     <!-- Title of the screen listing the words learned from typing -->
     <string name="learned_words">Learned words</string>
     <!-- Description of the entry that opens the learned words screen -->

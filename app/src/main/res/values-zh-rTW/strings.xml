@@ -179,7 +179,6 @@
     <string name="settings_no_limit">無限制</string>
     <string name="use_apps_dict">查詢應用程式名稱</string>
     <string name="use_apps_dict_summary">在建議和更正中使用已安裝應用程式的名稱</string>
-    <string name="disable_personalized_dicts_message">警告：停用此設定將清除已學習的資料</string>
     <string name="clear_learned_words_title">清除已學習的字詞</string>
     <string name="clear_learned_words_success">已清除已學習的字詞</string>
     <string name="add_to_personal_dict_threshold">學習門檻</string>

@@ -149,7 +149,6 @@
     <string name="about_github_link">צפייה ב-GitHub</string>
     <string name="toast_msg_clipboard_copy">התוכן הועתק ללוח</string>
     <string name="language_switch_key_behavior">התנהגות מקש מעבר שפות</string>
-    <string name="disable_personalized_dicts_message">אזהרה: השבתת אפשרות זו תביא למחיקת הנתונים שנלמדו</string>
     <string name="prefs_always_show_suggestions">תמיד יוצגו הצעות</string>
     <string name="more_autocorrect">תיקון שגיאות אוטומטי מורחב</string>
     <string name="more_autocorrect_summary">תיקון שגיאות אוטומטי גם כאשר אינו נדרש במפורש ע\"י שדה הקלט</string>

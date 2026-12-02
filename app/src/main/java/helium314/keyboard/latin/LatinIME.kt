@@ -343,17 +343,9 @@ class LatinIME : InputMethodService(),
             resetDictionaryFacilitatorIfNecessary()
         }
 
-        refreshPersonalizationDictionarySession(currentSettingsValues)
         inputLogic.suggest.clearNextWordSuggestionsCache()
         inputLogic.updateEmojiDictionary(locale)
         statsUtilsManager.onLoadSettings(this, currentSettingsValues)
-    }
-
-    private fun refreshPersonalizationDictionarySession(currentSettingsValues: SettingsValues) {
-        if (!currentSettingsValues.mUsePersonalizedDicts) {
-            PersonalizationHelper.removeAllUserHistoryDictionaries(this)
-            dictionaryFacilitator.clearUserHistoryDictionary(this)
-        }
     }
 
     override fun onUpdateMainDictionaryAvailability(isMainDictionaryAvailable: Boolean) {

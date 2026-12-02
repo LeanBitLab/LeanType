@@ -137,7 +137,6 @@
     <string name="more_autocorrect">Mais correção automática</string>
     <string name="split_spacer_scale">Distância de separação</string>
     <string name="language_switch_key_switch_both">Mudar ambos</string>
-    <string name="disable_personalized_dicts_message">Aviso: Desativar esta definição irá apagar todos os dados aprendidos</string>
     <string name="center_suggestion_text_to_enter">Usar sempre a sugestão do meio</string>
     <string name="center_suggestion_text_to_enter_summary">Ao pressionar espaço ou pontuação, a sugestão do meio será introduzida</string>
     <string name="backup_error">Erro na cópia de segurança: %s</string>

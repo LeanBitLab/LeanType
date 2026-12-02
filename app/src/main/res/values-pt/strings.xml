@@ -152,7 +152,6 @@
     <string name="language_switch_key_switch_both">Alterar ambos</string>
     <string name="language_switch_key_behavior">Comportamento da tela de mudança de idioma</string>
     <string name="use_apps_dict_summary">Usar nomes de apps instaladas para sugestões e correções</string>
-    <string name="disable_personalized_dicts_message">Aviso: Desativar esta opção irá limpar os dados aprendidos</string>
     <string name="prefs_always_show_suggestions">Sempre mostrar sugestões</string>
     <string name="prefs_always_show_suggestions_except_web_text_summary">Campos de edição web (encontrados normalmente em browser) tem uma grande tendência a causar problemas com a definição de \"Sempre mostrar sugestões\"</string>
     <string name="more_autocorrect">Mais autocorreção</string>

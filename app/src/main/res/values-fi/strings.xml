@@ -256,7 +256,6 @@
     <string name="prefs_always_show_suggestions_summary">Ohita muiden sovellusten pyyntö poistaa ehdotukset käytöstä (saattaa aiheuttaa ongelmia)</string>
     <string name="page_start" tools:keep="@string/page_start">Sivun alku</string>
     <string name="vibrate_in_dnd_mode">Värinä Älä häiritse -tilassa</string>
-    <string name="disable_personalized_dicts_message">Varoitus: Tämän asetuksen poistaminen käytöstä poistaa opitut tiedot</string>
     <string name="gesture_floating_preview_static">Kelluva esikatselu</string>
     <string name="gesture_floating_preview_static_summary">Katso ehdotettu sana elehtimisen aikana</string>
     <string name="show_popup_hints">Näytä toiminnalliset vihjeet</string>
