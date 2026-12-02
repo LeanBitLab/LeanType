@@ -286,7 +286,7 @@ private fun backupLauncher(
                     zipStream.closeEntry()
 
                     val filteredProtectedPrefs = ctx.protectedPrefs().all.filter {
-                        selectedCategories.contains(getCategoryForPrefKey(it.key))
+                        it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key))
                     }
                     zipStream.putNextEntry(ZipEntry(PROTECTED_PREFS_FILE_NAME))
                     settingsToJsonStream(filteredProtectedPrefs, zipStream)
@@ -509,30 +509,36 @@ private fun settingsToJsonStream(settings: Map<*, Any?>, out: OutputStream) {
     out.write(Json.encodeToString(stringSets).toByteArray())
 }
 
+/**
+ * The checksum of a gesture typing library lets the keyboard load native code from its files. The library
+ * itself is not in backups, so its checksum must not come from one either.
+ */
+private val neverRestoredKeys = setOf(Settings.PREF_LIBRARY_CHECKSUM)
+
 private fun readJsonLinesToSettings(list: List<String>, prefs: SharedPreferences, selectedCategories: Set<BackupCategory>): Boolean {
     val i = list.iterator()
     val e = prefs.edit()
     try {
-        prefs.all.keys.filter { selectedCategories.contains(getCategoryForPrefKey(it)) }.forEach { e.remove(it) }
+        prefs.all.keys.filter { it !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it)) }.forEach { e.remove(it) }
         while (i.hasNext()) {
             when (i.next()) {
                 "boolean settings" -> Json.decodeFromString<Map<String, Boolean>>(i.next())
-                    .filter { selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
                     .forEach { e.putBoolean(it.key, it.value) }
                 "int settings" -> Json.decodeFromString<Map<String, Int>>(i.next())
-                    .filter { selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
                     .forEach { e.putInt(it.key, it.value) }
                 "long settings" -> Json.decodeFromString<Map<String, Long>>(i.next())
-                    .filter { selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
                     .forEach { e.putLong(it.key, it.value) }
                 "float settings" -> Json.decodeFromString<Map<String, Float>>(i.next())
-                    .filter { selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
                     .forEach { e.putFloat(it.key, it.value) }
                 "string settings" -> Json.decodeFromString<Map<String, String>>(i.next())
-                    .filter { selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
                     .forEach { e.putString(it.key, it.value) }
                 "string set settings" -> Json.decodeFromString<Map<String, Set<String>>>(i.next())
-                    .filter { selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
                     .forEach { e.putStringSet(it.key, it.value) }
             }
         }
