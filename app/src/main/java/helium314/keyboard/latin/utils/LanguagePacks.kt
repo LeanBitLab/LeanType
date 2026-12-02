@@ -267,6 +267,7 @@ object LanguagePacks {
                 var len = buf.getShort(p).toInt() and 0xffff
                 if (len and 0x8000 != 0) { len = (len and 0x7fff shl 16) or (buf.getShort(p + 2).toInt() and 0xffff); p += 2 }
                 p += 2
+                if (len > (buf.limit() - p) / 2) return null // don't allocate what a damaged file claims
                 String(CharArray(len) { buf.getChar(p + 2 * it) })
             }
         }

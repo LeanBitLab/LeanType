@@ -462,6 +462,7 @@ class LatinIME : InputMethodService(),
         dismissPhysicalKeyChoices() // for example when a keyboard is connected or disconnected
         ScreenProfileProvider.invalidateCache()
         displayContext = getDisplayContext()
+        val oldSettingsValues = settings.current // the changes below are against these, not the reloaded ones
         loadSettings()
         
         val prefs = DeviceProtectedUtils.getSharedPreferences(this)
@@ -480,12 +481,12 @@ class LatinIME : InputMethodService(),
         Log.i(TAG, "onConfigurationChanged")
         SubtypeSettings.reloadSystemLocales(this)
         
-        if (settingsValues.mDisplayOrientation != conf.orientation) {
+        if (oldSettingsValues.mDisplayOrientation != conf.orientation) {
             handler.startOrientationChanging()
             inputLogic.onOrientationChange(settings.current)
         }
         
-        if (settingsValues.mHasHardwareKeyboard != Settings.readHasHardwareKeyboard(conf)) {
+        if (oldSettingsValues.mHasHardwareKeyboard != Settings.readHasHardwareKeyboard(conf)) {
             if (isImeSuppressedByHardwareKeyboard()) {
                 cleanupInternalStateForFinishInput()
             }
@@ -823,7 +824,8 @@ class LatinIME : InputMethodService(),
         loadKeyboard()
         
         suggestionStripView?.setRtl(richImm.currentSubtype.isRtlSubtype)
-        settings.saveSubtypeForApp(richImm.currentSubtype, currentInputEditorInfo.packageName)
+        // there is no editor before the first input started
+        currentInputEditorInfo?.packageName?.let { settings.saveSubtypeForApp(richImm.currentSubtype, it) }
         cjkCandidateStripView?.clear()
         cjkCandidateStripView?.visibility = View.GONE
         suggestionStripView?.visibility = View.VISIBLE
@@ -1778,7 +1780,7 @@ class LatinIME : InputMethodService(),
 
     fun onImageSelected(imageUri: String) {
         val editorInfo = currentInputEditorInfo ?: return
-        val ic = currentInputConnection ?: return
+        if (currentInputConnection == null) return
         try {
             val isContentUri = imageUri.startsWith("content://")
             val resolvedFile = if (isContentUri) {
@@ -1806,16 +1808,35 @@ class LatinIME : InputMethodService(),
             if (targetFile != null && acceptedMimes.isNotEmpty()
                 && acceptedMimes.none { android.content.ClipDescription.compareMimeTypes(mimeType, it) }
             ) {
-                val compat = helium314.keyboard.latin.utils.TextExpanderImageUtils.transcodeForEditorCompat(
-                    this, targetFile, mimeType, acceptedMimes
-                )
-                if (compat != null) {
-                    targetFile = compat.first
-                    mimeType = compat.second
-                    contentUri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", targetFile)
+                // converting a large image takes long enough to freeze typing
+                val source = targetFile
+                val sourceMime = mimeType
+                val sourceUri = contentUri
+                ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
+                    val converted = runCatching {
+                        helium314.keyboard.latin.utils.TextExpanderImageUtils.transcodeForEditorCompat(
+                            this, source, sourceMime, acceptedMimes
+                        )?.let { androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", it.first) to it.second }
+                    }.onFailure { Log.e(TAG, "Failed to convert image", it) }.getOrNull()
+                    handler.post {
+                        // not if the user moved to another field in the meantime
+                        if (currentInputEditorInfo === editorInfo)
+                            commitImage(editorInfo, converted?.first ?: sourceUri, converted?.second ?: sourceMime)
+                    }
                 }
+                return
             }
 
+            commitImage(editorInfo, contentUri, mimeType)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to paste image", e)
+            Toast.makeText(this, R.string.text_expander_image_missing, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun commitImage(editorInfo: EditorInfo, contentUri: android.net.Uri, mimeType: String) {
+        val ic = currentInputConnection ?: return
+        try {
             val inputContentInfoCompat = InputContentInfoCompat(
                 contentUri,
                 android.content.ClipDescription("Image", arrayOf(mimeType)),

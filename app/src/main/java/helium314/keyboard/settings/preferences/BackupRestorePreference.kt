@@ -376,7 +376,6 @@ private fun restoreLauncher(
                                 if (backupFilePatterns.any { adjustedName.matches(it) }) {
                                     val cat = getCategoryForFilePath(adjustedName)
                                     if (cat == null || selectedCategories.contains(cat)) {
-                                        File(deviceProtectedFilesDir, adjustedName).delete()
                                         if (!restoreEntryToDir(zip, deviceProtectedFilesDir, adjustedName)) {
                                             Log.w("AdvancedScreen", "skipping unsafe backup entry $adjustedName")
                                         }
@@ -385,7 +384,6 @@ private fun restoreLauncher(
                             } else if (backupFilePatterns.any { entry.name.matches(it) }) {
                                 val cat = getCategoryForFilePath(entry.name)
                                 if (cat == null || selectedCategories.contains(cat)) {
-                                    File(filesDir, entry.name).delete()
                                     if (!restoreEntryToDir(zip, filesDir, entry.name)) {
                                         Log.w("AdvancedScreen", "skipping unsafe backup entry ${entry.name}")
                                     }
@@ -449,6 +447,7 @@ private fun restoreLauncher(
                 }
             } catch (t: Throwable) {
                 Handler(Looper.getMainLooper()).post {
+                    Settings.getInstance().startListener() // stopped while restoring
                     onError("r" + t.message)
                 }
                 Log.w("AdvancedScreen", "error during restore", t)
@@ -589,6 +588,7 @@ private fun restoreEntryToDir(zip: ZipInputStream, baseDir: File, entryName: Str
     if (canonicalTarget.path != canonicalBase.path
         && !canonicalTarget.path.startsWith(canonicalBase.path + File.separator)
     ) return false
+    file.delete() // only after the check, the name comes from the backup file
     FileUtils.copyStreamToNewFile(zip, file)
     return true
 }
