@@ -76,7 +76,8 @@ fun SwitchPreference(
     }
     Preference(
         name = name,
-        onClick = { switched(!value) },
+        // the stored value: [value] can be outdated after a refused change that a dialog applied later
+        onClick = { switched(!prefs.getBoolean(key, default)) },
         modifier = modifier,
         enabled = enabled,
         icon = icon.takeIf { it != 0 },
@@ -85,7 +86,7 @@ fun SwitchPreference(
         key(key) {
             Switch(
                 checked = value,
-                onCheckedChange = { switched(it) },
+                onCheckedChange = { switched(!prefs.getBoolean(key, default)) },
                 enabled = enabled,
             )
         }
