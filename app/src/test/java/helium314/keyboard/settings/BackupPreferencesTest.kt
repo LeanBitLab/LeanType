@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.TextExpanderUtils
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.prefs
@@ -60,6 +61,17 @@ class BackupPreferencesTest {
         restoreMainPreferences(context, lines(mapOf(TextExpanderUtils.PREF_DATA to saved)),
             lines(emptyMap()), allCategories)
         assertEquals(shortcuts, TextExpanderUtils.getShortcuts(context))
+    }
+
+    @Test
+    fun restoreKeepsTheGestureLibraryChecksum() {
+        // the keyboard deletes the installed library if its checksum is removed or replaced
+        val key = Settings.PREF_LIBRARY_CHECKSUM
+        assertTrue(prefs.edit().putString(key, "installed").commit())
+        for (backup in listOf(emptyMap(), mapOf(key to "other"))) {
+            restoreMainPreferences(context, lines(backup), lines(backup), allCategories)
+            assertEquals("installed", prefs.getString(key, null))
+        }
     }
 
     @Test
