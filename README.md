@@ -23,14 +23,12 @@ Built on [HeliBoard](https://github.com/Helium314/HeliBoard). No tracking, and a
 </div>
 
 <p align="center">
-  <img src="docs/images/1.png" width="28%" alt="Suggestions and split toolbar"/>
-  <img src="docs/images/2.png" width="28%" alt="Toolbar"/>
-  <img src="docs/images/3.png" width="28%" alt="Text editing"/>
-</p>
-<p align="center">
-  <img src="docs/images/4.png" width="28%" alt="AI integration and floating keyboard"/>
-  <img src="docs/images/5.png" width="28%" alt="Plugins"/>
-  <img src="docs/images/6.png" width="28%" alt="Settings"/>
+  <img src="docs/images/1.png" width="15%" alt="Suggestions and split toolbar"/>
+  <img src="docs/images/2.png" width="15%" alt="Toolbar"/>
+  <img src="docs/images/3.png" width="15%" alt="Text editing"/>
+  <img src="docs/images/4.png" width="15%" alt="AI integration and floating keyboard"/>
+  <img src="docs/images/5.png" width="15%" alt="Plugins"/>
+  <img src="docs/images/6.png" width="15%" alt="Settings"/>
 </p>
 
 ## Why LeanType
