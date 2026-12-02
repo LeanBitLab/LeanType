@@ -3,6 +3,7 @@
 package helium314.keyboard.keyboard.clipboard
 
 import helium314.keyboard.latin.utils.keyboardCornerRadiusPx
+import helium314.keyboard.latin.utils.withKeyboardCorners
 import android.annotation.SuppressLint
 import android.graphics.Typeface
 import android.util.TypedValue
@@ -302,7 +303,6 @@ class ClipboardAdapter(
         private val contentView: TextView
         private val imageContainer: View
         private val imageView: ImageView
-        private val imageNameView: TextView
 
         init {
             view.apply {
@@ -331,9 +331,9 @@ class ClipboardAdapter(
             }
             imageContainer = view.findViewById<View>(R.id.clipboard_entry_image_container).apply {
                 visibility = View.GONE
+                background = background.withKeyboardCorners(view.resources)
             }
             imageView = view.findViewById(R.id.clipboard_entry_image)
-            imageNameView = view.findViewById(R.id.clipboard_entry_image_name)
             contentView = view.findViewById<TextView>(R.id.clipboard_entry_content).apply {
                 typeface = itemTypeFace
                 setTextColor(itemTextColor)
@@ -380,7 +380,7 @@ class ClipboardAdapter(
                 imageContainer.visibility = View.VISIBLE
                 val file = java.io.File(historyEntry.imageUri)
                 if (file.exists()) {
-                    imageNameView.text = file.name
+                    imageView.contentDescription = historyEntry.text // "[Image]" or "[Screenshot]"
                     val tag = file.absolutePath
                     imageView.tag = tag
                     imageView.setImageDrawable(null)
