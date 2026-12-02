@@ -279,14 +279,14 @@ private fun backupLauncher(
                         }
                     }
                     val filteredPrefs = ctx.prefs().all.filter {
-                        selectedCategories.contains(getCategoryForPrefKey(it.key))
+                        isInBackup(it.key, selectedCategories)
                     }
                     zipStream.putNextEntry(ZipEntry(PREFS_FILE_NAME))
                     settingsToJsonStream(filteredPrefs, zipStream)
                     zipStream.closeEntry()
 
                     val filteredProtectedPrefs = ctx.protectedPrefs().all.filter {
-                        it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key))
+                        isInBackup(it.key, selectedCategories)
                     }
                     zipStream.putNextEntry(ZipEntry(PROTECTED_PREFS_FILE_NAME))
                     settingsToJsonStream(filteredProtectedPrefs, zipStream)
@@ -296,7 +296,7 @@ private fun backupLauncher(
                         val cat = getCategoryForFilePath(entryName)
                         if (cat == null || selectedCategories.contains(cat)) {
                             val filteredAuxPrefs = prefsForBackup.all.filter {
-                                selectedCategories.contains(getCategoryForPrefKey(it.key))
+                                isInBackup(it.key, selectedCategories)
                             }
                             zipStream.putNextEntry(ZipEntry(entryName))
                             settingsToJsonStream(filteredAuxPrefs, zipStream)
@@ -515,30 +515,34 @@ private fun settingsToJsonStream(settings: Map<*, Any?>, out: OutputStream) {
  */
 private val neverRestoredKeys = setOf(Settings.PREF_LIBRARY_CHECKSUM)
 
+/** Whether the preference [key] is written to backups and replaced by a restore of [categories] */
+private fun isInBackup(key: String, categories: Set<BackupCategory>) =
+    key !in neverRestoredKeys && getCategoryForPrefKey(key) in categories
+
 private fun readJsonLinesToSettings(list: List<String>, prefs: SharedPreferences, selectedCategories: Set<BackupCategory>): Boolean {
     val i = list.iterator()
     val e = prefs.edit()
     try {
-        prefs.all.keys.filter { it !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it)) }.forEach { e.remove(it) }
+        prefs.all.keys.filter { isInBackup(it, selectedCategories) }.forEach { e.remove(it) }
         while (i.hasNext()) {
             when (i.next()) {
                 "boolean settings" -> Json.decodeFromString<Map<String, Boolean>>(i.next())
-                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { isInBackup(it.key, selectedCategories) }
                     .forEach { e.putBoolean(it.key, it.value) }
                 "int settings" -> Json.decodeFromString<Map<String, Int>>(i.next())
-                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { isInBackup(it.key, selectedCategories) }
                     .forEach { e.putInt(it.key, it.value) }
                 "long settings" -> Json.decodeFromString<Map<String, Long>>(i.next())
-                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { isInBackup(it.key, selectedCategories) }
                     .forEach { e.putLong(it.key, it.value) }
                 "float settings" -> Json.decodeFromString<Map<String, Float>>(i.next())
-                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { isInBackup(it.key, selectedCategories) }
                     .forEach { e.putFloat(it.key, it.value) }
                 "string settings" -> Json.decodeFromString<Map<String, String>>(i.next())
-                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { isInBackup(it.key, selectedCategories) }
                     .forEach { e.putString(it.key, it.value) }
                 "string set settings" -> Json.decodeFromString<Map<String, Set<String>>>(i.next())
-                    .filter { it.key !in neverRestoredKeys && selectedCategories.contains(getCategoryForPrefKey(it.key)) }
+                    .filter { isInBackup(it.key, selectedCategories) }
                     .forEach { e.putStringSet(it.key, it.value) }
             }
         }
