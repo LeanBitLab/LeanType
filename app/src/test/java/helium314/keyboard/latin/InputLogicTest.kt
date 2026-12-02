@@ -12,6 +12,7 @@ import android.view.inputmethod.*
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import org.junit.Ignore
+import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardActionListenerImpl
 import helium314.keyboard.ShadowInputMethodManager2
 import helium314.keyboard.ShadowLocaleManagerCompat
@@ -2383,6 +2384,7 @@ class InputLogicTest {
         currentScript = ScriptUtils.SCRIPT_LATIN
         text = ""
         batchEdit = 0
+        arrowKeysSent = 0
         currentInputType = InputType.TYPE_CLASS_TEXT
         editorInfoOverride = null
         lastAddedWord = ""
@@ -2464,6 +2466,21 @@ class InputLogicTest {
         swipeDeleteLastWord(byWord = false)
         chainInput(".")
         assertEquals("Hello how are .", text)
+    }
+
+    // terminals declare no input class and report no text around the cursor, the swipe must still move (#1038)
+    @Test fun spaceSwipeSendsArrowsToTerminalAndStopsAtEdgeOfTextField() {
+        for ((inputType, arrows) in listOf(InputType.TYPE_NULL to 4,
+                (InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) to 4,
+                InputType.TYPE_CLASS_TEXT to 0)) {
+            reset()
+            setInputType(inputType)
+            val listener = KeyboardActionListenerImpl(latinIME, inputLogic)
+            listener.onHorizontalSpaceSwipe(-2)
+            listener.onVerticalSpaceSwipe(-2, KeyboardActionListener.SWIPE_MOVE_CURSOR)
+            handleMessages()
+            assertEquals(arrows, arrowKeysSent, "input type $inputType")
+        }
     }
 
     // releases a delete swipe that has selected the last word
@@ -2814,6 +2831,7 @@ private var batchEdit = 0
 private var text = ""
 private var selectionStart = 0
 private var selectionEnd = 0
+private var arrowKeysSent = 0
 private var composingStart = -1
 private var composingEnd = -1
 // convenience for access
@@ -2938,6 +2956,7 @@ private val ic = object : InputConnection {
     }
     override fun sendKeyEvent(p0: KeyEvent): Boolean {
         if (p0.action != KeyEvent.ACTION_DOWN) return true // only change the text on key down, like RichInputConnection does
+        if (p0.keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT) arrowKeysSent++
         if (p0.keyCode == KeyEvent.KEYCODE_DEL) {
             if (selectionEnd == 0) return true // nothing to delete
             if (selectedText.isEmpty()) {

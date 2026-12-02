@@ -1078,6 +1078,11 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         return true
     }
 
+    // Terminals (e.g. Termux) declare no input class and always report empty text around the cursor,
+    // so the edge of the text can't be known there (#1038).
+    private fun isTextField() =
+        Settings.getValues().mInputAttributes.mInputType and InputType.TYPE_MASK_CLASS != 0
+
     private fun onMoveCursorVertically(steps: Int): Boolean {
         if (steps == 0 || keyboardSwitcher.isGifPickerShowing) return false
         if (!isSpaceSwipeActive) {
@@ -1098,7 +1103,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
         repeat(abs(steps)) {
             // up at the start or down at the end of the text moves the focus to another field (#891)
-            val next = if (steps < 0) connection.getTextBeforeCursorFromEditor(1) else connection.getTextAfterCursor(1, 0)
+            val next = if (!isTextField()) null
+                else if (steps < 0) connection.getTextBeforeCursorFromEditor(1) else connection.getTextAfterCursor(1, 0)
             if (next != null && next.isEmpty()) return true
             onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
         }
@@ -1129,7 +1135,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
         // An arrow key at the edge of the text moves the focus to another field (#891), so stop at the edge.
         // Steps < 0 move back in the text (also for RTL). Without an answer from the editor, move as before.
-        val available = if (steps < 0) connection.getTextBeforeCursorFromEditor(abs(steps))
+        val available = if (!isTextField()) null
+            else if (steps < 0) connection.getTextBeforeCursorFromEditor(abs(steps))
             else connection.getTextAfterCursor(abs(steps), 0)
         val moveCount = if (available == null) abs(steps)
             else minOf(abs(steps), Character.codePointCount(available, 0, available.length))
