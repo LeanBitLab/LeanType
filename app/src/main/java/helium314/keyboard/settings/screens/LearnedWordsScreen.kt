@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,10 +47,14 @@ fun LearnedWordsScreen(onClickBack: () -> Unit) {
     val ctx = LocalContext.current
     var words: List<LearnedWord>? by remember { mutableStateOf(null) }
     var showClearDialog by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        // the history is held by the running keyboard, reading it waits for its dictionary thread
-        words = withContext(Dispatchers.IO) {
-            sortLearnedWords(LatinIME.getInstance()?.getDictionaryFacilitator()?.getLearnedWords().orEmpty())
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        // again on every return to the screen: words are learned while typing in other apps (#1042)
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // the history is held by the running keyboard, reading it waits for its dictionary thread
+            words = withContext(Dispatchers.IO) {
+                sortLearnedWords(LatinIME.getInstance()?.getDictionaryFacilitator()?.getLearnedWords().orEmpty())
+            }
         }
     }
     val list = words
