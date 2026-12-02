@@ -372,6 +372,12 @@ fun DictionaryScreen(
     }
 }
 
+internal fun dictionaryRank(fileName: String): Int = when {
+    fileName.startsWith(Dictionary.TYPE_MAIN) -> 0
+    fileName.startsWith(Dictionary.TYPE_EMOJI) -> 1
+    else -> 2
+}
+
 fun getUserAndInternalDictionaries(context: Context, locale: Locale): Pair<List<File>, Boolean> {
     val userDicts = mutableListOf<File>()
     var hasInternalDict = false
@@ -422,7 +428,9 @@ fun getUserAndInternalDictionaries(context: Context, locale: Locale): Pair<List<
         }
     }
 
-    return userDicts to (hasInternalDict || hasAsset)
+    // the files are in no useful order: main first, then emoji, then the rest by name
+    val sorted = userDicts.sortedWith(compareBy({ dictionaryRank(it.name) }, { it.name }))
+    return sorted to (hasInternalDict || hasAsset)
 }
 
 @Preview
