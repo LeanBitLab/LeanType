@@ -64,11 +64,13 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Auto-correct words with numbers (optional)",
-    "• Fixed: Auto-correction after deleting a number",
-    "• Fixed: Deleted capitals no longer counted",
-    "• Fixed: Landscape layout staying in portrait",
-    "• Fixed: Possible fix for landscape empty strip"
+    "• Added: Social links and Discord in About",
+    "• Changed: Digit slips in three letter words",
+    "• Fixed: Space swipe in terminals",
+    "• Fixed: Suggestions over background images",
+    "• Fixed: Learned words list not updating",
+    "• Fixed: Learning with suggestions hidden",
+    "• Fixed: Gesture library lost after restore"
 )
 
 @Composable

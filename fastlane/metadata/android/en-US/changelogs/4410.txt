@@ -1,5 +1,7 @@
-- Added: Option in Text correction to auto-correct typed words with numbers (off by default)
-- Fixed: Words can be auto-corrected again after you delete a number with Backspace
-- Fixed: Deleted capital letters no longer count in the all caps and mostly caps checks
-- Fixed: Keyboard no longer stays split or small in portrait after a video app forced landscape
-- Fixed: Possible fix for the empty strip below the keys in landscape with 3-button navigation
+- Added: Social links in About, now with Discord
+- Changed: With numbers auto-correction on, a number key slip in a three letter word can be corrected
+- Fixed: Space bar cursor swipe works in terminals like Termux
+- Fixed: Suggestions are readable over a background image
+- Fixed: Learned words list reloads when you return to it
+- Fixed: Words are learned with suggestions hidden and auto-correction on
+- Fixed: A restore no longer breaks the gesture typing library
