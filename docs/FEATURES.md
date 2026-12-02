@@ -1388,9 +1388,9 @@ graph LR
 - GitHub Sponsors, Donate on Open Collective, Check for updates, Companion plugins
 
 </details>
-<details><summary><b>Settings → About</b> (8)</summary>
+<details><summary><b>Settings → About</b> (9)</summary>
 
-- Setup wizard, Version, Restart keyboard, Open-source license, Description of hidden features, Go to FEATURES.md, View on GitHub, Save log
+- Setup wizard, Version, Restart keyboard, Open-source license, Description of hidden features, Go to FEATURES.md, View on GitHub, Save log, Community & Socials
 
 </details>
 

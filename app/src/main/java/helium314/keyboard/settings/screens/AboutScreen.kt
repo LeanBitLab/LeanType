@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -74,6 +76,7 @@ fun AboutScreen(
         SettingsWithoutKey.GITHUB_FEATURES,
         SettingsWithoutKey.GITHUB,
         SettingsWithoutKey.SAVE_LOG,
+        SettingsWithoutKey.SOCIAL_LINKS,
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,
@@ -83,6 +86,13 @@ fun AboutScreen(
 }
 
 fun createAboutSettings(context: Context) = listOf(
+    Setting(context, SettingsWithoutKey.SOCIAL_LINKS, R.string.updates_community_title) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(text = it.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Spacer(modifier = Modifier.height(12.dp))
+            SocialLinksRow()
+        }
+    },
     Setting(context, SettingsWithoutKey.APP, R.string.english_ime_name, R.string.app_slogan) {
         Preference(
             name = it.title,

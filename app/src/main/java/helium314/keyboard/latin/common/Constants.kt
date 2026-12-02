@@ -41,6 +41,7 @@ object Links {
     const val REDDIT = "https://www.reddit.com/r/LeanBitLab_/"
     const val X_TWITTER = "https://x.com/LeanBitLab"
     const val YOUTUBE = "https://www.youtube.com/@LeanBitLab"
+    const val DISCORD = "https://discord.gg/StrXS7PZqm"
 }
 
 val combiningRange = 0x300..0x35b

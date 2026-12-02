@@ -213,6 +213,7 @@ object SettingsWithoutKey {
     const val SPONSOR = "sponsor"
     const val GITHUB_FEATURES = "github_features"
     const val SAVE_LOG = "save_log"
+    const val SOCIAL_LINKS = "social_links"
     const val BACKUP_RESTORE = "backup_restore"
     const val PERSIST_FLOATING_KEYBOARD = "persist_floating_keyboard"
     const val REMEMBER_FLOATING_KEYBOARD = "remember_floating_keyboard"
