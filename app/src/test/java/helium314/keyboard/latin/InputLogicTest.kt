@@ -2466,6 +2466,21 @@ class InputLogicTest {
         assertEquals("Hello how are .", text)
     }
 
+    // auto-correction alone is enough to learn, the suggestions don't need to be shown (#1042)
+    @Test fun learnsWordsWithAutoCorrectionWhileSuggestionsAreHidden() {
+        for ((autoCorrect, learned) in listOf(true to "hello", false to "")) {
+            reset()
+            latinIME.prefs().edit {
+                putBoolean(Settings.PREF_SHOW_SUGGESTIONS, false)
+                putBoolean(Settings.PREF_AUTO_CORRECTION, autoCorrect)
+            }
+            setText("")
+            chainInput("hello ")
+            handleMessages()
+            assertEquals(learned, lastAddedWord, "auto-correction $autoCorrect")
+        }
+    }
+
     // releases a delete swipe that has selected the last word
     private fun swipeDeleteLastWord(byWord: Boolean, resetFirst: Boolean = true) {
         if (resetFirst) reset()
