@@ -56,19 +56,6 @@
                 android:layout_height="match_parent"
                 android:contentDescription="@null"
                 android:scaleType="centerCrop" />
-                
-        <TextView
-                android:id="@+id/clipboard_entry_image_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:background="#66000000"
-                android:textColor="#FFFFFF"
-                android:textSize="10sp"
-                android:paddingHorizontal="4dp"
-                android:paddingVertical="2dp"
-                android:singleLine="true"
-                android:ellipsize="end" />
     </FrameLayout>
 
     <TextView
