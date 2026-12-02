@@ -24,11 +24,12 @@ Built on [HeliBoard](https://github.com/Helium314/HeliBoard). No tracking, and a
 
 <table>
   <tr>
-    <td><img src="docs/images/1.png" width="160" alt="Plugins & Capabilities"/></td>
-    <td><img src="docs/images/2.png" width="160" alt="LeanType Settings"/></td>
-    <td><img src="docs/images/6.png" width="160" alt="AI Integration"/></td>
-    <td><img src="docs/images/7.png" width="160" alt="Appearance & Theme"/></td>
-    <td><img src="docs/images/8.png" width="160" alt="Gesture Typing"/></td>
+    <td><img src="docs/images/1.png" width="160" alt="Suggestions and split toolbar"/></td>
+    <td><img src="docs/images/2.png" width="160" alt="Toolbar"/></td>
+    <td><img src="docs/images/3.png" width="160" alt="Text editing"/></td>
+    <td><img src="docs/images/4.png" width="160" alt="AI integration and floating keyboard"/></td>
+    <td><img src="docs/images/5.png" width="160" alt="Plugins"/></td>
+    <td><img src="docs/images/6.png" width="160" alt="Settings"/></td>
   </tr>
 </table>
 
