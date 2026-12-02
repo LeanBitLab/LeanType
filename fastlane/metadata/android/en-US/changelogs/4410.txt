@@ -1,7 +1,8 @@
-- Added: Social links in About, now with Discord
-- Changed: With numbers auto-correction on, a number key slip in a three letter word can be corrected
-- Fixed: Space bar cursor swipe works in terminals like Termux
-- Fixed: Suggestions are readable over a background image
-- Fixed: Learned words list reloads when you return to it
-- Fixed: Words are learned with suggestions hidden and auto-correction on
-- Fixed: A restore no longer breaks the gesture typing library
+- Changed: Learned words are kept when personalized suggestions are turned off
+- Changed: Learned words screen has a menu with sorting
+- Changed: New version shows first in updates
+- Changed: Better image chips, clipboard images and dictionary order
+- Fixed: Rotation and hardware keyboard changes are detected
+- Fixed: Converting a pasted image keeps typing smooth
+- Fixed: Safer downloads, backup restore and AI connections
+- Fixed: Settings switch after a refused change
