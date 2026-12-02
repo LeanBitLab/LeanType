@@ -122,7 +122,6 @@
     <string name="label_search_key">"Arama"</string>
     <string name="label_pause_key">"Dur"</string>
     <string name="label_wait_key">"Bekle"</string>
-    <string name="disable_personalized_dicts_message">Uyarı: Bu ayarı devre dışı bırakmak öğrenilmiş verileri temizler</string>
     <string name="prefs_always_show_suggestions">Her zaman önerileri göster</string>
     <string name="language_switch_key_switch_both">İkisini de değiştir</string>
     <string name="button_backup">Yedekle</string>

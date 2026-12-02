@@ -800,7 +800,6 @@
     <string name="settings_no_limit">कोई सीमा नहीं</string>
     <string name="use_apps_dict">ऐप के नाम देखें</string>
     <string name="use_apps_dict_summary">सुझावों और सुधारों के लिए इंस्टॉल किए गए ऐप्स के नामों का उपयोग करें</string>
-    <string name="disable_personalized_dicts_message">चेतावनी: इस सेटिंग को अक्षम करने से सीखा गया डेटा साफ़ हो जाएगा</string>
     <string name="edit_blocked_words">अवरुद्ध शब्द</string>
     <string name="add_blocked_word">किसी शब्द को ब्लॉक करें</string>
     <string name="blocked_word_already_present">शब्द पहले से ही अवरुद्ध है</string>

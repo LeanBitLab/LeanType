@@ -153,7 +153,6 @@
     <string name="language_switch_key_behavior">رفتار کلید تغییر زبان</string>
     <string name="use_apps_dict">جستجوی نام برنامه‌ها</string>
     <string name="use_apps_dict_summary">استفاده از نام برنامه‌های نصب‌شده برای پیشنهادها و تصحیح‌ها</string>
-    <string name="disable_personalized_dicts_message">هشدار: غیرفعال کردن این تنظیم، داده‌های یادگرفته‌شده را پاک می‌کند</string>
     <string name="clear_learned_words_title">پاک کردن کلمات یادگرفته‌شده</string>
     <string name="clear_learned_words_success">کلمات یادگرفته‌شده پاک شدند</string>
     <string name="add_to_personal_dict_threshold">آستانه یادگیری</string>

@@ -211,7 +211,6 @@
     <string name="internal_dictionary_summary">Diccionario interno principal</string>
     <string name="license">Licencia de código abierto</string>
     <string name="add_dictionary">Seleccione un diccionario para añadir. Los diccionarios con formato .dict pueden ser descargados %s.</string>
-    <string name="disable_personalized_dicts_message">Advertencia: Al desactivar esta opción, se borrarán los datos aprendidos</string>
     <string name="language_and_layouts_title">Idiomas y diseños</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">Símbolos</string>
     <string name="layout_symbols_shifted" tools:keep="@string/layout_symbols_shifted">Más símbolos</string>

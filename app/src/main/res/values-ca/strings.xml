@@ -145,7 +145,6 @@
     <string name="suggest_clipboard_content">Suggereix contingut del porta-retalls</string>
     <string name="suggest_clipboard_content_summary">Mostra el contingut del porta-retalls copiat recentment com a suggeriment</string>
     <string name="language_switch_key_behavior">Comportament de la tecla de canvi d\'idioma</string>
-    <string name="disable_personalized_dicts_message">Avís: si desactiveu aquesta opció s\'esliminaran les dades apreses</string>
     <string name="gesture_trail_fadeout_duration">Vida útil del rastre de gestos</string>
     <string name="gesture_fast_typing_cooldown">Temps d\'aturada d\'escriptura ràpida</string>
     <string name="gesture_fast_typing_cooldown_instant">Inicia sempre a l\'instant</string>

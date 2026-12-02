@@ -122,7 +122,6 @@
     <string name="settings_no_limit">Be limito</string>
     <string name="use_apps_dict">Ieškoti pavadinimų</string>
     <string name="use_apps_dict_summary">Pasiūlymam ir taisymam naudoti įdiegtų programų pavadinimus</string>
-    <string name="disable_personalized_dicts_message">Įspėjimas: Išjungus šią parinktį bus išvalyti išmokti duomenys</string>
     <string name="prefs_always_show_suggestions">Visada rodyti pasiūlymus</string>
     <string name="prefs_always_show_suggestions_summary">Ignoruoti kitų programų prašymus išjungti pasiūlymus (gali kilti bėdų)</string>
     <string name="prefs_always_show_suggestions_except_web_text">Interneto taisymo laukeliam nerodyti pasiūlymų</string>

@@ -141,7 +141,6 @@
     <string name="language_switch_key_behavior">Ponašanje tipke za prebacivanje jezika</string>
     <string name="use_apps_dict">Potraži nazive aplikacija</string>
     <string name="use_apps_dict_summary">Koristi nazive instaliranih aplikacija za prijedloge i ispravke</string>
-    <string name="disable_personalized_dicts_message">Upozorenje: onemogućavanjem ove postavke izbrisat će se naučeni podaci</string>
     <string name="prefs_always_show_suggestions">Uvijek prikaži prijedloge</string>
     <string name="prefs_always_show_suggestions_summary">Ignorira zahtjeve drugih aplikacija da se onemoguće prijedlozi (može uzrokovati probleme)</string>
     <string name="more_autocorrect">Više automatskog ispravljanja</string>

@@ -103,7 +103,6 @@
     <string name="android_spell_checker_settings">LeanTypeスペルチェッカの設定</string>
     <string name="settings_category_suggestions">提案</string>
     <string name="settings_category_experimental">実験的</string>
-    <string name="disable_personalized_dicts_message">注意：この設定をディセーブルしたら習ったデータが消える</string>
     <string name="center_suggestion_text_to_enter">いつも中間の入力候補を使う</string>
     <string name="settings_category_space">スペース</string>
     <string name="language_switch_key_switch_both">両方を切り替える</string>

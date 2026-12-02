@@ -146,7 +146,6 @@
     <string name="language_switch_key_behavior">Συμπεριφορά πλήκτρου αλλαγής γλώσσας</string>
     <string name="use_apps_dict">Αναζήτηση ονομάτων εφαρμογών</string>
     <string name="use_apps_dict_summary">Χρήση ονομάτων εγκατεστημένων εφαρμογών για προτάσεις και διορθώσεις</string>
-    <string name="disable_personalized_dicts_message">Προειδοποίηση: Η απενεργοποίηση αυτής της ρύθμισης θα διαγράψει τα δεδομένα που έχουν μάθει</string>
     <string name="edit_blocked_words">Αποκλεισμένες λέξεις</string>
     <string name="add_blocked_word">Αποκλεισμός λέξης</string>
     <string name="blocked_word_already_present">Η λέξη είναι ήδη αποκλεισμένη</string>

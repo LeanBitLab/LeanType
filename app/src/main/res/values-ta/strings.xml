@@ -120,7 +120,6 @@
     <string name="settings_no_limit">வரம்பு இல்லை</string>
     <string name="use_apps_dict">பயன்பாட்டின் பெயர்களைப் பார்க்கவும்</string>
     <string name="use_apps_dict_summary">பரிந்துரைகள் மற்றும் திருத்தங்களுக்கு நிறுவப்பட்ட பயன்பாடுகளின் பெயர்களைப் பயன்படுத்தவும்</string>
-    <string name="disable_personalized_dicts_message">எச்சரிக்கை: இந்த அமைப்பை முடக்கினால், கற்ற தரவு அழிக்கப்படும்</string>
     <string name="prefs_always_show_suggestions">எப்போதும் பரிந்துரைகளைக் காட்டு</string>
     <string name="prefs_always_show_suggestions_summary">பரிந்துரைகளை முடக்குவதற்கான பிற பயன்பாடுகளின் கோரிக்கையை புறக்கணிக்கவும் (சிக்கல்களை ஏற்படுத்தலாம்)</string>
     <string name="prefs_always_show_suggestions_except_web_text">இணையத் திருத்தப் புலங்களுக்கான பரிந்துரைகளை எப்போதும் காட்ட வேண்டாம்</string>

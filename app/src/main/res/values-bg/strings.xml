@@ -116,7 +116,6 @@
     <string name="load_gesture_library_summary">Осигурете собствена библиотека, за да активирате писането с жестове</string>
     <string name="split_spacer_scale">Разделено разстояние</string>
     <string name="language_switch_key_switch_both">Превключване и на двете</string>
-    <string name="disable_personalized_dicts_message">Предупреждение: Деактивирането на тази настройка ще изчисти научените данни</string>
     <string name="prefs_always_show_suggestions_summary">Игнорирайте искането на други приложения за деактивиране на предложенията (може да причини проблеми)</string>
     <string name="more_autocorrect">Повече автоматична корекция</string>
     <string name="load_gesture_library_button_delete">Изтриване на библиотека</string>

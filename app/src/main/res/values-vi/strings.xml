@@ -117,7 +117,6 @@
     <string name="hidden_features_title">Mô tả tính năng ẩn</string>
     <string name="label_bin" tools:keep="@string/label_bin">Thùng rác</string>
     <string name="prefs_emoji_skin_tone_neutral">Màu trung tính</string>
-    <string name="disable_personalized_dicts_message">Cảnh báo: Vô hiệu hoá mục này sẽ xoá dữ liệu đã lưu</string>
     <string name="settings_category_experimental">Thử nghiệm</string>
     <string name="suggest_clipboard_content">Gợi ý nội dung đã sao chép</string>
     <string name="backup_restore_title">Lưu trữ và khôi phục</string>

@@ -112,7 +112,6 @@
     <string name="android_spell_checker_settings">Setări pentru verificarea ortografică LeanType</string>
     <string name="settings_category_clipboard_history">Istoric clipboard</string>
     <string name="enable_clipboard_history">Activează istoricul clipboardului</string>
-    <string name="disable_personalized_dicts_message">Avertisment: dezactivarea acestei setări va șterge datele învățate</string>
     <string name="prefs_always_show_suggestions_summary">Ignoră solicitarea altor aplicații de a dezactiva sugestiile (poate cauza probleme)</string>
     <string name="more_autocorrect_summary">Corectează automat chiar și atunci când nu este solicitat în mod explicit de câmpul de intrare</string>
     <string name="enable_clipboard_history_summary">Dacă este dezactivată, tasta de clipboard va lipi conținutul clipboardului, dacă acesta există</string>

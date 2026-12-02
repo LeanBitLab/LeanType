@@ -248,7 +248,6 @@
     <string name="settings_screen_about">O aplikaci</string>
     <string name="version">Verze</string>
     <string name="show_horizontal_space_swipe">Vodorovné gesto přejetí mezerníku</string>
-    <string name="disable_personalized_dicts_message">Varování: Vypnutím tohoto nastavení se vymažou naučená data</string>
     <string name="language_switch_key_switch_both">Přepínat oba</string>
     <string name="prefs_always_show_suggestions">Vždy zobrazovat návrhy</string>
     <string name="auto_correction_confidence">Spolehlivost automatických oprav</string>

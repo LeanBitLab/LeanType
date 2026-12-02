@@ -129,7 +129,6 @@
     <string name="prefs_always_show_suggestions_summary">Más alkalmazások a javaslatok letiltására vonatkozó kérésének mellőzése (problémákat okozhat)</string>
     <string name="switch_language">Nyelvváltás</string>
     <string name="abbreviation_unit_minutes">%s perc</string>
-    <string name="disable_personalized_dicts_message">Vigyázat: Ennek a beállításnak a kikapcsolása törli az eddigi megtanult adatokat</string>
     <string name="backup_restore_message">Mentés vagy betöltés fájlból. Figyelem: a visszaállítás felülírja a meglévő adatokat</string>
     <string name="backup_error">Biztonsági mentési hiba: %s</string>
     <string name="restore_error">Hiba a mentés visszaállításakor: %s</string>

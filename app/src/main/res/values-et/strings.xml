@@ -153,7 +153,6 @@
     <string name="suggest_clipboard_content">Kasuta lõikelaua sisu soovitusena</string>
     <string name="suggest_clipboard_content_summary">Näita soovitusena viimasena lõikelauale kopeeritud sisu</string>
     <string name="gesture_fast_typing_cooldown_instant">Puudub - kirjutamine algab kohe</string>
-    <string name="disable_personalized_dicts_message">Hoiatus: selle eelistuse väljalülitamisel meeldejäetud ja õpitud andmed kustutatakse</string>
     <string name="prefs_always_show_suggestions_summary">Eira teiste rakenduste päringuid soovituste väljalülitamiseks (sellest võib vigu tekkida)</string>
     <string name="gesture_floating_preview_dynamic_summary">Liiguta eelvaadet sõrme liigutamise ajal</string>
     <string name="settings_no_limit">Piirangut pole</string>

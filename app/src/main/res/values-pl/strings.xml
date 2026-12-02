@@ -280,7 +280,6 @@
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Wyczyść schowek</string>
     <string name="day_or_night_night">Nocny</string>
     <string name="prefs_narrow_key_gaps">Mniejszy odstęp między klawiszami</string>
-    <string name="disable_personalized_dicts_message">Uwaga: wyłączenie tego ustawienia spowoduje usunięcie nauczonych podpowiedzi</string>
     <string name="load_gesture_library_button_load">Dodaj bibliotekę</string>
     <string name="button_load_custom">Dodaj plik</string>
     <string name="dialog_close">Zamknij</string>

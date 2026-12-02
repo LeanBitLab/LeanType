@@ -44,7 +44,7 @@ import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.NextScreenIcon
 import helium314.keyboard.settings.SettingsDestination
-import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.ExpandablePreference
 import helium314.keyboard.settings.preferences.ListPreference
@@ -161,14 +161,17 @@ fun createSuggestionsSettings(context: Context) = listOf(
             }
         )
         if (showConfirmDialog) {
-            val prefs = LocalContext.current.prefs()
-            ConfirmationDialog(
-                title = { Text(stringResource(R.string.clear_learned_words_title)) },
+            val ctx = LocalContext.current
+            // the learned words are kept, so show where they can be deleted
+            ThreeButtonAlertDialog(
+                title = { Text(stringResource(R.string.learned_words)) },
+                content = { Text(stringResource(R.string.learned_words_summary)) },
                 onDismissRequest = { showConfirmDialog = false },
                 onConfirmed = {
-                    prefs.edit { putBoolean(setting.key, false) }
+                    ctx.prefs().edit { putBoolean(setting.key, false) }
+                    SettingsDestination.navigateTo(SettingsDestination.LearnedWords)
                 },
-                content = { Text(stringResource(R.string.disable_personalized_dicts_message)) }
+                cancelButtonText = stringResource(android.R.string.cancel)
             )
         }
     },
@@ -176,7 +179,6 @@ fun createSuggestionsSettings(context: Context) = listOf(
         Preference(
             name = setting.title,
             description = setting.description,
-            icon = R.drawable.ic_dictionary,
             onClick = { SettingsDestination.navigateTo(SettingsDestination.LearnedWords) },
             value = { NextScreenIcon() }
         )

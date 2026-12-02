@@ -162,7 +162,6 @@
     <string name="prefs_always_show_suggestions_summary">Ignorera andra appars begäran om att inaktivera förslag (kan orsaka problem)</string>
     <string name="all_colors">Visa alla färger</string>
     <string name="more_autocorrect_summary">Autokorrigera även när det inte uttryckligen begärs av inmatningsfältet</string>
-    <string name="disable_personalized_dicts_message">Varning: Inaktivering av denna inställning kommer att rensa inlärda data</string>
     <string name="text_tap_languages">Tryck på språket för att öppna inställningar</string>
     <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">Blågrått</string>
     <string name="theme_name_brown" tools:keep="@string/theme_name_brown">Brunt</string>

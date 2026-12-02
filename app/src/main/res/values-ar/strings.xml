@@ -192,7 +192,6 @@
     <string name="theme_name_darker" tools:keep="@string/theme_name_darker">أغمق</string>
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">ألوان ديناميكية</string>
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">وردي</string>
-    <string name="disable_personalized_dicts_message">تحذير: سيؤدي تعطيل هذا الإعداد إلى محُ البيانات التي تم تعلمها</string>
     <string name="select_color_key_hint">نص تلميح رئيسي</string>
     <string name="var_toolbar_direction_summary">اعكس الاتجاه عند تحديد نوع فرعي من لوحة المفاتيح من اليمين إلى اليسار</string>
     <string name="var_toolbar_direction">اتجاه شريط الأدوات المتغير</string>

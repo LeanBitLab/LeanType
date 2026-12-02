@@ -173,7 +173,6 @@
     <string name="delete_layout">Yakin ingin menghapus tata letak kustom %s?</string>
     <string name="layout_error">Kesalahan tata letak: %s</string>
     <string name="edit_layout">Tekan untuk mengubah tata letak versi polos</string>
-    <string name="disable_personalized_dicts_message">Peringatan: Menonaktifkan pengaturan ini akan menghapus data yang telah diperoleh</string>
     <string name="prefs_always_show_suggestions">Selalu tampilkan saran</string>
     <string name="backup_restore_title">Pencadangan dan pemulihan</string>
     <string name="one_handed" tools:keep="@string/one_handed">Mode satu tangan</string>

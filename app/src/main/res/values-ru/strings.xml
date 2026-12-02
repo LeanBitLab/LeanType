@@ -225,7 +225,6 @@
     <string name="switch_language">Смена языка</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Очистить буфер обмена</string>
     <string name="day_or_night_night">Ночь</string>
-    <string name="disable_personalized_dicts_message">Предупреждение: Отключение этой настройки приведет к удалению изученных данных</string>
     <string name="load_gesture_library_button_load">Загрузить</string>
     <string name="prefs_bottom_padding_scale">Масштаб нижнего отступа</string>
     <string name="select_color_gesture">Ввод жестами</string>
