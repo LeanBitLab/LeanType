@@ -16,7 +16,9 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.NetworkUtils
 import helium314.keyboard.latin.utils.prefs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
@@ -91,7 +93,8 @@ object VoiceDownloadDispatcher {
                         conn.responseCode == HttpURLConnection.HTTP_MOVED_TEMP ||
                         conn.responseCode == 307 || conn.responseCode == 308) && redirectCount < 8) {
                 val location = conn.getHeaderField("Location") ?: break
-                currentUrl = URL(location)
+                currentUrl = URL(currentUrl, location) // the header may be relative
+                conn.disconnect()
                 conn = currentUrl.openConnection() as HttpURLConnection
                 conn.instanceFollowRedirects = true
                 conn.setRequestProperty("User-Agent", "LeanType-Android")
@@ -117,9 +120,8 @@ object VoiceDownloadDispatcher {
                         downloadedBytes += bytesRead
                         if (totalBytes > 0L) {
                             val prog = (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
-                            withContext(Dispatchers.Main) {
-                                downloadProgress.floatValue = prog
-                            }
+                            ensureActive()
+                            downloadProgress.floatValue = prog // read once per frame, no need to switch threads
                         }
                     }
                 }
@@ -160,6 +162,9 @@ object VoiceDownloadDispatcher {
                     onError(msg)
                 }
             }
+        } catch (e: CancellationException) {
+            tempFile.delete()
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Model download failed", e)
             try { tempFile.delete() } catch (_: Exception) {}
@@ -168,6 +173,10 @@ object VoiceDownloadDispatcher {
                 downloadProgress.floatValue = 0f
                 onError(e.localizedMessage ?: context.getString(R.string.download_failed))
             }
+        } finally {
+            // a cancelled download would otherwise keep all download buttons disabled
+            downloadingModelId.value = null
+            downloadProgress.floatValue = 0f
         }
     }
 

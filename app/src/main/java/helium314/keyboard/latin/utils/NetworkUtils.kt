@@ -47,4 +47,8 @@ object NetworkUtils {
 
         return true
     }
+
+    /** Hosts of built-in AI providers, their certificate is checked even if insecure connections are allowed */
+    fun isPublicProviderHost(host: String): Boolean =
+        host.trimEnd('.').lowercase() in setOf("api.openai.com", "api.groq.com", "generativelanguage.googleapis.com")
 }

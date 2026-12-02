@@ -724,7 +724,7 @@ class ProofreadService(private val context: Context) {
     ): Pair<Int, String> {
         val url = URL(endpoint)
         val connection = url.openConnection() as HttpURLConnection
-        if (allowInsecure && connection is javax.net.ssl.HttpsURLConnection) {
+        if (allowInsecure && connection is javax.net.ssl.HttpsURLConnection && !NetworkUtils.isPublicProviderHost(url.host)) {
             bypassSSLVerification(connection)
         }
         try {
@@ -783,7 +783,8 @@ class ProofreadService(private val context: Context) {
                     }
                 }
                 val message = firstChoice.optJSONObject("message")
-                var content = message?.optString("content", "") ?: ""
+                // optString turns a JSON null into the text "null"
+                var content = if (message == null || message.isNull("content")) "" else message.optString("content", "")
 
                 if (message != null) {
                     val contentArray = message.optJSONArray("content")
@@ -961,9 +962,15 @@ class ProofreadService(private val context: Context) {
             return Result.failure(ProofreadException(context.getString(R.string.insecure_connection_blocked)))
         }
 
-        val url = URL(endpoint)
-        val connection = url.openConnection() as HttpURLConnection
-        if (allowInsecure && connection is javax.net.ssl.HttpsURLConnection) {
+        val url: URL
+        val connection: HttpURLConnection
+        try { // the endpoint is typed by the user
+            url = URL(endpoint)
+            connection = url.openConnection() as HttpURLConnection
+        } catch (e: Exception) {
+            return Result.failure(ProofreadException("Request failed: ${e.message}"))
+        }
+        if (allowInsecure && connection is javax.net.ssl.HttpsURLConnection && !NetworkUtils.isPublicProviderHost(url.host)) {
             bypassSSLVerification(connection)
         }
 

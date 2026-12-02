@@ -49,7 +49,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -105,14 +104,14 @@ fun LoadEmojiLibPreference(
                 if (cachePath != null) {
                     val targetFile = File(cachePath, dictName)
                     val contentLength = conn.contentLengthLongCompat().takeIf { it > 0 } ?: conn.contentLength.toLong()
-                    conn.inputStream.use { input ->
-                        FileOutputStream(targetFile).use { output ->
-                            FileUtils.copyStreamWithProgress(input, output, contentLength) { prog ->
-                                scope.launch(Dispatchers.Main) {
-                                    downloadProgress = prog
-                                }
+                    writeViaTempFile(targetFile, File(ctx.filesDir, TMP_NAME)) { tmpFile ->
+                        conn.inputStream.use { input ->
+                            FileOutputStream(tmpFile).use { output ->
+                                FileUtils.copyStreamWithProgress(input, output, contentLength) { downloadProgress = it }
                             }
                         }
+                        // a dropped connection can end the stream without an error
+                        if (contentLength > 0 && tmpFile.length() != contentLength) throw IOException("Incomplete download")
                     }
                     ctx.protectedPrefs().edit {
                         putString("pref_dict_download_link_emoji_${locale}", urlStr)
@@ -141,14 +140,9 @@ fun LoadEmojiLibPreference(
         if (cachePath != null) {
             val targetFile = File(cachePath, dictName)
             try {
-                val tmpFile = File(ctx.filesDir.absolutePath + File.separator + "tmp_emoji_dict")
-                FileUtils.copyContentUriToNewFile(uri, ctx, tmpFile)
-                FileInputStream(tmpFile).use { input ->
-                    FileOutputStream(targetFile).use { output ->
-                        FileUtils.copyStreamToOtherStream(input, output)
-                    }
+                writeViaTempFile(targetFile, File(ctx.filesDir, TMP_NAME)) {
+                    FileUtils.copyContentUriToNewFile(uri, ctx, it)
                 }
-                tmpFile.delete()
                 FeedbackManager.message(ctx, ctx.getString(R.string.emoji_dict_loaded_success))
                 showDialog = false
                 refreshAndLoad()
@@ -253,5 +247,17 @@ fun LoadEmojiLibPreference(
         ) {
             Text(stringResource(R.string.emoji_dict_download_desc, lang))
         }
+    }
+}
+
+private const val TMP_NAME = "tmp_emoji_dict"
+
+/** Replaces [target] only if [write] fills [tmp] completely, so a failure keeps the old file or none */
+internal fun writeViaTempFile(target: File, tmp: File, write: (File) -> Unit) {
+    try {
+        write(tmp)
+        if (!tmp.renameTo(target)) throw IOException("Could not replace ${target.name}")
+    } finally {
+        tmp.delete()
     }
 }

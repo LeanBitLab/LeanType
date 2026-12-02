@@ -285,8 +285,10 @@ class ClipboardDao private constructor(private val db: Database) {
         @Synchronized
         fun closeInstance() {
             instance?.let {
-                it.isClosed = true
-                it.db.close()
+                synchronized(it) { // let a running read or write finish first
+                    it.isClosed = true
+                    it.db.close()
+                }
             }
             instance = null
         }
