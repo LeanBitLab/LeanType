@@ -9,7 +9,16 @@
     android:height="32dp"
     android:viewportWidth="960"
     android:viewportHeight="960">
-    <path
-        android:fillColor="#FFF"
-        android:pathData="M368 740q-21 0-39-9-19-10-30-27L170 522q-14-19-14-42t14-42l129-182q11-16 29-26 19-10 40-10h380q30 0 51 21t21 51v376q0 30-21 51t-51 21H368Zm392-60V280v400Zm-392 0h380q4 0 8-4t4-8V292q0-4-4-8t-8-4H368q-6 0-11 3l-9 7-130 183q-2 3-2 7t2 7l130 183 9 7q5 3 11 3Zm185-158 83 83q8 8 21 9 12 0 21-9t9-21q0-12-9-21l-83-83 83-83q8-8 9-21 0-12-9-21t-21-9q-12 0-21 9l-83 83-83-83q-8-8-21-9-12 0-21 9t-9 21q0 12 9 21l83 83-83 83q-8 8-8 21-1 12 8 21t21 9q12 0 21-9l83-83Z"/>
+    <!-- 1 dp to the left (30 of 960 units on 32 dp): the pointed tip makes the centered icon look shifted right -->
+    <group android:translateX="-30">
+        <path
+            android:fillColor="#FFF"
+            android:pathData="M368 740q-21 0-39-9-19-10-30-27L170 522q-14-19-14-42t14-42l129-182q11-16 29-26 19-10 40-10h380q30 0 51 21t21 51v376q0 30-21 51t-51 21H368Zm392-60V280v400Zm-392 0h380q4 0 8-4t4-8V292q0-4-4-8t-8-4H368q-6 0-11 3l-9 7-130 183q-2 3-2 7t2 7l130 183 9 7q5 3 11 3Z"/>
+        <!-- the X, 15% smaller around its center -->
+        <group android:pivotX="553" android:pivotY="480" android:scaleX="0.85" android:scaleY="0.85">
+            <path
+                android:fillColor="#FFF"
+                android:pathData="M553 522l83 83q8 8 21 9 12 0 21-9t9-21q0-12-9-21l-83-83 83-83q8-8 9-21 0-12-9-21t-21-9q-12 0-21 9l-83 83-83-83q-8-8-21-9-12 0-21 9t-9 21q0 12 9 21l83 83-83 83q-8 8-8 21-1 12 8 21t21 9q12 0 21-9l83-83Z" />
+        </group>
+    </group>
 </vector>
