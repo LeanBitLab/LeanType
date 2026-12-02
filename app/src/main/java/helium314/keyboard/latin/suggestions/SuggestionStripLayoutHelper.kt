@@ -532,8 +532,7 @@ internal class SuggestionStripLayoutHelper(
 
         if (isImage && !hasLabel) {
             val imageRef = wordInfo.mImageUri!!
-            val thumbH = 26.dpToPx(context.resources)
-            val thumbW = 40.dpToPx(context.resources)
+            val (thumbW, thumbH) = SuggestionChip.imageSize(width, chipHeight, context.resources)
             wordView.setPadding(0, 0, 0, 0)
             wordView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null)
             wordView.compoundDrawablePadding = 0
@@ -546,8 +545,8 @@ internal class SuggestionStripLayoutHelper(
             } else {
                 val requestKey = "${imageRef}_${thumbW}x${thumbH}"
                 mPendingImageKeys[wordView] = requestKey
-                val placeholder = TextExpanderImageUtils.getPlaceholderDrawable(context, thumbW, thumbH)
-                applyImageChipBackground(context, wordView, width, placeholder, thumbW, thumbH)
+                val placeholder = TextExpanderImageUtils.getPlaceholderDrawable(context, thumbH, thumbH)
+                applyImageChipBackground(context, wordView, width, placeholder, thumbH, thumbH) // an icon, not stretched
                 TextExpanderImageUtils.preloadThumbnailAsync(context, imageRef, thumbW, thumbH) { loaded ->
                     if (loaded != null && mPendingImageKeys[wordView] == requestKey) {
                         applyImageChipBackground(context, wordView, width, loaded, thumbW, thumbH)

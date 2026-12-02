@@ -4,6 +4,7 @@
  */
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.latin.settings.Settings
 import android.content.ClipDescription
 import android.content.Context
 import android.graphics.Bitmap
@@ -628,13 +629,22 @@ object TextExpanderImageUtils {
         return bitmap
     }
 
+    // the radius is part of the key, so a changed setting is not hidden by the cache.
+    // Only one '_' after the path: evictCachesFor cuts the key there
+    private fun thumbnailKey(context: Context, pathOrUri: String, widthPx: Int, heightPx: Int) =
+        "${pathOrUri}_${widthPx}x${heightPx}r${thumbnailRadius(context)}"
+
+    // settings are not loaded when thumbnails are made outside the keyboard
+    private fun thumbnailRadius(context: Context): Float =
+        if (Settings.getValues() != null) keyboardCornerRadiusPx(context.resources) else 8.dpToPx(context.resources).toFloat()
+
     fun getCachedThumbnailDrawable(
         context: Context,
         pathOrUri: String,
         widthPx: Int = 40.dpToPx(context.resources),
         heightPx: Int = 26.dpToPx(context.resources)
     ): Drawable? {
-        val cacheKey = "${pathOrUri}_${widthPx}x${heightPx}"
+        val cacheKey = thumbnailKey(context, pathOrUri, widthPx, heightPx)
         thumbnailCache.get(cacheKey)?.let { cached ->
             val bmp = (cached as? BitmapDrawable)?.bitmap
             if (bmp == null || !bmp.isRecycled) return cached
@@ -667,7 +677,7 @@ object TextExpanderImageUtils {
             onLoaded?.invoke(cached)
             return
         }
-        val cacheKey = "${pathOrUri}_${widthPx}x${heightPx}"
+        val cacheKey = thumbnailKey(context, pathOrUri, widthPx, heightPx)
         val shouldStart: Boolean
         synchronized(inFlightThumbnails) {
             val existing = inFlightThumbnails[cacheKey]
@@ -709,7 +719,7 @@ object TextExpanderImageUtils {
         widthPx: Int,
         heightPx: Int
     ): Drawable? {
-        val cacheKey = "${pathOrUri}_${widthPx}x${heightPx}"
+        val cacheKey = thumbnailKey(context, pathOrUri, widthPx, heightPx)
         getCachedThumbnailDrawable(context, pathOrUri, widthPx, heightPx)?.let { return it }
 
         val targetDecodeW = widthPx * 2
@@ -746,7 +756,7 @@ object TextExpanderImageUtils {
         val canvas = Canvas(output)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         val rect = RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat())
-        val cornerRadius = 8.dpToPx(context.resources).toFloat()
+        val cornerRadius = thumbnailRadius(context).coerceAtMost(heightPx / 2f)
 
         val shader = BitmapShader(scaledBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
         paint.shader = shader
