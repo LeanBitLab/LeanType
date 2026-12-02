@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin.suggestions
 
+import androidx.core.graphics.ColorUtils
 import helium314.keyboard.latin.utils.applyKeyboardStyle
 import helium314.keyboard.latin.utils.keyboardCornerRadiusPx
 import android.animation.ValueAnimator
@@ -130,6 +131,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             if (customTypeface != null)
                 word.typeface = customTypeface
             colors.setBackground(word, ColorType.STRIP_BACKGROUND)
+            // the strip has no background of its own over an image, a halo keeps the words readable (#1039)
+            if (colors.hasBackgroundImage) {
+                val darkText = ColorUtils.calculateLuminance(colors.get(ColorType.KEY_TEXT)) < 0.5
+                word.setShadowLayer(3.dpToPx(resources).toFloat(), 0f, 0f, if (darkText) Color.WHITE else Color.BLACK)
+            }
             wordViews.add(word)
             val divider = inflater.inflate(R.layout.suggestion_divider, null)
             dividerViews.add(divider)
