@@ -77,5 +77,6 @@
 
     <string name="english_ime_name" translatable="false">LeanType</string>
     <string name="open_collective" translatable="false">Open Collective</string>
+    <string name="social_discord" translatable="false">Discord</string>
 
 </resources>
