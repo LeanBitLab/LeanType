@@ -2468,6 +2468,21 @@ class InputLogicTest {
         assertEquals("Hello how are .", text)
     }
 
+    // auto-correction alone is enough to learn, the suggestions don't need to be shown (#1042)
+    @Test fun learnsWordsWithAutoCorrectionWhileSuggestionsAreHidden() {
+        for ((autoCorrect, learned) in listOf(true to "hello", false to "")) {
+            reset()
+            latinIME.prefs().edit {
+                putBoolean(Settings.PREF_SHOW_SUGGESTIONS, false)
+                putBoolean(Settings.PREF_AUTO_CORRECTION, autoCorrect)
+            }
+            setText("")
+            chainInput("hello ")
+            handleMessages()
+            assertEquals(learned, lastAddedWord, "auto-correction $autoCorrect")
+        }
+    }
+
     // terminals declare no input class and report no text around the cursor, the swipe must still move (#1038)
     @Test fun spaceSwipeSendsArrowsToTerminalAndStopsAtEdgeOfTextField() {
         for ((inputType, arrows) in listOf(InputType.TYPE_NULL to 4,

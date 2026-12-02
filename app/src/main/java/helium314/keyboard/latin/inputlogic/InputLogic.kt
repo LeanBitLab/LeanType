@@ -2390,7 +2390,9 @@ class InputLogic(
     ) {
         // before the check below: swipe corrections are learned also when suggestions are not shown
         recordRetypedSwipeCorrection(settingsValues, suggestion)
-        if (!settingsValues.isSuggestionsEnabledPerUserSettings() || TextUtils.isEmpty(suggestion)) {
+        // no learning without correction, to keep out sensitive fields and fields that expect non-words
+        val isCorrecting = settingsValues.isSuggestionsEnabledPerUserSettings() || settingsValues.mAutoCorrectEnabled
+        if (!isCorrecting || TextUtils.isEmpty(suggestion)) {
             return
         }
         val wasAutoCapitalized = mWordComposer.wasAutoCapitalized() && !mWordComposer.isMostlyCaps()
