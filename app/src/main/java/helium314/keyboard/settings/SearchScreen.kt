@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
+import helium314.keyboard.latin.utils.getActivity
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
@@ -301,7 +303,9 @@ fun <T: Any?> SearchScreen(
                 showSearch = value
                 if (!value) searchText = TextFieldValue()
             }
-            BackHandler {
+            // the wizard covers this screen and handles Back itself
+            val wizardShowing = (LocalContext.current.getActivity() as? SettingsActivity)?.welcomeWizardShowing == true
+            BackHandler(enabled = !wizardShowing) {
                 if (showSearch || searchText.text.isNotEmpty()) setShowSearch(false)
                 else onClickBack()
             }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
+import helium314.keyboard.latin.utils.getActivity
+import androidx.activity.compose.BackHandler
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
 import java.io.File
 import android.view.inputmethod.InputMethodSubtype
@@ -84,6 +86,20 @@ fun WelcomeWizard(
     }
     var step by rememberSaveable { mutableIntStateOf(determineStep()) }
     var requiresRestart by rememberSaveable { mutableStateOf(false) }
+    // a loaded library or plugin only works after a restart, so every way out of the wizard restarts
+    fun restartIfNeeded() {
+        if (!requiresRestart) return
+        ctx.prefs().edit(commit = true) {} // flush pending writes before the process ends
+        Runtime.getRuntime().exit(0)
+    }
+    BackHandler(enabled = requiresRestart) {
+        ctx.getActivity()?.finish()
+        restartIfNeeded()
+    }
+    val skip = {
+        close()
+        restartIfNeeded()
+    }
     var refreshTrigger by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(step) {
@@ -177,7 +193,7 @@ fun WelcomeWizard(
                                 Text(stringResource(R.string.setup_step_previous))
                             }
                         } else {
-                            androidx.compose.material3.TextButton(onClick = close) {
+                            androidx.compose.material3.TextButton(onClick = skip) {
                                 Text(stringResource(R.string.setup_skip_action))
                             }
                         }
@@ -196,7 +212,7 @@ fun WelcomeWizard(
 
     @Composable fun steps() {
         if (step == 0)
-            Step0(onClick = { step = 1 }, onSkip = close)
+            Step0(onClick = { step = 1 }, onSkip = skip)
         else
             Column(Modifier.fillMaxSize()) {
                 val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -449,9 +465,7 @@ fun WelcomeWizard(
                                 }
                             }
                             finish()
-                            if (requiresRestart) {
-                                Runtime.getRuntime().exit(0)
-                            }
+                            restartIfNeeded()
                         },
                         { step-- }
                     ) {
