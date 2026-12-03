@@ -1805,7 +1805,14 @@ class InputLogic(
                 unlearnWord(selection.toString(), inputTransaction.settingsValues, Constants.EVENT_BACKSPACE)
             }
             mWordComposer.reset()
-            sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL)
+            // A key event can overtake the swipe's queued setSelection calls in a slow web editor, which then
+            // restores the selection after deleting (#1062). deleteSelection keeps the order, but needs an editor
+            // that really has the selection: others only understand the delete key.
+            if (mDeletingSwipedSelection && !selection.isNullOrEmpty()) {
+                mConnection.deleteSelection()
+            } else {
+                sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL)
+            }
             StatsUtils.onBackspaceSelectedText(numCharsDeleted)
             if (inputTransaction.settingsValues.needsToLookupSuggestions()
                 && inputTransaction.settingsValues.mSpacingAndPunctuations.mCurrentLanguageHasSpaces
@@ -2218,6 +2225,18 @@ class InputLogic(
     /** Remembers the space kept by a word delete swipe, so sentence punctuation typed right after replaces it */
     fun markSpaceKeptBySwipe() {
         if (mConnection.codePointBeforeCursor == Constants.CODE_SPACE) mSpaceState = SpaceState.KEPT_BY_SWIPE
+    }
+
+    private var mDeletingSwipedSelection = false
+
+    /** [delete] removes the selection made by a delete swipe */
+    fun deleteSwipedSelection(delete: () -> Unit) {
+        mDeletingSwipedSelection = true
+        try {
+            delete()
+        } finally {
+            mDeletingSwipedSelection = false
+        }
     }
 
     fun startDoubleSpacePeriodCountdown(inputTransaction: InputTransaction) {

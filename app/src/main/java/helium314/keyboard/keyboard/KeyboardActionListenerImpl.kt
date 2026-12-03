@@ -1027,7 +1027,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         resetDeleteSwipeExactLines()
         if (!connection.hasSelection()) return
         inputLogic.finishInput()
-        onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+        inputLogic.deleteSwipedSelection {
+            onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+        }
         if (settings.current.mDeleteSwipeWordByWord) inputLogic.markSpaceKeptBySwipe()
         keyboardSwitcher.requestUpdatingShiftState(
             inputLogic.getCurrentAutoCapsState(settings.current),

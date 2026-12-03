@@ -967,6 +967,22 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
         }
     }
 
+    /**
+     * Deletes the selection through the input connection, in order with [setSelection] (a delete key event is not).
+     * The cached text ends at the selection start, so it stays as it is.
+     */
+    fun deleteSelection() {
+        if (DEBUG_BATCH_NESTING) checkBatchEdit()
+        mExpectedSelEnd = mExpectedSelStart
+        mComposingText.setLength(0)
+        if (!isConnected()) return
+        try {
+            mIC?.commitText("", 1)
+        } catch (e: Exception) {
+            Log.w(TAG, "commitText threw in host app", e)
+        }
+    }
+
     fun sendKeyEvent(keyEvent: KeyEvent) {
         if (DEBUG_BATCH_NESTING) checkBatchEdit()
 

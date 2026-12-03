@@ -2385,6 +2385,8 @@ class InputLogicTest {
         text = ""
         batchEdit = 0
         arrowKeysSent = 0
+        delKeysSent = 0
+        ignoreSetSelection = false
         currentInputType = InputType.TYPE_CLASS_TEXT
         editorInfoOverride = null
         lastAddedWord = ""
@@ -2526,6 +2528,39 @@ class InputLogicTest {
         KeyboardActionListenerImpl(latinIME, inputLogic).onUpWithDeletePointerActive()
         handleMessages()
         assertEquals("Hello how are ", text)
+    }
+
+    @Test fun `delete swipe deletes the selection without a key event`() {
+        for (byWord in listOf(false, true)) {
+            for (suggestions in listOf(true, false)) {
+                swipeFromEnd(byWord, suggestions)
+                assertEquals(if (byWord) "Hello how are " else "Hello how are ", text)
+                assertEquals(0, delKeysSent)
+                checkConnectionConsistency()
+            }
+        }
+    }
+
+    @Test fun `delete swipe uses the delete key if the editor ignores the selection`() {
+        swipeFromEnd(byWord = false, suggestions = true, ignoreSelection = true)
+        assertEquals(1, delKeysSent)
+    }
+
+    private fun swipeFromEnd(byWord: Boolean, suggestions: Boolean, ignoreSelection: Boolean = false) {
+        reset()
+        latinIME.prefs().edit {
+            putBoolean(Settings.PREF_DELETE_SWIPE_WORD_BY_WORD, byWord)
+            putBoolean(Settings.PREF_SHOW_SUGGESTIONS, suggestions)
+            putBoolean(Settings.PREF_AUTO_CORRECTION, suggestions)
+        }
+        setText("Hello how are you")
+        ignoreSetSelection = ignoreSelection
+        val listener = KeyboardActionListenerImpl(latinIME, inputLogic)
+        listener.onMoveDeletePointer(if (byWord) -1 else -3)
+        listener.onUpWithDeletePointerActive()
+        // right after the swipe, before anything reloads the cache (a slow editor doesn't answer that fast)
+        if (!ignoreSelection) checkConnectionConsistency()
+        handleMessages()
     }
 
     private fun chainInput(text: String) = text.forEach { input(it.code) }
@@ -2866,6 +2901,8 @@ private var text = ""
 private var selectionStart = 0
 private var selectionEnd = 0
 private var arrowKeysSent = 0
+private var delKeysSent = 0
+private var ignoreSetSelection = false
 private var composingStart = -1
 private var composingEnd = -1
 // convenience for access
@@ -2956,6 +2993,7 @@ private val ic = object : InputConnection {
         return false
     }
     override fun setSelection(p0: Int, p1: Int): Boolean {
+        if (ignoreSetSelection) return true
         selectionStart = p0
         selectionEnd = p1
         // todo: call InputMethodService.onUpdateSelection(int, int, int, int, int, int), but only after batch edit is done!
@@ -2992,6 +3030,7 @@ private val ic = object : InputConnection {
         if (p0.action != KeyEvent.ACTION_DOWN) return true // only change the text on key down, like RichInputConnection does
         if (p0.keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT) arrowKeysSent++
         if (p0.keyCode == KeyEvent.KEYCODE_DEL) {
+            delKeysSent++
             if (selectionEnd == 0) return true // nothing to delete
             if (selectedText.isEmpty()) {
                 text = text.substring(0, selectionStart - 1) + text.substring(selectionEnd)
