@@ -1146,7 +1146,7 @@ Text to proofread:
                 return inputText.trim()
             }
 
-            return cleaned
+            return ProofreadPunctuation.removeAdded(inputText, cleaned)
         }
 
         private fun cleanTranslationOutput(inputText: String, outputText: String): String {

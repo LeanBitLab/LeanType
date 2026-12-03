@@ -463,7 +463,9 @@ class ProofreadService(private val context: Context) {
             val finalOutput = if (targetLanguage != null) {
                 cleanTranslationOutput(cleanedOutput)
             } else {
-                cleanProofreadOutput(text, cleanedOutput)
+                val cleanedProofread = cleanProofreadOutput(text, cleanedOutput)
+                // a custom prompt may ask for any punctuation
+                if (overridePrompt != null) cleanedProofread else ProofreadPunctuation.removeAdded(text, cleanedProofread)
             }
 
             // only the lengths: the texts are private, and the system log can be read by other tools
