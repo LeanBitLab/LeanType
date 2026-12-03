@@ -536,7 +536,7 @@ class VoiceInputManager(
         val silenceTimeoutMs = if (silenceTimeoutSec > 0) silenceTimeoutSec * 1000L else 0L
         val initialTimeoutMs = if (silenceTimeoutSec > 0) maxOf(silenceTimeoutSec * 2000L, 6000L) else 0L
 
-        val maxDurationSec = resolveMaxDurationSec(ims.prefs().getString(VoiceConstants.PREF_VOICE_MAX_DURATION_SECONDS, null))
+        val maxDurationSec = resolveMaxDurationSec(ims.prefs().getString(VoiceConstants.PREF_VOICE_MAX_DURATION_SECONDS, null), piecewise)
         val maxDurationMs = maxDurationSec * 1000L
 
         val sensitivity = ims.prefs().getString(VoiceConstants.PREF_VOICE_MIC_SENSITIVITY, "normal")
@@ -1316,12 +1316,20 @@ class VoiceInputManager(
         internal fun processingTimeoutFor(recordedMs: Long): Long =
             maxOf(60_000L, PROCESSING_TIMEOUT_MS + 3 * recordedMs.coerceAtLeast(0L))
         private const val DEFAULT_MAX_DURATION_SEC = 30
+        private const val LONGEST_DURATION_SEC = 30 * 60
         internal const val KEEP_SCREEN_ON_SILENCE_GRACE_MS = 60_000L
 
-        /** Resolves configured recording duration (0 = unlimited when chosen explicitly, < 0 or invalid -> default 30s). */
-        internal fun resolveMaxDurationSec(rawValue: String?): Int {
+        /**
+         * Resolves configured recording duration (< 0 or invalid -> default 30s). Unlimited (0) stays 0 only when
+         * transcribing in pieces: otherwise the whole recording is held in memory, so it stops after 30 minutes.
+         */
+        internal fun resolveMaxDurationSec(rawValue: String?, piecewise: Boolean = false): Int {
             val parsed = rawValue?.toIntOrNull() ?: return DEFAULT_MAX_DURATION_SEC
-            return if (parsed < 0) DEFAULT_MAX_DURATION_SEC else parsed
+            return when {
+                parsed < 0 -> DEFAULT_MAX_DURATION_SEC
+                parsed == 0 && !piecewise -> LONGEST_DURATION_SEC
+                else -> parsed
+            }
         }
 
         internal fun shouldKeepRecordingScreenOn(elapsedSinceSpeechMs: Long): Boolean {
