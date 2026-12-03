@@ -2,7 +2,6 @@
 package helium314.keyboard.latin
 
 import helium314.keyboard.keyboard.Keyboard
-import helium314.keyboard.latin.common.InputPointers
 import java.util.Locale
 import kotlin.math.abs
 
@@ -12,6 +11,7 @@ import kotlin.math.abs
  * corrected if the difference looks like a typing slip:
  * - two neighboring letters typed in the wrong order, like "teh" for "the"
  * - a neighbor key hit instead of the right one, like "hry" for "hey", if the dictionary is confident enough
+ * Two letter words are only corrected if the slip is a digit, like "i5" for "it" (needs auto-correction of numbers).
  */
 object ShortWordGuard {
     const val LENGTH = 3
@@ -19,9 +19,6 @@ object ShortWordGuard {
     // normalized score a neighbor key slip needs, even if the user's auto-correction threshold is lower.
     // Measured with the English dictionary: slang like "omg" -> "IMG" reaches up to 0.13, typos start at 0.21
     const val MIN_NEIGHBOR_KEY_SCORE = 0.17f
-
-    // share of the digit key height, from the top, below which a tap counts as a slip towards a letter
-    private const val LOW_TAP = 0.7f
 
     // how far apart the centers of neighbor keys may be, relative to the key size (includes gaps and row stagger)
     private const val NEIGHBOR_DISTANCE = 1.3f
@@ -43,7 +40,8 @@ object ShortWordGuard {
 
     /** Whether [word] is [typed] with exactly one letter replaced by one on a neighbor key, case is ignored */
     fun isNeighborKeySlip(typed: String, word: String, areNeighborKeys: (Char, Char) -> Boolean): Boolean {
-        if (typed.length != LENGTH || word.length != LENGTH) return false
+        val shortest = if (typed.any { it.isDigit() }) LENGTH - 1 else LENGTH
+        if (typed.length !in shortest..LENGTH || word.length != typed.length) return false
         val a = typed.lowercase(Locale.ROOT)
         val b = word.lowercase(Locale.ROOT)
         // a digit can be the slip itself, from the number row (only reached with auto-correction of numbers on)
@@ -62,18 +60,6 @@ object ShortWordGuard {
             (a.x + a.width / 2) - (b.x + b.width / 2), a.y - b.y, keyboard.mMostCommonKeyWidth, a.height
         )
     }
-
-    /**
-     * Whether the tap at [index] was low on the key of [digit], towards the letters below the number row.
-     * A digit tapped in the middle of its key is meant, like in "2nd" or "co2".
-     */
-    fun isLowTap(keyboard: Keyboard, digit: Char, pointers: InputPointers, index: Int): Boolean {
-        val key = keyboard.getKey(digit.code) ?: return false
-        if (index !in 0 until pointers.pointerSize) return false
-        return isLowOnKey(pointers.yCoordinates[index], key.y, key.height)
-    }
-
-    fun isLowOnKey(tapY: Int, keyY: Int, keyHeight: Int): Boolean = tapY >= keyY + keyHeight * LOW_TAP
 
     fun areNeighborPositions(dx: Int, dy: Int, keyWidth: Int, keyHeight: Int): Boolean =
         abs(dx) <= keyWidth * NEIGHBOR_DISTANCE && abs(dy) <= keyHeight * NEIGHBOR_DISTANCE
