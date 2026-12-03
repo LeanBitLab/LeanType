@@ -43,9 +43,7 @@
         android:layout_width="0dp"
         android:layout_height="56dp"
         android:layout_weight="1"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="6dp"
-        android:layout_marginHorizontal="8dp"
+        android:layout_margin="6dp"
         android:background="@drawable/clipboard_image_bg"
         android:clipToOutline="true"
         android:visibility="gone">

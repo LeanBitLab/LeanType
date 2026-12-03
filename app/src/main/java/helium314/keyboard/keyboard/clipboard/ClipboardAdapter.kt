@@ -386,7 +386,8 @@ class ClipboardAdapter(
                     imageView.setImageDrawable(null)
                     adapterScope.launch {
                         val bitmap = withContext(Dispatchers.IO) {
-                            BitmapUtils.decodeSampledBitmap(file, maxDim = 256)
+                            // a screenshot gives 540 px width, enough for the card; smaller looks pixelated when stretched
+                            BitmapUtils.decodeSampledBitmap(file, maxDim = 640)
                         }
                         if (imageView.tag == tag) {
                             imageView.setImageBitmap(bitmap)
