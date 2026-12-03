@@ -89,6 +89,9 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     private val crashReportFiles = MutableStateFlow<List<File>>(emptyList())
     private var paused = true
     private var onReopenWelcomeWizard: (() -> Unit)? = null
+    /** popups of the settings screen below wait while the wizard covers it */
+    var welcomeWizardShowing by mutableStateOf(false)
+        private set
 
     fun reopenWelcomeWizard() {
         onReopenWelcomeWizard?.invoke()
@@ -140,6 +143,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                     onReopenWelcomeWizard = {
                         showWelcomeWizard = true
                     }
+                    welcomeWizardShowing = showWelcomeWizard
                     val snackbarHostState = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
                     androidx.compose.runtime.LaunchedEffect(Unit) {
                         FeedbackManager.messages.collect { message ->
@@ -183,7 +187,8 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                                             showWelcomeWizard = false
                                         },
                                         finish = {
-                                            prefs.edit().putBoolean(Settings.PREF_SETUP_WIZARD_DISMISSED, true).apply()
+                                            // commit, because the wizard may exit the process right after
+                                            prefs.edit().putBoolean(Settings.PREF_SETUP_WIZARD_DISMISSED, true).commit()
                                             this@SettingsActivity.finish()
                                         }
                                     )
