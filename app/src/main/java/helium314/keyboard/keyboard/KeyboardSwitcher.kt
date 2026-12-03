@@ -1228,6 +1228,9 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
         }
 
     fun onEvent(event: Event, currentAutoCapsState: Int, currentRecapitalizeState: RecapitalizeMode?) {
+        // Typed characters (space counts as a letter for shift) would reload the alphabet or symbols layout,
+        // which closes the handwriting panel. Functional keys still switch layouts.
+        if (isHandwritingShowing && !event.isFunctionalKeyEvent) return
         mState?.onEvent(event, currentAutoCapsState, currentRecapitalizeState)
     }
 
