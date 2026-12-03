@@ -55,7 +55,7 @@ fun LoadOfflineAiPluginPreference(
     onSuccess: (() -> Unit)? = null,
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
-    var isDownloading by rememberSaveable { mutableStateOf(false) }
+    var isDownloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var remoteVersion by remember { mutableStateOf<String?>(null) }
     var updateAvailable by remember { mutableStateOf(false) }
@@ -91,7 +91,7 @@ fun LoadOfflineAiPluginPreference(
     val launcher = filePicker { uri ->
         val success = OfflineAiLoader.loadPlugin(ctx, uri)
         if (success) {
-            FeedbackManager.message(ctx, R.string.offline_ai_plugin_loaded_restarting)
+            if (restartOnSuccess) FeedbackManager.message(ctx, R.string.offline_ai_plugin_loaded_restarting)
             onSuccess?.invoke()
             showDialog = false
             if (restartOnSuccess) {
@@ -145,7 +145,7 @@ fun LoadOfflineAiPluginPreference(
                     isDownloading = false
                     downloadProgress = 0f
                     if (success) {
-                        FeedbackManager.message(ctx, R.string.offline_ai_plugin_loaded_restarting)
+                        if (restartOnSuccess) FeedbackManager.message(ctx, R.string.offline_ai_plugin_loaded_restarting)
                         onSuccess?.invoke()
                         showDialog = false
                         if (restartOnSuccess) {
@@ -250,7 +250,7 @@ fun LoadOfflineAiPluginPreference(
                             Button(
                                 onClick = {
                                     OfflineAiLoader.removePlugin(ctx)
-                                    FeedbackManager.message(ctx, R.string.offline_ai_plugin_removed_restarting)
+                                    if (restartOnSuccess) FeedbackManager.message(ctx, R.string.offline_ai_plugin_removed_restarting)
                                     onSuccess?.invoke()
                                     showDialog = false
                                     if (restartOnSuccess) {
