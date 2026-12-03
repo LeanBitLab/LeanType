@@ -1251,9 +1251,9 @@ graph LR
 - App translation, Active Keyboards, Add language, Configuration, Secondary layouts, Dictionaries
 
 </details>
-<details><summary><b>Settings → Languages & Layouts → Secondary layouts</b> (17)</summary>
+<details><summary><b>Settings → Languages & Layouts → Secondary layouts</b> (18)</summary>
 
-- Symbols, More symbols, Functional keys, Numbers, Number row, Numpad, Numpad (landscape), Phone, Phone symbols, Emoji bottom row, Clipboard bottom row, Text editing, Custom layout 1, Custom layout 2, Custom layout 3, Custom layout 4, Custom layout 5
+- Symbols, More symbols, Functional keys, Numbers, Number row, Numpad, Numpad (landscape), Phone, Phone symbols, Emoji bottom row, Clipboard bottom row, Handwriting, Text editing, Custom layout 1, Custom layout 2, Custom layout 3, Custom layout 4, Custom layout 5
 
 </details>
 <details><summary><b>Settings → Languages & Layouts → Dictionaries</b> (9)</summary>

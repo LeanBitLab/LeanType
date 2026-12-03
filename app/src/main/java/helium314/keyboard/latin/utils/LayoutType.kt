@@ -42,7 +42,7 @@ enum class LayoutType {
             PHONE_SYMBOLS -> R.string.layout_phone_symbols
             EMOJI_BOTTOM -> R.string.layout_emoji_bottom_row
             CLIPBOARD_BOTTOM -> R.string.layout_clip_bottom_row
-            HANDWRITING_BOTTOM -> R.string.layout_emoji_bottom_row
+            HANDWRITING_BOTTOM -> R.string.handwriting
             EDITING -> R.string.text_edit
             CUSTOM1 -> R.string.layout_custom1
             CUSTOM2 -> R.string.layout_custom2
