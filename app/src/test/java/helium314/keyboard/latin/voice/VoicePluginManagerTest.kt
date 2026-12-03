@@ -220,7 +220,7 @@ class VoicePluginManagerTest {
     }
 
     @Test
-    fun resolveMaxDurationSec_allowsExplicitUnlimitedAndDefaultsInvalid() {
+    fun resolveMaxDurationSec_limitsUnlimitedUnlessPiecewiseAndDefaultsInvalid() {
         assertEquals(30, VoiceInputManager.resolveMaxDurationSec(null))
         assertEquals(30, VoiceInputManager.resolveMaxDurationSec("invalid"))
         assertEquals(30, VoiceInputManager.resolveMaxDurationSec("-5"))
@@ -229,7 +229,9 @@ class VoicePluginManagerTest {
         assertEquals(60, VoiceInputManager.resolveMaxDurationSec("60"))
         assertEquals(600, VoiceInputManager.resolveMaxDurationSec("600"))
         assertEquals(3600, VoiceInputManager.resolveMaxDurationSec("3600"))
-        assertEquals(0, VoiceInputManager.resolveMaxDurationSec("0"))
+        assertEquals(1800, VoiceInputManager.resolveMaxDurationSec("0"))
+        assertEquals(0, VoiceInputManager.resolveMaxDurationSec("0", piecewise = true))
+        assertEquals(600, VoiceInputManager.resolveMaxDurationSec("600", piecewise = true))
     }
 
     @Test

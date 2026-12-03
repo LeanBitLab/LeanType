@@ -444,6 +444,8 @@ fun VoiceSettingsScreen(
                     context.getString(R.string.voice_max_duration_30s) to "30",
                     context.getString(R.string.voice_max_duration_60s) to "60",
                     context.getString(R.string.voice_max_duration_10m) to "600",
+                    context.getString(R.string.abbreviation_unit_minutes, "12") to "720",
+                    context.getString(R.string.abbreviation_unit_minutes, "30") to "1800",
                     context.getString(R.string.voice_max_duration_unlimited) to "0"
                 ),
                 default = "30",
