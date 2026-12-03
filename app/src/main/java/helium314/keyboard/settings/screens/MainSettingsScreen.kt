@@ -123,13 +123,14 @@ fun MainSettingsScreen(
         var showSponsorDialog by rememberSaveable { mutableStateOf(false) }
         
         // what's new takes precedence, the sponsor dialog then shows on a later settings open
-        if (shouldShow && !whatsNewPending) {
+        val wizardShowing = (ctx.getActivity() as? SettingsActivity)?.welcomeWizardShowing == true
+        if (shouldShow && !whatsNewPending && !wizardShowing) {
             LaunchedEffect(Unit) {
                 showSponsorDialog = true
             }
         }
 
-        if (showWhatsNew) {
+        if (showWhatsNew && !wizardShowing) {
             WhatsNewDialog(
                 changelogItems = currentChangelogItems,
                 onDismissRequest = { showWhatsNew = false },
@@ -138,7 +139,7 @@ fun MainSettingsScreen(
             )
         }
         
-        if (showSponsorDialog) {
+        if (showSponsorDialog && !wizardShowing) {
             LaunchedEffect(Unit) {
                 prefs.edit { putLong(Settings.PREF_LAST_SPONSOR_DIALOG_SHOWN, System.currentTimeMillis()) }
             }
