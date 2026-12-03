@@ -64,16 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Changed: Learned words kept when suggestions are off",
-    "• Changed: Learned words menu and sorting",
-    "• Changed: New version shown first",
-    "• Changed: Image chips and clipboard images",
-    "• Changed: Dictionary order and rounded menus",
-    "• Fixed: Rotation and hardware keyboard detection",
-    "• Fixed: Typing freeze on image conversion",
-    "• Fixed: Backup restore and downloads",
-    "• Fixed: AI connections",
-    "• Fixed: Settings switches and rare crashes"
+    "• Added: 12 and 30 minute voice recording",
+    "• Changed: Unlimited recording capped at 30 min",
+    "• Changed: Fewer semicolons and dashes in proofreading",
+    "• Changed: Handwriting enter key row by default",
+    "• Fixed: Short words with numbers",
+    "• Fixed: Delete swipe on slow web pages",
+    "• Fixed: Handwriting pad stays open",
+    "• Fixed: Suggestions over background images",
+    "• Changed: Sharper clipboard image previews",
+    "• Changed: Easier floating resize handle"
 )
 
 @Composable
