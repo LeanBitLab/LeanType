@@ -1,8 +1,8 @@
-- Changed: Learned words are kept when personalized suggestions are turned off
-- Changed: Learned words screen has a menu with sorting
-- Changed: New version shows first in updates
-- Changed: Better image chips, clipboard images and dictionary order
-- Fixed: Rotation and hardware keyboard changes are detected
-- Fixed: Converting a pasted image keeps typing smooth
-- Fixed: Safer downloads, backup restore and AI connections
-- Fixed: Settings switch after a refused change
+- Added: 12 and 30 minute voice recording (Voice Plugin v1.0.6)
+- Changed: Unlimited recording stops at 30 min unless transcribing live
+- Changed: Proofreading turns added semicolons and long dashes into commas
+- Changed: Handwriting shows the enter key row by default
+- Fixed: Short words with digits are auto-corrected
+- Fixed: Delete swipe on slow web pages
+- Fixed: Handwriting pad stays open after space or enter
+- Fixed: Suggestions readable over background images
