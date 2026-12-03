@@ -38,7 +38,7 @@ object Defaults {
         LayoutType.PHONE_SYMBOLS -> "phone_symbols"
         LayoutType.EMOJI_BOTTOM -> "emoji_bottom_row"
         LayoutType.CLIPBOARD_BOTTOM -> "clip_bottom_row"
-        LayoutType.HANDWRITING_BOTTOM -> "handwriting_bottom_row"
+        LayoutType.HANDWRITING_BOTTOM -> "handwriting_bottom_row_with_action"
         LayoutType.EDITING -> "editing_gboard"
         LayoutType.CUSTOM1 -> "symbols"
         LayoutType.CUSTOM2 -> "symbols"
