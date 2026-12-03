@@ -52,11 +52,10 @@ LeanType combines a lightweight, privacy-focused keyboard foundation with cuttin
 | ⚙️ **[Settings Progressive Disclosure](#42-settings-progressive-disclosure)** | Expandable fine-tuning sections across settings categories |
 | 🈲 **[Chinese Punctuation & CJK Symbols](#43-chinese-punctuation--cjk-symbols)** | Full-width punctuation, dedicated CJK symbols, and preedit sync |
 | 🚫 **[Blocked Words Standalone Import & Export](#44-standalone-blocked-words-import--export)** | Standalone word list import/export with duplicate filtering |
-| 🇮🇳 **[Tamil V4 Layout Option](#45-tamil-v4-layout-option)** | Modern Tamil V4 layout option dynamically available across Tamil locales |
-| 🔤 **[Custom Text Styles](#46-custom-text-styles)** | Add your own Unicode font styles to the Font Style strip by pasting a styled alphabet |
-| 🌍 **[Lite Builds & UI Language Packs](#47-lite-builds--ui-language-packs)** | English-only APKs about 4 MB smaller, with app translations as downloadable packs (Android 11+) |
-| 🗺️ **[Settings Map](#48-settings-map)** | Every settings screen and the settings on it, generated from the code |
-| ✨ **[More Recent Additions](#49-more-recent-additions)** | Khipro Blinder mode, switch back to the main keyboard on reopen, What's New dialog |
+| 🔤 **[Custom Text Styles](#45-custom-text-styles)** | Add your own Unicode font styles to the Font Style strip by pasting a styled alphabet |
+| 🌍 **[Lite Builds & UI Language Packs](#46-lite-builds--ui-language-packs)** | English-only APKs about 4 MB smaller, with app translations as downloadable packs (Android 11+) |
+| 🗺️ **[Settings Map](#47-settings-map)** | Every settings screen and the settings on it, generated from the code |
+| ✨ **[More Recent Additions](#48-more-recent-additions)** | Khipro Blinder mode, switch back to the main keyboard on reopen, What's New dialog |
 
 ---
 
@@ -106,7 +105,6 @@ LeanType combines a lightweight, privacy-focused keyboard foundation with cuttin
 | **Settings Progressive Disclosure** | Expandable fine-tune sections keep primary views minimal and intuitive. | Settings screens |
 | **Chinese Punctuation & Symbols** | Full-width punctuation marks, dedicated CJK symbols, and live preedit sync. | CJK layouts / `Plugins > CJK Input` |
 | **Blocked Words Import & Export** | Standalone word list import and export with duplicate filtering. | `Languages & Layouts > Dictionaries > Blocked words` |
-| **Tamil V4 Layout** | Selectable Tamil V4 layout dynamically available across Tamil locales. | `Languages & Layouts` |
 | **Custom Text Styles** | Define your own Unicode font styles (one line each) and use them from the Font Style strip with live typing and undo. | `Toolbar > Custom text styles` |
 
 ---
@@ -577,7 +575,7 @@ LeanType is published in two purpose-built flavors to balance cloud AI capabilit
 On Android versions below these, some plugins are unavailable: Translation needs 7.0+, and Handwriting, OCR and Offline AI need 8.0+.
 
 > [!NOTE]
-> **Lite builds** are the same app with English as the only built-in UI language. Other app languages come as language packs (see [Lite Builds & UI Language Packs](#47-lite-builds--ui-language-packs)). They install over the regular build of the same flavor. The F-Droid build is the regular, all-languages Standard build.
+> **Lite builds** are the same app with English as the only built-in UI language. Other app languages come as language packs (see [Lite Builds & UI Language Packs](#46-lite-builds--ui-language-packs)). They install over the regular build of the same flavor. The F-Droid build is the regular, all-languages Standard build.
 
 > [!TIP]
 > **Concurrent Installation**: The `offline` (`com.leanbitlab.leantype.offline`) build uses a unique package ID, allowing you to install it alongside `standard` on the same device!
@@ -1133,17 +1131,7 @@ Manage and share your blocked words blacklist modularly without affecting other 
 
 ---
 
-## 45. Tamil V4 Layout Option
-
-LeanType includes the standardized modern Tamil V4 layout:
-
-### 🇮🇳 Layout Details
-- Selectable as an additional keyboard layout option across Tamil locales (India and Singapore).
-- Dynamically available in subtype settings without cluttering system input methods.
-
----
-
-## 46. Custom Text Styles
+## 45. Custom Text Styles
 
 The **Font Style** toolbar key converts text to decorative Unicode fonts (bold, script, circled, small caps and more). Besides the built-in styles, you can add your own.
 
@@ -1173,7 +1161,7 @@ Bubble: ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍ
 
 ---
 
-## 47. Lite Builds & UI Language Packs
+## 46. Lite Builds & UI Language Packs
 
 Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-standard-lite-release.apk`, `2-LeanType_<version>-offline-lite-release.apk`) that run on Android 6.0+ like the regular builds. They leave out the built-in UI translations, which makes them about 4 MB smaller. Typing languages, layouts and dictionaries are not affected: only the app's own text (settings, menus, keyboard panels) is. Language packs need **Android 11 or newer**; on older versions a Lite build stays in English.
 
@@ -1190,7 +1178,7 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 
 ---
 
-## 49. More Recent Additions
+## 48. More Recent Additions
 
 - **Khipro Blinder mode (Bengali)**: In the Khipro layout, type `\` to pass Latin text through untransliterated until the next `;`. Type `;;` for a literal `;`. `?` does not start Blinder mode, since it ends Bengali questions.
 - **Back to the main keyboard on reopen**: **Settings → Text correction → Switch to main keyboard after…** now has a **Reopening the keyboard** option, so the keyboard always opens on the letters layout instead of the symbols or numpad layout you left it on.
@@ -1200,7 +1188,7 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 
 ---
 
-## 48. Settings Map
+## 47. Settings Map
 
 Every settings screen and the settings on it, generated from the settings code. Run `python3 tools/generate_settings_map.py` after changing settings; `--check` fails when this map or a `Settings → ...` path in the docs is out of date.
 
