@@ -2,6 +2,7 @@
 package helium314.keyboard.settings.preferences
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -30,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,17 +63,28 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 
+// a deleted library stays loaded until the process restarts, so sHaveNativeGestureLib alone is not enough
+private var removedUntilRestart = false
+// the library file is not observable, this redraws its readers after an import or delete
+private var libChanges by mutableIntStateOf(0)
+
+fun isGestureLibInstalled(context: Context): Boolean {
+    libChanges // read to subscribe
+    return File(context.filesDir, JniUtils.JNI_LIB_IMPORT_FILE_NAME).exists()
+        || (JniUtils.sHaveNativeGestureLib && !removedUntilRestart)
+}
+
 @SuppressLint("ApplySharedPref")
 @Composable
 fun LoadGestureLibPreference(
     title: String,
-    summary: String? = if (JniUtils.sHaveNativeGestureLib) stringResource(R.string.libraries_status_active) else stringResource(R.string.libraries_status_not_installed),
+    summary: String? = null,
     @DrawableRes icon: Int? = null,
     restartOnSuccess: Boolean = true,
     onSuccess: (() -> Unit)? = null,
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
-    var isDownloading by rememberSaveable { mutableStateOf(false) }
+    var isDownloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     val ctx = LocalContext.current
     val prefs = ctx.protectedPrefs()
@@ -88,6 +101,8 @@ fun LoadGestureLibPreference(
             putBoolean(Settings.PREF_GESTURE_INPUT, true)
         }
         file.copyTo(libFile)
+        removedUntilRestart = false
+        libChanges++
         libFile.setReadOnly()
         file.delete()
         try {
@@ -148,12 +163,16 @@ fun LoadGestureLibPreference(
             }
         } catch (e: IOException) {
             tmpfile.delete()
+            FeedbackManager.message(ctx, R.string.file_read_error)
         }
     }
 
     Preference(
         name = title,
-        description = summary,
+        description = summary ?: stringResource(
+            if (isGestureLibInstalled(ctx)) R.string.libraries_status_active
+            else R.string.libraries_status_not_installed
+        ),
         icon = icon,
         onClick = { showDialog = true }
     )
@@ -166,7 +185,7 @@ fun LoadGestureLibPreference(
     }
 
     if (showDialog) {
-        val isInstalled = libFile.exists() || JniUtils.sHaveNativeGestureLib
+        val isInstalled = isGestureLibInstalled(ctx)
         helium314.keyboard.settings.dialogs.PreferenceDialog(
             onDismissRequest = { if (!isDownloading) showDialog = false },
             title = stringResource(R.string.load_gesture_library),
@@ -261,6 +280,8 @@ fun LoadGestureLibPreference(
                             Button(
                                 onClick = {
                                     libFile.delete()
+                                    removedUntilRestart = true
+                                    libChanges++
                                     prefs.edit(commit = true) { remove(Settings.PREF_LIBRARY_CHECKSUM) }
                                     onSuccess?.invoke()
                                     showDialog = false
@@ -304,6 +325,7 @@ fun LoadGestureLibPreference(
             content = { Text(stringResource(R.string.checksum_mismatch_message, abi)) },
             onConfirmed = {
                 val tempFile = File(currentTempPath)
+                tempFilePath = null
                 renameToLibFileAndRestart(tempFile, ChecksumCalculator.checksum(tempFile) ?: "")
             }
         )

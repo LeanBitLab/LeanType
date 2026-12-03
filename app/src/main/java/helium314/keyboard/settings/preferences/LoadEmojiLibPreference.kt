@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import android.net.Uri
+import helium314.keyboard.latin.BuildConfig
 import android.content.Intent
 import android.widget.Toast
 import androidx.annotation.DrawableRes
@@ -62,7 +64,7 @@ fun LoadEmojiLibPreference(
     onSuccess: (() -> Unit)? = null,
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
-    var isDownloading by rememberSaveable { mutableStateOf(false) }
+    var isDownloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -84,6 +86,14 @@ fun LoadEmojiLibPreference(
     }
 
     fun startDownload() {
+        // no internet permission in offline: the browser downloads, "Load from file" imports
+        if (BuildConfig.FLAVOR == "offline") {
+            showDialog = false
+            val url = "${Links.DICTIONARY_URL}${Links.DICTIONARY_DOWNLOAD_SUFFIX}${Links.DICTIONARY_EMOJI_CLDR_SUFFIX}$dictName"
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            FeedbackManager.message(ctx, R.string.downloading_in_browser_import)
+            return
+        }
         isDownloading = true
         downloadProgress = 0f
         scope.launch(Dispatchers.IO) {
@@ -118,7 +128,7 @@ fun LoadEmojiLibPreference(
                         putString("pref_dict_download_link_emoji_${locale.toLanguageTag()}", urlStr)
                     }
                     withContext(Dispatchers.Main) {
-                        FeedbackManager.message(ctx, R.string.load_gesture_library_download_success) // Reusing success string
+                        FeedbackManager.message(ctx, R.string.emoji_dict_loaded_success)
                         isDownloading = false
                         showDialog = false
                         refreshAndLoad()
