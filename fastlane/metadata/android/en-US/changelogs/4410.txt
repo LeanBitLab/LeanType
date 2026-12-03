@@ -1,8 +1,8 @@
+- Added: Option to auto-correct words with numbers
 - Added: 12 and 30 minute voice recording (Voice Plugin v1.0.6)
-- Changed: Unlimited recording stops at 30 min unless transcribing live
-- Changed: Proofreading turns added semicolons and long dashes into commas
-- Changed: Handwriting shows the enter key row by default
-- Fixed: Short words with digits are auto-corrected
-- Fixed: Delete swipe on slow web pages
-- Fixed: Handwriting pad stays open after space or enter
-- Fixed: Suggestions readable over background images
+- Changed: Redesigned setup wizard with dictionary downloads
+- Changed: Learned words are kept and can be sorted
+- Changed: Proofreading turns added semicolons and dashes into commas
+- Fixed: Delete swipe, terminal space swipe and landscape layout
+- Fixed: Gesture library lost after restore
+- Fixed: Readable suggestions on background images

@@ -213,6 +213,7 @@ The multilingual models support 99 languages. English-only models are a little m
 5. Configure voice options in **Settings → Plugins → Voice Input**:
    - **Voice Recognition Language**: Choose **Follow keyboard language (Default)**, **Auto-detect spoken language (`auto`)**, or pick from the supported Whisper languages.
    - **Silence Timeout**: How long a pause ends the recording automatically (default 3 seconds).
+   - **Max Recording Duration**: The 12 and 30 minute options need Voice Plugin v1.0.6. **Unlimited** stops after 30 minutes, because the whole recording is held in memory, unless **Transcribe while speaking** is on.
    - **Transcribe while speaking** (off by default): Transcribes each part of a long dictation at every pause in speech, so less is left to process when you stop.
    - **Keep screen on**: Prevents the screen timeout while voice typing is active.
    - **Keep Model in Memory**: Prevents model reload latency during consecutive voice typing sessions.
@@ -233,6 +234,8 @@ Draw letters, words, or symbols directly on a handwriting recognition canvas usi
 2. **Offline Flavors**: Download `handwriting_plugin-arm64-v8a.apk` from [GitHub Releases](https://github.com/LeanBitLab/Leantype-Handwriting-Plugin/releases/latest) and load it in **Settings → Plugins → Handwriting Input Plugin**.
 3. Use the **Handwriting Models** dialog to download recognition packs directly (or import downloaded `.zip` model packs on offline builds).
 4. Tap the **Handwriting (Pencil)** icon on the keyboard toolbar to open the drawing canvas and write naturally.
+
+The row with the enter key is shown under the canvas by default, and pressing space or enter keeps the writing pad open.
 
 ---
 
@@ -514,7 +517,8 @@ LeanType learns your vocabulary organically as you type while providing deep gra
 - **Suggestion Balance**: Adjust the balance between dictionary accuracy and your personal typing history (**Settings → Suggestions → Suggestion balance**).
 - **Personal Dictionary Shortcuts**: With **Settings → Text correction → Auto-correct shortcuts** on, typing an exact personal dictionary shortcut auto-corrects it, even when the shortcut is a valid word.
 - **Google Dictionary Import**: Import existing user dictionaries exported from Gboard.
-- **Learned Words**: **Settings → Languages & Layouts → Dictionaries → Learned words** lists the words learned from typing for the keyboard's current languages, most used first. Search them and delete single words; the clear button in its top bar removes all learned words in all languages, after a confirmation. The same screen opens from **Settings → Suggestions → Learned words**.
+- **Learned Words**: **Settings → Languages & Layouts → Dictionaries → Learned words** lists the words learned from typing for the keyboard's current languages, most used first. Search them and delete single words. The menu in its top bar has **Clear All**, which removes all learned words in all languages after a confirmation, and sorting alphabetically or by last added (most used first returns the next time you open the screen). The same screen opens from **Settings → Suggestions → Learned words**.
+- **Learned words are kept** when you turn off **Settings → Suggestions → Personalized suggestions**: the dialog shown then opens the Learned words screen, where you can delete them.
 - Configure via **Settings → Suggestions** and **Settings → Languages & Layouts → Dictionaries → Learning threshold**.
 
 ---
@@ -1183,6 +1187,9 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 - **Khipro Blinder mode (Bengali)**: In the Khipro layout, type `\` to pass Latin text through untransliterated until the next `;`. Type `;;` for a literal `;`. `?` does not start Blinder mode, since it ends Bengali questions.
 - **Back to the main keyboard on reopen**: **Settings → Text correction → Switch to main keyboard after…** now has a **Reopening the keyboard** option, so the keyboard always opens on the letters layout instead of the symbols or numpad layout you left it on.
 - **What's New dialog**: After an update, LeanType shows what changed in the new version once. The same list is in **Settings → Updates**.
+- **Setup wizard**: First-time setup enables and selects the keyboard, then has pages for languages (their main dictionaries can be downloaded there, and offline builds can also import the files), libraries (emoji dictionary, gesture typing), appearance, text correction and AI. Run it again from **Settings → About → Setup wizard**.
+- **Auto-correction with numbers**: **Settings → Text correction** has "Auto-correction: Numbers" (off by default, shown while auto-correction is on), so typed words containing a digit can be corrected, for example when a number row key was hit by accident. Ordinals and plain numbers are never corrected. It can also change codes and usernames, and does not apply to gesture typing.
+- **Proofreading punctuation**: Semicolons and long dashes that AI proofreading adds are turned into commas. Ones already in your text are kept, and custom prompts are not changed.
 - **Restart keyboard**: **Settings → About → Restart keyboard** restarts the keyboard process and reloads all models, plugins and background services.
 - **Language switch on space long press**: **Settings → Preferences → Change input method with space key** offers Choose input method (default), Switch language (follows **Language switch key behavior**) or None. It applies when the space key has no popup keys of its own.
 
