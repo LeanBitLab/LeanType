@@ -147,11 +147,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,
             typedWordFirstOccurrenceWordInfo
-        ) { first, second ->
-            ShortWordGuard.areNeighborKeys(keyboard, first, second)
-                && (!first.isDigit() || ShortWordGuard.isLowTap(keyboard, first,
-                    wordComposer.getComposedDataSnapshot().mInputPointers, wordComposer.typedWord.indexOf(first)))
-        }
+        ) { first, second -> ShortWordGuard.areNeighborKeys(keyboard, first, second) }
          val typedWordInfo = SuggestedWordInfo(capitalizedTypedWord, "", SuggestedWordInfo.MAX_SCORE,
             SuggestedWordInfo.KIND_TYPED, typedWordFirstOccurrenceWordInfo?.mSourceDict ?: Dictionary.DICTIONARY_USER_TYPED,
             SuggestedWordInfo.NOT_AN_INDEX , SuggestedWordInfo.NOT_A_CONFIDENCE)
@@ -792,8 +788,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 first.mSourceDict, first.mIndexOfTouchPointOfSecondWord, first.mAutoCommitFirstWordConfidence))
         }
 
+        private val ORDINAL = Regex("\\d+(st|nd|rd|th)", RegexOption.IGNORE_CASE)
+
         private fun isDeveloperTokenOrSpecialSyntax(word: String): Boolean {
             if (word.isEmpty()) return false
+            // numbers and ordinals are meant as typed, also with auto-correction of numbers
+            if (word.all { it.isDigit() } || ORDINAL.matches(word)) return true
             if (word.startsWith('#') || word.startsWith('@') || word.startsWith('/') || word.startsWith('.')) return true
             if (word.contains('/') || word.contains('\\') || word.contains('.') || word.contains('_') || word.contains('-')) return true
             var hasLower = false

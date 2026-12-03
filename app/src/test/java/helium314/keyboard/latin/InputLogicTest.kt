@@ -2407,6 +2407,25 @@ class InputLogicTest {
         setText("") // (re)sets selection and composing word for the English subtype
     }
 
+    @Test fun `a single digit before a letter joins the word with auto-correction of numbers`() {
+        // typed text to composing word
+        fun composingAfter(typed: String, numbers: Boolean = true): String {
+            reset()
+            latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS, numbers) }
+            setText("")
+            chainInput(typed)
+            assertEquals(typed, text)
+            checkConnectionConsistency()
+            return composingText
+        }
+        assertEquals("5o", composingAfter("5o"))
+        assertEquals("5he", composingAfter("hi 5he"))
+        assertEquals("5others", composingAfter("hi 5others"))
+        assertEquals("o", composingAfter("5o", numbers = false))
+        assertEquals("am", composingAfter("10am")) // more than one digit
+        assertEquals("", composingAfter("hi 5"))
+    }
+
     @Test fun `punctuation after a word delete swipe attaches to the previous word`() {
         for (punctuation in listOf(".", ",", "?", "!")) {
             swipeDeleteLastWord(byWord = true)

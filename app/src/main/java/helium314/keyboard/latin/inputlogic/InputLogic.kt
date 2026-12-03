@@ -1324,6 +1324,7 @@ class InputLogic(
         ) {
             isComposingWord = !settingsValues.mSpacingAndPunctuations.isWordConnector(codePoint)
             resetComposingState(false /* alsoResetLastComposedWord */)
+            if (isComposingWord) adoptLeadingDigit(settingsValues, codePoint, inputTransaction.shiftState)
         }
 
         enterInlineEmojiSearchIfNeeded(codePoint, settingsValues)
@@ -1429,6 +1430,22 @@ class InputLogic(
         val codePointBeforeCursor = mConnection.codePointBeforeCursor
         return codePointBeforeCursor == Constants.NOT_A_CODE
             || settingsValues.mSpacingAndPunctuations.isWordSeparator(codePointBeforeCursor)
+    }
+
+    // A digit can't start a word, but may be a number row slip for the first letter ("5he" for "the"):
+    // once a letter follows a single digit, take the digit into the word so it can be auto-corrected
+    private fun adoptLeadingDigit(settingsValues: SettingsValues, codePoint: Int, shiftState: Int) {
+        if (!settingsValues.mAutoCorrectEnabled || !settingsValues.mAutoCorrectWordsWithNumbers
+            || !Character.isLetter(codePoint)
+        ) return
+        val before = mConnection.getTextBeforeCursor(2, 0) ?: return
+        val digit = before.lastOrNull() ?: return
+        if (digit !in '0'..'9' || (before.length > 1 && !before[0].isWhitespace())) return
+        val end = mConnection.expectedSelectionStart
+        if (!mConnection.setComposingRegion(end - 1, end)) return
+        val codePoints = intArrayOf(digit.code)
+        mWordComposer.setComposingWord(codePoints, mLatinIME.getCoordinatesForCurrentKeyboard(codePoints), isResumed = false)
+        mWordComposer.setCapitalizedModeAtStartComposingTime(shiftState)
     }
 
     private fun maybeCommitCompletedWordSegments(settingsValues: SettingsValues): Boolean {
