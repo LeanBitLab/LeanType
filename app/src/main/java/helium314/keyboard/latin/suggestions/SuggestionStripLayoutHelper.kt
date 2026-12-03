@@ -143,7 +143,8 @@ internal class SuggestionStripLayoutHelper(
         mMoreSuggestionsHint = getMoreSuggestionsHint(
             res,
             res.getDimension(R.dimen.config_more_suggestions_hint_text_size),
-            colorMoreSuggestionsHint
+            colorMoreSuggestionsHint,
+            OutlinedTextView.outlineColor(colors)
         )
         mOriginalCenterSuggestionWeight = mCenterSuggestionWeight
         mCenterPositionInStrip = mSuggestionsCountInStrip / 2
@@ -627,7 +628,7 @@ internal class SuggestionStripLayoutHelper(
         private const val VALID_TYPED_WORD_BOLD = 0x04
         private val SUPERSCRIPT_DIGITS = arrayOf("¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹")
 
-        private fun getMoreSuggestionsHint(res: Resources, textSize: Float, color: Int): Drawable {
+        private fun getMoreSuggestionsHint(res: Resources, textSize: Float, color: Int, outlineColor: Int?): Drawable {
             val paint = Paint()
             paint.isAntiAlias = true
             paint.textAlign = Paint.Align.CENTER
@@ -635,10 +636,18 @@ internal class SuggestionStripLayoutHelper(
             paint.color = color
             val bounds = Rect()
             paint.getTextBounds(MORE_SUGGESTIONS_HINT, 0, MORE_SUGGESTIONS_HINT.length, bounds)
-            val width = Math.round(bounds.width() + 0.5f)
+            val stroke = if (outlineColor == null) 0f else OutlinedTextView.strokeWidth(res)
+            val width = Math.round(bounds.width() + stroke + 0.5f)
             val height = Math.round(bounds.height() + 0.5f)
             val buffer = Bitmap.createBitmap(width, height * 3 / 2, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(buffer)
+            if (outlineColor != null) {
+                val outline = Paint(paint)
+                outline.style = Paint.Style.STROKE
+                outline.strokeWidth = stroke
+                outline.color = outlineColor
+                canvas.drawText(MORE_SUGGESTIONS_HINT, (width / 2).toFloat(), height.toFloat(), outline)
+            }
             canvas.drawText(MORE_SUGGESTIONS_HINT, (width / 2).toFloat(), height.toFloat(), paint)
             val bitmapDrawable = BitmapDrawable(res, buffer)
             bitmapDrawable.setTargetDensity(canvas)
