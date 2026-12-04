@@ -4,6 +4,7 @@
  */
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.latin.ai.chatParams
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
 import helium314.keyboard.latin.ai.TextPieces
@@ -515,7 +516,7 @@ class ProofreadService(private val context: Context) {
                     "top_k" to topK,
                     "min_p" to minP.toDouble(),
                     "max_tokens" to effectiveMaxTokens
-                ))
+                ) + chatParams(systemPrompt, text, showThinkingVal))
             }
 
             // Schedule unload after work is done
