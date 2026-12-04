@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import dalvik.system.DexClassLoader
+import helium314.keyboard.latin.utils.replaceFile
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.prefs
@@ -316,28 +317,30 @@ object CjkPluginLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
-            if (targetFile.exists()) targetFile.delete()
+            val success = replaceFile(targetFile, write = {
+                context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                    java.io.FileOutputStream(it).use { output ->
+                        input.copyTo(output)
+                    }
+                } ?: error("the file can't be opened")
+            }) {
+                targetFile.setReadOnly()
+                activeEngine?.cleanup()
+                activeEngine = null
 
-            context.contentResolver.openInputStream(sourceUri)?.use { input ->
-                java.io.FileOutputStream(targetFile).use { output ->
-                    input.copyTo(output)
+                val engine = loadEngineInternal(context, targetFile)
+                val accepted = engine != null && isUsable(engine)
+                if (accepted) {
+                    activeEngine = engine
+                    lastApkModified = targetFile.lastModified()
                 }
-            } ?: return false
-
-            targetFile.setReadOnly()
-            activeEngine?.cleanup()
-            activeEngine = null
-
-            val engine = loadEngineInternal(context, targetFile)
-            val success = engine != null && isUsable(engine)
+                accepted
+            }
             if (success) {
-                activeEngine = engine
-                lastApkModified = targetFile.lastModified()
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
                 Log.i(TAG, "CJK plugin imported and verified successfully")
             } else {
-                targetFile.delete()
-                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, false).apply()
+                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
                 Log.w(TAG, "CJK plugin verification failed")
             }
             success
@@ -355,25 +358,27 @@ object CjkPluginLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
-            if (targetFile.exists()) targetFile.delete()
+            val success = replaceFile(targetFile, write = {
+                tempFile.copyTo(it, overwrite = true)
+                tempFile.delete()
+            }) {
+                targetFile.setReadOnly()
+                activeEngine?.cleanup()
+                activeEngine = null
 
-            tempFile.copyTo(targetFile, overwrite = true)
-            tempFile.delete()
-
-            targetFile.setReadOnly()
-            activeEngine?.cleanup()
-            activeEngine = null
-
-            val engine = loadEngineInternal(context, targetFile)
-            val success = engine != null && isUsable(engine)
+                val engine = loadEngineInternal(context, targetFile)
+                val accepted = engine != null && isUsable(engine)
+                if (accepted) {
+                    activeEngine = engine
+                    lastApkModified = targetFile.lastModified()
+                }
+                accepted
+            }
             if (success) {
-                activeEngine = engine
-                lastApkModified = targetFile.lastModified()
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
                 Log.i(TAG, "CJK plugin imported from temp file and verified successfully")
             } else {
-                targetFile.delete()
-                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, false).apply()
+                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
                 Log.w(TAG, "CJK plugin verification failed")
             }
             success

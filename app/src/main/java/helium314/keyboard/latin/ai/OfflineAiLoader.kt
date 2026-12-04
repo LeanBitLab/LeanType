@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import dalvik.system.DexClassLoader
 import helium314.keyboard.compat.contentLengthLongCompat
+import helium314.keyboard.latin.utils.replaceFile
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.prefs
 import java.io.File
@@ -206,27 +207,29 @@ object OfflineAiLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
-            if (targetFile.exists()) targetFile.delete()
+            val success = replaceFile(targetFile, write = {
+                context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                    java.io.FileOutputStream(it).use { output ->
+                        input.copyTo(output)
+                    }
+                } ?: error("the file can't be opened")
+            }) {
+                targetFile.setReadOnly()
+                activeProvider?.cleanup()
+                activeProvider = null
 
-            context.contentResolver.openInputStream(sourceUri)?.use { input ->
-                java.io.FileOutputStream(targetFile).use { output ->
-                    input.copyTo(output)
+                val provider = loadProviderInternal(context, targetFile)
+                val accepted = provider != null && provider.isAvailable()
+                if (accepted) {
+                    activeProvider = provider
                 }
-            } ?: return false
-
-            targetFile.setReadOnly()
-            activeProvider?.cleanup()
-            activeProvider = null
-
-            val provider = loadProviderInternal(context, targetFile)
-            val success = provider != null && provider.isAvailable()
+                accepted
+            }
             if (success) {
-                activeProvider = provider
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
                 Log.i(TAG, "Plugin imported and registered successfully")
             } else {
-                targetFile.delete()
-                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, false).apply()
+                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
                 Log.w(TAG, "Plugin import verification failed")
             }
             success
@@ -243,24 +246,27 @@ object OfflineAiLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
-            if (targetFile.exists()) targetFile.delete()
+            val success = replaceFile(targetFile, write = {
+                tempFile.copyTo(it, overwrite = true)
+                tempFile.delete()
+            }) {
+                targetFile.setReadOnly()
 
-            tempFile.copyTo(targetFile, overwrite = true)
-            tempFile.delete()
-            targetFile.setReadOnly()
+                activeProvider?.cleanup()
+                activeProvider = null
 
-            activeProvider?.cleanup()
-            activeProvider = null
-
-            val provider = loadProviderInternal(context, targetFile)
-            val success = provider != null && provider.isAvailable()
+                val provider = loadProviderInternal(context, targetFile)
+                val accepted = provider != null && provider.isAvailable()
+                if (accepted) {
+                    activeProvider = provider
+                }
+                accepted
+            }
             if (success) {
-                activeProvider = provider
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
                 Log.i(TAG, "Plugin imported from temp file successfully")
             } else {
-                targetFile.delete()
-                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, false).apply()
+                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
                 Log.w(TAG, "Plugin temp file verification failed")
             }
             success
@@ -289,11 +295,11 @@ object OfflineAiLoader {
         }
     }
 
-    @Volatile
-    var isBusy: Boolean = false
+    /** the number of requests that use the model */
+    val busy = java.util.concurrent.atomic.AtomicInteger()
 
     fun onTrimMemory() {
-        if (isBusy) {
+        if (busy.get() > 0) {
             Log.i(TAG, "Skipping memory trim: offline AI is currently busy")
             return
         }

@@ -4,6 +4,7 @@
  */
 package helium314.keyboard.latin.utils
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
@@ -118,7 +119,13 @@ class ProofreadService(private val context: Context) {
                 val threads = if (cores <= 4) cores else 4
                 
                 Log.i(TAG, "Loading GGUF model via AI Plugin: path=$modelPath threads=$threads")
-                val success = provider.loadModel(context, modelPath, threads, 4096)
+                // stays set if Android kills the keyboard while loading, then the model is not preloaded again
+                context.prefs().edit(commit = true) { putBoolean(KEY_LOAD_UNFINISHED, true) }
+                val success = try {
+                    provider.loadModel(context, modelPath, threads, 4096)
+                } finally {
+                    context.prefs().edit { remove(KEY_LOAD_UNFINISHED) }
+                }
                 if (success) {
                     currentModelPath = modelPath
                     isModelLoaded = true
@@ -183,7 +190,8 @@ class ProofreadService(private val context: Context) {
             }
             apply()
         }
-        ModelHolder.unloadModel()
+        context.prefs().edit { remove(KEY_LOAD_UNFINISHED) } // another model gets a new chance
+        ModelHolder.unloadModel(context)
     }
 
     // Decoder path (kept for API compatibility, not used with llamacpp)
@@ -319,7 +327,7 @@ class ProofreadService(private val context: Context) {
         Result.failure(Exception("Online voice transcription is not supported in offline flavor"))
 
     fun unloadModel() {
-        ModelHolder.unloadModel()
+        ModelHolder.unloadModel(context)
     }
 
     /**
@@ -340,6 +348,21 @@ class ProofreadService(private val context: Context) {
         overridePrompt: String? = null,
         showThinking: Boolean? = null,
         targetLanguage: String? = null
+    ): Result<String> {
+        // busy from before loading until the answer is back: a memory warning must not unload the model in between
+        OfflineAiLoader.busy.incrementAndGet()
+        try {
+            return generate(text, overridePrompt, showThinking, targetLanguage)
+        } finally {
+            OfflineAiLoader.busy.decrementAndGet()
+        }
+    }
+
+    private suspend fun generate(
+        text: String,
+        overridePrompt: String?,
+        showThinking: Boolean?,
+        targetLanguage: String?
     ): Result<String> = withContext(Dispatchers.IO) {
         if (text.length > 12000) {
             return@withContext Result.failure(ProofreadException("Text is too long for offline model (${text.length} characters). Please select a shorter passage."))
@@ -425,19 +448,13 @@ class ProofreadService(private val context: Context) {
                     ModelHolder.scheduleUnload(context)
                     return@withContext Result.failure(ProofreadException("Cancelled"))
                 }
-                // set and cleared inside the lock: a waiting request can't clear it while another one runs
-                OfflineAiLoader.isBusy = true
-                try {
-                    provider.generate(fullPrompt, mapOf(
-                        "temperature" to temp.toDouble(),
-                        "top_p" to topP.toDouble(),
-                        "top_k" to topK,
-                        "min_p" to minP.toDouble(),
-                        "max_tokens" to effectiveMaxTokens
-                    ))
-                } finally {
-                    OfflineAiLoader.isBusy = false
-                }
+                provider.generate(fullPrompt, mapOf(
+                    "temperature" to temp.toDouble(),
+                    "top_p" to topP.toDouble(),
+                    "top_k" to topK,
+                    "min_p" to minP.toDouble(),
+                    "max_tokens" to effectiveMaxTokens
+                ))
             }
 
             // Schedule unload after work is done
@@ -555,14 +572,7 @@ class ProofreadService(private val context: Context) {
         }
 
         // 3. Strip conversational preambles and section prefixes (e.g., "Translation:", "Output:")
-        val prefixRegex = Regex(
-            "^(?i)(?:sure[,!.]?\\s*(?:here(?:'s|\\s+is)\\s+(?:the\\s+)?(?:translated\\s+text|translation)[^:\n]*:?)?|" +
-            "(?:here(?:'s|\\s+is)\\s+(?:the\\s+)?(?:translated\\s+text|translation)[^:\n]*:?)|" +
-            "(?:translated\\s+text|translation|output|result|response)[^:\n]*:?|" +
-            "text\\s+to\\s+translate:?)\\s*",
-            RegexOption.MULTILINE
-        )
-        cleaned = cleaned.replace(prefixRegex, "").trim()
+        cleaned = helium314.keyboard.latin.ai.AiResultChecks.stripTranslationPreamble(cleaned)
 
         // 4. Remove markdown code fences if wrapped in ```...```
         if (cleaned.startsWith("```") && cleaned.endsWith("```") && cleaned.length >= 6) {
@@ -742,6 +752,7 @@ class ProofreadService(private val context: Context) {
     companion object {
         private const val TAG = "LlamaProofreadService"
         private const val KEY_MODEL_PATH = "offline_model_path"
+        internal const val KEY_LOAD_UNFINISHED = "offline_model_load_unfinished"
         private const val KEY_DECODER_PATH = "offline_decoder_path"
         private const val KEY_TOKENIZER_PATH = "offline_tokenizer_path"
         val AVAILABLE_MODELS = listOf("GGUF Model (Local)")
