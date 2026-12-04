@@ -160,7 +160,14 @@ class RichInputMethodManager private constructor() {
         return null
     }
 
+    /** the voice app to switch to, with its entry for the keyboard language if it has one */
     internal fun getTargetShortcut(): Shortcut? {
+        val target = getTargetVoiceApp() ?: return null
+        val language = currentSubtypeLocale.language
+        return shortcuts.firstOrNull { it.imi.id == target.imi.id && it.subtype.locale().language == language } ?: target
+    }
+
+    private fun getTargetVoiceApp(): Shortcut? {
         if (shortcuts.isEmpty()) return null
         val p = context.prefs()
         val selectedApp = p.getString(VoiceConstants.PREF_VOICE_THIRD_PARTY_APP, VoiceConstants.VOICE_APP_SYSTEM_DEFAULT)

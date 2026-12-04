@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import helium314.keyboard.latin.utils.locale
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
@@ -83,6 +84,21 @@ class VoiceProviderRoutingTest {
         Settings.Secure.putString(context.contentResolver, "assistant", null)
         val pkg = richImm.getDefaultVoicePackage(context)
         assertNull(pkg)
+    }
+
+    @Test
+    fun testTargetShortcut_prefersEntryForKeyboardLanguage() {
+        fun entry(locale: String) = Shortcut(
+            InputMethodInfo("a.voice", "VoiceService", "a.voice", null),
+            InputMethodSubtype.InputMethodSubtypeBuilder().setSubtypeMode("voice").setSubtypeLocale(locale).build()
+        )
+        val keyboard = richImm.currentSubtypeLocale.language
+        richImm.setShortcutsForTesting(listOf(entry("zz"), entry(keyboard)))
+        assertEquals(keyboard, richImm.getTargetShortcut()!!.subtype.locale().language)
+
+        // none for the keyboard language: the app's first entry, as before
+        richImm.setShortcutsForTesting(listOf(entry("zz"), entry("yy")))
+        assertEquals("zz", richImm.getTargetShortcut()!!.subtype.locale().language)
     }
 
     @Test
