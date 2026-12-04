@@ -29,4 +29,11 @@ class NavBarOverlapTest {
         assertEquals(48, navBarOverlap(reportedInset = 48, viewBottom = 2500, screenHeight = 2400))
         assertEquals(0, navBarOverlap(reportedInset = 0, viewBottom = 2400, screenHeight = 2400))
     }
+
+    @Test fun `only a bar at the side makes a bottom inset bogus`() {
+        assertEquals(true, isSideNavBar(left = 0, right = 135, bottom = 0))
+        assertEquals(true, isSideNavBar(left = 135, right = 0, bottom = 0))
+        assertEquals(false, isSideNavBar(left = 0, right = 0, bottom = 135))
+        assertEquals(false, isSideNavBar(left = 0, right = 0, bottom = 0)) // nothing known: keep the inset
+    }
 }
