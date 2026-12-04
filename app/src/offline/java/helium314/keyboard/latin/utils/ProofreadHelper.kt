@@ -60,7 +60,8 @@ object ProofreadHelper {
      */
     fun cancelCurrentOperation() {
         if (currentJob?.isActive == true) {
-            currentJob?.cancel()
+            currentJob?.cancel() // the result is dropped
+            helium314.keyboard.latin.ai.OfflineAiLoader.cancelGeneration() // and the model stops computing it
             currentJob = null
             mainHandler.post {
                 KeyboardSwitcher.getInstance().hideLoadingAnimation()
