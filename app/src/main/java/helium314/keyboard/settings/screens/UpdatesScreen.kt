@@ -64,16 +64,15 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Auto-correct words with numbers",
-    "• Changed: Redesigned setup wizard",
-    "• Added: 12 and 30 minute voice recording",
-    "• Changed: Learned words are kept and sortable",
-    "• Fixed: Delete swipe on slow web pages",
-    "• Fixed: Space swipe in terminals",
-    "• Fixed: Rotation and landscape layout",
-    "• Fixed: Gesture library lost after restore",
-    "• Fixed: Suggestions over background images",
-    "• Changed: Proofreading punctuation",
+    "• Added: Long texts with offline AI",
+    "• Fixed: Restore of a wrong backup file",
+    "• Fixed: AI failures keep your text",
+    "• Fixed: Voice dictation stays in its field",
+    "• Changed: Offline AI chat format",
+    "• Fixed: Offline AI cancel and loading",
+    "• Fixed: Reverted accent changes",
+    "• Fixed: Space below keys in landscape",
+    "• Changed: Toolbar icons",
     "A note: funding is running low while the work keeps growing. If LeanType is useful to you, please consider supporting its development. It stays free either way."
 )
 

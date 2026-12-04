@@ -1,0 +1,9 @@
+- Added: Offline AI proofreads long texts in parts
+- Changed: Offline AI uses the model's chat format (plugin 1.0.2)
+- Changed: Evened out toolbar icons, new GIF and font icons
+- Fixed: A bad backup file no longer deletes data
+- Fixed: AI failures keep your text and plugin
+- Fixed: Cancelling stops the offline model (plugin 1.0.2)
+- Fixed: Extra space below keys in landscape
+- Fixed: Reverted accent changes are remembered
+- Fixed: Voice dictation stays in its field
