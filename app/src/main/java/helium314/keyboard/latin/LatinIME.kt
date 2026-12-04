@@ -233,6 +233,7 @@ class LatinIME : InputMethodService(),
         AudioAndHapticFeedbackManager.init(this)
         AccessibilityUtils.init(this)
         AppQuirksManager.init(this)
+        RevertedCorrectionHistory.init(this)
         statsUtilsManager.onCreate(this, dictionaryFacilitator)
         displayContext = getDisplayContext()
         KeyboardSwitcher.init(this)

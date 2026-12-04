@@ -2668,7 +2668,8 @@ class InputLogic(
         mConnection.deleteTextBeforeCursor(deleteLength)
         if (!TextUtils.isEmpty(committedWord)) {
             unlearnWord(committedWordString, inputTransaction.settingsValues, Constants.EVENT_REVERT)
-            RevertedCorrectionHistory.record(originallyTypedWord, committedWordString)
+            RevertedCorrectionHistory.record(originallyTypedWord, committedWordString,
+                !inputTransaction.settingsValues.mIncognitoModeEnabled)
         }
         val stringToCommit = originallyTypedWord + (if (usePhantomSpace) "" else separatorString)
         val textToCommit = SpannableString(stringToCommit)
