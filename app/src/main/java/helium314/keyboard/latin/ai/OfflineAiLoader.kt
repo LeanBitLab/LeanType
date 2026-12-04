@@ -292,6 +292,39 @@ object OfflineAiLoader {
     @Volatile
     var isBusy: Boolean = false
 
+    /**
+     * Stops the running generation if the plugin can: plugin 1.1.0 has cancelGeneration()
+     * (not in interface version 1, so called by name). Other plugins finish the text in the
+     * background, and the next request waits for it.
+     */
+    fun cancelGeneration() {
+        if (!isBusy) return
+        val provider = activeProvider ?: return
+        try {
+            provider.javaClass.getMethod("cancelGeneration").invoke(provider)
+            Log.i(TAG, "Generation cancelled in the plugin")
+        } catch (_: NoSuchMethodException) {
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not cancel the generation in the plugin", e)
+        }
+    }
+
+    /**
+     * Numbers of the last generation for the speed display, if the plugin has lastStats() (not in
+     * interface version 1, so called by name); null for other plugins.
+     */
+    fun lastStats(): String? {
+        val provider = activeProvider ?: return null
+        return try {
+            provider.javaClass.getMethod("lastStats").invoke(provider) as? String
+        } catch (_: NoSuchMethodException) {
+            null
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not get the stats from the plugin", e)
+            null
+        }
+    }
+
     fun onTrimMemory() {
         if (isBusy) {
             Log.i(TAG, "Skipping memory trim: offline AI is currently busy")

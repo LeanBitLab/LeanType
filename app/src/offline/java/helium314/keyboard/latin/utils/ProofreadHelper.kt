@@ -58,7 +58,9 @@ object ProofreadHelper {
      */
     fun cancelCurrentOperation() {
         if (currentJob?.isActive == true) {
+            // plugin 1.1.0 stops computing; others finish the text in the background, the result is dropped
             currentJob?.cancel()
+            helium314.keyboard.latin.ai.OfflineAiLoader.cancelGeneration()
             currentJob = null
             mainHandler.post {
                 KeyboardSwitcher.getInstance().hideLoadingAnimation()
