@@ -556,7 +556,8 @@ class ProofreadService(private val context: Context) {
             }
 
         } catch (e: Throwable) {
-            Log.e(TAG, "Proofread failed", e)
+            // a stopped generation throws too
+            if (isActive) Log.e(TAG, "Proofread failed", e) else Log.i(TAG, "Proofread cancelled")
             ModelHolder.scheduleUnload(context) // Ensure we still schedule unload on error
             Result.failure(ProofreadException(e.message ?: "Unknown error"))
         }
