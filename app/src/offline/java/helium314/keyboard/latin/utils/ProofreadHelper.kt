@@ -46,6 +46,8 @@ object ProofreadHelper {
         val service = ProofreadService(context)
         val modelPath = service.getModelPath()
         if (modelPath.isNullOrBlank()) return
+        // the last load never finished, e.g. the model doesn't fit in memory: only load it when asked to
+        if (context.prefs().getBoolean(ProofreadService.KEY_LOAD_UNFINISHED, false)) return
         if (isPreloaded.compareAndSet(false, true)) {
             scope.launch {
                 ProofreadService.ModelHolder.loadModel(context, modelPath)

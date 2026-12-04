@@ -1170,14 +1170,7 @@ Text to proofread:
             }
 
             // 2. Strip leading conversational preambles and section prefixes
-            val prefixRegex = Regex(
-                "^(?i)(?:sure[,!.]?\\s*(?:here(?:'s|\\s+is)\\s+(?:the\\s+)?(?:translated\\s+text|translation)[^:\n]*:?)?|" +
-                "(?:here(?:'s|\\s+is)\\s+(?:the\\s+)?(?:translated\\s+text|translation)[^:\n]*:?)|" +
-                "(?:translated\\s+text|translation)[^:\n]*:?|" +
-                "text\\s+to\\s+translate:?)\\s*",
-                RegexOption.MULTILINE
-            )
-            cleaned = cleaned.replace(prefixRegex, "").trim()
+            cleaned = helium314.keyboard.latin.ai.AiResultChecks.stripTranslationPreamble(cleaned)
 
             // 3. Remove markdown code blocks if wrapped in ```...```
             if (cleaned.startsWith("```") && cleaned.endsWith("```") && cleaned.length >= 6) {

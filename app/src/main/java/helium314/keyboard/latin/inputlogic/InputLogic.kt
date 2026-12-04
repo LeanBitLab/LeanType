@@ -22,6 +22,7 @@ import helium314.keyboard.compat.AppQuirksManager
 import helium314.keyboard.compat.isDeviceLocked
 import helium314.keyboard.event.Event
 import helium314.keyboard.event.InputTransaction
+import helium314.keyboard.latin.ai.AiResultChecks
 import helium314.keyboard.latin.cjk.CjkInputManager
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardActionListenerImpl
@@ -687,6 +688,30 @@ class InputLogic(
         mLatinIME.onTextInput(clipboardContent)
     }
 
+    /** The text an AI action works on: the selection, or else the whole text. It is not selected for that. */
+    private fun readAiInput(hasSelection: Boolean): String {
+        if (hasSelection) return mConnection.getSelectedText(0)?.toString() ?: ""
+        val maxChars = 60000
+        var textBefore: CharSequence? = null
+        var textAfter: CharSequence? = null
+        try {
+            textBefore = mConnection.getTextBeforeCursor(maxChars, 0)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to get text before cursor: $e")
+        }
+        try {
+            textAfter = mConnection.getTextAfterCursor(maxChars, 0)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to get text after cursor: $e")
+            try {
+                textAfter = mConnection.getTextAfterCursor(2048, 0)
+            } catch (e2: Exception) {
+                Log.e(TAG, "Failed to get text after cursor (retry): $e2")
+            }
+        }
+        return (textBefore?.toString() ?: "") + (textAfter?.toString() ?: "")
+    }
+
     private fun handleProofread() {
         Log.i(TAG, "handleProofread() called")
         if (ProofreadHelper.isOperationInProgress) {
@@ -694,37 +719,8 @@ class InputLogic(
             ProofreadHelper.cancelCurrentOperation()
             return
         }
-        val textToProofread: String
         val hasSelection = mConnection.hasSelection()
-
-        if (hasSelection) {
-            val selectedText = mConnection.getSelectedText(0)
-            textToProofread = selectedText?.toString() ?: ""
-            Log.i(TAG, "Proofreading selected text: ${textToProofread.length} chars")
-        } else {
-            val maxChars = 60000
-            var textBefore: CharSequence? = null
-            var textAfter: CharSequence? = null
-            try {
-                textBefore = mConnection.getTextBeforeCursor(maxChars, 0)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to get text before cursor: $e")
-            }
-            try {
-                textAfter = mConnection.getTextAfterCursor(maxChars, 0)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to get text after cursor: $e")
-                try {
-                    textAfter = mConnection.getTextAfterCursor(2048, 0)
-                } catch (e2: Exception) {
-                    Log.e(TAG, "Failed to get text after cursor (retry): $e2")
-                }
-            }
-            val before = textBefore?.toString() ?: ""
-            val after = textAfter?.toString() ?: ""
-            textToProofread = before + after
-            mConnection.selectAll()
-        }
+        val textToProofread = readAiInput(hasSelection)
 
         mTextBeforeProofread = textToProofread
         val targetEditorInfo = getCurrentInputEditorInfo()
@@ -747,25 +743,18 @@ class InputLogic(
                 }
                 val textBefore = mTextBeforeProofread
                 if (proofreadText.isNotEmpty() && proofreadText != textBefore) {
-                    if (textBefore != null && textBefore.length > 20 && proofreadText.length < textBefore.length * 0.3) {
-                        Log.w(TAG, "Proofread result suspiciously short (${proofreadText.length} vs ${textBefore.length}), aborting replacement to prevent truncation data loss")
-                        KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.proofread_output_truncated), false)
-                        if (!hasSelection) {
-                            val len = textBefore.length
-                            mConnection.setSelection(len, len)
-                        }
+                    // the user may have typed or moved while the AI was working: don't overwrite that
+                    if (readAiInput(hasSelection) != textBefore) {
+                        Log.w(TAG, "Text changed during proofread, ignoring result")
+                        KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_cancelled), true)
                         return@proofreadAsync
                     }
-                    if (hasSelection) {
-                        mConnection.commitText(proofreadText, 1)
-                    } else {
-                        mConnection.replaceEntireText(proofreadText)
+                    if (textBefore != null && AiResultChecks.isCutOff(proofreadText, textBefore, AiResultChecks.MIN_PROOFREAD_SHARE)) {
+                        Log.w(TAG, "Proofread result suspiciously short (${proofreadText.length} vs ${textBefore.length}), aborting replacement to prevent truncation data loss")
+                        KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.proofread_output_truncated), false)
+                        return@proofreadAsync
                     }
-                } else {
-                    if (!hasSelection) {
-                        val len = textBefore?.length ?: 0
-                        mConnection.setSelection(len, len)
-                    }
+                    insertCustomAiResult(proofreadText, false, hasSelection)
                 }
             },
             onError = { errorMessage ->
@@ -781,38 +770,8 @@ class InputLogic(
             KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_cancelled), true)
             return
         }
-        val textToTranslate: String
         val hasSelection = mConnection.hasSelection()
-
-        if (hasSelection) {
-            val selectedText = mConnection.getSelectedText(0)
-            textToTranslate = selectedText?.toString() ?: ""
-        } else {
-            val maxChars = 60000
-            var textBefore: CharSequence? = null
-            var textAfter: CharSequence? = null
-            try {
-                textBefore = mConnection.getTextBeforeCursor(maxChars, 0)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to get text before cursor: $e")
-            }
-            try {
-                textAfter = mConnection.getTextAfterCursor(maxChars, 0)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to get text after cursor: $e")
-                try {
-                    textAfter = mConnection.getTextAfterCursor(2048, 0)
-                } catch (e2: Exception) {
-                    Log.e(TAG, "Failed to get text after cursor (retry): $e2")
-                }
-            }
-            val before = textBefore?.toString() ?: ""
-            val after = textAfter?.toString() ?: ""
-            textToTranslate = before + after
-            if (textToTranslate.isNotBlank()) {
-                mConnection.selectAll()
-            }
-        }
+        val textToTranslate = readAiInput(hasSelection)
 
         if (textToTranslate.isBlank()) {
             KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.translate_no_text), false)
@@ -840,28 +799,20 @@ class InputLogic(
                 }
                 val textBefore = mTextBeforeTranslate
                 if (translatedText.isNotEmpty() && translatedText != textBefore) {
-                    if (textBefore != null && textBefore.length > 20 && translatedText.length < textBefore.length * 0.3) {
-                        Log.w(TAG, "Translation result suspiciously short (${translatedText.length} vs ${textBefore.length}), aborting replacement to prevent truncation data loss")
-                        KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.translation_output_truncated), false)
-                        if (!hasSelection) {
-                            val len = textBefore.length
-                            mConnection.setSelection(len, len)
-                        }
+                    // the user may have typed or moved while the AI was working: don't overwrite that
+                    if (readAiInput(hasSelection) != textBefore) {
+                        Log.w(TAG, "Text changed during translation, ignoring result")
+                        KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_cancelled), true)
                         return@translateAsync
                     }
-                    if (hasSelection) {
-                        mConnection.commitText(translatedText, 1)
-                    } else {
-                        mConnection.replaceEntireText(translatedText)
+                    if (textBefore != null && AiResultChecks.isCutOff(translatedText, textBefore, AiResultChecks.MIN_TRANSLATION_SHARE)) {
+                        Log.w(TAG, "Translation result suspiciously short (${translatedText.length} vs ${textBefore.length}), aborting replacement to prevent truncation data loss")
+                        KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.translation_output_truncated), false)
+                        return@translateAsync
                     }
-                } else {
-                    if (!hasSelection) {
-                        val len = textBefore?.length ?: 0
-                        mConnection.setSelection(len, len)
-                    }
-                    if (translatedText == textBefore) {
-                        KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.translation_unchanged), false)
-                    }
+                    insertCustomAiResult(translatedText, false, hasSelection)
+                } else if (translatedText == textBefore) {
+                    KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.translation_unchanged), false)
                 }
             },
             onError = { errorMessage ->

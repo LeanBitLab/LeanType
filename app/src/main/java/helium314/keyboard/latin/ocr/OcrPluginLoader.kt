@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import dalvik.system.DexClassLoader
 import helium314.keyboard.compat.contentLengthLongCompat
+import helium314.keyboard.latin.utils.replaceFile
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.prefs
 import java.io.File
@@ -281,25 +282,26 @@ object OcrPluginLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
-            if (targetFile.exists()) targetFile.delete()
+            val success = replaceFile(targetFile, write = {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    java.io.FileOutputStream(it).use { output ->
+                        input.copyTo(output)
+                    }
+                } ?: error("the file can't be opened")
+            }) {
+                targetFile.setReadOnly()
+                invalidateClassLoader()
 
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                java.io.FileOutputStream(targetFile).use { output ->
-                    input.copyTo(output)
-                }
-            } ?: return false
-
-            targetFile.setReadOnly()
-            invalidateClassLoader()
-
-            val recognizer = loadRecognizerInternal(context, targetFile)
-            val success = recognizer != null
+                val recognizer = loadRecognizerInternal(context, targetFile)
+                val accepted = recognizer != null
+                accepted
+            }
             if (success) {
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
                 Log.i(TAG, "OCR plugin imported and verified successfully")
             } else {
-                targetFile.delete()
-                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, false).apply()
+                invalidateClassLoader() // of the rejected file
+                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
                 Log.w(TAG, "OCR plugin verification failed")
             }
             success
@@ -316,22 +318,24 @@ object OcrPluginLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
-            if (targetFile.exists()) targetFile.delete()
+            val success = replaceFile(targetFile, write = {
+                tempFile.copyTo(it, overwrite = true)
+                tempFile.delete()
+            }) {
+                targetFile.setReadOnly()
 
-            tempFile.copyTo(targetFile, overwrite = true)
-            tempFile.delete()
-            targetFile.setReadOnly()
+                invalidateClassLoader()
 
-            invalidateClassLoader()
-
-            val recognizer = loadRecognizerInternal(context, targetFile)
-            val success = recognizer != null
+                val recognizer = loadRecognizerInternal(context, targetFile)
+                val accepted = recognizer != null
+                accepted
+            }
             if (success) {
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
                 Log.i(TAG, "OCR plugin imported from temp file successfully")
             } else {
-                targetFile.delete()
-                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, false).apply()
+                invalidateClassLoader() // of the rejected file
+                context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
                 Log.w(TAG, "OCR plugin temp file verification failed")
             }
             success
