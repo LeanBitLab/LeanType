@@ -61,9 +61,11 @@ class CjkInputManager private constructor(private val context: Context) {
         }
 
         val lang = subtype?.locale?.language?.lowercase() ?: "zh"
-        if (activeLocale != lang || localeEngine !== engine) {
-            engine.setLocale(lang)
-            activeLocale = lang
+        // the region goes along, so the engine can tell Traditional (zh-TW, zh-HK) from Simplified Chinese
+        val localeTag = subtype?.locale?.toLanguageTag() ?: lang
+        if (activeLocale != localeTag || localeEngine !== engine) {
+            engine.setLocale(localeTag)
+            activeLocale = localeTag
             localeEngine = engine
         }
 
