@@ -6,6 +6,7 @@
 
 package helium314.keyboard.latin.personalization
 
+import helium314.keyboard.latin.utils.RevertedCorrectionHistory
 import android.content.Context
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.utils.Log
@@ -44,6 +45,7 @@ object PersonalizationHelper {
     }
 
     fun removeAllUserHistoryDictionaries(context: Context) {
+        RevertedCorrectionHistory.forgetAccentSwaps(context)
         synchronized(sLangUserHistoryDictCache) {
             for (ref in sLangUserHistoryDictCache.values) {
                 ref?.get()?.clear()

@@ -14,6 +14,7 @@ import helium314.keyboard.latin.common.StringUtils
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowInputMethodManager
+import java.text.Normalizer
 import java.util.*
 
 @Implements(LocaleManagerCompat::class)
@@ -46,7 +47,8 @@ class ShadowBinaryDictionaryUtils {
         fun calcNormalizedScore(beforeString: String, afterString: String, score: Int): Float {
             val before = StringUtils.toCodePointArray(beforeString)
             val after = StringUtils.toCodePointArray(afterString)
-            val distance = editDistance(beforeString, afterString)
+            // like the native scoring, which ignores case and accents (CharUtils::toBaseLowerCase)
+            val distance = editDistance(toBaseLowerCase(beforeString), toBaseLowerCase(afterString))
             val beforeLength = before.size
             val afterLength = after.size
             if (0 == beforeLength || 0 == afterLength) return 0.0f
@@ -64,6 +66,9 @@ class ShadowBinaryDictionaryUtils {
             val weight = 1.0f - distance.toFloat() / afterLength.toFloat()
             return score.toFloat() / 1000000.0f * weight
         }
+
+        private fun toBaseLowerCase(word: String) =
+            Normalizer.normalize(word, Normalizer.Form.NFD).replace(Regex("\\p{Mn}"), "").lowercase()
 
         private fun editDistance(x: String, y: String): Int {
             val dp = Array(x.length + 1) {
