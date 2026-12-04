@@ -4,6 +4,15 @@
  */
 package helium314.keyboard.latin.utils
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
+import helium314.keyboard.latin.ai.TextPieces
+import helium314.keyboard.latin.ai.AiResultChecks
+import helium314.keyboard.latin.R
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import android.os.Looper
+import android.os.Handler
+import android.app.ActivityManager
 import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
@@ -352,10 +361,66 @@ class ProofreadService(private val context: Context) {
         // busy from before loading until the answer is back: a memory warning must not unload the model in between
         OfflineAiLoader.busy.incrementAndGet()
         try {
-            return generate(text, overridePrompt, showThinking, targetLanguage)
+            // a custom key's prompt may need the whole text, e.g. to summarize it
+            return if (overridePrompt == null || targetLanguage != null)
+                inPieces(text, targetLanguage != null) { generate(it, overridePrompt, showThinking, targetLanguage) }
+            else if (text.length > MAX_SINGLE_TEXT) tooLong(text)
+            else generate(text, overridePrompt, showThinking, targetLanguage)
         } finally {
             OfflineAiLoader.busy.decrementAndGet()
         }
+    }
+
+    private fun tooLong(text: String): Result<String> =
+        Result.failure(ProofreadException("Text is too long for offline model (${text.length} characters). Please select a shorter passage."))
+
+    /**
+     * Runs [process] on one part of the text after the other and puts the results together. Proofreading works line by
+     * line and keeps a part it can't correct; a translation only succeeds as a whole.
+     */
+    private suspend fun inPieces(
+        text: String,
+        translation: Boolean,
+        process: suspend (String) -> Result<String>
+    ): Result<String> {
+        if (text.length > MAX_TEXT) return tooLong(text)
+        val memory = ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
+        val maxCost = if (memory.totalMem > BIG_MEMORY) 4000 else 2000
+        val pieces = TextPieces.split(text, maxCost, perLine = !translation)
+        val total = pieces.count { it.forModel }
+        var done = 0
+        var kept = 0
+        val result = StringBuilder()
+        for (piece in pieces) {
+            if (!piece.forModel) {
+                result.append(piece.text)
+                continue
+            }
+            currentCoroutineContext().ensureActive() // cancelled between two parts
+            done++
+            if (total > 1) showProgress("$done / $total")
+            val answer = process(piece.text)
+            if (total == 1) {
+                result.append(answer.getOrElse { return answer })
+                continue
+            }
+            val corrected = answer.getOrNull()
+            // far longer than the part means the model made something up
+            val usable = corrected != null && corrected.length <= piece.text.length * 2 + 20
+                && (translation || !AiResultChecks.isCutOff(corrected, piece.text, AiResultChecks.MIN_PROOFREAD_SHARE))
+            if (translation && !usable) return answer.exceptionOrNull()?.let { Result.failure(it) }
+                ?: Result.failure(ProofreadException(context.getString(R.string.translation_output_truncated)))
+            if (!usable) kept++
+            result.append(if (usable) corrected else piece.text)
+        }
+        if (total > 1 && kept == total) return Result.failure(ProofreadException("Model produced no output"))
+        if (kept > 0) showProgress(context.getString(R.string.proofread_output_truncated) + " ($kept / $total)")
+        return Result.success(result.toString())
+    }
+
+    private fun showProgress(message: String) {
+        Handler(Looper.getMainLooper()).post { KeyboardSwitcher.getInstance().showToast(message, true) }
     }
 
     private suspend fun generate(
@@ -364,10 +429,6 @@ class ProofreadService(private val context: Context) {
         showThinking: Boolean?,
         targetLanguage: String?
     ): Result<String> = withContext(Dispatchers.IO) {
-        if (text.length > 12000) {
-            return@withContext Result.failure(ProofreadException("Text is too long for offline model (${text.length} characters). Please select a shorter passage."))
-        }
-
         val modelPath = getModelPath()
         if (modelPath.isNullOrBlank()) {
             return@withContext Result.failure(ProofreadException("Model not loaded. Please select a GGUF model file."))
@@ -752,6 +813,10 @@ class ProofreadService(private val context: Context) {
     companion object {
         private const val TAG = "LlamaProofreadService"
         private const val KEY_MODEL_PATH = "offline_model_path"
+        private const val MAX_SINGLE_TEXT = 12000
+        // below the 60000 characters read around the cursor, so a longer text is never replaced by a part of it
+        private const val MAX_TEXT = 30000
+        private const val BIG_MEMORY = 7L * 1024 * 1024 * 1024
         internal const val KEY_LOAD_UNFINISHED = "offline_model_load_unfinished"
         private const val KEY_DECODER_PATH = "offline_decoder_path"
         private const val KEY_TOKENIZER_PATH = "offline_tokenizer_path"
