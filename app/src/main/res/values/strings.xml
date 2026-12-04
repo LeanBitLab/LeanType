@@ -2398,9 +2398,9 @@ New dictionary:
     <string name="voice_performance_advanced_category">Performance &amp; Advanced</string>
     <string name="voice_cpu_threads_title">CPU Inference Threads</string>
     <string name="voice_cpu_threads_2">2 threads (Battery saver)</string>
-    <string name="voice_cpu_threads_4">4 threads (Recommended)</string>
-    <string name="voice_cpu_threads_6">6 threads (High performance)</string>
-    <string name="voice_cpu_threads_8">8 threads (Maximum speed)</string>
+    <string name="voice_cpu_threads_4">4 threads (recommended: the fast cores)</string>
+    <string name="voice_cpu_threads_6">6 threads</string>
+    <string name="voice_cpu_threads_8">8 threads (all cores, usually slower)</string>
 
     <string name="voice_custom_prompt_title">Vocabulary &amp; Context Prompt</string>
     <string name="voice_custom_prompt_desc">Guide Whisper with technical terms, names, slang, or jargon</string>
@@ -2414,9 +2414,18 @@ New dictionary:
 
     <string name="voice_ai_provider_model_title">AI Provider &amp; Voice Model</string>
     <string name="voice_whisper_import_dispatched">Whisper model import dispatched</string>
+    <string name="voice_model_importing">Importing the model…</string>
+    <string name="voice_model_import_ready">Model ready: %s</string>
+    <string name="voice_model_import_failed_reason">Import failed: %s. The previous model stays.</string>
+    <string name="voice_model_import_reason_not_whisper">not a Whisper model file</string>
+    <string name="voice_model_import_reason_load">the model could not be loaded</string>
+    <string name="voice_model_import_reason_copy">copying the file failed</string>
+    <string name="voice_model_import_plugin_stopped">The voice plugin stopped during the import (crash or not enough memory)</string>
+    <string name="voice_model_import_timeout">The import is taking very long. Check the model state again later</string>
     <string name="voice_model_import_failed_format">Model import failed: %s</string>
     <string name="voice_model_multilingual">Multilingual</string>
     <string name="voice_futo_models_title">FUTO Voice Models (ACFT)</string>
+    <string name="voice_futo_models_recommended">Recommended: fastest in our tests (German, one phone), e.g. Multilingual-244: text 1.5 s after the last word</string>
     <string name="button_browse">Browse</string>
 
     <!-- GIF Plugin & Picker -->
@@ -2484,6 +2493,16 @@ New dictionary:
     <string name="style_active_none">None (Plain text)</string>
     <string name="voice_transcribe_while_speaking_title">Transcribe while speaking</string>
     <string name="voice_transcribe_while_speaking_summary">Shorter wait for long dictations</string>
+    <string name="voice_show_stats_title">Show speed</string>
+    <string name="voice_show_stats_summary">After each dictation: recording time, waiting for silence after the last word, recognition time</string>
+    <string name="voice_stats_model">Model %s</string>
+    <string name="voice_stats_recording">Recording %s s</string>
+    <string name="voice_stats_threads">%d threads</string>
+    <string name="voice_model_imported_unnamed">Own model (import it again to show its name)</string>
+    <string name="voice_stats_silence">waited for silence after the last word %s s</string>
+    <string name="voice_stats_recognition">recognition after the recording %s s</string>
+    <string name="voice_stats_total">text there %s s after the last word</string>
+    <string name="voice_stats_pieces">%d parts recognized while speaking</string>
     <string name="voice_piecewise_field_changed">Dictation stopped: the text field changed, the rest was not inserted</string>
     <!-- Long press on a search result in the settings (accessibility action) -->
     <string name="settings_search_show_in_screen">Show in its screen</string>
