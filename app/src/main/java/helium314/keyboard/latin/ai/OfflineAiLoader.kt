@@ -298,6 +298,22 @@ object OfflineAiLoader {
     /** the number of requests that use the model */
     val busy = java.util.concurrent.atomic.AtomicInteger()
 
+    /**
+     * Stops the running generation if the plugin can (1.0.2 on; not in the interface, so called by name). Other plugins
+     * finish the text in the background, and the next request waits for it.
+     */
+    fun cancelGeneration() {
+        if (busy.get() == 0) return
+        val provider = activeProvider ?: return
+        try {
+            provider.javaClass.getMethod("cancelGeneration").invoke(provider)
+            Log.i(TAG, "Generation cancelled in the plugin")
+        } catch (_: NoSuchMethodException) {
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not cancel the generation in the plugin", e)
+        }
+    }
+
     fun onTrimMemory() {
         if (busy.get() > 0) {
             Log.i(TAG, "Skipping memory trim: offline AI is currently busy")
