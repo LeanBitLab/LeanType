@@ -130,7 +130,8 @@ class StylePreviewStripView @JvmOverloads constructor(
         // 1. Normal / Plain text chip (always available to revert text or disable live style)
         val isNormalActive = !isLiveActive
         val normalChip = TextView(context).apply {
-            text = if (isNormalActive) "✓ ${context.getString(R.string.style_plain)}" else context.getString(R.string.style_plain)
+            text = context.getString(R.string.style_plain)
+            isSelected = isNormalActive // the highlight alone is not announced by screen readers
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setTypeface(null, if (isNormalActive) Typeface.BOLD else Typeface.NORMAL)
             gravity = Gravity.CENTER
@@ -185,7 +186,8 @@ class StylePreviewStripView @JvmOverloads constructor(
             val isCurrentLive = UnicodeStyleEngine.activeLiveStyleId == style.id
 
             val chip = TextView(context).apply {
-                text = if (isCurrentLive) "✓ $transformedPreview" else transformedPreview
+                text = transformedPreview
+                isSelected = isCurrentLive
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
