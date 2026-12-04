@@ -55,6 +55,7 @@ import helium314.keyboard.settings.dialogs.InfoDialog
 import helium314.keyboard.settings.filePicker
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.InputStream
 import java.io.FileInputStream
 import java.io.OutputStream
 import java.text.SimpleDateFormat
@@ -325,6 +326,11 @@ private fun restoreLauncher(
         val restoredDb = ctx.getDatabasePath(Database.NAME + "_restored")
         ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
             try {
+                // read the whole file before anything is deleted, and only replace what it contains
+                val contained = ctx.getActivity()?.contentResolver?.openInputStream(uri)?.use { categoriesInBackup(it) }
+                    ?: return@execute
+                val replaced = selectedCategories.intersect(contained)
+                restoredDb.delete() // from an earlier restore that failed
                 ctx.getActivity()?.contentResolver?.openInputStream(uri)?.use { inputStream ->
                     ZipInputStream(inputStream).use { zip ->
                         var entry: ZipEntry? = zip.nextEntry
@@ -334,35 +340,35 @@ private fun restoreLauncher(
                         var protectedPreferenceLines: List<String>? = null
 
                         // Targeted deletion based on selected categories
-                        if (selectedCategories.contains(BackupCategory.LAYOUTS)) {
+                        if (replaced.contains(BackupCategory.LAYOUTS)) {
                             File(filesDir, "layouts").deleteRecursively()
                         }
-                        if (selectedCategories.contains(BackupCategory.DICTIONARIES)) {
+                        if (replaced.contains(BackupCategory.DICTIONARIES)) {
                             File(filesDir, "dicts").deleteRecursively()
                             File(filesDir, "blacklists").deleteRecursively()
                             File(deviceProtectedFilesDir, "blacklists").deleteRecursively()
                         }
-                        if (selectedCategories.contains(BackupCategory.TEXT_EXPANDER)) {
+                        if (replaced.contains(BackupCategory.TEXT_EXPANDER)) {
                             File(filesDir, "text_expander_images").deleteRecursively()
                             File(deviceProtectedFilesDir, "text_expander_images").deleteRecursively()
                             helium314.keyboard.latin.utils.TextExpanderImageUtils.clearCache()
                         }
-                        if (selectedCategories.contains(BackupCategory.TYPING_HISTORY)) {
+                        if (replaced.contains(BackupCategory.TYPING_HISTORY)) {
                             filesDir.listFiles()?.forEach {
                                 if (it.name.startsWith("UserHistoryDictionary")) it.delete()
                             }
                         }
-                        if (selectedCategories.contains(BackupCategory.API_KEYS)) {
+                        if (replaced.contains(BackupCategory.API_KEYS)) {
                             ProofreadService(ctx).clearSecureSettings()
                         }
-                        if (selectedCategories.contains(BackupCategory.THEME_APPEARANCE)) {
+                        if (replaced.contains(BackupCategory.THEME_APPEARANCE)) {
                             File(filesDir, "custom_font").delete()
                             File(filesDir, "custom_emoji_font").delete()
                             deviceProtectedFilesDir.listFiles()?.forEach {
                                 if (it.name.startsWith("custom_background_image")) it.delete()
                             }
                         }
-                        if (selectedCategories.contains(BackupCategory.CLIPBOARD)) {
+                        if (replaced.contains(BackupCategory.CLIPBOARD)) {
                             ClipboardDao.closeInstance()
                             Database.closeInstance()
                             ctx.deleteDatabase(Database.NAME)
@@ -428,7 +434,7 @@ private fun restoreLauncher(
                         )
                     }
                 }
-                if (selectedCategories.contains(BackupCategory.CLIPBOARD)) {
+                if (replaced.contains(BackupCategory.CLIPBOARD)) {
                     Database.copyFromDb(restoredDb, ctx)
                 }
                 Handler(Looper.getMainLooper()).post {
@@ -670,6 +676,30 @@ internal fun getCategoryForPrefKey(key: String): BackupCategory {
     if (clipboardKeys.contains(key)) return BackupCategory.CLIPBOARD
     
     return BackupCategory.GENERAL_SETTINGS
+}
+
+/**
+ * The categories the backup in [input] has files for. Reads every entry completely, so a damaged file fails here.
+ * Throws if there is nothing of a backup in it, e.g. because it's not a zip file.
+ */
+internal fun categoriesInBackup(input: InputStream): Set<BackupCategory> {
+    val names = mutableListOf<String>()
+    ZipInputStream(input).use { zip ->
+        val buffer = ByteArray(8192)
+        var entry = zip.nextEntry
+        while (entry != null) {
+            names.add(entry.name.removePrefix("unprotected/"))
+            while (zip.read(buffer) >= 0) { /* checks the content */ }
+            entry = zip.nextEntry
+        }
+    }
+    require(names.any { name ->
+        name == PREFS_FILE_NAME || name == PROTECTED_PREFS_FILE_NAME || name == API_KEYS_FILE_NAME || name == Database.NAME
+            || name == PersonalDictionaryTransfer.BACKUP_ENTRY_NAME || name.endsWith("preferences.json")
+            || backupFilePatterns.any { name.matches(it) }
+    }) { "not a backup file" }
+    // the floating keyboard preferences are in the theme category, but are no reason to delete theme files
+    return names.filter { it != FLOATING_KEYBOARD_PREFS_FILE_NAME }.mapNotNullTo(mutableSetOf(), ::getCategoryForFilePath)
 }
 
 internal fun getCategoryForFilePath(path: String): BackupCategory? {
