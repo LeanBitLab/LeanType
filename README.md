@@ -72,7 +72,7 @@ All builds, Lite included, run on Android 6.0+.
 | **Typing** | Gesture typing (needs a separately loaded library), full-keyboard and backspace swipe gestures, touchpad mode, text editing panel, inline math, smart learning with a learned words list; hold a physical key for its popup characters (opt-in) |
 | **Clipboard & shortcuts** | Searchable clipboard history with pinning, OTP filtering and limits by time and number of clips; sortable text expander with `%date%`, `%clipboard%` and more; emoji search; GIF and sticker search (GIF plugin) |
 | **Look & feel** | Themes, wallpaper blur, key shape and spacing controls, sound packs, hexagonal layouts, floating keyboard (automatic in landscape), split suggestions |
-| **Languages** | Downloadable dictionaries, built-in Korean Hangul, Chinese Pinyin and Japanese input from romaji or a 12-key kana layout (CJK plugin; kanji from the 12-key layout needs v1.0.3+), optional language switch on space long press, Gboard dictionary import |
+| **Languages** | Keyboard layouts for 90+ languages and app UI in 30+ languages, downloadable dictionaries, built-in Korean Hangul, Chinese Pinyin and Japanese input from romaji or a 12-key kana layout (CJK plugin; kanji from the 12-key layout needs v1.0.3+), optional language switch on space long press, Gboard dictionary import |
 | **Control** | Per-app profiles (**Settings → Advanced → App Profiles**), selective backup with optional (unencrypted) API key export, storage and cache cleanup, word blacklist with regex, settings search |
 
 Every feature and setting is described in the [full feature guide](docs/FEATURES.md).
