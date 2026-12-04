@@ -468,11 +468,7 @@ class ProofreadService(private val context: Context) {
             // If overridePrompt is set, use it directly (relaxed mode for Custom Keys)
             // Otherwise use the strict proofreading prompt
             val fullInput = if (overridePrompt != null) {
-                if (text.isNotBlank()) {
-                    "$overridePrompt\n\n$text"
-                } else {
-                    overridePrompt
-                }
+                CustomAIKeyText.formatPrompt(overridePrompt, text)
             } else {
                 getProofreadPrompt(text)
             }
@@ -840,11 +836,7 @@ class ProofreadService(private val context: Context) {
 
     private fun huggingFaceProofread(text: String, overridePrompt: String?, showThinking: Boolean = false): Result<String> {
         val prompt = if (overridePrompt != null) {
-            if (text.isNotBlank()) {
-                "$overridePrompt\n\n$text"
-            } else {
-                overridePrompt
-            }
+            CustomAIKeyText.formatPrompt(overridePrompt, text)
         } else {
             getProofreadPrompt(text)
         }

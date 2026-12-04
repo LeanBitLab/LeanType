@@ -2827,12 +2827,75 @@ class InputLogicTest {
         assertEquals("first line\n\nAnswer.", text)
     }
 
+    @Test fun `custom AI key result is appended after a mid-text selection with paragraph breaks on both sides`() {
+        reset()
+        setText("one two three")
+        setCursorPosition(4, 7) // "two"
+        latinIME.mInputLogic.insertCustomAiResult("Answer.", shouldAppend = true, hasSelection = true)
+        assertEquals("one two\n\nAnswer.\n\n three", text)
+    }
+
+    @Test fun `custom AI key result is appended after a backwards selection`() {
+        reset()
+        setText("one two three")
+        setCursorPosition(7, 4) // backwards selection of "two"
+        latinIME.mInputLogic.insertCustomAiResult("Answer.", shouldAppend = true, hasSelection = true)
+        assertEquals("one two\n\nAnswer.\n\n three", text)
+    }
+
+    @Test fun `custom AI key result does not overwrite a backwards selection made during the request when appending`() {
+        reset()
+        setText("first line")
+        setCursorPosition(10, 6) // backwards selection of "line"
+        latinIME.mInputLogic.insertCustomAiResult("Answer.", shouldAppend = true, hasSelection = false)
+        assertEquals("first line\n\nAnswer.", text)
+    }
+
     @Test fun `custom AI key result replaces the selection`() {
         reset()
         setText("one teh two")
         setCursorPosition(4, 7) // "teh"
         latinIME.mInputLogic.insertCustomAiResult("the", shouldAppend = false, hasSelection = true)
         assertEquals("one the two", text)
+    }
+
+    @Test fun `custom AI key result is prepended at the cursor before existing text`() {
+        reset()
+        setText("Original message")
+        setCursorPosition(0)
+        latinIME.mInputLogic.insertCustomAiResult("Reply.", shouldAppend = false, hasSelection = false, shouldPrepend = true)
+        assertEquals("Reply.\n\nOriginal message", text)
+    }
+
+    @Test fun `custom AI key result is prepended before the selection`() {
+        reset()
+        setText("one two three")
+        setCursorPosition(4, 7) // "two"
+        latinIME.mInputLogic.insertCustomAiResult("Answer.", shouldAppend = false, hasSelection = true, shouldPrepend = true)
+        assertEquals("one \n\nAnswer.\n\ntwo three", text)
+    }
+
+    @Test fun `custom AI key result is prepended before a backwards selection`() {
+        reset()
+        setText("one two three")
+        setCursorPosition(7, 4) // backwards selection of "two"
+        latinIME.mInputLogic.insertCustomAiResult("Answer.", shouldAppend = false, hasSelection = true, shouldPrepend = true)
+        assertEquals("one \n\nAnswer.\n\ntwo three", text)
+    }
+
+    @Test fun `custom AI key result does not overwrite text selected during the request when prepending`() {
+        reset()
+        setText("one two three")
+        setCursorPosition(4, 7)
+        latinIME.mInputLogic.insertCustomAiResult("Answer.", shouldAppend = false, hasSelection = false, shouldPrepend = true)
+        assertEquals("one \n\nAnswer.\n\ntwo three", text)
+    }
+
+    @Test fun `custom AI key result prepended in an empty field has no extra line breaks`() {
+        reset()
+        setText("")
+        latinIME.mInputLogic.insertCustomAiResult("  Answer.\n", shouldAppend = false, hasSelection = false, shouldPrepend = true)
+        assertEquals("Answer.", text)
     }
 
     @Test
@@ -2906,9 +2969,9 @@ private var ignoreSetSelection = false
 private var composingStart = -1
 private var composingEnd = -1
 // convenience for access
-private val textBeforeCursor get() = text.substring(0, selectionStart)
-private val textAfterCursor get() = text.substring(selectionEnd)
-private val selectedText get() = text.substring(selectionStart, selectionEnd)
+private val textBeforeCursor get() = text.substring(0, minOf(selectionStart, selectionEnd))
+private val textAfterCursor get() = text.substring(maxOf(selectionStart, selectionEnd))
+private val selectedText get() = text.substring(minOf(selectionStart, selectionEnd), maxOf(selectionStart, selectionEnd))
 private val cursor get() = if (selectionStart == selectionEnd) selectionStart else -1
 
 // composingText should return everything, but RichInputConnection.mComposingText only returns up to cursor
@@ -2924,7 +2987,7 @@ private val ic = object : InputConnection {
     override fun getTextAfterCursor(p0: Int, p1: Int): CharSequence = textAfterCursor.take(p0)
     // pretty clear
     override fun getSelectedText(p0: Int): CharSequence? = if (selectionStart == selectionEnd) null
-        else text.substring(selectionStart, selectionEnd)
+        else selectedText
     // inserts text at cursor (right?), and sets it as composing text
     // this REPLACES currently composing text (even if at a different position)
     // moves the cursor: positive means relative to composing text start, negative means relative to start

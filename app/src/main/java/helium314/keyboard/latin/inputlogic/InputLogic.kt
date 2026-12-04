@@ -3352,6 +3352,12 @@ class InputLogic(
             shouldAppend = true
             prompt = prompt.replace("#append", "").trim()
         }
+        var shouldPrepend = false
+        if (prompt.contains("#prepend")) {
+            shouldPrepend = true
+            shouldAppend = false // the result goes before the text, not after it
+            prompt = prompt.replace("#prepend", "").trim()
+        }
 
         var showThinking = false
         if (prompt.contains("#showthought")) {
@@ -3364,12 +3370,27 @@ class InputLogic(
             return
         }
 
-        prompt = CustomAIKeyText.withInstructions(prompt, systemInstruction)
+        prompt = CustomAIKeyText.withInstructions(CustomAIKeyText.normalizePlaceholders(prompt), systemInstruction)
+
+        val usesClipboard = CustomAIKeyText.usesClipboard(prompt)
+        val usesText = CustomAIKeyText.usesText(prompt)
+        val clipboard = if (usesClipboard) {
+            CustomAIKeyText.readClipboard(mLatinIME).takeUnless { it.isNullOrBlank() } ?: run {
+                KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.custom_ai_key_clipboard_empty), true)
+                return
+            }
+        } else {
+            null
+        }
 
         var textToProcess: String
         val hasSelection = mConnection.hasSelection()
 
-        if (hasSelection) {
+        if (usesClipboard && !usesText) {
+            // a prompt with the clipboard but without {text} is complete: the text in the field only decides
+            // where the result goes, sending it too would make the model answer the wrong text
+            textToProcess = ""
+        } else if (hasSelection) {
             val selectedText = mConnection.getSelectedText(0)
             textToProcess = selectedText?.toString() ?: ""
         } else {
@@ -3397,6 +3418,22 @@ class InputLogic(
             val after = textAfter?.toString() ?: ""
             textToProcess = before + after
         }
+
+        if (usesText && textToProcess.isBlank()) {
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.proofread_no_text), true)
+            return
+        }
+
+        if (clipboard != null) {
+            // substitute {clipboard} (and {text}, if also present) in a single pass so placeholders
+            // inside the inserted clipboard or field text are never expanded a second time
+            prompt = CustomAIKeyText.insertPlaceholders(
+                prompt,
+                text = if (usesText) textToProcess else null,
+                clipboard = clipboard
+            )
+            textToProcess = ""
+        }
         // the selection and the cursor are changed only when the result is inserted: some apps (e.g.
         // Nine Mail) hide the keyboard when the selection changes, which would cancel the request
 
@@ -3408,6 +3445,7 @@ class InputLogic(
             mLatinIME,
             textToProcess, prompt, hasSelection, showThinking,
             toolbarKey = ToolbarKey.entries.firstOrNull { it.name == "CUSTOM_AI_$index" },
+            allowEmptyInput = usesClipboard,
             onSuccess = { resultText ->
                 if (!mLatinIME.isInputViewShown || !mConnection.isConnected()) {
                     Log.w(TAG, "Input view hidden or disconnected during custom AI operation, ignoring result")
@@ -3418,7 +3456,7 @@ class InputLogic(
                     Log.w(TAG, "Target editor changed during custom AI operation, ignoring result")
                     return@customAsync
                 }
-                insertCustomAiResult(resultText, shouldAppend, hasSelection)
+                insertCustomAiResult(resultText, shouldAppend, hasSelection, shouldPrepend)
             },
             onError = { errorMessage ->
                 Log.e(TAG, "Custom AI Error: $errorMessage")
@@ -3433,7 +3471,12 @@ class InputLogic(
      * word and keep the text before it.
      */
     @VisibleForTesting
-    fun insertCustomAiResult(resultText: String, shouldAppend: Boolean, hasSelection: Boolean) {
+    fun insertCustomAiResult(
+        resultText: String,
+        shouldAppend: Boolean,
+        hasSelection: Boolean,
+        shouldPrepend: Boolean = false
+    ) {
         if (mWordComposer.isComposingWord()) {
             mConnection.finishComposingText()
             StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode())
@@ -3443,10 +3486,13 @@ class InputLogic(
         mSuggestedWords = SuggestedWords.getEmptyInstance()
         mSuggestionStripViewAccessor.setNeutralSuggestionStrip()
         mSpaceState = SpaceState.NONE
-        if (shouldAppend) {
-            moveCursorToEndForAppend(hasSelection)
-            val textBefore = mConnection.getTextBeforeCursor(2, 0) ?: ""
-            mLatinIME.onTextInput(CustomAIKeyText.separatorBefore(textBefore) + resultText.trim())
+        if (shouldAppend || shouldPrepend) {
+            if (shouldPrepend) moveCursorToStartForPrepend()
+            else moveCursorToEndForAppend(hasSelection)
+            // the original text stays, the result gets paragraph breaks to the text around it
+            val textBefore = mConnection.getTextBeforeCursor(SEPARATOR_CONTEXT, 0) ?: ""
+            val textAfter = mConnection.getTextAfterCursor(SEPARATOR_CONTEXT, 0) ?: ""
+            mLatinIME.onTextInput(CustomAIKeyText.resultToInsert(resultText, textBefore, textAfter))
         } else if (!hasSelection) {
             // selects all itself; the app's selection update is the expected one, so nothing else updates the state
             mConnection.replaceEntireText(resultText)
@@ -3459,12 +3505,25 @@ class InputLogic(
         }
     }
 
+    /** Before prepending a result: collapse any selection to its start so the selected text stays after the result */
+    private fun moveCursorToStartForPrepend() {
+        val start = mConnection.expectedSelectionStart
+        val end = mConnection.expectedSelectionEnd
+        if (start < 0 || end < 0) return
+        if (start != end) {
+            val pos = minOf(start, end)
+            mConnection.setSelection(pos, pos)
+        }
+    }
+
     /** Before appending a result: after the selection the request was made for, or at the end of the text */
     private fun moveCursorToEndForAppend(hadSelection: Boolean) {
+        val start = mConnection.expectedSelectionStart
         val end = mConnection.expectedSelectionEnd
-        if (end < 0) return
+        if (start < 0 || end < 0) return
+        val maxPos = maxOf(start, end)
         if (hadSelection) {
-            if (mConnection.expectedSelectionStart != end) mConnection.setSelection(end, end)
+            if (start != end) mConnection.setSelection(maxPos, maxPos)
             return
         }
         val after = try {
@@ -3474,7 +3533,7 @@ class InputLogic(
             0
         }
         // also collapse a selection made during the request, the result would replace it
-        if (after > 0 || mConnection.expectedSelectionStart != end) mConnection.setSelection(end + after, end + after)
+        if (after > 0 || start != end) mConnection.setSelection(maxPos + after, maxPos + after)
     }
 
     private fun tryJumpToNextPlaceholder(): Boolean {
@@ -3608,6 +3667,8 @@ class InputLogic(
     }
 
     companion object {
+        /** characters around the cursor that decide which line breaks go around an inserted AI result */
+        private const val SEPARATOR_CONTEXT = 64
         private const val TAG = "InputLogic"
         private const val INLINE_EMOJI_SEARCH_MARKER = ':'
         /** longer text typed in place of a deleted swipe is not a single word correcting it */
