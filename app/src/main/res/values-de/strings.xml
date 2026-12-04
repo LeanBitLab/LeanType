@@ -1761,6 +1761,7 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="ocr_camera_failed">Kamera konnte nicht gestartet werden. Zum erneuten Versuch tippen.</string>
     <string name="handwriting_not_recognized">Die Handschrift konnte nicht erkannt werden. Versuchen Sie es erneut.</string>
     <string-array name="settings_search_keywords">
+        <item>automation_broadcasts|tasker macrodroid automatisierung intent broadcast adb</item>
         <item>theme_colors|design thema dunkel hell aussehen look</item>
         <item>theme_colors_night|design thema dunkel aussehen</item>
         <item>theme_style|design aussehen form rund</item>
@@ -1801,4 +1802,6 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="prefs_physical_key_long_press_popup">Lange auf physische Tasten drücken, um Popup-Zeichen anzuzeigen</string>
     <string name="prefs_physical_key_long_press_popup_summary">Beim Halten einer physischen Taste werden die Zeichen ihres Popups in der Vorschlagsleiste angezeigt. Wählen Sie eines aus, um den getippten Buchstaben zu ersetzen</string>
     <string name="clipboard_history_retention">Verlaufsspeicherung</string>
+    <string name="automation_broadcasts">Umschalten durch andere Apps erlauben</string>
+    <string name="automation_broadcasts_summary">Automatisierungs-Apps (Tasker, MacroDroid, ADB) dürfen Sprache, Layout oder Ansicht umschalten, z. B. auf die Zwischenablage. Eingeschaltet kann das jede installierte App</string>
 </resources>

@@ -2489,6 +2489,7 @@ New dictionary:
     <string name="settings_search_show_in_screen">Show in its screen</string>
     <!-- Additional search words for settings: "setting key|word word ...". Only words the search doesn't find in title and description (also not as part of a word) -->
     <string-array name="settings_search_keywords">
+        <item>automation_broadcasts|tasker macrodroid automation intent broadcast adb</item>
         <item>theme_colors|theme design colour dark light look skin</item>
         <item>theme_colors_night|theme design colour dark look skin</item>
         <item>theme_style|design look shape rounded</item>
@@ -2521,4 +2522,6 @@ New dictionary:
         <item>background_image|picture photo wallpaper</item>
         <item>navbar_color|buttons</item>
     </string-array>
+    <string name="automation_broadcasts">Allow switching by other apps</string>
+    <string name="automation_broadcasts_summary">Automation apps (Tasker, MacroDroid, ADB) may switch the language, layout or mode, e.g. to the clipboard. Any installed app can do this when switched on</string>
 </resources>
