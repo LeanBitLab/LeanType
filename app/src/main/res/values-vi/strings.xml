@@ -1709,4 +1709,5 @@ Từ điển mới:
     <string name="prefs_physical_key_long_press_popup">Nhấn giữ phím vật lý để hiện ký tự popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Khi nhấn giữ phím vật lý, các ký tự trong popup của phím đó sẽ hiện trên thanh gợi ý. Chọn một ký tự để thay thế chữ cái đã gõ</string>
     <string name="clipboard_history_retention">Thời gian lưu lịch sử</string>
+    <string name="swipe_model_title">Gõ vuốt mã nguồn mở (tiếng Anh)</string>
 </resources>

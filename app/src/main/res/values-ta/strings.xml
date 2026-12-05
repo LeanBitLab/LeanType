@@ -1669,4 +1669,5 @@
     <string name="prefs_physical_key_long_press_popup">உருவ விசைகளை அழுத்திப் பிடித்து பாப்அப் எழுத்துகளைப் பெறவும்</string>
     <string name="prefs_physical_key_long_press_popup_summary">இயற்பியல் விசையை அழுத்திப் பிடிக்கும்போது அதன் பாப்அப் எழுத்துகள் பரிந்துரைப் பட்டியில் காட்டப்படும்; தட்டச்சு செய்த எழுத்தை மாற்ற ஒன்றைத் தேர்ந்தெடுக்கவும்</string>
     <string name="clipboard_history_retention">வரலாறு தக்கவைப்பு</string>
+    <string name="swipe_model_title">திறந்த மூல ஸ்வைப் தட்டச்சு (ஆங்கிலம்)</string>
 </resources>

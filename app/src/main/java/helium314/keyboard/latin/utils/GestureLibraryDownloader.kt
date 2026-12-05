@@ -40,7 +40,7 @@ object GestureLibraryDownloader {
     fun getDeviceAbi(): String = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown"
     
     /**
-     * Downloads the gesture library to the app's files directory.
+     * Downloads the gesture library (or the file at [source]) to the app's files directory.
      * 
      * @param context Application context
      * @param onProgress Callback for download progress (0-100)
@@ -48,9 +48,10 @@ object GestureLibraryDownloader {
      */
     suspend fun downloadLibrary(
         context: Context,
+        source: String? = getDownloadUrl(),
         onProgress: ((Int) -> Unit)? = null
     ): Result<File> = withContext(Dispatchers.IO) {
-        val downloadUrl = getDownloadUrl() ?: return@withContext Result.failure(Exception("Unsupported device architecture"))
+        val downloadUrl = source ?: return@withContext Result.failure(Exception("Unsupported device architecture"))
         
         try {
             Log.i(TAG, "Downloading gesture library from: $downloadUrl")

@@ -496,9 +496,6 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         inputStyle: Int, sequenceNumber: Int
     ): SuggestedWords {
         val pointers = wordComposer.getComposedDataSnapshot().mInputPointers
-        if (!JniUtils.canGesture) {
-            return SuggestedWords.getEmptyInstance()
-        }
         val suggestionResults = if (JniUtils.sHaveNativeGestureLib) mDictionaryFacilitator.getSuggestionResults(
             wordComposer.getComposedDataSnapshot(), ngramContext, keyboard,
             settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle
@@ -629,12 +626,16 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val results = SuggestionResults(SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext, false)
         val locale = mDictionaryFacilitator.mainLocale
         val source = object : Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, locale) {}
-        SwipeDecoder.decode(pointers, keyboard, SuggestedWords.MAX_SUGGESTIONS).forEachIndexed { rank, word ->
-            results.add(SuggestedWordInfo(word, "", SuggestedWordInfo.MAX_SCORE - rank, SuggestedWordInfo.KIND_CORRECTION,
+        for ((word, nats) in SwipeDecoder.decode(pointers, keyboard, SuggestedWords.MAX_SUGGESTIONS)) {
+            results.add(SuggestedWordInfo(word, "", swipeScore(nats), SuggestedWordInfo.KIND_CORRECTION,
                 source, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
         }
+        mDictionaryFacilitator.personalizeGestureResults(results, ngramContext.isBeginningOfSentenceContext)
         return results
     }
+
+    // keeps the scale of the gesture library, so the learned bias of a few percent only decides close calls (about 1 nat)
+    private fun swipeScore(nats: Float): Int = (1_000_000 + (nats * 30_000).toInt()).coerceAtLeast(1)
 
     private fun adjustToTooSuggestions(suggestionResults: SuggestionResults, pointers: InputPointers, keyboard: Keyboard) {
         if (suggestionResults.size < 2) return

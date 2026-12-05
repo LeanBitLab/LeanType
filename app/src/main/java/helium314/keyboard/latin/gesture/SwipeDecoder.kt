@@ -8,6 +8,7 @@ import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.utils.ChecksumCalculator
 import helium314.keyboard.latin.utils.DictionaryInfoUtils
 import helium314.keyboard.latin.utils.Log
 import java.io.ByteArrayOutputStream
@@ -16,11 +17,15 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
-/** Built-in swipe typing (English, arm64), used when the user has not supplied a gesture library. */
+/**
+ * Built-in swipe typing (English, arm64), used when the user has not supplied a gesture library. The engine is part
+ * of the app, its model is downloaded or imported by the user.
+ */
 object SwipeDecoder {
     private const val TAG = "SwipeDecoder"
-    private const val MODEL = "swipe-model.bin"
-    // name of the copy, change it together with the model asset
+    const val MODEL_URL =
+        "https://huggingface.co/youcoded/swipe-typing/resolve/c12f9e049ff9fba47c8f489ee807b92c2563a75d/swipe-model.bin"
+    private const val MODEL_SHA256 = "941272a7017229a73e07d1c0bd766757e739174db3a42fb622c26256b8c46110"
     private const val MODEL_FILE = "swipe-model-941272a7.bin"
 
     val available: Boolean by lazy {
@@ -35,8 +40,33 @@ object SwipeDecoder {
             }
     }
 
+    @Volatile
+    private var installed: Boolean? = null
+
+    private fun modelFile(context: Context) = File(context.applicationContext.noBackupFilesDir, MODEL_FILE)
+
+    fun isInstalled(context: Context): Boolean =
+        available && (installed ?: modelFile(context).exists().also { installed = it })
+
     // the model is trained on English
-    fun supports(locale: Locale): Boolean = locale.language == "en" && available
+    fun supports(context: Context, locale: Locale): Boolean = locale.language == "en" && isInstalled(context)
+
+    /** Takes over [file] if it is the expected model, and deletes it otherwise. */
+    @Synchronized
+    fun install(context: Context, file: File): Boolean {
+        val ok = ChecksumCalculator.checksum(file) == MODEL_SHA256 && file.renameTo(modelFile(context))
+        if (!ok) file.delete()
+        installed = null
+        failedId = null
+        return ok
+    }
+
+    @Synchronized
+    fun uninstall(context: Context) {
+        release()
+        modelFile(context).delete()
+        installed = null
+    }
 
     /** The letter keys and the rectangle around them, the engine's coordinates are 0..1 of that rectangle. */
     private class Area(keyboard: Keyboard) {
@@ -71,7 +101,7 @@ object SwipeDecoder {
     /** Loads the engine for this keyboard in the background, unless it is loaded already. */
     @Synchronized
     fun prepare(context: Context, keyboard: Keyboard, facilitator: DictionaryFacilitator) {
-        if (!supports(keyboard.mId.locale)) return
+        if (!supports(context, keyboard.mId.locale)) return
         val area = Area(keyboard)
         if (area.keys.isEmpty() || area.width <= 0 || area.height <= 0) return
         wantedId = area.id
@@ -153,18 +183,12 @@ object SwipeDecoder {
     private fun publish(context: Context, area: Area, words: ByteArray) {
         if (!isWanted(area)) return
         val start = System.currentTimeMillis()
-        val model = File(context.noBackupFilesDir, MODEL_FILE)
-        if (!model.exists()) {
-            // the asset is compressed, so the native code reads a copy; renamed when complete
-            val partial = File(context.noBackupFilesDir, "$MODEL_FILE.tmp")
-            context.assets.open("swipe/$MODEL").use { input -> partial.outputStream().use { input.copyTo(it) } }
-            check(partial.renameTo(model)) { "could not save the swipe model" }
-        }
+        val model = modelFile(context)
+        if (!model.exists()) return
         val engine = nativeCreate(model.absolutePath.toByteArray(), area.labels, area.boxes, words)
         Log.i(TAG, "engine for ${area.locale} built in ${System.currentTimeMillis() - start} ms, ok=${engine != 0L}")
         synchronized(this) {
             if (engine == 0L) {
-                model.delete() // may be damaged, the next process copies it again
                 failedId = area.id
             } else if (area.id != wantedId) {
                 nativeDestroy(engine) // released or another keyboard meanwhile
@@ -178,10 +202,11 @@ object SwipeDecoder {
 
     /** Words for a finished swipe, best first. Empty while the engine is still loading. */
     @Synchronized
-    fun decode(pointers: InputPointers, keyboard: Keyboard, count: Int): List<String> {
-        if (handle == 0L) return emptyList()
+    fun decode(pointers: InputPointers, keyboard: Keyboard, count: Int): List<Pair<String, Float>> {
         val area = Area(keyboard)
-        if (area.id != loadedId) return emptyList()
+        if (handle == 0L || area.id != loadedId) {
+            return emptyList()
+        }
         val x = pointers.xCoordinates
         val y = pointers.yCoordinates
         val times = pointers.times
@@ -197,6 +222,7 @@ object SwipeDecoder {
         val result = String(nativeDecode(handle, points, area.height.toFloat() / area.width, count))
         Log.i(TAG, "decoded ${pointers.pointerSize} points in ${(System.nanoTime() - start) / 1_000_000} ms")
         return result.split('\n').filter { it.isNotEmpty() }
+            .map { it.substringBefore('\t') to it.substringAfter('\t').toFloat() }
     }
 
     private external fun nativeCreate(modelPath: ByteArray, labels: IntArray, boxes: FloatArray, words: ByteArray): Long

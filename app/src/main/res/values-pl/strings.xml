@@ -1819,4 +1819,5 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="prefs_physical_key_long_press_popup">Przytrzymaj klawisze fizyczne, aby wyświetlić znaki z menu</string>
     <string name="prefs_physical_key_long_press_popup_summary">Przytrzymanie klawisza fizycznego pokazuje znaki z jego menu na pasku sugestii; wybierz jeden, aby zastąpić wpisaną literę</string>
     <string name="clipboard_history_retention">Okres przechowywania historii</string>
+    <string name="swipe_model_title">Angielski model pisania gestami (open source)</string>
 </resources>

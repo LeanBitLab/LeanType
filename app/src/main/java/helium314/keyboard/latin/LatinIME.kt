@@ -1890,7 +1890,7 @@ class LatinIME : InputMethodService(),
 
     // a supplied library, or the built-in engine for the languages it knows
     private fun canSwipeHere(): Boolean = JniUtils.sHaveNativeGestureLib
-        || keyboardSwitcher.keyboard?.let { SwipeDecoder.supports(it.mId.locale) } == true
+        || keyboardSwitcher.keyboard?.let { SwipeDecoder.supports(this, it.mId.locale) } == true
 
     fun onStartBatchInput() {
         dismissPhysicalKeyChoices()

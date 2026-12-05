@@ -1775,4 +1775,5 @@
     <string name="prefs_physical_key_long_press_popup">Утримуйте фізичні клавіші для символів із спливаючого меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Утримання фізичної клавіші показує символи її спливаючого меню в смужці підказок. Виберіть один, щоб замінити введену літеру</string>
     <string name="clipboard_history_retention">Зберігання історії</string>
+    <string name="swipe_model_title">Відкритий код: введення свайпом (англійська)</string>
 </resources>

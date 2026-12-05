@@ -1809,4 +1809,5 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="prefs_physical_key_long_press_popup">Ține apăsate tastele fizice pentru caractere pop-up</string>
     <string name="prefs_physical_key_long_press_popup_summary">Ținerea apăsată a unei taste fizice afișează caracterele ferestrei sale pop-up în bara de sugestii; alege unul pentru a înlocui litera tastată</string>
     <string name="clipboard_history_retention">Păstrarea istoricului</string>
+    <string name="swipe_model_title">Introducere cu glisare în limba engleză (open-source)</string>
 </resources>

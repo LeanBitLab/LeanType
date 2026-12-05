@@ -54,8 +54,12 @@ SWIPE_FN(jbyteArray, nativeDecode)(JNIEnv *env, jobject, jlong handle, jfloatArr
     std::vector<SwipePoint> trace;
     for (size_t i = 0; i + 2 < p.size(); i += 3) trace.push_back({p[i], p[i + 1], p[i + 2]});
     std::string out;
-    for (const auto &c : engine->decode(trace, aspect, count)) {
+    const auto candidates = engine->decode(trace, aspect, count);
+    for (const auto &c : candidates) {
+        // "word<TAB>score relative to the best one, in nats (0 or less)"
         out += engine->lexicon().text(c.word);
+        out += '\t';
+        out += std::to_string(c.score - candidates.front().score);
         out += '\n';
     }
     jbyteArray result = env->NewByteArray(out.size());

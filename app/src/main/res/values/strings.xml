@@ -1439,6 +1439,7 @@ New dictionary:
     <string name="handwriting_lang_follow_keyboard">Follow keyboard language</string>
     <string name="libraries_status_active">Active</string>
     <string name="libraries_status_not_installed">Not Installed</string>
+    <string name="swipe_model_title">Open-source swipe typing (English)</string>
     <!-- preference title for saving the log to a file -->
     <string name="save_log">Save log</string>
     <string name="log_options_title">Log options</string>

@@ -1780,4 +1780,5 @@
     <string name="prefs_physical_key_long_press_popup">استخدام المفاتيح الفعلية لإظهار أحرف النافذة المنبثقة</string>
     <string name="prefs_physical_key_long_press_popup_summary">عند الضغط على مفتاح فعلي، تظهر الأحرف الموجودة في نافذته المنبثقة في شريط الاقتراحات، واختر أحدها لاستبدال الحرف المكتوب</string>
     <string name="clipboard_history_retention">الاحتفاظ بالسجل</string>
+    <string name="swipe_model_title">نموذج الكتابة بالتمرير مفتوح المصدر (الإنجليزية)</string>
 </resources>
