@@ -169,7 +169,7 @@ abstract class Dictionary(
      * Not a true dictionary. A placeholder used to indicate suggestions that don't come from any
      * real dictionary.
      */
-    open class PhonyDictionary(type: String) : Dictionary(type, null) {
+    open class PhonyDictionary(type: String, locale: Locale? = null) : Dictionary(type, locale) {
         override fun getSuggestions(
             composedData: ComposedData,
             ngramContext: NgramContext,

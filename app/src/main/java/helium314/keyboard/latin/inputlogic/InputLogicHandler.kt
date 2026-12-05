@@ -9,6 +9,7 @@ package helium314.keyboard.latin.inputlogic
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Message
+import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.Suggest
 import helium314.keyboard.latin.SuggestedWords
@@ -82,6 +83,8 @@ class InputLogicHandler(
                 // Batch input has ended or canceled while the message was being delivered.
                 return
             }
+            // the built-in engine only reads a finished swipe, there is nothing to show before that
+            if (!isTailBatchInput && !JniUtils.sHaveNativeGestureLib) return
             inputLogic.wordComposer.setBatchInputPointers(batchPointers)
             getSuggestedWords {
                 inputLogic.getSuggestedWords(
@@ -105,7 +108,8 @@ class InputLogicHandler(
     ) {
         // We're now inside the callback. This always runs on the Non-UI thread,
         // no matter what thread updateBatchInput was originally called on.
-        val suggestedWordsToShowSuggestions = if (suggestedWordsForBatchInput.isEmpty) {
+        // not for the built-in engine: its empty result means no word, and old suggestions would be typed again
+        val suggestedWordsToShowSuggestions = if (suggestedWordsForBatchInput.isEmpty && JniUtils.sHaveNativeGestureLib) {
             // Use old suggestions if we don't have any new ones.
             // Previous suggestions are found in InputLogic#mSuggestedWords.
             // Since these are the most recent ones and we just recomputed

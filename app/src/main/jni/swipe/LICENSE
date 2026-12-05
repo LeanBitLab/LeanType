@@ -1,0 +1,24 @@
+Swipe Keyboard licences
+
+Swipe Keyboard follows the REUSE specification (https://reuse.software): every file names its copyright holders and
+licence, either in an SPDX header or in REUSE.toml, and the full licence texts are in LICENSES/.
+
+- MIT: the engine (engine/: swipe recognition, dictionary, completion, prediction, learning), tools/, scripts/,
+  bench/, the launcher and command-line tool (integration/), the Gaming Mode daemon (gaming/), the shared language
+  and session rules (a few source files in plugin/ that Gaming Mode, the tools and the Plasma 6.9 front end also use;
+  each file says MIT in its header), their tests and all CMake build files.
+- GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL (KDE's standard; you may use the GNU GPL version 2 or
+  version 3, or a later version accepted by KDE e.V.): only the keyboard add-on layers, because they plug into GPL
+  software and must stay compatible with it: plugin/ (Plasma 6.7/6.8, linked with Qt Virtual Keyboard, GPL-3.0-only)
+  and frontend-plasma69/ (Plasma 6.9, runs inside KDE's plasma-keyboard and uses its internals), with their tests.
+  The patches to KDE's code in scripts/patches/ keep KDE's licence.
+- Documentation and images: CC-BY-4.0. Trivial or generated data: CC0-1.0.
+- Data files keep their own licences: word lists and language packs ODC-By-1.0 and CC BY 2.0 France (Tatoeba), the
+  AOSP word list Apache-2.0, the swear-word lists CC-BY-4.0, the texting-word lists CC0-1.0, the next-word models
+  ODC-By-1.0 and CC BY 2.0 France, the swipe model MIT (see packaging/NOTICE, packaging/language-models/README.md and
+  docs/models/ for the credits to keep).
+
+Built programs: the Gaming Mode daemon and the tools are built only from MIT code (and Qt, under the LGPL), so they
+are MIT as built. The two keyboard add-on layers are GPL as built, since they combine with GPL software.
+
+Copyright 2026 Destin Moss <https://youcoded.ai> unless a file says otherwise.

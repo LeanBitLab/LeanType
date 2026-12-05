@@ -20,6 +20,7 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_AUTO_CORRECT_USING_NON_WHITE_LISTED_SUGGESTION
 import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_REMOVE_PREVIOUSLY_REJECTED_SUGGESTION
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.suggestions.SuggestionStripView
@@ -495,13 +496,13 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         inputStyle: Int, sequenceNumber: Int
     ): SuggestedWords {
         val pointers = wordComposer.getComposedDataSnapshot().mInputPointers
-        if (!JniUtils.sHaveNativeGestureLib) {
+        if (!JniUtils.canGesture) {
             return SuggestedWords.getEmptyInstance()
         }
-        val suggestionResults = mDictionaryFacilitator.getSuggestionResults(
+        val suggestionResults = if (JniUtils.sHaveNativeGestureLib) mDictionaryFacilitator.getSuggestionResults(
             wordComposer.getComposedDataSnapshot(), ngramContext, keyboard,
             settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle
-        )
+        ) else builtInSwipeResults(pointers, ngramContext, keyboard, inputStyle)
         // filter out blacklisted words
         suggestionResults.removeAll { mDictionaryFacilitator.isBlacklisted(it.mWord) }
         // ponytail: filter out multi-word suggestions if enabled
@@ -622,6 +623,20 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             nextWordSuggestionsCache.put(ngramContext, newResults.copy())
         }
         return newResults
+    }
+
+    // no live preview: the built-in engine reads a swipe as a whole, so it decodes once the finger is lifted
+    private fun builtInSwipeResults(pointers: InputPointers, ngramContext: NgramContext, keyboard: Keyboard,
+                                    inputStyle: Int): SuggestionResults {
+        val results = SuggestionResults(SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext, false)
+        if (inputStyle != SuggestedWords.INPUT_STYLE_TAIL_BATCH) return results
+        val locale = mDictionaryFacilitator.mainLocale
+        val source = object : Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, locale) {}
+        SwipeDecoder.decode(pointers, keyboard, SuggestedWords.MAX_SUGGESTIONS).forEachIndexed { rank, word ->
+            results.add(SuggestedWordInfo(word, "", SuggestedWordInfo.MAX_SCORE - rank, SuggestedWordInfo.KIND_CORRECTION,
+                source, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
+        }
+        return results
     }
 
     private fun adjustToTooSuggestions(suggestionResults: SuggestionResults, pointers: InputPointers, keyboard: Keyboard) {

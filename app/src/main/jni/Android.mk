@@ -117,3 +117,5 @@ include $(LOCAL_PATH)/CleanupNativeFileList.mk
 
 #################### Unit test on target environment
 #include $(LOCAL_PATH)/TargetUnitTests.mk
+
+include $(LOCAL_PATH)/swipe/Android.mk

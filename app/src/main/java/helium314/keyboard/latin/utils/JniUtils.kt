@@ -10,6 +10,7 @@ import android.annotation.SuppressLint
 import android.os.Build
 import android.text.TextUtils
 import helium314.keyboard.latin.App
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.settings.Settings
 import java.io.File
@@ -39,6 +40,9 @@ object JniUtils {
     var sHaveGestureLib: Boolean = false
 
     var sHaveNativeGestureLib: Boolean = false
+
+    /** A supplied gesture library, or else the built-in swipe engine. */
+    val canGesture: Boolean get() = sHaveNativeGestureLib || SwipeDecoder.available
 
     init {
         @SuppressLint("SdCardPath")

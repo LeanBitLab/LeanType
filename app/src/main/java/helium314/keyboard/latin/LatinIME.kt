@@ -100,6 +100,7 @@ import helium314.keyboard.latin.utils.updateSoftInputWindowLayoutParameters
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.ExecutorUtils
 import helium314.keyboard.latin.utils.InlineAutofillUtils
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.LeakGuardHandlerWrapper
@@ -1876,22 +1877,25 @@ class LatinIME : InputMethodService(),
 
     fun onStartBatchInput() {
         dismissPhysicalKeyChoices()
-        if (!JniUtils.sHaveNativeGestureLib) {
+        if (!JniUtils.canGesture) {
             keyboardSwitcher.showToast(getString(R.string.load_gesture_library), true)
             inputLogic.onCancelBatchInput(handler)
             return
+        }
+        if (!JniUtils.sHaveNativeGestureLib) {
+            keyboardSwitcher.keyboard?.let { SwipeDecoder.prepare(this, it, dictionaryFacilitator) }
         }
         inputLogic.onStartBatchInput(settings.current, keyboardSwitcher, handler)
         gestureConsumer.onGestureStarted(richImm.currentSubtypeLocale, keyboardSwitcher.keyboard)
     }
 
     fun onUpdateBatchInput(batchPointers: InputPointers) {
-        if (!JniUtils.sHaveNativeGestureLib) return
+        if (!JniUtils.canGesture) return
         inputLogic.onUpdateBatchInput(batchPointers)
     }
 
     fun onEndBatchInput(batchPointers: InputPointers) {
-        if (!JniUtils.sHaveNativeGestureLib) return
+        if (!JniUtils.canGesture) return
         inputLogic.onEndBatchInput(batchPointers)
         gestureConsumer.onGestureCompleted(batchPointers)
     }
