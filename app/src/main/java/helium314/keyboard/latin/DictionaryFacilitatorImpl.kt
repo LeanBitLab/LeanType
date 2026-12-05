@@ -624,14 +624,10 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         return result;
     }
 
-    override fun forEachMainDictionaryWord(consumer: WordConsumer) {
+    override fun forEachWord(dictType: String, consumer: WordConsumer) {
         val dictGroup = dictionaryGroups.firstOrNull() ?: return
-        val mainDict = dictGroup.getDict(Dictionary.TYPE_MAIN)
-        mainDict?.forEachWord(consumer)
-        val userHistoryDict = dictGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)
-        userHistoryDict?.forEachWord(consumer)
-        val userDict = dictGroup.getSubDict(Dictionary.TYPE_USER)
-        userDict?.forEachWord(consumer)
+        val dict = if (dictType == Dictionary.TYPE_MAIN) dictGroup.getDict(dictType) else dictGroup.getSubDict(dictType)
+        dict?.forEachWord(consumer)
     }
 
     // TODO: Revise the way to fusion suggestion results.

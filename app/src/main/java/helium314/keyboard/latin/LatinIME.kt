@@ -353,6 +353,7 @@ class LatinIME : InputMethodService(),
     override fun onUpdateMainDictionaryAvailability(isMainDictionaryAvailable: Boolean) {
         keyboardSwitcher.mainKeyboardView?.setMainDictionaryAvailability(isMainDictionaryAvailable)
         handler.post {
+            if (isMainDictionaryAvailable) prepareBuiltInSwipe()
             if (lastMainDictionaryAvailable != isMainDictionaryAvailable) {
                 inputLogic.suggest.clearNextWordSuggestionsCache()
                 if (isMainDictionaryAvailable && !handler.hasPendingWaitForDictionaryLoad()) {
@@ -1020,6 +1021,7 @@ class LatinIME : InputMethodService(),
         }
         
         mainKeyboardView.setMainDictionaryAvailability(dictionaryFacilitator.hasAtLeastOneInitializedMainDictionary())
+        prepareBuiltInSwipe()
         mainKeyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)
         mainKeyboardView.setSlidingKeyInputPreviewEnabled(currentSettingsValues.mSlidingKeyInputPreviewEnabled)
         mainKeyboardView.setGestureHandlingEnabledByUser(
@@ -1875,6 +1877,12 @@ class LatinIME : InputMethodService(),
         }
     }
 
+    // loading takes seconds, so it starts when the keyboard shows and not at the first swipe
+    private fun prepareBuiltInSwipe() {
+        if (JniUtils.sHaveNativeGestureLib || !settings.current.mGestureInputEnabled) return
+        keyboardSwitcher.keyboard?.let { SwipeDecoder.prepare(this, it, dictionaryFacilitator) }
+    }
+
     fun onStartBatchInput() {
         dismissPhysicalKeyChoices()
         if (!JniUtils.canGesture) {
@@ -1882,9 +1890,7 @@ class LatinIME : InputMethodService(),
             inputLogic.onCancelBatchInput(handler)
             return
         }
-        if (!JniUtils.sHaveNativeGestureLib) {
-            keyboardSwitcher.keyboard?.let { SwipeDecoder.prepare(this, it, dictionaryFacilitator) }
-        }
+        prepareBuiltInSwipe()
         inputLogic.onStartBatchInput(settings.current, keyboardSwitcher, handler)
         gestureConsumer.onGestureStarted(richImm.currentSubtypeLocale, keyboardSwitcher.keyboard)
     }

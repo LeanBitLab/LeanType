@@ -166,7 +166,8 @@ interface DictionaryFacilitator {
      */
     fun getAllMainDictionaryWordsWithFrequency(): Map<String, Int> = emptyMap()
 
-    fun forEachMainDictionaryWord(consumer: WordConsumer) {}
+    /** Every word of one dictionary (a Dictionary.TYPE_*) of the main language. */
+    fun forEachWord(dictType: String, consumer: WordConsumer) {}
 
     companion object {
         val ALL_DICTIONARY_TYPES = arrayOf(

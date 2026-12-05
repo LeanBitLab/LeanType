@@ -83,8 +83,10 @@ class InputLogicHandler(
                 // Batch input has ended or canceled while the message was being delivered.
                 return
             }
-            // the built-in engine only reads a finished swipe, there is nothing to show before that
-            if (!isTailBatchInput && !JniUtils.sHaveNativeGestureLib) return
+            // the built-in engine reads the whole path each time: a slow phone drops previews instead of
+            // queueing them in front of the final result
+            if (!isTailBatchInput && !JniUtils.sHaveNativeGestureLib
+                    && nonUIThreadHandler.hasMessages(MSG_GET_SUGGESTED_WORDS)) return
             inputLogic.wordComposer.setBatchInputPointers(batchPointers)
             getSuggestedWords {
                 inputLogic.getSuggestedWords(

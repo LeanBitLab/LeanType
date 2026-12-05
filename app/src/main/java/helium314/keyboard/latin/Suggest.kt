@@ -502,7 +502,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val suggestionResults = if (JniUtils.sHaveNativeGestureLib) mDictionaryFacilitator.getSuggestionResults(
             wordComposer.getComposedDataSnapshot(), ngramContext, keyboard,
             settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle
-        ) else builtInSwipeResults(pointers, ngramContext, keyboard, inputStyle)
+        ) else builtInSwipeResults(pointers, ngramContext, keyboard)
         // filter out blacklisted words
         suggestionResults.removeAll { mDictionaryFacilitator.isBlacklisted(it.mWord) }
         // ponytail: filter out multi-word suggestions if enabled
@@ -625,11 +625,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         return newResults
     }
 
-    // no live preview: the built-in engine reads a swipe as a whole, so it decodes once the finger is lifted
-    private fun builtInSwipeResults(pointers: InputPointers, ngramContext: NgramContext, keyboard: Keyboard,
-                                    inputStyle: Int): SuggestionResults {
+    private fun builtInSwipeResults(pointers: InputPointers, ngramContext: NgramContext, keyboard: Keyboard): SuggestionResults {
         val results = SuggestionResults(SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext, false)
-        if (inputStyle != SuggestedWords.INPUT_STYLE_TAIL_BATCH) return results
         val locale = mDictionaryFacilitator.mainLocale
         val source = object : Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, locale) {}
         SwipeDecoder.decode(pointers, keyboard, SuggestedWords.MAX_SUGGESTIONS).forEachIndexed { rank, word ->

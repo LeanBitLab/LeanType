@@ -7,6 +7,7 @@ import android.os.Process
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.common.InputPointers
+import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.utils.Log
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -55,6 +56,7 @@ object SwipeDecoder {
     private var handle = 0L
     private var loadedId: String? = null
     private var loadingId: String? = null
+    private val checkedLocales = java.util.concurrent.ConcurrentHashMap.newKeySet<java.util.Locale>()
 
     /** Loads the engine for this keyboard in the background, unless it is loaded already. */
     @Synchronized
@@ -66,28 +68,45 @@ object SwipeDecoder {
         loadingId = area.id
         val appContext = context.applicationContext
         thread(name = "swipe-load") {
-            var engine = 0L
             try {
-                engine = load(appContext, area, facilitator)
+                load(appContext, area, facilitator)
             } catch (e: Exception) {
                 Log.e(TAG, "could not load the swipe engine", e)
             }
-            synchronized(this) {
-                loadingId = null
-                if (engine == 0L) return@synchronized
-                if (handle != 0L) nativeDestroy(handle)
-                handle = engine
-                loadedId = area.id
-            }
+            synchronized(this) { if (loadingId == area.id) loadingId = null }
         }
     }
 
+    // Reading the main dictionary word by word takes seconds, so its list is kept in a file: load from that,
+    // then read the dictionary again once per process and rebuild if it changed. Learned and personal words are
+    // few, read each time and never copied to disk.
     // shortcut: words learned after loading are missed until the layout or language changes, or the process restarts
-    private fun load(context: Context, area: Area, facilitator: DictionaryFacilitator): Long {
+    private fun load(context: Context, area: Area, facilitator: DictionaryFacilitator) {
+        val personal = readWords(facilitator, Dictionary.TYPE_USER_HISTORY) + readWords(facilitator, Dictionary.TYPE_USER)
+        val cache = File(context.noBackupFilesDir, "swipe-words-${area.locale}.tsv")
+        val cached = if (cache.exists()) cache.readBytes() else null
+        if (cached != null) publish(context, area, cached + personal)
+        if (cached != null && area.locale in checkedLocales) return
         val start = System.currentTimeMillis()
+        val main = readWords(facilitator, Dictionary.TYPE_MAIN)
+        if (main.isEmpty()) return // dictionary not loaded yet, the next call tries again
+        Log.i(TAG, "read ${main.size / 1024} KB of dictionary words in ${System.currentTimeMillis() - start} ms")
+        checkedLocales.add(area.locale)
+        if (cached.contentEquals(main)) return
+        val partial = File(context.noBackupFilesDir, "${cache.name}.tmp")
+        partial.writeBytes(main)
+        check(partial.renameTo(cache)) { "could not save the swipe word list" }
+        publish(context, area, main + personal)
+    }
+
+    private fun readWords(facilitator: DictionaryFacilitator, dictType: String): ByteArray {
         val words = ByteArrayOutputStream()
-        facilitator.forEachMainDictionaryWord { word, frequency -> words.write("$word\t$frequency\n".toByteArray()) }
-        if (words.size() == 0) return 0 // dictionary not loaded yet, the next swipe tries again
+        facilitator.forEachWord(dictType) { word, frequency -> words.write("$word\t$frequency\n".toByteArray()) }
+        return words.toByteArray()
+    }
+
+    private fun publish(context: Context, area: Area, words: ByteArray) {
+        val start = System.currentTimeMillis()
         val model = File(context.noBackupFilesDir, MODEL_FILE)
         if (!model.exists()) {
             // the asset is compressed, so the native code reads a copy; renamed when complete
@@ -95,9 +114,14 @@ object SwipeDecoder {
             context.assets.open("swipe/$MODEL").use { input -> partial.outputStream().use { input.copyTo(it) } }
             check(partial.renameTo(model)) { "could not save the swipe model" }
         }
-        val engine = nativeCreate(model.absolutePath.toByteArray(), area.labels, area.boxes, words.toByteArray())
-        Log.i(TAG, "loaded ${area.locale} in ${System.currentTimeMillis() - start} ms, ok=${engine != 0L}")
-        return engine
+        val engine = nativeCreate(model.absolutePath.toByteArray(), area.labels, area.boxes, words)
+        Log.i(TAG, "engine for ${area.locale} built in ${System.currentTimeMillis() - start} ms, ok=${engine != 0L}")
+        if (engine == 0L) return
+        synchronized(this) {
+            if (handle != 0L) nativeDestroy(handle)
+            handle = engine
+            loadedId = area.id
+        }
     }
 
     /** Words for a finished swipe, best first. Empty while the engine is still loading. */
