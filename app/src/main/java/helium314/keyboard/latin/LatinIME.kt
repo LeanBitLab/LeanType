@@ -421,6 +421,7 @@ class LatinIME : InputMethodService(),
 
     override fun onDestroy() {
         if (sInstance === this) sInstance = null
+        if (SwipeDecoder.available) SwipeDecoder.release()
         updateVoiceKeepScreenOn(VoiceInputManager.VoiceState.IDLE)
         if (isShowingOptionDialog()) {
             try {
@@ -1879,13 +1880,21 @@ class LatinIME : InputMethodService(),
 
     // loading takes seconds, so it starts when the keyboard shows and not at the first swipe
     private fun prepareBuiltInSwipe() {
-        if (JniUtils.sHaveNativeGestureLib || !settings.current.mGestureInputEnabled) return
+        if (JniUtils.sHaveNativeGestureLib) return
+        if (!settings.current.mGestureInputEnabled) {
+            if (SwipeDecoder.available) SwipeDecoder.release()
+            return
+        }
         keyboardSwitcher.keyboard?.let { SwipeDecoder.prepare(this, it, dictionaryFacilitator) }
     }
 
+    // a supplied library, or the built-in engine for the languages it knows
+    private fun canSwipeHere(): Boolean = JniUtils.sHaveNativeGestureLib
+        || keyboardSwitcher.keyboard?.let { SwipeDecoder.supports(it.mId.locale) } == true
+
     fun onStartBatchInput() {
         dismissPhysicalKeyChoices()
-        if (!JniUtils.canGesture) {
+        if (!canSwipeHere()) {
             keyboardSwitcher.showToast(getString(R.string.load_gesture_library), true)
             inputLogic.onCancelBatchInput(handler)
             return
@@ -1896,12 +1905,12 @@ class LatinIME : InputMethodService(),
     }
 
     fun onUpdateBatchInput(batchPointers: InputPointers) {
-        if (!JniUtils.canGesture) return
+        if (!canSwipeHere()) return
         inputLogic.onUpdateBatchInput(batchPointers)
     }
 
     fun onEndBatchInput(batchPointers: InputPointers) {
-        if (!JniUtils.canGesture) return
+        if (!canSwipeHere()) return
         inputLogic.onEndBatchInput(batchPointers)
         gestureConsumer.onGestureCompleted(batchPointers)
     }
@@ -2372,6 +2381,7 @@ class LatinIME : InputMethodService(),
         // dropped Japanese state, so only release it on real memory pressure. With a physical keyboard the input
         // view can be hidden while the user is typing, so also keep it while an input session is active.
         if (forceUnbindVoice && !currentInputStarted) helium314.keyboard.latin.cjk.CjkPluginLoader.release()
+        if (forceUnbindVoice && !currentInputStarted && SwipeDecoder.available) SwipeDecoder.release()
         helium314.keyboard.latin.ocr.OcrPluginLoader.release()
         helium314.keyboard.latin.translation.TranslationLoader.unloadPlugin()
         helium314.keyboard.latin.gif.GifImageLoader.clearMemory()
