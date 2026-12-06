@@ -1736,5 +1736,5 @@
     <string name="prefs_physical_key_long_press_popup">長按實體按鍵顯示彈出字元</string>
     <string name="prefs_physical_key_long_press_popup_summary">長按實體按鍵時，建議列會顯示該按鍵彈出視窗中的字元，選取其中一個即可取代已輸入的字母</string>
     <string name="clipboard_history_retention">歷史記錄保留時間</string>
-    <string name="swipe_model_title">開源滑行輸入（英文）</string>
+    <string name="swipe_model_title">開放原始碼滑動輸入</string>
 </resources>

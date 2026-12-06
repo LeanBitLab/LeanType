@@ -1788,5 +1788,5 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="prefs_physical_key_long_press_popup">Tieni premuti i tasti fisici per i caratteri popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Tenere premuto un tasto fisico mostra i caratteri del suo popup nella barra dei suggerimenti; sceglievi uno per sostituire la lettera digitata</string>
     <string name="clipboard_history_retention">Conservazione della cronologia</string>
-    <string name="swipe_model_title">Digitazione a scorrimento open source (inglese)</string>
+    <string name="swipe_model_title">Digitazione a scorrimento open source</string>
 </resources>

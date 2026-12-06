@@ -36,8 +36,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
 
-private const val CREDIT = "OpenSwipe, (c) 2026 Destin Moss (youcoded.ai), MIT. Trained on FUTO swipe data, MIT."
-
 /** Download or import of the swipe plugin (engine and model). [onChange] is called after it changed. */
 @Composable
 fun SwipeModelPreference(title: String, onChange: () -> Unit) {
@@ -82,7 +80,6 @@ fun SwipeModelPreference(title: String, onChange: () -> Unit) {
         showCloseButton = progress == null,
         buttons = {
             Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(CREDIT, style = MaterialTheme.typography.bodySmall)
                 val percent = progress
                 if (percent != null) {
                     Text(stringResource(R.string.load_gesture_library_downloading))

@@ -1776,5 +1776,5 @@
     <string name="prefs_physical_key_long_press_popup">按住实体键显示弹出字符</string>
     <string name="prefs_physical_key_long_press_popup_summary">按住实体键时，候选栏会显示其弹出字符，选择一个即可替换已输入的字母</string>
     <string name="clipboard_history_retention">历史记录保留时间</string>
-    <string name="swipe_model_title">开源滑动输入（英文）</string>
+    <string name="swipe_model_title">开源滑行输入</string>
 </resources>

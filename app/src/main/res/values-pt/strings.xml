@@ -1779,5 +1779,5 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="prefs_physical_key_long_press_popup">Manter premidas as teclas físicas para caracteres de pop-up</string>
     <string name="prefs_physical_key_long_press_popup_summary">Manter premida uma tecla física mostra os caracteres do seu pop-up na barra de sugestões; escolha um para substituir a letra escrita</string>
     <string name="clipboard_history_retention">Retenção do histórico</string>
-    <string name="swipe_model_title">Digitação por deslizar de código aberto (inglês)</string>
+    <string name="swipe_model_title">Digitação por gestos de código aberto</string>
 </resources>

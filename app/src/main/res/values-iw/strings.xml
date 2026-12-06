@@ -1780,5 +1780,5 @@
     <string name="prefs_physical_key_long_press_popup">החזק מקשים פיזיים כדי להציג תווים קופצים</string>
     <string name="prefs_physical_key_long_press_popup_summary">החזקת מקש פיזי מציגה את התווים של התפריט הקופץ שלו בשורת ההצעות. בחר תו כדי להחליף את האות שהקלדת</string>
     <string name="clipboard_history_retention">שמירת היסטוריה</string>
-    <string name="swipe_model_title">מודל הקלדה מחוות בקוד פתוח (אנגלית)</string>
+    <string name="swipe_model_title">הקלדה בהחלקה בקוד פתוח</string>
 </resources>

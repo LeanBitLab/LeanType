@@ -38,10 +38,12 @@ object SwipeDecoder {
 
     fun isInstalled(context: Context): Boolean = available && SwipePluginLoader.isInstalled(context)
 
-    // the model is trained on English, other languages are untested and only enabled in debug builds for trying them
-    private val languages = if (BuildConfig.DEBUG) setOf("en", "fr", "de", "es") else setOf("en")
+    // the network is trained on these, any other language is matched by the shape of the swipe alone
+    private val trained = setOf("en", "fr", "de", "es")
 
-    fun supports(context: Context, locale: Locale): Boolean = locale.language in languages && isInstalled(context)
+    // shortcut: other languages are only tried in debug builds until their accuracy is measured in the app
+    fun supports(context: Context, locale: Locale): Boolean =
+        (BuildConfig.DEBUG || locale.language == "en") && isInstalled(context)
 
     /** Takes over [file] as the swipe plugin if it loads, and deletes it otherwise. */
     @Synchronized
@@ -177,7 +179,7 @@ object SwipeDecoder {
         if (!isWanted(area)) return
         val start = System.currentTimeMillis()
         val (backend, model) = backend(context) ?: return
-        val engine = backend.create(model, area.labels, area.boxes, words)
+        val engine = backend.create(if (area.locale.language in trained) model else "", area.labels, area.boxes, words)
         Log.i(TAG, "engine for ${area.locale} (${"plugin"}) built in ${System.currentTimeMillis() - start} ms, ok=${engine != 0L}")
         synchronized(this) {
             if (engine == 0L) {

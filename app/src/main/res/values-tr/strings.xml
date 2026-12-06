@@ -1748,5 +1748,5 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="prefs_physical_key_long_press_popup">Fiziksel tuşları basılı tutarak açılır karakterleri göster</string>
     <string name="prefs_physical_key_long_press_popup_summary">Fiziksel bir tuşu basılı tutmak, o tuşun açılır karakterlerini öneri çubuğunda gösterir; birini seçerek yazılan harfin yerine koyabilirsiniz</string>
     <string name="clipboard_history_retention">Geçmişi saklama süresi</string>
-    <string name="swipe_model_title">Açık kaynaklı kaydırarak yazma (İngilizce)</string>
+    <string name="swipe_model_title">Açık kaynaklı kaydırarak yazma</string>
 </resources>

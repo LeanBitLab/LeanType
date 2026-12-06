@@ -1777,5 +1777,5 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="prefs_physical_key_long_press_popup">Maintenir les touches physiques pour afficher les caractères</string>
     <string name="prefs_physical_key_long_press_popup_summary">Maintenir une touche physique affiche les caractères de son appui prolongé dans la barre de suggestions ; choisissez-en un pour remplacer la lettre saisie</string>
     <string name="clipboard_history_retention">Conservation de l\'historique</string>
-    <string name="swipe_model_title">Saisie gestuelle open source (anglais)</string>
+    <string name="swipe_model_title">Saisie gestuelle open source</string>
 </resources>

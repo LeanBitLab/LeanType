@@ -1286,7 +1286,7 @@ graph LR
 </details>
 <details><summary><b>Settings → Gestures & swipes</b> (26)</summary>
 
-- **Configuration**: Enable gesture typing, Load gesture typing library, Open-source swipe typing (English)
+- **Configuration**: Enable gesture typing, Load gesture typing library, Open-source swipe typing
 - **Visuals & Preview**: Show gesture trail, Floating preview, Gesture typing, Dynamic floating preview, Gesture trail lifespan, Phrase gesture, Rapid typing cooldown, Autospace before gesture typing a word, Autospace after gesture typing a word
 - **Advanced Gestures**: Horizontal spacebar swipe gesture, Delete swipe, Delete word by word, Full keyboard swipe gesture, Full-screen touchpad, Swipe gestures and touchpad, Horizontal swipe threshold, Cursor swipe distance, Vertical swipe threshold, Vertical up spacebar swipe gesture, Vertical down spacebar swipe gesture, Toolbar swipe up gesture, Toolbar swipe down gesture, Touchpad sensitivity
 
