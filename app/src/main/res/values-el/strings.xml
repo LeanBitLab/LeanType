@@ -1822,4 +1822,5 @@
     <string name="prefs_physical_key_long_press_popup">Παρατεταμένο πάτημα φυσικών πλήκτρων για χαρακτήρες popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Το παρατεταμένο πάτημα ενός φυσικού πλήκτρου εμφανίζει τους χαρακτήρες του popup του στη λωρίδα προτάσεων. Επιλέξτε έναν για να αντικαταστήσετε το πληκτρολογημένο γράμμα</string>
     <string name="clipboard_history_retention">Διατήρηση ιστορικού</string>
+    <string name="swipe_model_title">Ανοικτού κώδικα πληκτρολόγηση με ολίσθηση</string>
 </resources>

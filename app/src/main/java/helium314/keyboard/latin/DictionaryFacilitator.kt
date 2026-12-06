@@ -121,6 +121,9 @@ interface DictionaryFacilitator {
     /** The user kept the swiped [word]. */
     fun recordGestureAccepted(word: String) {}
 
+    /** Applies recently typed words and learned swipe corrections to swipe results. */
+    fun personalizeGestureResults(results: SuggestionResults, isBeginningOfSentence: Boolean) {}
+
     /** a string with all used locales and their current confidences, null if multilingual typing is not used */
     fun localesAndConfidences(): String?
 
@@ -166,7 +169,8 @@ interface DictionaryFacilitator {
      */
     fun getAllMainDictionaryWordsWithFrequency(): Map<String, Int> = emptyMap()
 
-    fun forEachMainDictionaryWord(consumer: WordConsumer) {}
+    /** Every word of one dictionary (a Dictionary.TYPE_*) of the main language. */
+    fun forEachWord(dictType: String, consumer: WordConsumer) {}
 
     companion object {
         val ALL_DICTIONARY_TYPES = arrayOf(

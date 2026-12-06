@@ -100,6 +100,7 @@ import helium314.keyboard.latin.utils.updateSoftInputWindowLayoutParameters
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.ExecutorUtils
 import helium314.keyboard.latin.utils.InlineAutofillUtils
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.LeakGuardHandlerWrapper
@@ -352,6 +353,7 @@ class LatinIME : InputMethodService(),
     override fun onUpdateMainDictionaryAvailability(isMainDictionaryAvailable: Boolean) {
         keyboardSwitcher.mainKeyboardView?.setMainDictionaryAvailability(isMainDictionaryAvailable)
         handler.post {
+            if (isMainDictionaryAvailable) prepareBuiltInSwipe()
             if (lastMainDictionaryAvailable != isMainDictionaryAvailable) {
                 inputLogic.suggest.clearNextWordSuggestionsCache()
                 if (isMainDictionaryAvailable && !handler.hasPendingWaitForDictionaryLoad()) {
@@ -419,6 +421,7 @@ class LatinIME : InputMethodService(),
 
     override fun onDestroy() {
         if (sInstance === this) sInstance = null
+        if (SwipeDecoder.available) SwipeDecoder.release()
         updateVoiceKeepScreenOn(VoiceInputManager.VoiceState.IDLE)
         if (isShowingOptionDialog()) {
             try {
@@ -1019,6 +1022,7 @@ class LatinIME : InputMethodService(),
         }
         
         mainKeyboardView.setMainDictionaryAvailability(dictionaryFacilitator.hasAtLeastOneInitializedMainDictionary())
+        prepareBuiltInSwipe()
         mainKeyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)
         mainKeyboardView.setSlidingKeyInputPreviewEnabled(currentSettingsValues.mSlidingKeyInputPreviewEnabled)
         mainKeyboardView.setGestureHandlingEnabledByUser(
@@ -1874,24 +1878,39 @@ class LatinIME : InputMethodService(),
         }
     }
 
+    // loading takes seconds, so it starts when the keyboard shows and not at the first swipe
+    private fun prepareBuiltInSwipe() {
+        if (JniUtils.sHaveNativeGestureLib) return
+        if (!settings.current.mGestureInputEnabled) {
+            if (SwipeDecoder.available) SwipeDecoder.release()
+            return
+        }
+        keyboardSwitcher.keyboard?.let { SwipeDecoder.prepare(this, it, dictionaryFacilitator) }
+    }
+
+    // a supplied library, or the built-in engine for the languages it knows
+    private fun canSwipeHere(): Boolean = JniUtils.sHaveNativeGestureLib
+        || keyboardSwitcher.keyboard?.let { SwipeDecoder.supports(this, it.mId.locale) } == true
+
     fun onStartBatchInput() {
         dismissPhysicalKeyChoices()
-        if (!JniUtils.sHaveNativeGestureLib) {
+        if (!canSwipeHere()) {
             keyboardSwitcher.showToast(getString(R.string.load_gesture_library), true)
             inputLogic.onCancelBatchInput(handler)
             return
         }
+        prepareBuiltInSwipe()
         inputLogic.onStartBatchInput(settings.current, keyboardSwitcher, handler)
         gestureConsumer.onGestureStarted(richImm.currentSubtypeLocale, keyboardSwitcher.keyboard)
     }
 
     fun onUpdateBatchInput(batchPointers: InputPointers) {
-        if (!JniUtils.sHaveNativeGestureLib) return
+        if (!canSwipeHere()) return
         inputLogic.onUpdateBatchInput(batchPointers)
     }
 
     fun onEndBatchInput(batchPointers: InputPointers) {
-        if (!JniUtils.sHaveNativeGestureLib) return
+        if (!canSwipeHere()) return
         inputLogic.onEndBatchInput(batchPointers)
         gestureConsumer.onGestureCompleted(batchPointers)
     }
@@ -2362,6 +2381,7 @@ class LatinIME : InputMethodService(),
         // dropped Japanese state, so only release it on real memory pressure. With a physical keyboard the input
         // view can be hidden while the user is typing, so also keep it while an input session is active.
         if (forceUnbindVoice && !currentInputStarted) helium314.keyboard.latin.cjk.CjkPluginLoader.release()
+        if (forceUnbindVoice && !currentInputStarted && SwipeDecoder.available) SwipeDecoder.release()
         helium314.keyboard.latin.ocr.OcrPluginLoader.release()
         helium314.keyboard.latin.translation.TranslationLoader.unloadPlugin()
         helium314.keyboard.latin.gif.GifImageLoader.clearMemory()

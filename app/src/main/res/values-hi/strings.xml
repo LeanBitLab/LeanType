@@ -1812,4 +1812,5 @@
     <string name="prefs_physical_key_long_press_popup">फ़िज़िकल कुंजियों को दबाकर रखें, पॉपअप अक्षरों के लिए</string>
     <string name="prefs_physical_key_long_press_popup_summary">फ़िज़िकल कुंजी दबाकर रखने पर उसके पॉपअप के अक्षर सुझाव पट्टी में दिखते हैं; टाइप किए गए अक्षर की जगह कोई एक चुनें</string>
     <string name="clipboard_history_retention">इतिहास प्रतिधारण</string>
+    <string name="swipe_model_title">ओपन-सोर्स स्वाइप टाइपिंग</string>
 </resources>

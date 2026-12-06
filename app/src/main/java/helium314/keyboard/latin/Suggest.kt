@@ -20,6 +20,7 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_AUTO_CORRECT_USING_NON_WHITE_LISTED_SUGGESTION
 import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_REMOVE_PREVIOUSLY_REJECTED_SUGGESTION
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.suggestions.SuggestionStripView
@@ -495,13 +496,10 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         inputStyle: Int, sequenceNumber: Int
     ): SuggestedWords {
         val pointers = wordComposer.getComposedDataSnapshot().mInputPointers
-        if (!JniUtils.sHaveNativeGestureLib) {
-            return SuggestedWords.getEmptyInstance()
-        }
-        val suggestionResults = mDictionaryFacilitator.getSuggestionResults(
+        val suggestionResults = if (JniUtils.sHaveNativeGestureLib) mDictionaryFacilitator.getSuggestionResults(
             wordComposer.getComposedDataSnapshot(), ngramContext, keyboard,
             settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle
-        )
+        ) else builtInSwipeResults(pointers, ngramContext, keyboard)
         // filter out blacklisted words
         suggestionResults.removeAll { mDictionaryFacilitator.isBlacklisted(it.mWord) }
         // ponytail: filter out multi-word suggestions if enabled
@@ -623,6 +621,21 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         }
         return newResults
     }
+
+    private fun builtInSwipeResults(pointers: InputPointers, ngramContext: NgramContext, keyboard: Keyboard): SuggestionResults {
+        val results = SuggestionResults(SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext, false)
+        val locale = mDictionaryFacilitator.mainLocale
+        val source = object : Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, locale) {}
+        for ((word, nats) in SwipeDecoder.decode(pointers, keyboard, SuggestedWords.MAX_SUGGESTIONS)) {
+            results.add(SuggestedWordInfo(word, "", swipeScore(nats), SuggestedWordInfo.KIND_CORRECTION,
+                source, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
+        }
+        mDictionaryFacilitator.personalizeGestureResults(results, ngramContext.isBeginningOfSentenceContext)
+        return results
+    }
+
+    // keeps the scale of the gesture library, so the learned bias of a few percent only decides close calls (about 1 nat)
+    private fun swipeScore(nats: Float): Int = (1_000_000 + (nats * 30_000).toInt()).coerceAtLeast(1)
 
     private fun adjustToTooSuggestions(suggestionResults: SuggestionResults, pointers: InputPointers, keyboard: Keyboard) {
         if (suggestionResults.size < 2) return

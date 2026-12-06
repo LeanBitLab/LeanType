@@ -1774,4 +1774,5 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="prefs_physical_key_long_press_popup">Podržet fyzické klávesy pro znaky z vyskakovacího menu</string>
     <string name="prefs_physical_key_long_press_popup_summary">Podržení fyzické klávesy zobrazí znaky jejího vyskakovacího menu v panelu návrhů; vyberte jeden a nahraďte tak napsané písmeno</string>
     <string name="clipboard_history_retention">Doba uchovávání historie</string>
+    <string name="swipe_model_title">Psaní přejetím prstem s otevřeným zdrojovým kódem</string>
 </resources>

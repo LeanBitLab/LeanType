@@ -1809,4 +1809,5 @@
     <string name="prefs_physical_key_long_press_popup">Утрымліванне фізічных клавіш для символаў са спліўнога меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Утрыманне фізічнай клавішы паказвае сімвалы яе спліўнога меню ў радку падказак; выберыце адзін, каб замяніць уведзеную літару</string>
     <string name="clipboard_history_retention">Захаванне гісторыі</string>
+    <string name="swipe_model_title">Адкрыты свайп-ўвод</string>
 </resources>

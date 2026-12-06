@@ -624,14 +624,10 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         return result;
     }
 
-    override fun forEachMainDictionaryWord(consumer: WordConsumer) {
+    override fun forEachWord(dictType: String, consumer: WordConsumer) {
         val dictGroup = dictionaryGroups.firstOrNull() ?: return
-        val mainDict = dictGroup.getDict(Dictionary.TYPE_MAIN)
-        mainDict?.forEachWord(consumer)
-        val userHistoryDict = dictGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)
-        userHistoryDict?.forEachWord(consumer)
-        val userDict = dictGroup.getSubDict(Dictionary.TYPE_USER)
-        userDict?.forEachWord(consumer)
+        val dict = if (dictType == Dictionary.TYPE_MAIN) dictGroup.getDict(dictType) else dictGroup.getSubDict(dictType)
+        dict?.forEachWord(consumer)
     }
 
     // TODO: Revise the way to fusion suggestion results.
@@ -677,14 +673,11 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             suggestionResults.mRawSuggestions?.addAll(it)
         }
 
-        // Apply session word boost to suggestion scores (for both typing and gesture modes)
-        val boost = sessionWordBoost
-        if (boost != null && (composedData.mTypedWord.isNotEmpty() || composedData.mIsBatchMode)) {
-            applySessionBoost(suggestionResults, boost, ngramContext.isBeginningOfSentenceContext)
+        if (composedData.mIsBatchMode) {
+            personalizeGestureResults(suggestionResults, ngramContext.isBeginningOfSentenceContext)
+        } else if (composedData.mTypedWord.isNotEmpty()) {
+            sessionWordBoost?.let { applySessionBoost(suggestionResults, it, ngramContext.isBeginningOfSentenceContext) }
         }
-
-        // Learn from corrections after swipes: close calls go to the word the user picked before, see GestureWordBias
-        if (composedData.mIsBatchMode) gestureWordBias?.takeIf { !it.isEmpty }?.let { applyGestureBias(suggestionResults, it) }
 
         includeAtLeastTwoWordSuggestions(suggestionResults, suggestionsArray, composedData.mTypedWord)
 
@@ -929,6 +922,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             // no curated list for this language: never fall back to English words
             else -> emptyList()
         }
+    }
+
+    override fun personalizeGestureResults(results: SuggestionResults, isBeginningOfSentence: Boolean) {
+        sessionWordBoost?.let { applySessionBoost(results, it, isBeginningOfSentence) }
+        // Learn from corrections after swipes: close calls go to the word the user picked before, see GestureWordBias
+        gestureWordBias?.takeIf { !it.isEmpty }?.let { applyGestureBias(results, it) }
     }
 
     private fun applyGestureBias(results: SuggestionResults, bias: GestureWordBias) {

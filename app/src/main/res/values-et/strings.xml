@@ -1809,4 +1809,5 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="prefs_physical_key_long_press_popup">Füüsiliste klahvide hoidmisel kuvatakse hüpikakna tähemärgid</string>
     <string name="prefs_physical_key_long_press_popup_summary">Füüsilise klahvi hoidmisel kuvatakse soovitusribal selle hüpikakna tähemärgid; valige üks, et trükitud täht asendada</string>
     <string name="clipboard_history_retention">Ajaloo säilitamine</string>
+    <string name="swipe_model_title">Avatud lähtekoodiga libistamise tuvastus</string>
 </resources>

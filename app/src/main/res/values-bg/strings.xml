@@ -1809,4 +1809,5 @@
     <string name="prefs_physical_key_long_press_popup">Задържане на физически клавиши за знаци от изскачащото меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Задържането на физически клавиш показва знаците от неговото изскачащо меню в лентата с предложения; изберете един, за да замените въведената буква</string>
     <string name="clipboard_history_retention">Период на запазване на историята</string>
+    <string name="swipe_model_title">Софтуер с отворен код за въвеждане с плъзгане</string>
 </resources>

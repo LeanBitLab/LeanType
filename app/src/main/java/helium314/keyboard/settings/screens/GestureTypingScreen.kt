@@ -16,6 +16,7 @@ import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.fineTuneExpanded
@@ -57,6 +58,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.isMainDictionaryMissing
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.preferences.LoadGestureLibPreference
+import helium314.keyboard.settings.preferences.SwipeModelPreference
 
 @Composable
 fun GestureTypingScreen(
@@ -67,7 +69,7 @@ fun GestureTypingScreen(
     val activity = ctx.getActivity() as? SettingsActivity
     val prefChanged = (activity?.prefChanged ?: MutableStateFlow(0)).collectAsState()
 
-    val hasGestureLib = JniUtils.sHaveNativeGestureLib
+    val hasGestureLib = JniUtils.sHaveNativeGestureLib || SwipeDecoder.isInstalled(ctx)
     val gestureEnabled = prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
     val gestureFloatingPreviewEnabled = prefs.getBoolean(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
     val previewTrailEnabled = prefs.getBoolean(Settings.PREF_GESTURE_PREVIEW_TRAIL, Defaults.PREF_GESTURE_PREVIEW_TRAIL)
@@ -87,6 +89,7 @@ fun GestureTypingScreen(
             if (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib") {
                 add(SettingsWithoutKey.LOAD_GESTURE_LIB)
             }
+            if (SwipeDecoder.available) add(SettingsWithoutKey.SWIPE_MODEL)
 
             if (hasGestureLib && gestureEnabled) {
                 add(R.string.settings_category_visuals)
@@ -249,6 +252,11 @@ fun createGestureTypingSettings(context: Context) = listOf(
     },
     Setting(context, SettingsWithoutKey.LOAD_GESTURE_LIB, R.string.load_gesture_library, R.string.load_gesture_library_summary) {
         LoadGestureLibPreference(it.title)
+    },
+    Setting(context, SettingsWithoutKey.SWIPE_MODEL, R.string.swipe_model_title) {
+        val ctx = LocalContext.current
+        // redraws the screen, whose options depend on whether swiping is possible
+        SwipeModelPreference(it.title) { (ctx.getActivity() as? SettingsActivity)?.prefChanged() }
     },
     Setting(context, Settings.PREF_FULL_KEYBOARD_SWIPE, R.string.full_keyboard_swipe_gesture, R.string.full_keyboard_swipe_gesture_summary) {
         val items = listOf(

@@ -1781,4 +1781,5 @@
     <string name="prefs_physical_key_long_press_popup">Удерживайте физические клавиши для символов из всплывающего меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">При удержании физической клавиши символы её всплывающего меню появляются в строке подсказок. Выберите один из них, чтобы заменить введённую букву</string>
     <string name="clipboard_history_retention">Срок хранения истории</string>
+    <string name="swipe_model_title">Открытый алгоритм ввода свайпом</string>
 </resources>
