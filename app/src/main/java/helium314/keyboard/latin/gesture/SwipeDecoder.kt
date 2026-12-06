@@ -23,8 +23,7 @@ import java.util.concurrent.Executors
  */
 object SwipeDecoder {
     private const val TAG = "SwipeDecoder"
-    // shortcut: the plugin's release page is not published yet, set the real repository when it is
-    const val PLUGIN_URL = "https://github.com/LeanBitLab/leantype-swipe/releases/latest/download/swipe_plugin-arm64-v8a.apk"
+    const val PLUGIN_URL = "https://github.com/LeanBitLab/LeanType-Swipe-Plugin/releases/latest/download/swipe_plugin-arm64-v8a.apk"
 
     /** The device can run the plugin: 64-bit arm. */
     val available: Boolean =
