@@ -26,7 +26,6 @@ import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.suggestions.SuggestionStripView
 import helium314.keyboard.latin.utils.AutoCorrectionUtils
 import helium314.keyboard.latin.utils.Log
-import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.RevertedCorrectionHistory
 import helium314.keyboard.latin.utils.SuggestionResults
 import helium314.keyboard.latin.utils.TextExpanderUtils
@@ -496,7 +495,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         inputStyle: Int, sequenceNumber: Int
     ): SuggestedWords {
         val pointers = wordComposer.getComposedDataSnapshot().mInputPointers
-        val suggestionResults = if (JniUtils.sHaveNativeGestureLib) mDictionaryFacilitator.getSuggestionResults(
+        val suggestionResults = if (SwipeDecoder.libraryDecides()) mDictionaryFacilitator.getSuggestionResults(
             wordComposer.getComposedDataSnapshot(), ngramContext, keyboard,
             settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle
         ) else builtInSwipeResults(pointers, ngramContext, keyboard)

@@ -230,6 +230,7 @@ class LatinIME : InputMethodService(),
     override fun onCreate() {
         sInstance = this
         KeyboardIconsSet.instance.loadIcons(this)
+        SwipeDecoder.isInstalled(this) // lets the plugin take over from a supplied library from the first swipe
         richImm = RichInputMethodManager.getInstance()
         AudioAndHapticFeedbackManager.init(this)
         AccessibilityUtils.init(this)
@@ -1880,7 +1881,7 @@ class LatinIME : InputMethodService(),
 
     // loading takes seconds, so it starts when the keyboard shows and not at the first swipe
     private fun prepareBuiltInSwipe() {
-        if (JniUtils.sHaveNativeGestureLib) return
+        if (SwipeDecoder.libraryDecides()) return
         if (!settings.current.mGestureInputEnabled) {
             if (SwipeDecoder.available) SwipeDecoder.release()
             return
@@ -1888,8 +1889,8 @@ class LatinIME : InputMethodService(),
         keyboardSwitcher.keyboard?.let { SwipeDecoder.prepare(this, it, dictionaryFacilitator) }
     }
 
-    // a supplied library, or the built-in engine for the languages it knows
-    private fun canSwipeHere(): Boolean = JniUtils.sHaveNativeGestureLib
+    // a supplied library, or the plugin engine, which takes over from it
+    private fun canSwipeHere(): Boolean = SwipeDecoder.libraryDecides()
         || keyboardSwitcher.keyboard?.let { SwipeDecoder.supports(this, it.mId.locale) } == true
 
     fun onStartBatchInput() {

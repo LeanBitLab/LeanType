@@ -81,6 +81,7 @@ fun LoadGestureLibPreference(
     summary: String? = null,
     @DrawableRes icon: Int? = null,
     restartOnSuccess: Boolean = true,
+    enabled: Boolean = true,
     onSuccess: (() -> Unit)? = null,
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
@@ -174,6 +175,7 @@ fun LoadGestureLibPreference(
             else R.string.libraries_status_not_installed
         ),
         icon = icon,
+        enabled = enabled,
         onClick = { showDialog = true }
     )
 

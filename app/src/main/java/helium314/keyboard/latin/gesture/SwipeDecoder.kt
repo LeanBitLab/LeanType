@@ -9,6 +9,7 @@ import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.utils.DictionaryInfoUtils
+import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Log
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -34,7 +35,14 @@ object SwipeDecoder {
         return SwipePluginLoader.modelPath(context)?.let { engine to it }
     }
 
-    fun isInstalled(context: Context): Boolean = available && SwipePluginLoader.isInstalled(context)
+    @Volatile
+    private var pluginInstalled = false
+
+    fun isInstalled(context: Context): Boolean =
+        (available && SwipePluginLoader.isInstalled(context)).also { pluginInstalled = it }
+
+    /** A supplied gesture library decodes swipes only while no plugin is installed: the plugin takes over from it. */
+    fun libraryDecides(): Boolean = JniUtils.sHaveNativeGestureLib && !pluginInstalled
 
     // the network is trained on these, any other language is matched by the shape of the swipe alone
     private val trained = setOf("en", "fr", "de", "es")
@@ -46,6 +54,7 @@ object SwipeDecoder {
     fun installPlugin(context: Context, file: File): Boolean {
         release()
         val ok = SwipePluginLoader.install(context, file)
+        pluginInstalled = ok || pluginInstalled
         if (!ok) file.delete()
         failedId = null
         return ok
@@ -55,6 +64,7 @@ object SwipeDecoder {
     fun uninstall(context: Context) {
         release()
         SwipePluginLoader.remove(context)
+        pluginInstalled = false
     }
 
     /** The letter keys and the rectangle around them, the engine's coordinates are 0..1 of that rectangle. */

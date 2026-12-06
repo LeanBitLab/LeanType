@@ -125,6 +125,11 @@
 -keep class helium314.keyboard.latin.ocr.** { *; }
 -keep interface helium314.keyboard.latin.ocr.** { *; }
 
+# Keep the swipe plugin interface: the plugin is built against it, so R8 must not rename or change its methods
+-keep interface helium314.keyboard.latin.gesture.ISwipeEngine {
+    <methods>;
+}
+
 # Keep WorkManager plugin factory & runtime for dynamically loaded plugins
 -keep class helium314.keyboard.latin.work.** { *; }
 -keep interface helium314.keyboard.latin.work.** { *; }
