@@ -24,8 +24,7 @@ object SwipePluginLoader {
     private const val MODEL_ENTRY = "assets/swipe-model.bin"
 
     // SHA-256 of the certificates the plugin may be signed with. Debug builds accept any, to test local plugin builds.
-    // shortcut: empty until the plugin has a release key, a release build accepts no plugin before that
-    private val TRUSTED_CERTIFICATES = emptySet<String>()
+    private val TRUSTED_CERTIFICATES = setOf("6479a4c67f065eca12026910f7d48b6b1faf9d6f9ce3351852b97b3570bf51ab")
 
     private var engine: ISwipeEngine? = null
     private var loadedStamp = 0L
@@ -102,7 +101,7 @@ object SwipePluginLoader {
     }
 
     private fun isTrusted(context: Context, apk: File): Boolean {
-        if (BuildConfig.DEBUG && TRUSTED_CERTIFICATES.isEmpty()) return true
+        if (BuildConfig.DEBUG) return true
         val info = context.packageManager.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
         val signers = info?.signingInfo?.apkContentsSigners ?: return false
         return signers.isNotEmpty() && signers.all {
