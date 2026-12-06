@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.database.ClipboardDao
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
 import org.junit.Before
@@ -28,10 +29,10 @@ class ClipboardHistoryLimitTest {
         dao.clear()
     }
 
-    // above the retention slider's 120 minutes, so only the entry limit removes anything
+    // no retention limit, so only the entry limit removes anything
     private fun setLimit(limit: Int?) {
         context.prefs().edit {
-            putInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, 121)
+            putInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, Defaults.CLIPBOARD_HISTORY_RETENTION_NO_LIMIT)
             if (limit == null) remove(Settings.PREF_CLIPBOARD_HISTORY_MAX_ENTRIES)
             else putInt(Settings.PREF_CLIPBOARD_HISTORY_MAX_ENTRIES, limit)
         }

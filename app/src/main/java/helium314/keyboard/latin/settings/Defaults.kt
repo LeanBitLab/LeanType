@@ -254,6 +254,13 @@ object Defaults {
     const val PREF_CLOUD_AI_MAX_TOKENS = 4096
     const val PREF_ENABLE_CLIPBOARD_HISTORY = true
     const val PREF_CLIPBOARD_HISTORY_RETENTION_TIME = 15 // minutes
+    /** Stored retention value meaning "keep forever". Not a whole number of hours, so no slider step can produce it. */
+    const val CLIPBOARD_HISTORY_RETENTION_NO_LIMIT = 121
+    const val CLIPBOARD_HISTORY_RETENTION_MAX = 7 * 24 * 60 // one week, in minutes
+
+    /** True if the stored retention keeps clips forever. Values above a week count too (older backups used anything above 120). */
+    fun isClipboardRetentionUnlimited(minutes: Long) =
+        minutes == CLIPBOARD_HISTORY_RETENTION_NO_LIMIT.toLong() || minutes > CLIPBOARD_HISTORY_RETENTION_MAX
     const val PREF_CLIPBOARD_HISTORY_MAX_ENTRIES = 510 // above 500 means no limit
     const val PREF_CLIPBOARD_HISTORY_PINNED_FIRST = true
     const val PREF_CLIPBOARD_FOLD_PINNED = false
