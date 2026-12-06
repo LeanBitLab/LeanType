@@ -38,7 +38,7 @@ import java.io.IOException
 
 private const val CREDIT = "OpenSwipe, (c) 2026 Destin Moss (youcoded.ai), MIT. Trained on FUTO swipe data, MIT."
 
-/** Download or import of the model for the built-in swipe engine. [onChange] is called after it changed. */
+/** Download or import of the swipe plugin (engine and model). [onChange] is called after it changed. */
 @Composable
 fun SwipeModelPreference(title: String, onChange: () -> Unit) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
@@ -48,7 +48,7 @@ fun SwipeModelPreference(title: String, onChange: () -> Unit) {
     val installed = SwipeDecoder.isInstalled(ctx)
 
     fun install(file: File) {
-        if (SwipeDecoder.install(ctx, file)) {
+        if (SwipeDecoder.installPlugin(ctx, file)) {
             showDialog = false
             onChange()
         } else {
@@ -57,7 +57,7 @@ fun SwipeModelPreference(title: String, onChange: () -> Unit) {
     }
 
     val picker = filePicker { uri ->
-        val file = File(ctx.filesDir, "tmp_swipe_model")
+        val file = File(ctx.filesDir, "tmp_swipe_plugin.apk")
         try {
             FileUtils.copyContentUriToNewFile(uri, ctx, file)
             install(file)
@@ -105,13 +105,13 @@ fun SwipeModelPreference(title: String, onChange: () -> Unit) {
                         onClick = {
                             if (!hasInternet(ctx)) {
                                 // no network in this build: the browser downloads, "load" imports
-                                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SwipeDecoder.MODEL_URL))
+                                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SwipeDecoder.PLUGIN_URL))
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                                 return@Button
                             }
                             progress = 0
                             scope.launch {
-                                val result = GestureLibraryDownloader.downloadLibrary(ctx, SwipeDecoder.MODEL_URL) { progress = it }
+                                val result = GestureLibraryDownloader.downloadLibrary(ctx, SwipeDecoder.PLUGIN_URL) { progress = it }
                                 progress = null
                                 result.fold(::install) {
                                     FeedbackManager.message(ctx,
@@ -125,7 +125,7 @@ fun SwipeModelPreference(title: String, onChange: () -> Unit) {
                         onClick = {
                             picker.launch(Intent(Intent.ACTION_OPEN_DOCUMENT)
                                 .addCategory(Intent.CATEGORY_OPENABLE)
-                                .setType("application/octet-stream"))
+                                .setType("*/*"))
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.load_gesture_library_button_load)) }
