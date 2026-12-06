@@ -47,6 +47,7 @@ fun SwipeModelPreference(title: String, onChange: () -> Unit) {
 
     fun install(file: File) {
         if (SwipeDecoder.installPlugin(ctx, file)) {
+            removeGestureLib(ctx) // one engine at a time: the plugin replaces a supplied library
             showDialog = false
             onChange()
         } else {

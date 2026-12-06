@@ -65,7 +65,9 @@ import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
     "• Added: Open-source swipe typing as an optional plugin (all languages; needs 4.4.2 beta or newer)",
+    "• Changed: The swipe plugin takes over from a loaded gesture library when installed",
     "• Changed: Japanese and Chinese plugin tells Traditional from Simplified",
+    "• Fixed: Swipe plugin crashed the keyboard in release builds",
     "• Fixed: Font style strip matches the keyboard theme",
     "A note: funding is running low while the work keeps growing. If LeanType is useful to you, please consider supporting its development. It stays free either way."
 )

@@ -52,6 +52,7 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ChecksumCalculator
 import helium314.keyboard.latin.utils.GestureLibraryDownloader
 import helium314.keyboard.latin.utils.JniUtils
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.settings.FeedbackManager
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
@@ -74,6 +75,17 @@ fun isGestureLibInstalled(context: Context): Boolean {
         || (JniUtils.sHaveNativeGestureLib && !removedUntilRestart)
 }
 
+/** Deletes the supplied gesture library, as the delete button does. The loaded copy stays until the app restarts. */
+@SuppressLint("ApplySharedPref")
+fun removeGestureLib(context: Context) {
+    val file = File(context.filesDir, JniUtils.JNI_LIB_IMPORT_FILE_NAME)
+    if (!file.exists()) return // a system library can't be removed
+    file.delete()
+    removedUntilRestart = true
+    libChanges++
+    context.protectedPrefs().edit(commit = true) { remove(Settings.PREF_LIBRARY_CHECKSUM) }
+}
+
 @SuppressLint("ApplySharedPref")
 @Composable
 fun LoadGestureLibPreference(
@@ -81,7 +93,6 @@ fun LoadGestureLibPreference(
     summary: String? = null,
     @DrawableRes icon: Int? = null,
     restartOnSuccess: Boolean = true,
-    enabled: Boolean = true,
     onSuccess: (() -> Unit)? = null,
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
@@ -94,6 +105,7 @@ fun LoadGestureLibPreference(
     val scope = rememberCoroutineScope()
 
     fun renameToLibFileAndRestart(file: File, checksum: String) {
+        SwipeDecoder.uninstall(ctx) // one engine at a time: the library replaces the swipe plugin
         libFile.setWritable(true)
         libFile.delete()
         prefs.edit(commit = true) {
@@ -175,7 +187,6 @@ fun LoadGestureLibPreference(
             else R.string.libraries_status_not_installed
         ),
         icon = icon,
-        enabled = enabled,
         onClick = { showDialog = true }
     )
 
@@ -281,10 +292,7 @@ fun LoadGestureLibPreference(
                         if (isInstalled) {
                             Button(
                                 onClick = {
-                                    libFile.delete()
-                                    removedUntilRestart = true
-                                    libChanges++
-                                    prefs.edit(commit = true) { remove(Settings.PREF_LIBRARY_CHECKSUM) }
+                                    removeGestureLib(ctx)
                                     onSuccess?.invoke()
                                     showDialog = false
                                     if (restartOnSuccess) {

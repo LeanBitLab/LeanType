@@ -251,8 +251,7 @@ fun createGestureTypingSettings(context: Context) = listOf(
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, SettingsWithoutKey.LOAD_GESTURE_LIB, R.string.load_gesture_library, R.string.load_gesture_library_summary) {
-        // the swipe plugin takes over from a supplied library, so the library row is off while it is installed
-        LoadGestureLibPreference(it.title, enabled = !SwipeDecoder.isInstalled(LocalContext.current))
+        LoadGestureLibPreference(it.title)
     },
     Setting(context, SettingsWithoutKey.SWIPE_MODEL, R.string.swipe_model_title) {
         val ctx = LocalContext.current
