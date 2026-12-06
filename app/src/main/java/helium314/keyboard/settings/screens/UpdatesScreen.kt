@@ -64,15 +64,9 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Long texts with offline AI",
-    "• Fixed: Restore of a wrong backup file",
-    "• Fixed: AI failures keep your text",
-    "• Fixed: Voice dictation stays in its field",
-    "• Changed: Offline AI chat format",
-    "• Fixed: Offline AI cancel and loading",
-    "• Fixed: Reverted accent changes",
-    "• Fixed: Space below keys in landscape",
-    "• Changed: Toolbar icons",
+    "• Added: Open-source swipe typing as an optional plugin (all languages; needs 4.4.2 beta or newer)",
+    "• Changed: Japanese and Chinese plugin tells Traditional from Simplified",
+    "• Fixed: Font style strip matches the keyboard theme",
     "A note: funding is running low while the work keeps growing. If LeanType is useful to you, please consider supporting its development. It stays free either way."
 )
 

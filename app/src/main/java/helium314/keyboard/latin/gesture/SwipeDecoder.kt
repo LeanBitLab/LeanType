@@ -7,7 +7,6 @@ import android.os.Process
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.common.InputPointers
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.utils.DictionaryInfoUtils
 import helium314.keyboard.latin.utils.Log
@@ -18,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 /**
- * Swipe typing (English, arm64), used when the user has not supplied a gesture library. The engine and its model come
+ * Swipe typing (arm64), used when the user has not supplied a gesture library. The engine and its model come
  * from the swipe plugin APK, which the user downloads or imports.
  */
 object SwipeDecoder {
@@ -40,9 +39,7 @@ object SwipeDecoder {
     // the network is trained on these, any other language is matched by the shape of the swipe alone
     private val trained = setOf("en", "fr", "de", "es")
 
-    // shortcut: other languages are only tried in debug builds until their accuracy is measured in the app
-    fun supports(context: Context, locale: Locale): Boolean =
-        (BuildConfig.DEBUG || locale.language == "en") && isInstalled(context)
+    fun supports(context: Context, locale: Locale): Boolean = isInstalled(context)
 
     /** Takes over [file] as the swipe plugin if it loads, and deletes it otherwise. */
     @Synchronized
