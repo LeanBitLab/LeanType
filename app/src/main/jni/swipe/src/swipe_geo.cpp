@@ -110,6 +110,7 @@ std::vector<SwipeCandidate> GeoDecoder::decode(const std::vector<SwipePoint> &tr
     }
     struct Cand { float cheap; uint32_t word; };
     std::vector<Cand> cands;
+    const float freqWeight = lex_.flatFreq() ? 0.f : p.freqWeight;   // fake frequencies would rank junk words first
     for (int a : firstKeys) for (int b : lastKeys) for (uint32_t w : bucket_[size_t(a) * K + b]) {
         const auto &k = lex_.keys(w);
         float len = 0, cov = 0, worstMiss = 0;
@@ -120,7 +121,7 @@ std::vector<SwipeCandidate> GeoDecoder::decode(const std::vector<SwipePoint> &tr
         }
         if (worstMiss > p.maxMiss) continue;   // a letter the finger never came near
         if (L > 1.f && !(len > p.lenLo * L - 1.f && len < p.lenHi * L + 1.5f)) continue;
-        cands.push_back({p.coverWeight * cov - p.freqWeight * float(lex_.freq(w)), w});
+        cands.push_back({p.coverWeight * cov - freqWeight * float(lex_.freq(w)), w});
     }
     if (cands.empty()) return result;
     // Cheapest terms first: the DTW can only add cost, so once the cheap part alone is worse than the current

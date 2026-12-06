@@ -58,6 +58,14 @@ void SwipeLexicon::finish() {
     });
     words_.clear(); nodes_.clear();
     nodes_.emplace_back();   // root
+    {   // frequencies of the words that have one; more than 5% at 200+ or a median above 128 is not a word count
+        std::vector<int> f;
+        for (const auto &p : pending_) if (p.freq > 0) f.push_back(p.freq);
+        size_t high = 0;
+        for (int v : f) high += v >= 200;
+        if (!f.empty()) std::nth_element(f.begin(), f.begin() + f.size() / 2, f.end());
+        flatFreq_ = !f.empty() && (high * 20 > f.size() || f[f.size() / 2] > 128);
+    }
     const Pending *last = nullptr;
     // Stack of (node, depth) along the current key string to attach new branches without searching.
     std::vector<int32_t> path{0};

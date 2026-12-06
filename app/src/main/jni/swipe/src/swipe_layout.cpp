@@ -72,7 +72,7 @@ char32_t foldChar(char32_t c) {
     case 0x3CC: return 0x3BF; case 0x3CD: case 0x3CB: case 0x3B0: return 0x3C5; case 0x3CE: return 0x3C9; case 0x3C2: return 0x3C3;
     case 0x451: return 0x435;                                                // Cyrillic yo -> ie
     case 0x622: case 0x623: case 0x625: case 0x671: return 0x627;            // Arabic hamza and madda forms -> alef
-    case 0x629: return 0x647; case 0x649: return 0x64A;                      // teh marbuta -> heh, alef maksura -> yeh
+    case 0x629: return 0x647; case 0x649: case 0x626: return 0x64A;          // teh marbuta -> heh, alef maksura and hamza-yeh -> yeh
     case 0x5DA: return 0x5DB; case 0x5DD: return 0x5DE; case 0x5DF: return 0x5E0; case 0x5E3: return 0x5E4; case 0x5E5: return 0x5E6;   // Hebrew final forms
     default: break;
     }

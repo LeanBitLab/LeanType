@@ -47,8 +47,12 @@ public:
     uint32_t wordAt(uint32_t slot) const { return slot; }
     // Node reached by a key sequence, or -1.
     int32_t find(const std::vector<int> &keys) const;
+    // True when the list's frequencies are not word counts: a real list has almost no words at 200+ (they are skewed
+    // towards 0), while Arabic and Hebrew lists spread them evenly, so junk words top the ranking. Set by finish().
+    bool flatFreq() const { return flatFreq_; }
 
 private:
+    bool flatFreq_ = false;
     struct Word { std::string text; std::vector<uint8_t> keys; int freq; };
     std::vector<Word> words_;
     std::vector<Node> nodes_;
