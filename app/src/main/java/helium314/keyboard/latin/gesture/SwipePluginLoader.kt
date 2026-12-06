@@ -60,7 +60,7 @@ object SwipePluginLoader {
                 ?: DexClassLoader(apk.absolutePath, context.codeCacheDir.absolutePath, dir.absolutePath, context.classLoader)
                     .also { classLoader = it; classLoaderDir = dir.absolutePath }
             val loaded = loader.loadClass(ENTRY_CLASS).getDeclaredConstructor().newInstance() as ISwipeEngine
-            check(loaded.getInterfaceVersion() <= INTERFACE_VERSION) { "the plugin is newer than this keyboard" }
+            check(loaded.getInterfaceVersion() == INTERFACE_VERSION) { "the plugin does not match this keyboard" }
             loadedStamp = apk.lastModified()
             engine = loaded
             loaded
