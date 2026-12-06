@@ -7,6 +7,7 @@ import android.os.Process
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.common.InputPointers
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.utils.ChecksumCalculator
 import helium314.keyboard.latin.utils.DictionaryInfoUtils
@@ -48,8 +49,10 @@ object SwipeDecoder {
     fun isInstalled(context: Context): Boolean =
         available && (installed ?: modelFile(context).exists().also { installed = it })
 
-    // the model is trained on English
-    fun supports(context: Context, locale: Locale): Boolean = locale.language == "en" && isInstalled(context)
+    // the model is trained on English, other languages are untested and only enabled in debug builds for trying them
+    private val languages = if (BuildConfig.DEBUG) setOf("en", "fr", "de", "es") else setOf("en")
+
+    fun supports(context: Context, locale: Locale): Boolean = locale.language in languages && isInstalled(context)
 
     /** Takes over [file] if it is the expected model, and deletes it otherwise. */
     @Synchronized
