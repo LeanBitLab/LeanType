@@ -92,7 +92,7 @@ std::vector<SwipeCandidate> SwipeEngine::decode(const std::vector<SwipePoint> &t
         }
     }
     lastUsedNet_ = false;
-    return d_->geo->decode(trace, aspect, topN, params.geo);
+    return d_->geo->decode(trace, aspect, topN, params.shape);
 }
 
 std::vector<float> SwipeEngine::pathScores(const std::vector<std::string> &words) const {

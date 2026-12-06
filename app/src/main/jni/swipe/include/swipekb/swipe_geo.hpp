@@ -28,7 +28,18 @@ struct GeoParams {
     float freqWeight = 0.0005f;// per frequency point (0..255)
     int endKeys = 6;           // nearest keys to the first / last touch that may start / end a word
     float lenLo = 0.55f, lenHi = 1.8f;   // allowed word-path length relative to the swipe length (with slack)
+    float maxMiss = 1e9f;      // key widths: a word is dropped if the swipe stayed farther than this from one of its letters
 };
+
+// Settings for the shape-only decode (no network). About 3.5x faster than the defaults above with equal or better
+// first-guess accuracy on 11 languages (1000 swipes each, tuned on English only). A tighter length bound (0.8-1.3) was
+// faster still but lost accuracy on Russian.
+inline GeoParams fastShapeParams() {
+    GeoParams p;
+    p.steps = 32; p.band = 3; p.endKeys = 4; p.lenLo = 0.7f; p.lenHi = 1.5f;
+    p.maxMiss = 1.5f;   // 1.2 lost up to 1.5 points (German), 1.5 at most 0.4
+    return p;
+}
 
 // A swipe prepared once so many candidate words can be costed against it cheaply.
 struct GeoPoint { float x, y; };

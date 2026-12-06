@@ -112,11 +112,13 @@ std::vector<SwipeCandidate> GeoDecoder::decode(const std::vector<SwipePoint> &tr
     std::vector<Cand> cands;
     for (int a : firstKeys) for (int b : lastKeys) for (uint32_t w : bucket_[size_t(a) * K + b]) {
         const auto &k = lex_.keys(w);
-        float len = 0, cov = 0;
+        float len = 0, cov = 0, worstMiss = 0;
         for (size_t i = 0; i < k.size(); ++i) {
             cov += miss[k[i]];
+            worstMiss = std::max(worstMiss, miss[k[i]]);
             if (i) len += std::hypot(keyC[k[i]].x - keyC[k[i - 1]].x, keyC[k[i]].y - keyC[k[i - 1]].y);
         }
+        if (worstMiss > p.maxMiss) continue;   // a letter the finger never came near
         if (L > 1.f && !(len > p.lenLo * L - 1.f && len < p.lenHi * L + 1.5f)) continue;
         cands.push_back({p.coverWeight * cov - p.freqWeight * float(lex_.freq(w)), w});
     }
@@ -127,15 +129,41 @@ std::vector<SwipeCandidate> GeoDecoder::decode(const std::vector<SwipePoint> &tr
     const float norm = float(2 * p.steps);
     std::vector<std::pair<float, uint32_t>> best;   // (total cost, word), sorted ascending, size <= topN
     std::vector<Pt> poly, T;
+    // Box around the swipe points a template point j may be matched to (indices within the band): the distance from
+    // T[j] to that box is a lower bound for its cost in the DTW.
+    std::vector<Pt> boxLo(p.steps), boxHi(p.steps);
+    for (int j = 0; j < p.steps; ++j) {
+        const int lo = std::max(0, j - p.band), hi = std::min(p.steps - 1, j + p.band);
+        boxLo[j] = boxHi[j] = U[lo];
+        for (int i = lo + 1; i <= hi; ++i) {
+            boxLo[j] = {std::min(boxLo[j].x, U[i].x), std::min(boxLo[j].y, U[i].y)};
+            boxHi[j] = {std::max(boxHi[j].x, U[i].x), std::max(boxHi[j].y, U[i].y)};
+        }
+    }
     for (const auto &c : cands) {
         float worst = best.size() >= size_t(topN) ? best.back().first : 1e30f;
         if (c.cheap >= worst) break;
         const auto &k = lex_.keys(c.word);
+        const float limit = worst >= 1e29f ? 1e30f : (worst - c.cheap) * norm;
+        // Both ends of the template are the first and last key, and the DTW pays for both ends: exact, skips the rest.
+        if (limit < 1e29f) {
+            const float e0 = std::max(0.f, std::hypot(U.front().x - keyC[k.front()].x, U.front().y - keyC[k.front()].y) - p.radius);
+            const float e1 = std::max(0.f, std::hypot(U.back().x - keyC[k.back()].x, U.back().y - keyC[k.back()].y) - p.radius);
+            if (e0 + e1 >= limit) continue;
+        }
         poly.clear();
         for (uint8_t kk : k) poly.push_back(keyC[kk]);
         float tl;
         resample(poly, p.steps, T, tl);
-        const float limit = worst >= 1e29f ? 1e30f : (worst - c.cheap) * norm;
+        if (limit < 1e29f) {   // box lower bound, abandoned as soon as it passes the limit (exact)
+            float lb = 0;
+            for (int j = 0; j < p.steps && lb < limit; ++j) {
+                const float dx = std::max({boxLo[j].x - T[j].x, 0.f, T[j].x - boxHi[j].x});
+                const float dy = std::max({boxLo[j].y - T[j].y, 0.f, T[j].y - boxHi[j].y});
+                lb += std::max(0.f, std::hypot(dx, dy) - p.radius);
+            }
+            if (lb >= limit) continue;
+        }
         const float d = dtw(U.data(), T.data(), p.steps, p.band, p.radius, limit);
         if (d >= 1e29f) continue;
         const float total = d / norm + c.cheap;

@@ -26,6 +26,8 @@ namespace swipekb {
 struct EngineParams {
     BeamParams beam;
     GeoParams geo;
+    // Used only when no network result is available (shape-only decode).
+    GeoParams shape = fastShapeParams();
     // How much the geometric cost is subtracted from the network score (nats per cost unit). 0 = network only. 40 was best on clean validation (flat between 30 and 45).
     float geoWeight = 40.f;
     // The network's best N words are re-scored with the geometric cost (only matters when geoWeight > 0).
