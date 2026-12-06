@@ -1,3 +1,5 @@
 - Added: Open-source swipe typing as an optional plugin for all languages
+- Changed: Plugin and gesture library replace each other
 - Changed: Japanese/Chinese plugin tells Traditional from Simplified Chinese
+- Fixed: Swipe plugin crash in release builds
 - Fixed: Font style strip matches the keyboard theme
