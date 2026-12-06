@@ -18,53 +18,25 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 /**
- * Built-in swipe typing (English, arm64), used when the user has not supplied a gesture library. The engine is part
- * of the app, its model is downloaded or imported by the user.
+ * Swipe typing (English, arm64), used when the user has not supplied a gesture library. The engine and its model come
+ * from the swipe plugin APK, which the user downloads or imports.
  */
 object SwipeDecoder {
     private const val TAG = "SwipeDecoder"
     // shortcut: the plugin's release page is not published yet, set the real repository when it is
     const val PLUGIN_URL = "https://github.com/LeanBitLab/leantype-swipe/releases/latest/download/swipe_plugin-arm64-v8a.apk"
-    private const val MODEL_FILE = "swipe-model-941272a7.bin"
 
-    /** The device can run the engine, from the plugin or the built-in library. */
+    /** The device can run the plugin: 64-bit arm. */
     val available: Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Process.is64Bit() && Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a")
 
-    private val builtInLoaded: Boolean by lazy {
-        try {
-            System.loadLibrary("jni_swipe")
-            true
-        } catch (e: UnsatisfiedLinkError) {
-            Log.w(TAG, "no built-in swipe library", e)
-            false
-        }
-    }
-
-    // the built-in library, used when no plugin is installed
-    private val builtIn = object : ISwipeEngine {
-        override fun create(modelPath: String, labels: IntArray, boxes: FloatArray, words: ByteArray) =
-            nativeCreate(modelPath.toByteArray(), labels, boxes, words)
-        override fun decode(handle: Long, points: FloatArray, aspect: Float, count: Int) = nativeDecode(handle, points, aspect, count)
-        override fun destroy(handle: Long) = nativeDestroy(handle)
-    }
-
-    /** The engine to use and its model file: the plugin's if one is installed, else the built-in one with its downloaded model. */
+    /** The plugin's engine and its model file, or null if no plugin is installed or it does not load. */
     private fun backend(context: Context): Pair<ISwipeEngine, String>? {
-        if (SwipePluginLoader.isInstalled(context)) {
-            val engine = SwipePluginLoader.getEngine(context) ?: return null
-            return SwipePluginLoader.modelPath(context)?.let { engine to it }
-        }
-        return if (builtInLoaded && modelFile(context).exists()) builtIn to modelFile(context).absolutePath else null
+        val engine = SwipePluginLoader.getEngine(context) ?: return null
+        return SwipePluginLoader.modelPath(context)?.let { engine to it }
     }
 
-    @Volatile
-    private var installed: Boolean? = null
-
-    private fun modelFile(context: Context) = File(context.applicationContext.noBackupFilesDir, MODEL_FILE)
-
-    fun isInstalled(context: Context): Boolean =
-        available && (SwipePluginLoader.isInstalled(context) || builtInLoaded && (installed ?: modelFile(context).exists().also { installed = it }))
+    fun isInstalled(context: Context): Boolean = available && SwipePluginLoader.isInstalled(context)
 
     // the model is trained on English, other languages are untested and only enabled in debug builds for trying them
     private val languages = if (BuildConfig.DEBUG) setOf("en", "fr", "de", "es") else setOf("en")
@@ -85,8 +57,6 @@ object SwipeDecoder {
     fun uninstall(context: Context) {
         release()
         SwipePluginLoader.remove(context)
-        modelFile(context).delete()
-        installed = null
     }
 
     /** The letter keys and the rectangle around them, the engine's coordinates are 0..1 of that rectangle. */
@@ -208,7 +178,7 @@ object SwipeDecoder {
         val start = System.currentTimeMillis()
         val (backend, model) = backend(context) ?: return
         val engine = backend.create(model, area.labels, area.boxes, words)
-        Log.i(TAG, "engine for ${area.locale} (${if (backend === builtIn) "built-in" else "plugin"}) built in ${System.currentTimeMillis() - start} ms, ok=${engine != 0L}")
+        Log.i(TAG, "engine for ${area.locale} (${"plugin"}) built in ${System.currentTimeMillis() - start} ms, ok=${engine != 0L}")
         synchronized(this) {
             if (engine == 0L) {
                 failedId = area.id
@@ -243,12 +213,9 @@ object SwipeDecoder {
         }
         val start = System.nanoTime()
         val result = String(handleEngine!!.decode(handle, points, area.height.toFloat() / area.width, count))
-        Log.i(TAG, "decoded ${pointers.pointerSize} points with ${if (handleEngine === builtIn) "built-in" else "plugin"} in ${(System.nanoTime() - start) / 1_000_000} ms")
+        Log.i(TAG, "decoded ${pointers.pointerSize} points with plugin in ${(System.nanoTime() - start) / 1_000_000} ms")
         return result.split('\n').filter { it.isNotEmpty() }
             .map { it.substringBefore('\t') to it.substringAfter('\t').toFloat() }
     }
 
-    private external fun nativeCreate(modelPath: ByteArray, labels: IntArray, boxes: FloatArray, words: ByteArray): Long
-    private external fun nativeDecode(handle: Long, points: FloatArray, aspect: Float, count: Int): ByteArray
-    private external fun nativeDestroy(handle: Long)
 }
