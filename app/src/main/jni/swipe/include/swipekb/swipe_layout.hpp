@@ -11,6 +11,7 @@
 
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace swipekb {
@@ -41,8 +42,11 @@ public:
 private:
     std::vector<SwipeKey> keys_;
     float unit_ = 10.f;
-    std::vector<int> byCodepoint_;   // index by code point < 0x180, -1 if none
+    std::unordered_map<char32_t, int> byCodepoint_;   // key index by label code point
 };
+
+// Simple lower-casing of Latin, Greek and Cyrillic letters (one-to-one mappings only).
+char32_t lowerChar(char32_t c);
 
 // UTF-8 decoding helpers shared by the swipe code.
 std::u32string decodeUtf8(std::string_view s);
