@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.os.SystemClock
 import helium314.keyboard.latin.ClipboardHistoryEntry
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 
@@ -198,8 +199,9 @@ class ClipboardDao private constructor(private val db: Database) {
 
         lastClearOldClips = SystemClock.elapsedRealtime()
         trimToMaxEntries()
-        val retentionTime = Settings.getValues()?.mClipboardHistoryRetentionTime ?: 121L
-        if (retentionTime > 120) return
+        val retentionTime = Settings.getValues()?.mClipboardHistoryRetentionTime
+            ?: Defaults.CLIPBOARD_HISTORY_RETENTION_NO_LIMIT.toLong()
+        if (Defaults.isClipboardRetentionUnlimited(retentionTime)) return
         val minTime = System.currentTimeMillis() - retentionTime * 60 * 1000L
         if (!cache.removeAll { it.timeStamp < minTime && !it.isPinned })
             return // nothing was removed
