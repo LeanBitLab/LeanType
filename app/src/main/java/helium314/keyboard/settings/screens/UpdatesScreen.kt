@@ -64,11 +64,15 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Open-source swipe typing as an optional plugin (all languages; needs 4.4.2 beta or newer)",
-    "• Changed: The swipe plugin and a loaded gesture library replace each other",
-    "• Changed: Japanese and Chinese plugin tells Traditional from Simplified",
-    "• Fixed: Swipe plugin crashed the keyboard in release builds",
-    "• Fixed: Font style strip matches the keyboard theme"
+    "• Added: Clipboard history limits are stepped sliders (1 minute to 1 year, 5 to 500 items)",
+    "• Changed: Select Word and word lookups follow the script of the layout you switched to",
+    "• Fixed: Pinned clipboard images no longer go blank after cache cleaning",
+    "• Fixed: A low tap on a number key inside a word becomes the letter below if it makes a word",
+    "• Fixed: Digit-only text expander shortcuts are suggested",
+    "• Fixed: Floating keyboard no longer goes behind the gesture navigation bar",
+    "• Fixed: OCR plugin crash on mixed-ABI devices",
+    "• Fixed: OCR Paste inserts only the selected text",
+    "• Fixed: Space swipe can shrink a selection made from the end of the text"
 )
 
 @Composable

@@ -1,5 +1,7 @@
-- Added: Open-source swipe typing as an optional plugin for all languages
-- Changed: Plugin and gesture library replace each other
-- Changed: Japanese/Chinese plugin tells Traditional from Simplified Chinese
-- Fixed: Swipe plugin crash in release builds
-- Fixed: Font style strip matches the keyboard theme
+- Added: Clipboard history limits are stepped sliders (1 minute to 1 year, 5 to 500 items)
+- Fixed: Pinned clipboard images no longer blank after cache cleaning
+- Fixed: Low tap on a number key in a word becomes the letter below
+- Fixed: Digit-only text expander shortcuts are suggested
+- Fixed: Floating keyboard stays above the gesture bar
+- Fixed: OCR plugin crash on mixed-ABI devices
+- Fixed: OCR Paste inserts only the selection
