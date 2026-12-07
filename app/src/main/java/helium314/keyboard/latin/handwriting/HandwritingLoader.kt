@@ -297,7 +297,7 @@ object HandwritingLoader {
         if (!outputDir.exists()) outputDir.mkdirs()
         try {
             java.util.zip.ZipFile(apkFile).use { zip ->
-                val abis = android.os.Build.SUPPORTED_ABIS
+                val abis = helium314.keyboard.latin.utils.processAbis()
                 var targetAbi: String? = null
                 for (abi in abis) {
                     if (zip.entries().asSequence().any { it.name.startsWith("lib/$abi/") && it.name.endsWith(".so") }) {

@@ -264,7 +264,7 @@ object CjkPluginLoader {
         try {
             ZipFile(apkFile).use { zip ->
             val allEntries = zip.entries().asSequence().toList()
-            val targetAbi = Build.SUPPORTED_ABIS.firstOrNull { abi ->
+            val targetAbi = helium314.keyboard.latin.utils.processAbis().firstOrNull { abi ->
                 allEntries.any { it.name.startsWith("lib/$abi/") && it.name.endsWith(".so") }
             } ?: getTargetAbi()
             for (entry in allEntries) {
