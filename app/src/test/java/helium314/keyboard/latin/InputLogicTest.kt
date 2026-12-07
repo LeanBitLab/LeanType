@@ -898,6 +898,38 @@ class InputLogicTest {
         assertEquals("123 numbers", text)
     }
 
+    @Test fun `a low tap on a number key in a word is the letter below if that makes a word`() {
+        reset()
+        latinIME.prefs().edit {
+            putBoolean(Settings.PREF_AUTO_CORRECTION, true)
+        }
+        ShadowKeyboardSwitcher.keyboard = KeyboardLayoutSet.Builder(latinIME, latinIME.currentInputEditorInfo)
+            .setNumberRowEnabled(true)
+            .setKeyboardGeometry(500, 300)
+            .setSubtype(RichInputMethodManager.getInstance().currentSubtype)
+            .build()
+            .getKeyboard(KeyboardId.ELEMENT_ALPHABET)
+        val keyboard = ShadowKeyboardSwitcher.keyboard!!
+        ShadowFacilitator2.validWords.addAll(listOf("the", "it"))
+        fun tapDigit(digit: Char, fromTop: Float) {
+            val key = keyboard.getKey(digit.code)!!
+            latinIME.onEvent(Event.createSoftwareKeypressEvent(digit.code, 0, key.x + key.width / 2,
+                key.y + (key.height * fromTop).toInt(), false))
+            handleMessages()
+        }
+        fun typedWith(letters: String, digit: Char, fromTop: Float): String {
+            setText("")
+            typeNoAssert(letters)
+            tapDigit(digit, fromTop)
+            return text
+        }
+        assertEquals("the", typedWith("th", '3', 0.9f))
+        assertEquals("th3", typedWith("th", '3', 0.5f)) // tapped in the middle of the key
+        assertEquals("mp3", typedWith("mp", '3', 0.9f)) // "mp" plus a letter is no word
+        assertEquals("3", typedWith("", '3', 0.9f)) // not in a word
+        assertEquals("it", typedWith("i", '5', 0.9f))
+    }
+
     @Test fun `space does not repeat a reverted expansion made on space`() {
         setUpRevertableShortcut(immediate = false)
         typeNoAssert("brb ")
@@ -3157,10 +3189,13 @@ class ShadowFacilitator2 {
         ngramContexts.add(lastNgramContext)
     }
     @Implementation
+    fun isValidSpellingWord(word: String) = word in validWords
+    @Implementation
     fun recordGestureCorrection(picked: String, replaced: String) {
         gestureCorrections.add(picked to replaced)
     }
     companion object {
+        val validWords = mutableSetOf<String>()
         val gestureCorrections = mutableListOf<Pair<String, String>>()
         var lastAddedWord = ""
         var lastNgramContext = ""
