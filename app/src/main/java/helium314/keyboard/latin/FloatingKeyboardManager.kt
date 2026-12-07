@@ -19,7 +19,10 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.ViewOutlineProvider
+import androidx.core.view.doOnLayout
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -223,6 +226,8 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
 
         frame.translationX = posX.toFloat()
         frame.translationY = posY.toFloat()
+        // a position saved behind the gesture bar (#1090) puts the handle out of reach: bring it back once laid out
+        frame.doOnLayout { clampPositionToScreen() }
 
         // Background styling: the same background as docked (color or wallpaper), with rounded corners and elevation.
         // The corners come from the outline, as a wallpaper has no rounded shape of its own.
@@ -363,18 +368,27 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         show(isAutoLandscape = isAutoLandscapeFloating)
     }
 
+    /** Bottom edge the gesture navigation reserves: a handle dragged under it cannot be touched (#1090). 0 without gesture navigation. */
+    private fun bottomGestureInset(): Int =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) 0
+        else (latinIME.displayContext ?: context).getSystemService(WindowManager::class.java)
+            ?.maximumWindowMetrics?.windowInsets?.getInsets(WindowInsets.Type.systemGestures())?.bottom ?: 0
+
     fun clampPositionToScreen() {
         val frame = getKeyboardFrame() ?: return
         if (!isFloating) return
         val dm = (latinIME.displayContext ?: context).resources.displayMetrics
         val availableWidth = dm.widthPixels
-        val availableHeight = dm.heightPixels
+        val availableHeight = dm.heightPixels - bottomGestureInset()
 
         val maxX = (availableWidth - frame.width).coerceAtLeast(0)
         val maxY = (availableHeight - frame.height).coerceAtLeast(0)
 
-        frame.translationX = frame.translationX.coerceIn(0f, maxX.toFloat())
-        frame.translationY = frame.translationY.coerceIn(0f, maxY.toFloat())
+        val newX = frame.translationX.coerceIn(0f, maxX.toFloat())
+        val newY = frame.translationY.coerceIn(0f, maxY.toFloat())
+        if (newX == frame.translationX && newY == frame.translationY) return // nothing moved: keep the saved position as is
+        frame.translationX = newX
+        frame.translationY = newY
 
         val isLandscape = isLandscape()
         prefs.edit()
@@ -660,7 +674,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         bottomBar.setOnTouchListener { _, event ->
             val frame = getKeyboardFrame() ?: return@setOnTouchListener false
             val availableWidth = dm.widthPixels
-            val availableHeight = dm.heightPixels
+            val availableHeight = dm.heightPixels - bottomGestureInset()
 
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
