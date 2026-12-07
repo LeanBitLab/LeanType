@@ -119,4 +119,6 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/badges/ README.md
           git diff --staged --quiet || git commit -m "chore: update README badges [skip ci]"
+          # main moves while this runs (merges, releases): rebase onto it, or the push is rejected
+          git pull --rebase origin main
           git push
