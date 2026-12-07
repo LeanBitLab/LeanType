@@ -478,10 +478,11 @@ class InputLogic(
 
     fun onCodeInput(
         settingsValues: SettingsValues,
-        event: Event,
+        rawEvent: Event,
         keyboardShiftMode: Int,
         handler: LatinIME.UIHandler
     ): InputTransaction {
+        val event = numberRowSlipToLetter(settingsValues, rawEvent)
         mWordBeingCorrectedByCursor = null
         mResumedWordStart = -1
         mResumedWordEnd = -1
@@ -1397,6 +1398,31 @@ class InputLogic(
         val codePoints = intArrayOf(digit.code)
         mWordComposer.setComposingWord(codePoints, mLatinIME.getCoordinatesForCurrentKeyboard(codePoints), isResumed = false)
         mWordComposer.setCapitalizedModeAtStartComposingTime(shiftState)
+    }
+
+    // A tap on the lower edge of a number row key, in the middle of a letter-only word, is
+    // taken for the letter key below if that completes a dictionary word ("th3" -> "the", but "mp3" stays)
+    private fun numberRowSlipToLetter(settingsValues: SettingsValues, event: Event): Event {
+        if (event.codePoint !in '0'.code..'9'.code || event.isKeyRepeat || event.x == Constants.NOT_A_COORDINATE
+            || !settingsValues.mAutoCorrectEnabled
+        ) return event
+        val typed = mWordComposer.getTypedWord()
+        if (typed.isEmpty() || !typed.all { it.isLetter() }) return event
+        val keyboard = KeyboardSwitcher.getInstance().keyboard ?: return event
+        val key = keyboard.getKey(event.codePoint) ?: return event
+        if (key.height <= 0 || event.y - key.y < key.height * LOW_TAP_FROM_TOP) return event
+        val probeY = key.y + key.height + key.height / 2
+        val letterKey = keyboard.sortedKeys.firstOrNull { Character.isLetter(it.code) && it.hitBox.contains(event.x, probeY) }
+            ?: return event
+        val allCaps = typed.length > 1 && typed.all { it.isUpperCase() }
+        val letter = if (allCaps) Character.toUpperCase(letterKey.code) else Character.toLowerCase(letterKey.code)
+        val word = typed + String(Character.toChars(letter))
+        if (!mDictionaryFacilitator.isValidSpellingWord(word) && !mDictionaryFacilitator.isValidSpellingWord(word.lowercase())) {
+            return event
+        }
+        return Event.createSoftwareKeypressEvent(
+            letter, event.metaState, letterKey.x + letterKey.width / 2, letterKey.y + letterKey.height / 2, false
+        )
     }
 
     private fun maybeCommitCompletedWordSegments(settingsValues: SettingsValues): Boolean {
@@ -3609,6 +3635,9 @@ class InputLogic(
     }
 
     companion object {
+        // a tap below this share of a number key's height (from its top) counts as a slip: the lower 30%
+        private const val LOW_TAP_FROM_TOP = 0.7f
+
         private const val TAG = "InputLogic"
         private const val INLINE_EMOJI_SEARCH_MARKER = ':'
         /** longer text typed in place of a deleted swipe is not a single word correcting it */
