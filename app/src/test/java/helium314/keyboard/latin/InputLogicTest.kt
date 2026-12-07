@@ -930,6 +930,23 @@ class InputLogicTest {
         assertEquals("it", typedWith("i", '5', 0.9f))
     }
 
+    @Test fun `digit only shortcut is offered in the strip and replaces the digits`() {
+        setUpRevertableShortcut(immediate = false)
+        helium314.keyboard.latin.utils.TextExpanderUtils.saveShortcuts(latinIME,
+            mapOf("123" to helium314.keyboard.latin.utils.TextExpanderUtils.ShortcutEntry("numbers", "")))
+        typeNoAssert("hi 123")
+        val words = latinIME.mInputLogic.suggestedWords
+        assertEquals("numbers", words.getWord(0))
+        assertEquals("", composingText) // digits stay uncomposed
+        val info = (0 until words.size()).map { words.getInfo(it) }.first { it.mWord == "numbers" }
+        latinIME.pickSuggestionManually(info)
+        assertEquals("hi numbers", text)
+        // no offer for digits after a letter, or when nothing matches
+        typeNoAssert(" a1")
+        assertTrue(latinIME.mInputLogic.suggestedWords.isEmpty || latinIME.mInputLogic.suggestedWords.size() == 0
+            || latinIME.mInputLogic.suggestedWords.getInfo(0).mWord != "numbers")
+    }
+
     @Test fun `space does not repeat a reverted expansion made on space`() {
         setUpRevertableShortcut(immediate = false)
         typeNoAssert("brb ")

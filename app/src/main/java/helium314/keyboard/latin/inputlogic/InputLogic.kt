@@ -390,7 +390,8 @@ class InputLogic(
             if (suggestionInfo.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) && suggestionInfo.mDisplayLabel != null) {
                 mSuggestedWords = SuggestedWords.getEmptyInstance()
                 mSuggestionStripViewAccessor.setNeutralSuggestionStrip()
-                val typedWord = mWordComposer.getTypedWord()
+                // digits are not composed, so a digit-only shortcut is read from the text
+                val typedWord = mWordComposer.getTypedWord().ifEmpty { trailingDigits() }
                 val prefixLength = suggestionInfo.mShortcutPrefixLength
                 if (!suggestionInfo.mImageUri.isNullOrEmpty()) {
                     val imageUri = suggestionInfo.mImageUri!!
@@ -1348,6 +1349,8 @@ class InputLogic(
                 mConnection.commitCodePoint(codePoint)
                 if (settingsValues.needsToLookupSuggestions() && settingsValues.isWordCodePoint(codePoint)) {
                     inputTransaction.setRequiresUpdateSuggestions()
+                } else if (codePoint in '0'.code..'9'.code) {
+                    showDigitShortcutSuggestions(settingsValues)
                 }
             }
             if (TextExpanderUtils.isEnabled(mLatinIME)
@@ -1423,6 +1426,46 @@ class InputLogic(
         return Event.createSoftwareKeypressEvent(
             letter, event.metaState, letterKey.x + letterKey.width / 2, letterKey.y + letterKey.height / 2, false
         )
+    }
+
+    /** Digits the cursor follows, unless they end a word. Digits are not composed, so this reads the editor. */
+    private fun trailingDigits(): String {
+        val before = mConnection.getTextBeforeCursor(50, 0)?.toString() ?: return ""
+        val digits = before.takeLastWhile { it in '0'..'9' }
+        val prev = before.getOrNull(before.length - digits.length - 1)
+        return if (prev != null && Character.isLetter(prev)) "" else digits
+    }
+
+    // Digits are not composed (so no suggestion update runs), but a text expander shortcut may be digits only:
+    // offer its matches, and drop an earlier match that no longer fits
+    private fun showDigitShortcutSuggestions(settingsValues: SettingsValues) {
+        val shown = mSuggestedWords.size() > 0 && mSuggestedWords.getInfo(0).isKindOf(SuggestedWordInfo.KIND_SHORTCUT)
+        if (!settingsValues.needsToLookupSuggestions()
+            || (settingsValues.mInputAttributes.mInputType and InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT
+            || !TextExpanderUtils.isEnabled(mLatinIME) || !TextExpanderUtils.isSuggestionsEnabled(mLatinIME)
+        ) return
+        val digits = trailingDigits()
+        val textBefore = mConnection.getTextBeforeCursor(50, 0)?.toString() ?: ""
+        val matches = if (digits.isEmpty()) emptyList()
+            else TextExpanderUtils.getMatchingSuggestions(digits, textBefore, mLatinIME, settingsValues.mSuggestionsCountInStrip)
+        if (matches.isEmpty()) {
+            if (shown) {
+                mSuggestedWords = SuggestedWords.getEmptyInstance()
+                mSuggestionStripViewAccessor.setNeutralSuggestionStrip()
+            }
+            return
+        }
+        val infos = ArrayList(matches.map {
+            SuggestedWordInfo(
+                it.template, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_SHORTCUT,
+                Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE,
+                it.previewLabel, it.prefixLength, it.imageUri
+            )
+        })
+        val words = SuggestedWords(infos, null, null, false, false, false,
+            SuggestedWords.INPUT_STYLE_TYPING, SuggestedWords.NOT_A_SEQUENCE_NUMBER)
+        mSuggestedWords = words
+        mSuggestionStripViewAccessor.setSuggestions(words)
     }
 
     private fun maybeCommitCompletedWordSegments(settingsValues: SettingsValues): Boolean {
