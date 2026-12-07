@@ -1811,4 +1811,8 @@ Ar norite atnaujinti?</string>
     <string name="prefs_physical_key_long_press_popup_summary">Laikant nuspaustą fizinį klavišą, įrankių juostoje rodomi jo papildomo meniu simboliai. Pasirinkite vieną, kad pakeistumėte įvestą raidę</string>
     <string name="clipboard_history_retention">Istorijos saugojimas</string>
     <string name="swipe_model_title">Atviro kodo braukimo rašymo modelis</string>
+    <string name="abbreviation_unit_hours">%s val.</string>
+    <string name="abbreviation_unit_days">%s d.</string>
+    <string name="abbreviation_unit_months">%s mėn.</string>
+    <string name="abbreviation_unit_years">%s m.</string>
 </resources>

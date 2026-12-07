@@ -1712,4 +1712,8 @@ Kamus baharu:
     <string name="prefs_physical_key_long_press_popup_summary">Menahan kekunci fizikal akan menunjukkan aksara popupnya dalam bar cadangan; pilih satu untuk menggantikan huruf yang ditaip</string>
     <string name="clipboard_history_retention">Pengekalan sejarah</string>
     <string name="swipe_model_title">Penaipan leret sumber terbuka</string>
+    <string name="abbreviation_unit_hours">%s j</string>
+    <string name="abbreviation_unit_days">%s h</string>
+    <string name="abbreviation_unit_months">%s bln</string>
+    <string name="abbreviation_unit_years">%s th</string>
 </resources>

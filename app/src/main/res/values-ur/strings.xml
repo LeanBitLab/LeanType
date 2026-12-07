@@ -1814,4 +1814,8 @@
     <string name="prefs_physical_key_long_press_popup_summary">فزیکل کی کو دبانے سے تجاویز کی پٹی میں اس کے پاپ اپ کے حروف دکھائی دیتے ہیں، ٹائپ کیے گئے حرف کی جگہ لینے کے لیے کوئی ایک منتخب کریں</string>
     <string name="clipboard_history_retention">ہسٹری برقرار رکھنے کی مدت</string>
     <string name="swipe_model_title">اوپن سورس سوائپ ٹائپنگ</string>
+    <string name="abbreviation_unit_hours">%s گھنٹے</string>
+    <string name="abbreviation_unit_days">%s د</string>
+    <string name="abbreviation_unit_months">%s ماہ</string>
+    <string name="abbreviation_unit_years">%s س</string>
 </resources>

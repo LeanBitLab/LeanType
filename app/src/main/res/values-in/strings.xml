@@ -1773,4 +1773,8 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="prefs_physical_key_long_press_popup_summary">Menahan tombol fisik menampilkan karakter dari popupnya di bilah saran, pilih salah satu untuk mengganti huruf yang diketik</string>
     <string name="clipboard_history_retention">Retensi riwayat</string>
     <string name="swipe_model_title">Pengetikan geser sumber terbuka</string>
+    <string name="abbreviation_unit_hours">%s j</string>
+    <string name="abbreviation_unit_days">%s h</string>
+    <string name="abbreviation_unit_months">%s bln</string>
+    <string name="abbreviation_unit_years">%s th</string>
 </resources>

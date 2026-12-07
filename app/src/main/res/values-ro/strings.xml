@@ -1810,4 +1810,8 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="prefs_physical_key_long_press_popup_summary">Ținerea apăsată a unei taste fizice afișează caracterele ferestrei sale pop-up în bara de sugestii; alege unul pentru a înlocui litera tastată</string>
     <string name="clipboard_history_retention">Păstrarea istoricului</string>
     <string name="swipe_model_title">Introducere cu degetul cu sursă deschisă</string>
+    <string name="abbreviation_unit_hours">%s h</string>
+    <string name="abbreviation_unit_days">%s z</string>
+    <string name="abbreviation_unit_months">%s l</string>
+    <string name="abbreviation_unit_years">%s a</string>
 </resources>

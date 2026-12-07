@@ -1715,4 +1715,8 @@
     <string name="prefs_physical_key_long_press_popup_summary">نگه‌داشتن یک کلید فیزیکی، نویسه‌های پاپ‌آپ آن را در نوار پیشنهادها نشان می‌دهد؛ یکی را انتخاب کنید تا حرف تایپ‌شده جایگزین شود</string>
     <string name="clipboard_history_retention">مدت نگهداری سابقه</string>
     <string name="swipe_model_title">تایپ با کشیدن متن‌باز</string>
+    <string name="abbreviation_unit_hours">%s س</string>
+    <string name="abbreviation_unit_days">%s ر</string>
+    <string name="abbreviation_unit_months">%s ماه</string>
+    <string name="abbreviation_unit_years">%s س</string>
 </resources>

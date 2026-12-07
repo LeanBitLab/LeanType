@@ -199,7 +199,7 @@ class ClipboardDao private constructor(private val db: Database) {
         lastClearOldClips = SystemClock.elapsedRealtime()
         trimToMaxEntries()
         val retentionTime = Settings.getValues()?.mClipboardHistoryRetentionTime ?: 121L
-        if (retentionTime > 120) return
+        if (retentionTime == 121L) return // no limit
         val minTime = System.currentTimeMillis() - retentionTime * 60 * 1000L
         if (!cache.removeAll { it.timeStamp < minTime && !it.isPinned })
             return // nothing was removed

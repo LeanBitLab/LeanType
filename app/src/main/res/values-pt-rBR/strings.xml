@@ -1728,4 +1728,8 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="prefs_physical_key_long_press_popup_summary">Manter uma tecla física pressionada mostra os caracteres do seu pop-up na barra de sugestões; escolha um para substituir a letra digitada</string>
     <string name="clipboard_history_retention">Retenção do histórico</string>
     <string name="swipe_model_title">Digitação por deslize de código aberto</string>
+    <string name="abbreviation_unit_hours">%s h</string>
+    <string name="abbreviation_unit_days">%s d</string>
+    <string name="abbreviation_unit_months">%s m</string>
+    <string name="abbreviation_unit_years">%s a</string>
 </resources>
