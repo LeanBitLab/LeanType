@@ -1137,7 +1137,11 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
         // An arrow key at the edge of the text moves the focus to another field (#891), so stop at the edge.
         // Steps < 0 move back in the text (also for RTL). Without an answer from the editor, move as before.
-        val available = if (!isTextField()) null
+        // Not while extending a selection: the text beyond its end says nothing about its other end, and stopping
+        // there made it impossible to shrink a selection made from the end of the text (swipe back).
+        val extendingSelection = connection.hasSelection()
+            && (keyboardSwitcher.keyboard?.mId?.isAlphabetShiftedManually == true || sPersistentSelectionModeActive)
+        val available = if (!isTextField() || extendingSelection) null
             else if (steps < 0) connection.getTextBeforeCursorFromEditor(abs(steps))
             else connection.getTextAfterCursor(abs(steps), 0)
         val moveCount = if (available == null) abs(steps)
