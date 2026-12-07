@@ -131,8 +131,12 @@ class OcrResultView @JvmOverloads constructor(
 
         // 7. Insert / Paste text into input field
         addKey(ToolbarKey.PASTE) {
-            val text = resultEditText?.text?.toString() ?: ""
-            listener?.onInsertText(text)
+            val edit = resultEditText
+            val all = edit?.text?.toString() ?: ""
+            // like copy and cut: only the selected part, when there is a selection (#1030)
+            val start = minOf(edit?.selectionStart ?: -1, edit?.selectionEnd ?: -1)
+            val end = maxOf(edit?.selectionStart ?: -1, edit?.selectionEnd ?: -1)
+            listener?.onInsertText(if (start >= 0 && start < end && end <= all.length) all.substring(start, end) else all)
         }
 
         fun applyKeyLayout() {
