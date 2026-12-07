@@ -1711,4 +1711,8 @@
     <string name="prefs_physical_key_long_press_popup_summary">물리 키를 길게 누르면 추천 바에 해당 키 팝업의 문자가 표시되며, 하나를 선택하면 입력한 글자를 대체합니다</string>
     <string name="clipboard_history_retention">기록 보관 기간</string>
     <string name="swipe_model_title">오픈소스 스와이프 입력</string>
+    <string name="abbreviation_unit_hours">%s시간</string>
+    <string name="abbreviation_unit_days">%s일</string>
+    <string name="abbreviation_unit_months">%s개월</string>
+    <string name="abbreviation_unit_years">%s년</string>
 </resources>

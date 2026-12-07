@@ -1773,4 +1773,8 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="prefs_physical_key_long_press_popup_summary">Dugim pritiskom fizičke tipke prikazuju se znakovi njezina iskočnog izbornika u traci prijedloga. Odaberite jedan za zamjenu upisanog slova</string>
     <string name="clipboard_history_retention">Zadržavanje povijesti</string>
     <string name="swipe_model_title">Otvoreno softversko prepoznavanje gestama</string>
+    <string name="abbreviation_unit_hours">%s h</string>
+    <string name="abbreviation_unit_days">%s d</string>
+    <string name="abbreviation_unit_months">%s mo</string>
+    <string name="abbreviation_unit_years">%s g</string>
 </resources>

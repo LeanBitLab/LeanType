@@ -1772,4 +1772,8 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="prefs_physical_key_long_press_popup_summary">Mantener pulsada una tecla física muestra los caracteres de su menú emergente en la barra de sugerencias; elige uno para reemplazar la letra escrita</string>
     <string name="clipboard_history_retention">Retención del historial</string>
     <string name="swipe_model_title">Escritura gestual de código abierto</string>
+    <string name="abbreviation_unit_hours">%s h</string>
+    <string name="abbreviation_unit_days">%s d</string>
+    <string name="abbreviation_unit_months">%s m</string>
+    <string name="abbreviation_unit_years">%s a</string>
 </resources>

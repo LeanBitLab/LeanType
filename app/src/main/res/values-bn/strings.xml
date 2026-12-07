@@ -1671,4 +1671,8 @@
     <string name="prefs_physical_key_long_press_popup_summary">ফিজিক্যাল কী চেপে ধরলে সাজেশন বারে তার পপআপের অক্ষরগুলো দেখায়; টাইপ করা অক্ষরের পরিবর্তে একটি বেছে নিন</string>
     <string name="clipboard_history_retention">ইতিহাস সংরক্ষণের মেয়াদ</string>
     <string name="swipe_model_title">মুক্ত-উৎস সোয়াইপ টাইপিং</string>
+    <string name="abbreviation_unit_hours">%s ঘ</string>
+    <string name="abbreviation_unit_days">%s দি</string>
+    <string name="abbreviation_unit_months">%s মা</string>
+    <string name="abbreviation_unit_years">%sব</string>
 </resources>

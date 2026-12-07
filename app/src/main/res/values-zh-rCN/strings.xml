@@ -1777,4 +1777,8 @@
     <string name="prefs_physical_key_long_press_popup_summary">按住实体键时，候选栏会显示其弹出字符，选择一个即可替换已输入的字母</string>
     <string name="clipboard_history_retention">历史记录保留时间</string>
     <string name="swipe_model_title">开源滑行输入</string>
+    <string name="abbreviation_unit_hours">%s 小时</string>
+    <string name="abbreviation_unit_days">%s 天</string>
+    <string name="abbreviation_unit_months">%s 月</string>
+    <string name="abbreviation_unit_years">%s 年</string>
 </resources>

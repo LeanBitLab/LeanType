@@ -1773,4 +1773,8 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="prefs_physical_key_long_press_popup_summary">Fizikai billentyű tartása esetén a felugró karakterei megjelennek a javaslatsávban; válasszon egyet a beírt betű helyettesítéséhez</string>
     <string name="clipboard_history_retention">Előzmények megőrzése</string>
     <string name="swipe_model_title">Nyílt forráskódú csúsztatásos gépelés</string>
+    <string name="abbreviation_unit_hours">%s ó</string>
+    <string name="abbreviation_unit_days">%s nap</string>
+    <string name="abbreviation_unit_months">%s hó</string>
+    <string name="abbreviation_unit_years">%s év</string>
 </resources>
