@@ -227,7 +227,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         frame.translationX = posX.toFloat()
         frame.translationY = posY.toFloat()
         // a position saved behind the gesture bar (#1090) puts the handle out of reach: bring it back once laid out
-        frame.doOnLayout { clampPositionToScreen() }
+        frame.doOnLayout { clampPositionToScreen(persist = false) }
 
         // Background styling: the same background as docked (color or wallpaper), with rounded corners and elevation.
         // The corners come from the outline, as a wallpaper has no rounded shape of its own.
@@ -372,14 +372,20 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
     private fun bottomGestureInset(): Int =
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) 0
         else (latinIME.displayContext ?: context).getSystemService(WindowManager::class.java)
-            ?.maximumWindowMetrics?.windowInsets?.getInsets(WindowInsets.Type.systemGestures())?.bottom ?: 0
+            ?.maximumWindowMetrics?.windowInsets
+            ?.getInsets(WindowInsets.Type.systemGestures() or WindowInsets.Type.mandatorySystemGestures())?.bottom ?: 0
 
-    fun clampPositionToScreen() {
+    /** Height the frame can be moved in: the keyboard window, which starts below the status bar, not the display */
+    private fun availableHeight(frame: View, displayHeight: Int): Int =
+        ((frame.parent as? View)?.height?.takeIf { it > 0 } ?: displayHeight) - bottomGestureInset()
+
+    /** [persist] false only moves the frame: the saved position stays for a later, full-size window */
+    fun clampPositionToScreen(persist: Boolean = true) {
         val frame = getKeyboardFrame() ?: return
         if (!isFloating) return
         val dm = (latinIME.displayContext ?: context).resources.displayMetrics
         val availableWidth = dm.widthPixels
-        val availableHeight = dm.heightPixels - bottomGestureInset()
+        val availableHeight = availableHeight(frame, dm.heightPixels)
 
         val maxX = (availableWidth - frame.width).coerceAtLeast(0)
         val maxY = (availableHeight - frame.height).coerceAtLeast(0)
@@ -390,11 +396,13 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         frame.translationX = newX
         frame.translationY = newY
 
-        val isLandscape = isLandscape()
-        prefs.edit()
-            .putInt(getOrientationKey(PREF_X, isLandscape), frame.translationX.toInt())
-            .putInt(getOrientationKey(PREF_Y, isLandscape), frame.translationY.toInt())
-            .apply()
+        if (persist) {
+            val isLandscape = isLandscape()
+            prefs.edit()
+                .putInt(getOrientationKey(PREF_X, isLandscape), frame.translationX.toInt())
+                .putInt(getOrientationKey(PREF_Y, isLandscape), frame.translationY.toInt())
+                .apply()
+        }
         latinIME.requestInsetsUpdate()
     }
 
@@ -586,7 +594,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
                         val effectiveMaxWidth = minOf(maxWidth, maxAvailableWidth)
                         val targetWidth = (initialResizeWidth + dx).coerceIn(minWidth, effectiveMaxWidth)
 
-                        val maxAvailableHeight = (screenHeight - initialResizeTransY.toInt()).coerceAtLeast(minHeight)
+                        val maxAvailableHeight = (availableHeight(frame, screenHeight) - initialResizeTransY.toInt()).coerceAtLeast(minHeight)
                         val effectiveMaxHeight = minOf(maxHeight, maxAvailableHeight)
                         val targetHeight = (initialResizeHeight + dy).coerceIn(minHeight, effectiveMaxHeight)
 
@@ -674,7 +682,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         bottomBar.setOnTouchListener { _, event ->
             val frame = getKeyboardFrame() ?: return@setOnTouchListener false
             val availableWidth = dm.widthPixels
-            val availableHeight = dm.heightPixels - bottomGestureInset()
+            val availableHeight = availableHeight(frame, dm.heightPixels)
 
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
