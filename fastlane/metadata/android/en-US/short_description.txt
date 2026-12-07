@@ -1,1 +1,1 @@
-Private, customizable open-source keyboard with smart productivity tools
+Private open-source keyboard with gesture typing, clipboard, voice and OCR
