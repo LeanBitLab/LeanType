@@ -332,16 +332,13 @@ class ClipboardHistoryManager(
         mainHandler.removeCallbacksAndMessages(null)
     }
 
+    // images live in filesDir: cache cleaners wipe cacheDir and would blank pinned images (#1094); cacheDir is the old location
     private fun cleanUpImageCache() {
         try {
-            val cacheDir = java.io.File(latinIME.cacheDir, "clipboard_images")
-            if (!cacheDir.exists()) return
-            
             val validUris = clipboardDao?.getClips()?.mapNotNull { it.imageUri }?.toSet() ?: emptySet()
-            
-            cacheDir.listFiles()?.forEach { file ->
-                if (!validUris.contains(file.absolutePath)) {
-                    file.delete()
+            for (base in listOf(latinIME.filesDir, latinIME.cacheDir)) {
+                java.io.File(base, "clipboard_images").listFiles()?.forEach { file ->
+                    if (!validUris.contains(file.absolutePath)) file.delete()
                 }
             }
         } catch (e: Exception) {
@@ -464,7 +461,7 @@ class ClipboardHistoryManager(
     private fun cacheImage(uri: android.net.Uri): String? {
         try {
             val resolver = latinIME.contentResolver
-            val cacheDir = java.io.File(latinIME.cacheDir, "clipboard_images")
+            val cacheDir = java.io.File(latinIME.filesDir, "clipboard_images")
             if (!cacheDir.exists()) cacheDir.mkdirs()
             
             val md = java.security.MessageDigest.getInstance("MD5")
