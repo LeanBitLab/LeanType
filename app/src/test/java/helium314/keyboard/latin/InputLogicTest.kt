@@ -947,6 +947,19 @@ class InputLogicTest {
             || latinIME.mInputLogic.suggestedWords.getInfo(0).mWord != "numbers")
     }
 
+    @Test fun `settings have the script of the layout switched to, not of the previous one`() {
+        reset()
+        currentScript = ScriptUtils.SCRIPT_LATIN
+        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("en_US".constructLocale()).first())
+        assertEquals(ScriptUtils.SCRIPT_LATIN, Settings.getValues().mCurrentKeyboardScript)
+        scriptAfterReload = ScriptUtils.SCRIPT_HANGUL
+        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
+        assertEquals(ScriptUtils.SCRIPT_HANGUL, Settings.getValues().mCurrentKeyboardScript)
+        scriptAfterReload = ScriptUtils.SCRIPT_LATIN
+        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("en_US".constructLocale()).first())
+        assertEquals(ScriptUtils.SCRIPT_LATIN, Settings.getValues().mCurrentKeyboardScript)
+    }
+
     @Test fun `space does not repeat a reverted expansion made on space`() {
         setUpRevertableShortcut(immediate = false)
         typeNoAssert("brb ")
@@ -2942,6 +2955,8 @@ class InputLogicTest {
 private var currentInputType = InputType.TYPE_CLASS_TEXT
 private var editorInfoOverride: EditorInfo? = null
 private var currentScript = ScriptUtils.SCRIPT_LATIN
+// the script the layout set gets once the keyboard is reloaded, like the real keyboard switcher
+private var scriptAfterReload: String? = null
 private val messages = mutableListOf<Message>() // for latinIME / ShadowInputMethodService
 private val delayedMessages = mutableListOf<Message>() // for latinIME / ShadowInputMethodService
 // inputconnection stuff
@@ -3192,6 +3207,11 @@ class ShadowKeyboardSwitcher {
     fun setOneHandedModeEnabled(enabled: Boolean) = Unit
     @Implementation
     fun getCurrentKeyboardScript() = currentScript
+    @Implementation
+    fun reloadMainKeyboard() {
+        scriptAfterReload?.let { currentScript = it }
+        scriptAfterReload = null
+    }
 }
 
 @Implements(DictionaryFacilitatorImpl::class)

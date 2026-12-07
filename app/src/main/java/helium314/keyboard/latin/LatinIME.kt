@@ -2147,6 +2147,11 @@ class LatinIME : InputMethodService(),
         loadSettings()
         if (keyboardSwitcher.mainKeyboardView != null) {
             keyboardSwitcher.reloadMainKeyboard()
+            // the settings got the script of the previous layout, as the new one was not built yet (#1110)
+            if (keyboardSwitcher.currentKeyboardScript != settings.current.mCurrentKeyboardScript) {
+                sSettingsDirty = true
+                loadSettings()
+            }
         }
     }
 
