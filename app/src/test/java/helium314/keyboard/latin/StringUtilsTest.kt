@@ -157,6 +157,22 @@ class StringUtilsTest {
         }
     }
 
+    @Test fun `touched text range with unknown script selects words of any script`() {
+        val sp = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false)
+        val any = ScriptUtils.SCRIPT_UNKNOWN
+        checkTextRange("Машина ca", "r", sp, any, 7, 10)
+        checkTextRange("Маш", "ина car", sp, any, 0, 6)
+        checkTextRange("car Маш", "ина", sp, any, 4, 10)
+        checkTextRange("Машина, ca", "r.", sp, any, 8, 11) // separators still end the word
+        checkTextRange("ab", "c123 x", sp, any, 0, 6) // digits belong to the word
+        checkTextRange("wor", "d\uD83D\uDE00 x", sp, any, 0, 6) // an attached emoji (2 chars) is included too
+        checkTextRange("", "", sp, any, 0, 0)
+        checkTextRange("Машина ", " car", sp, any, 7, 7) // between spaces: nothing to select
+        // a specific script still stops at other scripts
+        checkTextRange("Машина ca", "r", sp, ScriptUtils.SCRIPT_LATIN, 7, 10)
+        checkTextRange("Маш", "ина car", sp, ScriptUtils.SCRIPT_LATIN, 3, 3)
+    }
+
     // todo: add tests for emoji detection?
     //  could help towards fully fixing https://github.com/Helium314/HeliBoard/issues/22
     //  though this might be tricky, as some emojis will show as one on new Android versions, and
