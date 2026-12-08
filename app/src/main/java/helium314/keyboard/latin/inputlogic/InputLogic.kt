@@ -1438,12 +1438,13 @@ class InputLogic(
 
     // Digits are not composed (so no suggestion update runs), but a text expander shortcut may be digits only:
     // offer its matches, and drop an earlier match that no longer fits
-    private fun showDigitShortcutSuggestions(settingsValues: SettingsValues) {
-        val shown = mSuggestedWords.size() > 0 && mSuggestedWords.getInfo(0).isKindOf(SuggestedWordInfo.KIND_SHORTCUT)
+    // returns whether the offer is shown
+    private fun showDigitShortcutSuggestions(settingsValues: SettingsValues): Boolean {
+        val shown = mSuggestedWords.size() > 1 && mSuggestedWords.getInfo(1).isKindOf(SuggestedWordInfo.KIND_SHORTCUT)
         if (!settingsValues.needsToLookupSuggestions()
             || (settingsValues.mInputAttributes.mInputType and InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT
             || !TextExpanderUtils.isEnabled(mLatinIME) || !TextExpanderUtils.isSuggestionsEnabled(mLatinIME)
-        ) return
+        ) return false
         val digits = trailingDigits()
         val textBefore = mConnection.getTextBeforeCursor(50, 0)?.toString() ?: ""
         val matches = if (digits.isEmpty()) emptyList()
@@ -1453,19 +1454,23 @@ class InputLogic(
                 mSuggestedWords = SuggestedWords.getEmptyInstance()
                 mSuggestionStripViewAccessor.setNeutralSuggestionStrip()
             }
-            return
+            return false
         }
-        val infos = ArrayList(matches.map {
+        // like for letters: the typed word first (the strip leaves it out), the offers after it
+        val typedInfo = SuggestedWordInfo(digits, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_TYPED,
+            Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
+        val infos = ArrayList(listOf(typedInfo) + matches.map {
             SuggestedWordInfo(
                 it.template, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_SHORTCUT,
                 Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE,
                 it.previewLabel, it.prefixLength, it.imageUri
             )
         })
-        val words = SuggestedWords(infos, null, null, false, false, false,
+        val words = SuggestedWords(infos, null, typedInfo, false, false, false,
             SuggestedWords.INPUT_STYLE_TYPING, SuggestedWords.NOT_A_SEQUENCE_NUMBER)
         mSuggestedWords = words
         mSuggestionStripViewAccessor.setSuggestions(words)
+        return true
     }
 
     private fun maybeCommitCompletedWordSegments(settingsValues: SettingsValues): Boolean {
@@ -2545,6 +2550,9 @@ class InputLogic(
             return
         }
 
+        // every refresh ends up here (e.g. after the editor reports the cursor move): keep a digit shortcut offer
+        if (!mWordComposer.isComposingWord() && showDigitShortcutSuggestions(settingsValues)) return
+
         if (!mWordComposer.isComposingWord()) {
             val ngramContext = getNgramContextFromNthPreviousWordForSuggestion(settingsValues.mSpacingAndPunctuations, 1)
             val isFirstWord = ngramContext.isBeginningOfSentenceContext
@@ -2614,7 +2622,7 @@ class InputLogic(
             return
         }
 
-        updateInlineEmojiSearch()
+                updateInlineEmojiSearch()
         if (isInlineEmojiSearchAction()) {
             mInputLogicHandler.getSuggestedWords {
                 getSuggestedWords(

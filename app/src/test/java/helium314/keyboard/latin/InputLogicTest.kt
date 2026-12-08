@@ -936,7 +936,7 @@ class InputLogicTest {
             mapOf("123" to helium314.keyboard.latin.utils.TextExpanderUtils.ShortcutEntry("numbers", "")))
         typeNoAssert("hi 123")
         val words = latinIME.mInputLogic.suggestedWords
-        assertEquals("numbers", words.getWord(0))
+        assertEquals("numbers", words.getWord(1)) // after the typed digits
         assertEquals("", composingText) // digits stay uncomposed
         val info = (0 until words.size()).map { words.getInfo(it) }.first { it.mWord == "numbers" }
         latinIME.pickSuggestionManually(info)
@@ -945,6 +945,24 @@ class InputLogicTest {
         typeNoAssert(" a1")
         assertTrue(latinIME.mInputLogic.suggestedWords.isEmpty || latinIME.mInputLogic.suggestedWords.size() == 0
             || latinIME.mInputLogic.suggestedWords.getInfo(0).mWord != "numbers")
+    }
+
+    @Test fun `digit only shortcut stays in the strip after the editor reports the cursor move`() {
+        setUpRevertableShortcut(immediate = false)
+        helium314.keyboard.latin.utils.TextExpanderUtils.saveShortcuts(latinIME,
+            mapOf("123" to helium314.keyboard.latin.utils.TextExpanderUtils.ShortcutEntry("numbers", "")))
+        typeNoAssert("hi 123")
+        assertEquals("numbers", latinIME.mInputLogic.suggestedWords.getWord(1))
+        // the editor reports the cursor move a moment later, this must not drop the offer
+        latinIME.onUpdateSelection(5, 5, 6, 6, -1, -1)
+        // handleMessages() drops the suggestion strip update, which is the one that replaces the offer
+        repeat(3) {
+            val pending = messages.toList() + delayedMessages.toList()
+            messages.clear()
+            delayedMessages.clear()
+            pending.forEach { latinIME.mHandler.handleMessage(it) }
+        }
+        assertEquals("numbers", latinIME.mInputLogic.suggestedWords.getWord(1))
     }
 
     @Test fun `settings have the script of the layout switched to, not of the previous one`() {
