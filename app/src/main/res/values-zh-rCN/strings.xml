@@ -1026,7 +1026,6 @@
     <string name="dictionary_available_in_repo">词典库中可用</string>
     <string name="dictionary_no_active">无已启用的词典</string>
     <string name="downloading_in_browser_import">正在浏览器中下载… 完成后导入词典</string>
-    <string name="personal_dict_import_gboard">导入 Gboard 词典</string>
     <string name="personal_dict_imported_count">已导入 %1$d 个词语</string>
     <string name="personal_dict_import_failed">导入失败：%1$s</string>
     <string name="libraries_active_engines_title">活动引擎与功能</string>

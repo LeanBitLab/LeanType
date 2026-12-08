@@ -1023,7 +1023,6 @@
     <string name="dictionary_available_in_repo">Доступно в сховищі словників</string>
     <string name="dictionary_no_active">Немає активних словників</string>
     <string name="downloading_in_browser_import">Завантаження у браузері… імпортуйте словник після завершення</string>
-    <string name="personal_dict_import_gboard">Імпорт словника Gboard</string>
     <string name="personal_dict_imported_count">Імпортовано слів: %1$d</string>
     <string name="personal_dict_import_failed">Помилка імпорту: %1$s</string>
     <string name="libraries_active_engines_title">Активні рушії та можливості</string>

@@ -1070,7 +1070,6 @@ Geen AI op de achtergrond of netwerkgebruik.</string>
     <string name="dictionary_available_in_repo">Beschikbaar in woordenboekrepository</string>
     <string name="dictionary_no_active">Geen actieve woordenboeken</string>
     <string name="downloading_in_browser_import">Downloaden in browser… importeer woordenboek na afronding</string>
-    <string name="personal_dict_import_gboard">Gboard-woordenboek importeren</string>
     <string name="personal_dict_imported_count">%1$d woorden geïmporteerd</string>
     <string name="personal_dict_import_failed">Importeren mislukt: %1$s</string>
     <string name="libraries_active_engines_title">Actieve engines en mogelijkheden</string>

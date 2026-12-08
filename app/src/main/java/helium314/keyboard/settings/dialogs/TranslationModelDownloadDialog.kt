@@ -56,6 +56,7 @@ import java.util.Locale
 
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.locale
+import helium314.keyboard.settings.keyCornerShape
 import helium314.keyboard.settings.DropDownField
 import helium314.keyboard.settings.WithSmallTitle
 
@@ -229,6 +230,7 @@ fun TranslationModelDownloadDialog(
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.search_languages_placeholder)) },
                     singleLine = true,
+                    shape = keyCornerShape(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp)

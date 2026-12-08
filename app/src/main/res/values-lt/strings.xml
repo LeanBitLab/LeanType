@@ -1058,7 +1058,6 @@ Jokio foninio AI ar tinklo pėdsako.</string>
     <string name="dictionary_available_in_repo">Prieinama žodynų saugykloje</string>
     <string name="dictionary_no_active">Nėra aktyvių žodynų</string>
     <string name="downloading_in_browser_import">Atsisiunčiama naršyklėje… baigę importuokite žodyną</string>
-    <string name="personal_dict_import_gboard">Importuoti Gboard žodyną</string>
     <string name="personal_dict_imported_count">Importuota žodžių: %1$d</string>
     <string name="personal_dict_import_failed">Importuoti nepavyko: %1$s</string>
     <string name="libraries_active_engines_title">Aktyvūs varikliai ir galimybės</string>

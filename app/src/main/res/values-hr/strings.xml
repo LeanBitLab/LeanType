@@ -1020,7 +1020,6 @@ Bez AI u pozadini ili korištenja mreže.</string>
     <string name="dictionary_available_in_repo">Dostupno u repozitoriju rječnika</string>
     <string name="dictionary_no_active">Nema aktivnih rječnika</string>
     <string name="downloading_in_browser_import">Preuzimanje u pregledniku… uvezite rječnik kada završi</string>
-    <string name="personal_dict_import_gboard">Uvezi Gboard rječnik</string>
     <string name="personal_dict_imported_count">Uvezeno %1$d riječi</string>
     <string name="personal_dict_import_failed">Uvoz nije uspio: %1$s</string>
     <string name="libraries_active_engines_title">Aktivni motori i mogućnosti</string>

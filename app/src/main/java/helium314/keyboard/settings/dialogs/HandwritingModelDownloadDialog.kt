@@ -55,6 +55,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
+import helium314.keyboard.settings.keyCornerShape
 import helium314.keyboard.settings.DropDownField
 import helium314.keyboard.settings.WithSmallTitle
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
@@ -296,6 +297,7 @@ fun HandwritingModelDownloadDialog(
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.search_languages_placeholder)) },
                     singleLine = true,
+                    shape = keyCornerShape(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 6.dp)

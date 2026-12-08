@@ -1125,7 +1125,6 @@
     <string name="dictionary_available_in_repo">অভিধান রিপোজিটরিতে উপলব্ধ</string>
     <string name="dictionary_no_active">কোনো সক্রিয় অভিধান নেই</string>
     <string name="downloading_in_browser_import">ব্রাউজারে ডাউনলোড হচ্ছে… শেষ হলে অভিধান ইমপোর্ট করুন</string>
-    <string name="personal_dict_import_gboard">Gboard অভিধান ইমপোর্ট করুন</string>
     <string name="personal_dict_imported_count">%1$dটি শব্দ ইমপোর্ট করা হয়েছে</string>
     <string name="personal_dict_import_failed">ইমপোর্ট ব্যর্থ হয়েছে: %1$s</string>
     <string name="personal_dict_export">অভিধান এক্সপোর্ট করুন</string>

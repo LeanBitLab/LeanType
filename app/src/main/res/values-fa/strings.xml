@@ -1242,7 +1242,6 @@
     <string name="dictionary_available_in_repo">موجود در مخزن واژهنامه</string>
     <string name="dictionary_no_active">بدون واژهنامه فعال</string>
     <string name="downloading_in_browser_import">در حال بارگیری در مرورگر… پس از اتمام، واژهنامه را وارد کنید</string>
-    <string name="personal_dict_import_gboard">درونریزی واژهنامه Gboard</string>
     <string name="personal_dict_imported_count">%1$d کلمه درونریزی شد</string>
     <string name="personal_dict_import_failed">درونریزی ناموفق بود: %1$s</string>
     <string name="personal_dict_export">برونبری واژهنامه</string>

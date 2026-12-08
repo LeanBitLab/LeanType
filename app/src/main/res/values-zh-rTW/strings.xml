@@ -1187,7 +1187,6 @@
     <string name="dictionary_available_in_repo">字典存放庫中可用</string>
     <string name="dictionary_no_active">無使用中的字典</string>
     <string name="downloading_in_browser_import">正在瀏覽器中下載…完成後請匯入字典</string>
-    <string name="personal_dict_import_gboard">匯入 Gboard 字典</string>
     <string name="personal_dict_imported_count">已匯入 %1$d 個字詞</string>
     <string name="personal_dict_import_failed">匯入失敗：%1$s</string>
     <string name="personal_dict_export">匯出字典</string>

@@ -1116,7 +1116,6 @@
     <string name="dictionary_available_in_repo">Im Wörterbuch-Repository verfügbar</string>
     <string name="dictionary_no_active">Keine aktiven Wörterbücher</string>
     <string name="downloading_in_browser_import">Wird im Browser heruntergeladen… nach Abschluss Wörterbuch importieren</string>
-    <string name="personal_dict_import_gboard">Gboard-Wörterbuch importieren</string>
     <string name="personal_dict_imported_count">%1$d Wörter importiert</string>
     <string name="personal_dict_import_failed">Import fehlgeschlagen: %1$s</string>
     <string name="libraries_active_engines_title">Aktive Engines &amp; Fähigkeiten</string>

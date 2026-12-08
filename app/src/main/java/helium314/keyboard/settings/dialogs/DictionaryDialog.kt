@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
@@ -147,16 +148,17 @@ fun DictionaryDialog(
                         Text(dictString, style = LocalTextStyle.current.merge(lineHeight = 1.8.em))
                     }
                 }
+                OutlinedButton(
+                    onClick = {
+                        picker.launch(Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("application/octet-stream"))
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                ) { Text(stringResource(R.string.button_import)) }
             }
         },
-        scrollContent = true,
-        neutralButtonText = stringResource(R.string.add_new_dictionary_title),
-        onNeutral = {
-            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("application/octet-stream")
-            picker.launch(intent)
-        }
+        scrollContent = true
     )
 }
 

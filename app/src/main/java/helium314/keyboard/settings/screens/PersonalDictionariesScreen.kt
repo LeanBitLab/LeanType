@@ -114,6 +114,9 @@ fun PersonalDictionariesScreen(
         onClickBack = onClickBack,
         title = { Text(stringResource(R.string.edit_personal_dictionary)) },
         menu = listOf(
+            stringResource(R.string.button_import) to {
+                importLauncher.launch(arrayOf("application/zip", "application/x-zip-compressed", "text/plain"))
+            },
             stringResource(R.string.personal_dict_export) to {
                 exportAllLauncher.launch("dictionary_all.txt")
             }
@@ -152,14 +155,6 @@ fun PersonalDictionariesScreen(
     )
 
     Box(Modifier.fillMaxSize()) {
-        ExtendedFloatingActionButton(
-            onClick = { importLauncher.launch(arrayOf("application/zip", "application/x-zip-compressed", "text/plain")) },
-            text = { Text(stringResource(R.string.personal_dict_import_gboard)) },
-            icon = { Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.personal_dict_import_gboard)) },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp)
-        )
         if (showImporting) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }

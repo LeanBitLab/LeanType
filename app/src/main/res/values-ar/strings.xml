@@ -1096,7 +1096,6 @@
     <string name="dictionary_available_in_repo">متوفر في مستودع القواميس</string>
     <string name="dictionary_no_active">لا توجد قواميس نشطة</string>
     <string name="downloading_in_browser_import">جارٍ التنزيل في المتصفح… قم باستيراد القاموس فور الانتهاء</string>
-    <string name="personal_dict_import_gboard">استيراد قاموس Gboard</string>
     <string name="personal_dict_imported_count">تم استيراد %1$d من الكلمات</string>
     <string name="personal_dict_import_failed">فشل الاستيراد: %1$s</string>
     <string name="libraries_active_engines_title">المحركات والقدرات النشطة</string>

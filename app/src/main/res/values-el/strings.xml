@@ -1128,7 +1128,6 @@
     <string name="dictionary_available_in_repo">Διαθέσιμο στο αποθετήριο λεξικών</string>
     <string name="dictionary_no_active">Δεν υπάρχουν ενεργά λεξικά</string>
     <string name="downloading_in_browser_import">Λήψη στο πρόγραμμα περιήγησης… εισαγάγετε το λεξικό μόλις ολοκληρωθεί</string>
-    <string name="personal_dict_import_gboard">Εισαγωγή λεξικού Gboard</string>
     <string name="personal_dict_imported_count">Εισήχθησαν %1$d λέξεις</string>
     <string name="personal_dict_import_failed">Η εισαγωγή απέτυχε: %1$s</string>
     <string name="libraries_active_engines_title">Ενεργές μηχανές και δυνατότητες</string>

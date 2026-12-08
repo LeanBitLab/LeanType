@@ -1020,7 +1020,6 @@
     <string name="dictionary_available_in_repo">Disponible en el repositorio de diccionarios</string>
     <string name="dictionary_no_active">No hay diccionarios activos</string>
     <string name="downloading_in_browser_import">Descargando en el navegador… importa el diccionario una vez finalizado</string>
-    <string name="personal_dict_import_gboard">Importar diccionario de Gboard</string>
     <string name="personal_dict_imported_count">Se importaron %1$d palabras</string>
     <string name="personal_dict_import_failed">Error al importar: %1$s</string>
     <string name="libraries_active_engines_title">Motores activos y funciones</string>

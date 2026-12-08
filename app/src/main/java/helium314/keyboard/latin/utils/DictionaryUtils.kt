@@ -515,8 +515,8 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
                         onRefresh()
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
                     ),
                     modifier = Modifier.height(32.dp)
                 ) {
@@ -533,15 +533,15 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
                     onRefresh()
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
                 ),
                 modifier = Modifier.height(32.dp)
             ) {
                 Text(stringResource(R.string.delete), style = MaterialTheme.typography.labelMedium)
             }
         } else {
-            OutlinedButton(
+            Button(
                 onClick = {
                     if (isOffline) {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply {

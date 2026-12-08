@@ -1239,7 +1239,6 @@ Kamus baharu:
     <string name="dictionary_available_in_repo">Tersedia dalam repositori kamus</string>
     <string name="dictionary_no_active">Tiada kamus aktif</string>
     <string name="downloading_in_browser_import">Memuat turun dalam penyemak imbas… import kamus setelah selesai</string>
-    <string name="personal_dict_import_gboard">Import Kamus Gboard</string>
     <string name="personal_dict_imported_count">%1$d perkataan diimport</string>
     <string name="personal_dict_import_failed">Import gagal: %1$s</string>
     <string name="personal_dict_export">Eksport kamus</string>
