@@ -1974,7 +1974,6 @@ New dictionary:
     <string name="dictionary_available_in_repo">Available in dictionary repository</string>
     <string name="dictionary_no_active">No active dictionaries</string>
     <string name="downloading_in_browser_import">Downloading in browser… import dictionary once finished</string>
-    <string name="personal_dict_import_gboard">Import Gboard Dictionary</string>
     <string name="personal_dict_imported_count">Imported %1$d words</string>
     <string name="personal_dict_import_failed">Import failed: %1$s</string>
     <string name="personal_dict_export">Export dictionary</string>

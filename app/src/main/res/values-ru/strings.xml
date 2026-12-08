@@ -1090,7 +1090,6 @@
     <string name="dictionary_available_in_repo">Доступно в репозитории словарей</string>
     <string name="dictionary_no_active">Нет активных словарей</string>
     <string name="downloading_in_browser_import">Загрузка в браузере… импортируйте словарь по завершении</string>
-    <string name="personal_dict_import_gboard">Импорт словаря Gboard</string>
     <string name="personal_dict_imported_count">Импортировано слов: %1$d</string>
     <string name="personal_dict_import_failed">Сбой импорта: %1$s</string>
     <string name="libraries_active_engines_title">Активные движки и возможности</string>

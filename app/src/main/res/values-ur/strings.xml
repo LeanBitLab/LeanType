@@ -1127,7 +1127,6 @@
     <string name="dictionary_available_in_repo">لغت کے ذخیرے میں دستیاب</string>
     <string name="dictionary_no_active">کوئی فعال لغت نہیں</string>
     <string name="downloading_in_browser_import">براؤزر میں ڈاؤن لوڈ ہو رہا ہے… مکمل ہونے پر لغت امپورٹ کریں</string>
-    <string name="personal_dict_import_gboard">Gboard لغت امپورٹ کریں</string>
     <string name="personal_dict_imported_count">%1$d الفاظ امپورٹ کر لیے گئے</string>
     <string name="personal_dict_import_failed">امپورٹ ناکام: %1$s</string>
     <string name="libraries_active_engines_title">فعال انجن اور صلاحیتیں</string>

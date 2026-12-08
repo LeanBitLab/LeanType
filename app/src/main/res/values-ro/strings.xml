@@ -1057,7 +1057,6 @@ Fără AI în fundal sau utilizare de rețea.</string>
     <string name="dictionary_available_in_repo">Disponibil în depozitul de dicționare</string>
     <string name="dictionary_no_active">Niciun dicționar activ</string>
     <string name="downloading_in_browser_import">Se descarcă în browser… importați dicționarul după finalizare</string>
-    <string name="personal_dict_import_gboard">Importă dicționar Gboard</string>
     <string name="personal_dict_imported_count">%1$d cuvinte importate</string>
     <string name="personal_dict_import_failed">Import eșuat: %1$s</string>
     <string name="libraries_active_engines_title">Motoare și capabilități active</string>

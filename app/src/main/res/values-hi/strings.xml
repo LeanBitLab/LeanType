@@ -471,7 +471,6 @@
     <string name="dictionary_available_in_repo">शब्दकोश रिपॉजिटरी में उपलब्ध</string>
     <string name="dictionary_no_active">कोई सक्रिय शब्दकोश नहीं</string>
     <string name="downloading_in_browser_import">ब्राउज़र में डाउनलोड हो रहा है… पूरा होने पर शब्दकोश आयात करें</string>
-    <string name="personal_dict_import_gboard">Gboard शब्दकोश आयात करें</string>
     <string name="personal_dict_imported_count">%1$d शब्द आयात किए गए</string>
     <string name="personal_dict_import_failed">आयात विफल: %1$s</string>
     <string name="libraries_active_engines_title">सक्रिय इंजन और क्षमताएं</string>

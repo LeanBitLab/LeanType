@@ -1197,7 +1197,6 @@
     <string name="dictionary_available_in_repo">அகராதிக் களஞ்சியத்தில் கிடைக்கிறது</string>
     <string name="dictionary_no_active">செயலில் உள்ள அகராதிகள் இல்லை</string>
     <string name="downloading_in_browser_import">உலாவியில் பதிவிறக்குகிறது… முடிந்ததும் அகராதியை இறக்குமதி செய்யவும்</string>
-    <string name="personal_dict_import_gboard">Gboard அகராதியை இறக்குமதி செய்யவும்</string>
     <string name="personal_dict_imported_count">%1$d சொற்கள் இறக்குமதி செய்யப்பட்டன</string>
     <string name="personal_dict_import_failed">இறக்குமதி தோல்வியடைந்தது: %1$s</string>
     <string name="personal_dict_export">அகராதியை ஏற்றுமதி செய்யவும்</string>

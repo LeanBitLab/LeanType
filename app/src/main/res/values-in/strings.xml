@@ -1028,7 +1028,6 @@
     <string name="dictionary_available_in_repo">Tersedia di repositori kamus</string>
     <string name="dictionary_no_active">Tidak ada kamus aktif</string>
     <string name="downloading_in_browser_import">Mengunduh di peramban… impor kamus setelah selesai</string>
-    <string name="personal_dict_import_gboard">Impor Kamus Gboard</string>
     <string name="personal_dict_imported_count">Berhasil mengimpor %1$d kata</string>
     <string name="personal_dict_import_failed">Impor gagal: %1$s</string>
     <string name="libraries_active_engines_title">Mesin &amp; Kemampuan Aktif</string>

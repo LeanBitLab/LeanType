@@ -1057,7 +1057,6 @@
     <string name="dictionary_available_in_repo">Даступна ў рэпазіторыі слоўнікаў</string>
     <string name="dictionary_no_active">Няма актыўных слоўнікаў</string>
     <string name="downloading_in_browser_import">Спампоўка ў браўзеры… імпартуйце слоўнік пасля завяршэння</string>
-    <string name="personal_dict_import_gboard">Імпартаваць слоўнік Gboard</string>
     <string name="personal_dict_imported_count">Імпартавана %1$d слоў</string>
     <string name="personal_dict_import_failed">Збой імпарту: %1$s</string>
     <string name="libraries_active_engines_title">Актыўныя рухавікі і магчымасці</string>

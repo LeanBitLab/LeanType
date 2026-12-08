@@ -3,6 +3,7 @@ package helium314.keyboard.settings
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -13,7 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.settings.Settings
 
 @Composable
 fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
@@ -41,3 +44,7 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
         content = content
     )
 }
+
+/** Corner shape of the keyboard's keys, for fields that should match them. */
+@Composable
+fun keyCornerShape() = RoundedCornerShape((Settings.getValues().mKeyBorderRadius.takeIf { it >= 0f } ?: 8f).dp)

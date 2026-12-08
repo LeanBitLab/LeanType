@@ -1094,7 +1094,6 @@ Nouveau dictionnaire:
     <string name="dictionary_available_in_repo">Disponible dans le dépôt de dictionnaires</string>
     <string name="dictionary_no_active">Aucun dictionnaire actif</string>
     <string name="downloading_in_browser_import">Téléchargement dans le navigateur… importez le dictionnaire une fois terminé</string>
-    <string name="personal_dict_import_gboard">Importer le dictionnaire Gboard</string>
     <string name="personal_dict_imported_count">%1$d mots importés</string>
     <string name="personal_dict_import_failed">Échec de l\'importation : %1$s</string>
     <string name="libraries_active_engines_title">Moteurs et capacités actifs</string>

@@ -1022,7 +1022,6 @@
     <string name="dictionary_available_in_repo">Dostupné v repozitáři slovníků</string>
     <string name="dictionary_no_active">Žádné aktivní slovníky</string>
     <string name="downloading_in_browser_import">Stahování v prohlížeči… po dokončení importujte slovník</string>
-    <string name="personal_dict_import_gboard">Importovat slovník Gboard</string>
     <string name="personal_dict_imported_count">Importováno %1$d slov</string>
     <string name="personal_dict_import_failed">Import se nezdařil: %1$s</string>
     <string name="libraries_active_engines_title">Aktivní moduly a funkce</string>

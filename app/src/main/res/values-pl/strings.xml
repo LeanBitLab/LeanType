@@ -1067,7 +1067,6 @@ Zero AI w tle i zużycia sieci.</string>
     <string name="dictionary_available_in_repo">Dostępne w repozytorium słowników</string>
     <string name="dictionary_no_active">Brak aktywnych słowników</string>
     <string name="downloading_in_browser_import">Pobieranie w przeglądarce… zaimportuj słownik po zakończeniu</string>
-    <string name="personal_dict_import_gboard">Importuj słownik Gboard</string>
     <string name="personal_dict_imported_count">Zaimportowano %1$d słów</string>
     <string name="personal_dict_import_failed">Import nie powiódł się: %1$s</string>
     <string name="libraries_active_engines_title">Aktywne silniki i możliwości</string>

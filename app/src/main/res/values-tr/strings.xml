@@ -1056,7 +1056,6 @@ Arka plan AI veya ağ kullanımı yok.</string>
     <string name="dictionary_available_in_repo">Sözlük deposunda mevcut</string>
     <string name="dictionary_no_active">Aktif sözlük yok</string>
     <string name="downloading_in_browser_import">Tarayıcıda indiriliyor… bittiğinde sözlüğü içe aktarın</string>
-    <string name="personal_dict_import_gboard">Gboard Sözlüğünü İçe Aktar</string>
     <string name="personal_dict_imported_count">%1$d kelime içe aktarıldı</string>
     <string name="personal_dict_import_failed">İçe aktarma başarısız: %1$s</string>
     <string name="libraries_active_engines_title">Aktif Motorlar ve Yetenekler</string>

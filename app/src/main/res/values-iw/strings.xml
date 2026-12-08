@@ -1028,7 +1028,6 @@
     <string name="dictionary_available_in_repo">זמין במאגר המילונים</string>
     <string name="dictionary_no_active">אין מילונים פעילים</string>
     <string name="downloading_in_browser_import">מוריד בדפדפן… ייבא מילון בסיום</string>
-    <string name="personal_dict_import_gboard">ייבא מילון Gboard</string>
     <string name="personal_dict_imported_count">יובאו %1$d מילים</string>
     <string name="personal_dict_import_failed">הייבוא נכשל: %1$s</string>
     <string name="libraries_active_engines_title">מנועים ויכולות פעילים</string>

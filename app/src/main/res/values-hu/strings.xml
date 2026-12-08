@@ -1020,7 +1020,6 @@ Nincs háttérbeli AI vagy hálózati használat.</string>
     <string name="dictionary_available_in_repo">Elérhető a szótártárban</string>
     <string name="dictionary_no_active">Nincsenek aktív szótárak</string>
     <string name="downloading_in_browser_import">Letöltés böngészőben… ha befejeződött, importálja a szótárt</string>
-    <string name="personal_dict_import_gboard">Gboard szótár importálása</string>
     <string name="personal_dict_imported_count">%1$d szó importálva</string>
     <string name="personal_dict_import_failed">Az importálás sikertelen: %1$s</string>
     <string name="libraries_active_engines_title">Aktív motorok és képességek</string>

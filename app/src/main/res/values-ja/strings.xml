@@ -1240,7 +1240,6 @@
     <string name="dictionary_available_in_repo">辞書リポジトリで利用可能</string>
     <string name="dictionary_no_active">有効な辞書はありません</string>
     <string name="downloading_in_browser_import">ブラウザでダウンロード中… 完了後に辞書をインポートしてください</string>
-    <string name="personal_dict_import_gboard">Gboard辞書をインポート</string>
     <string name="personal_dict_imported_count">%1$d語をインポートしました</string>
     <string name="personal_dict_import_failed">インポートに失敗しました: %1$s</string>
     <string name="personal_dict_export">辞書をエクスポート</string>

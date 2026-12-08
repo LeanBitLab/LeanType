@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.settings.keyCornerShape
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.sound.CustomSoundManager
 import helium314.keyboard.latin.sound.RemoteSoundPack
@@ -152,6 +153,7 @@ fun SoundPackDownloadDialog(
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.search_sound_pack_placeholder)) },
                     singleLine = true,
+                    shape = keyCornerShape(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp)

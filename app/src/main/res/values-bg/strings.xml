@@ -1057,7 +1057,6 @@
     <string name="dictionary_available_in_repo">Наличен в хранилището за речници</string>
     <string name="dictionary_no_active">Няма активни речници</string>
     <string name="downloading_in_browser_import">Изтегляне в браузъра… импортирайте речника след приключване</string>
-    <string name="personal_dict_import_gboard">Импортиране на речник от Gboard</string>
     <string name="personal_dict_imported_count">Импортирани %1$d думи</string>
     <string name="personal_dict_import_failed">Неуспешно импортиране: %1$s</string>
     <string name="libraries_active_engines_title">Активни двигатели и възможности</string>

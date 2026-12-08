@@ -1097,7 +1097,6 @@ Zero AI in background o utilizzo di rete.</string>
     <string name="dictionary_available_in_repo">Disponibile nel repository dei dizionari</string>
     <string name="dictionary_no_active">Nessun dizionario attivo</string>
     <string name="downloading_in_browser_import">Download nel browser… importa il dizionario al termine</string>
-    <string name="personal_dict_import_gboard">Importa dizionario Gboard</string>
     <string name="personal_dict_imported_count">Importate %1$d parole</string>
     <string name="personal_dict_import_failed">Importazione fallita: %1$s</string>
     <string name="libraries_active_engines_title">Motori e funzionalità attivi</string>
