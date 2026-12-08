@@ -905,9 +905,11 @@ class InputLogic(
             }
             KeyCode.MULTIPLE_CODE_POINTS -> mWordComposer.applyProcessedEvent(event, true)
             KeyCode.CLIPBOARD_SELECT_ALL -> mConnection.selectAll()
-            KeyCode.CLIPBOARD_SELECT_WORD -> mConnection.selectWord(
-                inputTransaction.settingsValues.mSpacingAndPunctuations, currentKeyboardScript
-            )
+            KeyCode.CLIPBOARD_SELECT_WORD -> {
+                val sp = inputTransaction.settingsValues.mSpacingAndPunctuations
+                // any script, so text typed with another layout is selected too (not for languages without spaces: no word borders)
+                mConnection.selectWord(sp, if (sp.mCurrentLanguageHasSpaces) ScriptUtils.SCRIPT_UNKNOWN else currentKeyboardScript)
+            }
             KeyCode.CLIPBOARD_COPY -> {
                 val hadSelection = mConnection.hasSelection()
                 val selEnd = maxOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd)
