@@ -114,7 +114,6 @@
     <string name="backup_error">バックアップエラー： %s</string>
     <string name="button_restore">レストア</string>
     <string name="backup_restored">バックアップをレストアした</string>
-    <string name="load_gesture_library_button_load">ライブラリーをロードする</string>
     <string name="settings_category_clipboard_history">クリップボードの履歴</string>
     <string name="settings_category_correction">修正</string>
     <string name="secondary_locale">多言語入力</string>
@@ -129,7 +128,6 @@
     <string name="gesture_fast_typing_cooldown">急速入力クールダウン</string>
     <string name="enable_clipboard_history">クリップボード履歴をイネーブルする</string>
     <string name="delete_swipe">デリートスワイプ</string>
-    <string name="load_gesture_library_button_delete">ライブラリーをデリートする</string>
     <string name="autospace_before_gesture_typing">ゲスチャー入力の前に自動にスペースする</string>
     <string name="autospace_after_gesture_typing">ゲスチャー入力の後で自動にスペースする</string>
     <string name="autospace_after_suggestion">修正候補を選ぶ後で自動にスペースする</string>
@@ -181,7 +179,6 @@
     <string name="blocked_words_import_failed">ブロックした単語のインポートに失敗しました: %1$s</string>
     <string name="blocked_words_export_failed">ブロックした単語のエクスポートに失敗しました: %1$s</string>
     <string name="select_import_language">言語タグのないインポート単語のデフォルト言語を選択してください:</string>
-    <string name="select_file">ファイルを選択</string>
     <string name="prefs_always_show_suggestions_summary">他のアプリからの入力候補を無効にする要求を無視します（問題が発生する場合があります）</string>
     <string name="prefs_always_show_suggestions_except_web_text">Web入力欄では常に入力候補を表示しない</string>
     <string name="prefs_always_show_suggestions_except_web_text_summary">Web入力欄（主にブラウザ内）は、入力候補を常に表示する設定で問題が発生する非常に多い原因です</string>
@@ -304,29 +301,23 @@
     <string name="custom_text_styles_title">カスタムテキストスタイル</string>
     <string name="custom_text_styles_summary">1行につき1スタイル。形式：名前: スタイル適用後の A-Z a-z 0-9（52文字または62文字）</string>
     <string name="load_gesture_library">ジェスチャー入力ライブラリを読み込む</string>
-    <string name="load_gesture_library_summary">ジェスチャー入力を有効にするネイティブライブラリを指定します</string>
     <string name="load_gesture_library_message">\'%s\'用のライブラリが必要です。互換性のないライブラリを使うと、ジェスチャー入力時にクラッシュする可能性があります。
         \n\n警告：外部コードの読み込みはセキュリティ上のリスクになり得ます。信頼できる提供元のライブラリのみを使用してください。</string>
     <string name="checksum_mismatch_message">不明なライブラリファイルです。信頼できる提供元から入手した、\'%s\'用のファイルで間違いありませんか？</string>
-    <string name="load_gesture_library_button_download">ライブラリをダウンロード</string>
     <string name="load_gesture_library_downloading">ジェスチャーライブラリをダウンロード中…</string>
     <string name="load_gesture_library_download_success">ダウンロードが完了しました。再起動しています…</string>
     <string name="load_gesture_library_download_failed">ダウンロードに失敗しました：%s</string>
     <string name="load_handwriting_plugin">手書きプラグインを読み込む</string>
-    <string name="load_handwriting_plugin_button_delete">プラグインを削除</string>
     <string name="load_handwriting_plugin_failed">手書きプラグインのAPKを読み込めませんでした</string>
     <string name="load_translation_plugin">翻訳プラグインを読み込む</string>
-    <string name="load_translation_plugin_button_delete">プラグインを削除</string>
     <string name="load_translation_plugin_failed">翻訳プラグインのAPKを読み込めませんでした</string>
     <string name="load_offline_ai_plugin">オフラインAIプラグイン</string>
     <string name="load_offline_ai_plugin_summary">デバイス上でGGUFモデルを使用するためのAPKプラグインを指定します</string>
-    <string name="load_offline_ai_plugin_button_delete">プラグインを削除</string>
     <string name="load_offline_ai_plugin_failed">オフラインAIプラグインのAPKを読み込めませんでした</string>
     <string name="ocr">テキスト認識（OCR）</string>
     <string name="ocr_title">テキスト認識（OCR）</string>
     <string name="ocr_settings_title">テキスト認識の設定</string>
     <string name="load_ocr_plugin">OCRプラグインを読み込む</string>
-    <string name="load_ocr_plugin_button_delete">プラグインを削除</string>
     <string name="load_ocr_plugin_success">OCRプラグインをインポートしました</string>
     <string name="load_ocr_plugin_failed">OCRプラグインのAPKを読み込めませんでした</string>
     <string name="ocr_plugin_required_title">OCRプラグインが必要です</string>
@@ -645,7 +636,6 @@
     <string name="load">読み込む</string>
     <string name="button_title_add_custom_layout">カスタムレイアウトを追加</string>
     <string name="message_add_custom_layout">対応形式のファイルを選択してください。形式については%sをご覧ください。</string>
-    <string name="button_load_custom">ファイルを読み込む</string>
     <string name="button_save_file">ファイルに保存</string>
     <string name="copy_to_clipboard">クリップボードにコピー</string>
     <string name="file_read_error">ファイルを読み込めません</string>
@@ -1067,7 +1057,6 @@
     <string name="text_expander_shortcuts_count">%d件のショートカット</string>
     <string name="text_expander_all_hint">形式：=== ショートカット === の後に展開テキスト</string>
     <string name="text_expander_save_file">ファイルとして保存</string>
-    <string name="text_expander_load_file">ファイルから読み込む</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">ファイルを読み込めないか、書き込めませんでした</string>
     <string name="text_expander_restore_previous">以前の状態に戻す</string>
@@ -1249,7 +1238,6 @@
     <string name="word_learning_category">単語の学習</string>
     <string name="dictionary_installed_on_device">デバイスにインストール済み</string>
     <string name="dictionary_available_in_repo">辞書リポジトリで利用可能</string>
-    <string name="dictionary_download_from_github">GitHubからダウンロード</string>
     <string name="dictionary_no_active">有効な辞書はありません</string>
     <string name="downloading_in_browser_import">ブラウザでダウンロード中… 完了後に辞書をインポートしてください</string>
     <string name="personal_dict_import_gboard">Gboard辞書をインポート</string>
@@ -1300,7 +1288,6 @@
     <string name="cjk_settings_title">CJK入力</string>
     <string name="cjk_plugin_management">プラグイン管理</string>
     <string name="load_cjk_plugin">CJKコンパニオンプラグインを読み込む</string>
-    <string name="load_cjk_plugin_button_delete">プラグインを削除</string>
     <string name="load_cjk_plugin_success">CJKプラグインをインポートしました</string>
     <string name="load_cjk_plugin_failed">CJKプラグインAPKを読み込めませんでした</string>
     <string name="cjk_plugin_active_status">プラグイン有効</string>
@@ -1310,10 +1297,8 @@
     <string name="cjk_plugin_active_warning">CJKコンパニオンプラグインが有効です (バージョン %s)。\n\n警告: 外部コードの読み込みはセキュリティ上のリスクとなる場合があります。信頼できる提供元のプラグインのみ使用してください。</string>
     <string name="cjk_plugin_download_dialog_msg">LeanType公式のCJKコンパニオンプラグイン (APK) をダウンロードまたは読み込むと、中国語のピンイン入力と日本語のローマ字・かな・漢字入力を利用できます。\n\n警告: 外部コードの読み込みはセキュリティ上のリスクとなる場合があります。信頼できる提供元のプラグインのみ使用してください。</string>
     <string name="cjk_plugin_download_dialog_version_msg">LeanType CJKプラグイン (%s) をダウンロードまたは読み込むと、中国語のピンイン入力と日本語のローマ字・かな・漢字入力を利用できます。\n\n警告: 外部コードの読み込みはセキュリティ上のリスクとなる場合があります。信頼できる提供元のプラグインのみ使用してください。</string>
-    <string name="cjk_plugin_button_download">ダウンロードしてインストール</string>
     <string name="cjk_plugin_button_download_version">ダウンロードしてインストール (%s)</string>
     <string name="cjk_plugin_button_update_version">%sに更新</string>
-    <string name="cjk_plugin_button_load_storage">ストレージから読み込む (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJKプラグインを読み込みました。再起動します...</string>
     <string name="cjk_plugin_removed_restarting">CJKプラグインを削除しました。再起動します...</string>
     <string name="cjk_plugin_open_browser_toast">ブラウザでGitHubのリリースを開いています… APKをダウンロードして「ストレージから読み込む」を使用してください</string>
@@ -1350,7 +1335,6 @@
     <string name="translation_import_failed">翻訳モデルのインポートに失敗しました</string>
     <string name="translation_model_browser_note">ブラウザでモデルをダウンロードしてから .zip をインポートしてください</string>
     <string name="translation_model_app_note">アプリ内でダウンロードするか .zip をインポートしてください</string>
-    <string name="translation_import_zip_button">.zip をインポート</string>
     <string name="translation_model_builtin">内蔵</string>
     <string name="translation_model_downloaded_offline_ready">ダウンロード済み（オフライン利用可）</string>
     <string name="translation_model_removed">%s のモデルを削除しました</string>
@@ -1359,7 +1343,6 @@
     <string name="translation_model_url_not_available">ダウンロード URL を利用できません</string>
     <string name="handwriting_models_title">手書きモデル</string>
     <string name="handwriting_import_model_title">手書きモデルをインポート</string>
-    <string name="handwriting_import_files_button">ファイルをインポート</string>
     <string name="handwriting_browser_download_note">ブラウザでモデルをダウンロードしてからインポートしてください</string>
     <string name="handwriting_app_download_note">アプリ内でダウンロードするかファイルをインポートしてください</string>
     <string name="handwriting_status_ready_full">準備完了（フル：モデル + FST）</string>
@@ -1436,7 +1419,6 @@
     <string name="label_all">すべて</string>
     <string name="label_word">単語</string>
     <string name="next_step">次へ</string>
-    <string name="button_load_from_file">ファイルから読み込む</string>
     <string name="handwriting_plugin_update_available_dialog">手書きプラグインのアップデートがあります。\nローカルのバージョン: %1$s\n最新バージョン: %2$s\n\nダウンロードして更新しますか？</string>
     <string name="handwriting_plugin_active_warning">手書きプラグインが有効です（バージョン %s）。\n\n警告: 外部コードの読み込みはセキュリティ上のリスクとなる場合があります。信頼できる提供元のプラグインのみを使用してください。</string>
     <string name="handwriting_plugin_download_dialog_version_msg">最新の手書きプラグイン（バージョン %s）をGitHubからダウンロードするか、ローカルストレージからAPKを読み込んでください。\n\n警告: 外部コードの読み込みはセキュリティ上のリスクとなる場合があります。信頼できる提供元のプラグインのみを使用してください。</string>
@@ -1450,8 +1432,6 @@
     <string name="ocr_plugin_download_dialog_msg">OCRプラグインをGitHubからダウンロードするか、ローカルストレージからAPKを読み込んでください。\n\n警告: 外部コードの読み込みはセキュリティ上のリスクとなる場合があります。信頼できる提供元のプラグインのみを使用してください。</string>
     <string name="ocr_plugin_button_update_version">%sに更新</string>
     <string name="ocr_plugin_button_download_version">プラグインをダウンロード（%s）</string>
-    <string name="ocr_plugin_button_download">プラグインをダウンロード</string>
-    <string name="ocr_plugin_button_load_storage">ストレージからAPKを読み込む</string>
     <string name="ocr_plugin_removed_restarting">OCRプラグインを削除しました。再起動しています...</string>
     <string name="ocr_plugin_open_browser_toast">ブラウザでGitHubのリリースを開いています… APKをダウンロードして「ストレージからAPKを読み込む」を使用してください</string>
     <string name="ocr_plugin_downloading">プラグインをダウンロードしています...</string>
@@ -1507,7 +1487,6 @@
     <string name="button_import">インポート</string>
     <string name="sound_pack_browser_note">ブラウザでダウンロードしてから .zip をインポートしてください</string>
     <string name="sound_pack_app_note">アプリ内でダウンロードするか、.zip をインポートしてください</string>
-    <string name="sound_pack_import_zip">.zip をインポート</string>
     <string name="search_sound_pack_placeholder">サウンドパックを検索…</string>
     <string name="sound_pack_default_system_desc">システム標準のキー操作クリック音</string>
     <string name="sound_pack_installed_title">インストール済みのサウンドパック</string>
@@ -1640,7 +1619,6 @@
     <string name="gif_plugin_not_installed_desc">GIFプラグインは、キーボードにネットワークアクセスを許可せずに、GIPHY、Klipyなどのプロバイダでの検索と挿入を可能にします。</string>
     <string name="gif_plugin_untrusted_desc">インストールされているGIFプラグインの署名が、信頼できる証明書と一致しません。</string>
     <string name="gif_plugin_unavailable_desc">GIFプラグインのサービスが応答していません。プラグインを一度起動するか、権限を確認してください。</string>
-    <string name="gif_download_plugin">プラグインをダウンロード</string>
     <string name="gif_providers_title">利用可能なプロバイダ</string>
     <string name="gif_dialog_title">APIキーを設定</string>
     <string name="gif_provider_active">有効</string>
@@ -1689,9 +1667,6 @@
     <string name="language_pack_missing">%s: 未インストール（アプリは英語で表示されます）</string>
     <string name="language_pack_dialog_title">%s の翻訳</string>
     <string name="language_pack_dialog_message">アプリの容量を抑えるため、翻訳は別途ダウンロードされます。%s の翻訳をダウンロードするか、ファイルからインポートしてください。</string>
-    <string name="language_pack_download">翻訳をダウンロード</string>
-    <string name="language_pack_import">ファイルからインポート</string>
-    <string name="language_pack_remove">翻訳を削除</string>
     <string name="language_pack_download_failed">ダウンロードに失敗しました。このアプリバージョンの翻訳はまだ利用できません。</string>
     <string name="language_pack_wrong_build">この翻訳ファイルは別のアプリバージョン用に作成されています。</string>
     <string name="language_pack_invalid">このファイルは翻訳ファイルではありません。</string>
@@ -1712,7 +1687,6 @@
     <string name="prefs_physical_key_long_press_popup">物理キーを長押しでポップアップ文字を表示</string>
     <string name="prefs_physical_key_long_press_popup_summary">物理キーを長押しすると、そのポップアップの文字を候補バーに表示します。いずれかを選ぶと入力した文字と置き換わります</string>
     <string name="clipboard_history_retention">履歴の保持期間</string>
-    <string name="swipe_model_title">オープンソースのスワイプ入力</string>
     <string name="abbreviation_unit_hours">%s時間</string>
     <string name="abbreviation_unit_days">%s日</string>
     <string name="abbreviation_unit_months">%sか月</string>

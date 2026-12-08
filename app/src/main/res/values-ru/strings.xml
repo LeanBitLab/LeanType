@@ -103,7 +103,6 @@
     <string name="button_restore">Загрузить</string>
     <string name="secondary_locale">Многоязычный набор текста</string>
     <string name="load_gesture_library">Загрузить библиотеку ввода жестами</string>
-    <string name="load_gesture_library_summary">Предоставьте встроенную библиотеку для обеспечения поддержки ввода с помощью жестов</string>
     <string name="more_keys_strip_description">Больше клавиш</string>
     <string name="incognito">Включить режим инкогнито</string>
     <string name="prefs_force_incognito_mode_summary">Отключить запоминание новых слов</string>
@@ -190,7 +189,6 @@
     <string name="hidden_features_text">защищённое хранилище устройства</string>
     <string name="theme_name_forest" tools:keep="@string/theme_name_forest">Лес</string>
     <string name="load_gesture_library_message">Вам потребуется библиотека для \'%s\'. Несовместимые библиотеки могут приводить к аварийному завершению работы при вводе с помощью жестов. \n\nВнимание: загрузка внешнего кода может представлять угрозу безопасности. Используйте библиотеки только из надёжных источников.</string>
-    <string name="load_gesture_library_button_delete">Удалить</string>
     <string name="localized_number_row_summary">Предпочитать локализованные числа вместо латинских</string>
     <string name="checksum_mismatch_message">Неизвестный файл библиотеки. Вы уверены, что получили это из надёжного источника и оно предназначено для \'%s\'?</string>
     <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">Серо-голубой</string>
@@ -225,7 +223,6 @@
     <string name="switch_language">Смена языка</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Очистить буфер обмена</string>
     <string name="day_or_night_night">Ночь</string>
-    <string name="load_gesture_library_button_load">Загрузить</string>
     <string name="prefs_bottom_padding_scale">Масштаб нижнего отступа</string>
     <string name="select_color_gesture">Ввод жестами</string>
     <string name="show_popup_keys_title">Показывать больше символов с диакритическими знаками в всплывающем окне</string>
@@ -248,7 +245,6 @@
     <string name="replace_dictionary_message">Вы действительно хотите заменить пользовательский словарь \"%1$s\"?\n\nТекущий словарь:\n%2$s\n\nНовый словарь:\n%3$s</string>
     <string name="full_right" tools:keep="@string/full_right">Полностью вправо</string>
     <string name="user_dict_settings_add_weight_value">Вес:</string>
-    <string name="button_load_custom">Загрузить файл</string>
     <string name="layout_error">Ошибка раскладки: %s</string>
     <string name="user_dict_word_already_present">Это слово уже присутствует в пользовательском словаре %s. Введите ещё один вариант.</string>
     <string name="dictionary_file_wrong_script">Ошибка: скрипт несовместим с этой клавиатурой</string>
@@ -438,7 +434,6 @@
     <string name="libraries_hub_emoji_title">Библиотеки эмодзи</string>
 	<string name="libraries_status_active">Активен</string>
     <string name="libraries_status_not_installed">Не установлен</string>
-	<string name="load_gesture_library_button_download">Загрузить библиотеку</string>
 	<string name="split_toolbar">Разделять панель инструментов</string>
 	<string name="split_toolbar_summary">Отделять подсказки от панели инструментов</string>
 	<string name="auto_show_toolbar_open">Показывать панель инструментов при открытии автоматически</string>
@@ -555,10 +550,8 @@
     <string name="clipboard_no_search_results">Ничего не найдено</string>
     <string name="load_gesture_library_download_failed">Ошибка загрузки: %s</string>
     <string name="load_handwriting_plugin">Загрузить плагин рукописного ввода</string>
-    <string name="load_handwriting_plugin_button_delete">Удалить плагин</string>
     <string name="load_handwriting_plugin_failed">Не удалось загрузить APK плагина рукописного ввода</string>
     <string name="load_translation_plugin">Загрузить плагин перевода</string>
-    <string name="load_translation_plugin_button_delete">Удалить плагин</string>
     <string name="load_translation_plugin_failed">Не удалось загрузить APK плагина перевода</string>
     <string name="handwriting">Рукописный ввод</string>
     <string name="delete_handwriting_model">Удалить загруженную модель</string>
@@ -747,13 +740,11 @@
     <string name="suggestion_balance_desc_5">Высоко персонализированный\nВыраженное предпочтение выученной истории и личным словам перед стандартным словарем.</string>
     <string name="load_offline_ai_plugin">Офлайн-плагин AI</string>
     <string name="load_offline_ai_plugin_summary">Предоставить APK-плагин для поддержки локальных моделей GGUF на устройстве</string>
-    <string name="load_offline_ai_plugin_button_delete">Удалить плагин</string>
     <string name="load_offline_ai_plugin_failed">Не удалось загрузить APK офлайн-плагина AI</string>
     <string name="ocr">Распознавание текста (OCR)</string>
     <string name="ocr_title">Распознавание текста (OCR)</string>
     <string name="ocr_settings_title">Настройки распознавания текста</string>
     <string name="load_ocr_plugin">Загрузить плагин OCR</string>
-    <string name="load_ocr_plugin_button_delete">Удалить плагин</string>
     <string name="load_ocr_plugin_success">Плагин OCR успешно импортирован</string>
     <string name="load_ocr_plugin_failed">Не удалось загрузить APK плагина OCR</string>
     <string name="ocr_plugin_required_title">Требуется плагин OCR</string>
@@ -1097,7 +1088,6 @@
     <string name="word_learning_category">Изучение слов</string>
     <string name="dictionary_installed_on_device">Установлено на устройстве</string>
     <string name="dictionary_available_in_repo">Доступно в репозитории словарей</string>
-    <string name="dictionary_download_from_github">Скачать с GitHub</string>
     <string name="dictionary_no_active">Нет активных словарей</string>
     <string name="downloading_in_browser_import">Загрузка в браузере… импортируйте словарь по завершении</string>
     <string name="personal_dict_import_gboard">Импорт словаря Gboard</string>
@@ -1168,7 +1158,6 @@
     <string name="translation_import_failed">Не удалось импортировать модель перевода</string>
     <string name="translation_model_browser_note">Скачайте модель в браузере, затем импортируйте .zip</string>
     <string name="translation_model_app_note">Скачайте в приложении или импортируйте .zip</string>
-    <string name="translation_import_zip_button">Импортировать .zip</string>
     <string name="translation_model_builtin">Встроенная</string>
     <string name="translation_model_downloaded_offline_ready">Загружено (готово офлайн)</string>
     <string name="translation_model_removed">Модель %s удалена</string>
@@ -1177,7 +1166,6 @@
     <string name="translation_model_url_not_available">URL для загрузки недоступен</string>
     <string name="handwriting_models_title">Модели рукописного ввода</string>
     <string name="handwriting_import_model_title">Импорт модели рукописного ввода</string>
-    <string name="handwriting_import_files_button">Импортировать файлы</string>
     <string name="handwriting_browser_download_note">Скачайте модели в браузере, затем импортируйте</string>
     <string name="handwriting_app_download_note">Скачайте в приложении или импортируйте файлы</string>
     <string name="handwriting_status_ready_full">Готово (полный набор: модель + FST)</string>
@@ -1251,7 +1239,6 @@
     <string name="label_all">Все</string>
     <string name="label_word">Слово</string>
     <string name="next_step">Далее</string>
-    <string name="button_load_from_file">Загрузить из файла</string>
 <string name="handwriting_plugin_update_available_dialog">Доступно обновление для плагина рукописного ввода!
 Локальная версия: %1$s
 Последняя версия: %2$s
@@ -1285,8 +1272,6 @@
 Внимание: загрузка стороннего кода может представлять угрозу безопасности. Используйте плагины только из доверенных источников.</string>
     <string name="ocr_plugin_button_update_version">Обновить до %s</string>
     <string name="ocr_plugin_button_download_version">Скачать плагин (%s)</string>
-    <string name="ocr_plugin_button_download">Скачать плагин</string>
-    <string name="ocr_plugin_button_load_storage">Загрузить APK из хранилища</string>
     <string name="ocr_plugin_removed_restarting">Плагин OCR удален. Перезапуск...</string>
     <string name="ocr_plugin_open_browser_toast">Открытие релизов GitHub в браузере… скачайте APK и используйте \'Загрузить APK из хранилища\'</string>
     <string name="ocr_plugin_downloading">Загрузка плагина...</string>
@@ -1348,7 +1333,6 @@
     <string name="button_import">Импорт</string>
     <string name="sound_pack_browser_note">Скачайте в браузере, затем импортируйте .zip</string>
     <string name="sound_pack_app_note">Скачайте в приложении или импортируйте .zip</string>
-    <string name="sound_pack_import_zip">Импортировать .zip</string>
     <string name="search_sound_pack_placeholder">Поиск звукового пакета…</string>
     <string name="sound_pack_default_system_desc">Системный звук нажатия клавиш по умолчанию</string>
     <string name="sound_pack_installed_title">Установленные звуковые пакеты</string>
@@ -1512,7 +1496,6 @@
     <string name="gif_plugin_not_installed_desc">Плагин GIF обеспечивает поиск и вставку для GIPHY, Klipy и других провайдеров без предоставления сетевого доступа к клавиатуре.</string>
     <string name="gif_plugin_untrusted_desc">Подпись установленного плагина GIF не соответствует доверенному сертификату.</string>
     <string name="gif_plugin_unavailable_desc">Служба плагина GIF не отвечает. Пожалуйста, запустите плагин один раз или проверьте его разрешения.</string>
-    <string name="gif_download_plugin">Скачать плагин</string>
     <string name="gif_providers_title">Доступные провайдеры</string>
     <string name="gif_dialog_title">Настроить ключ API</string>
     <string name="gif_provider_configured">Настроен</string>
@@ -1565,7 +1548,6 @@
     <string name="cjk_settings_title">CJK вход</string>
     <string name="cjk_plugin_management">Управление плагинами</string>
     <string name="load_cjk_plugin">Загрузите сопутствующий плагин CJK</string>
-    <string name="load_cjk_plugin_button_delete">Удалить плагин</string>
     <string name="load_cjk_plugin_success">Плагин CJK успешно импортирован</string>
     <string name="load_cjk_plugin_failed">Не удалось загрузить APK плагина CJK.</string>
     <string name="cjk_plugin_active_status">Плагин активен</string>
@@ -1575,10 +1557,8 @@
     <string name="cjk_plugin_active_warning">Плагин-компаньон CJK активен (версия%s).\n\nВнимание: загрузка внешнего кода может представлять угрозу безопасности. Используйте плагин только из источника, которому вы доверяете.</string>
     <string name="cjk_plugin_download_dialog_msg">Загрузите или загрузите официальный сопутствующий плагин LeanType CJK (APK), чтобы включить ввод китайского пиньинь и японского ромадзи-кана-канджи.\n\nВнимание: загрузка внешнего кода может представлять угрозу безопасности. Используйте плагин только из источника, которому вы доверяете.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Загрузите или загрузите плагин LeanType CJK (%s), чтобы включить ввод китайского пиньинь и японского ромадзи-кана-канджи.\n\nВнимание: загрузка внешнего кода может представлять угрозу безопасности. Используйте плагин только из источника, которому вы доверяете.</string>
-    <string name="cjk_plugin_button_download">Скачать и установить</string>
     <string name="cjk_plugin_button_download_version">Скачать и установить (%s)</string>
     <string name="cjk_plugin_button_update_version">Обновление до%s</string>
-    <string name="cjk_plugin_button_load_storage">Загрузить из хранилища (APK)</string>
     <string name="cjk_plugin_loaded_restarting">Плагин CJK загружен. Перезапуск...</string>
     <string name="cjk_plugin_removed_restarting">Плагин CJK удален. Перезапуск...</string>
     <string name="cjk_plugin_open_browser_toast">Открытие выпусков GitHub в браузере… скачайте APK и используйте «Загрузить из хранилища».</string>
@@ -1649,7 +1629,6 @@
     <string name="blocked_words_import_failed">Не удалось импортировать заблокированные слова:%1$s.</string>
     <string name="blocked_words_export_failed">Не удалось экспортировать заблокированные слова:%1$s.</string>
     <string name="select_import_language">Выберите язык по умолчанию для импортированных слов без языковых тегов:</string>
-    <string name="select_file">Выберите файл</string>
     <string name="clear_learned_words_title">Четко выученные слова</string>
     <string name="clear_learned_words_success">Выученные слова очищены</string>
     <string name="space_swipe_delete_word_entry">Удалить слово</string>
@@ -1686,7 +1665,6 @@
     <string name="text_expander_shortcuts_count">%d сокращений</string>
     <string name="text_expander_all_hint">Формат: === ярлык === затем текст расширения</string>
     <string name="text_expander_save_file">Сохранить как файл</string>
-    <string name="text_expander_load_file">Загрузить из файла</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Не удалось прочитать или записать файл</string>
     <string name="text_expander_restore_previous">Восстановить предыдущее</string>
@@ -1758,9 +1736,6 @@
     <string name="language_pack_missing">%s: не установлен, приложение показывает английский</string>
     <string name="language_pack_dialog_title">Перевод для %s</string>
     <string name="language_pack_dialog_message">Чтобы приложение оставалось компактным, его переводы загружаются отдельно. Скачайте перевод для %s или импортируйте его из файла.</string>
-    <string name="language_pack_download">Скачать перевод</string>
-    <string name="language_pack_import">Импортировать из файла</string>
-    <string name="language_pack_remove">Удалить перевод</string>
     <string name="language_pack_download_failed">Не удалось скачать. Перевод для этой версии приложения пока недоступен.</string>
     <string name="language_pack_wrong_build">Этот файл перевода создан для другой версии приложения.</string>
     <string name="language_pack_invalid">Это не файл перевода.</string>
@@ -1781,7 +1756,6 @@
     <string name="prefs_physical_key_long_press_popup">Удерживайте физические клавиши для символов из всплывающего меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">При удержании физической клавиши символы её всплывающего меню появляются в строке подсказок. Выберите один из них, чтобы заменить введённую букву</string>
     <string name="clipboard_history_retention">Срок хранения истории</string>
-    <string name="swipe_model_title">Открытый алгоритм ввода свайпом</string>
     <string name="abbreviation_unit_hours">%s ч</string>
     <string name="abbreviation_unit_days">%s дн</string>
     <string name="abbreviation_unit_months">%s мес</string>

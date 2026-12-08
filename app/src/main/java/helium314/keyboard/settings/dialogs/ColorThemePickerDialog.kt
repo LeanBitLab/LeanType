@@ -152,7 +152,7 @@ fun ColorThemePickerDialog(
                     .setType("*/*")
                 loadFilePicker.launch(intent)
             },
-            confirmButtonText = stringResource(R.string.button_load_custom),
+            confirmButtonText = stringResource(R.string.button_import),
             onNeutral = {
                 showLoadDialog = false
                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

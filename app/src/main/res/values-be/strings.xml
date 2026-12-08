@@ -105,7 +105,6 @@
     <string name="button_restore">Аднаўленне</string>
     <string name="secondary_locale">Шматмоўны набор тэксту</string>
     <string name="load_gesture_library">Загрузіць бібліятэку ўводу жэстамі</string>
-    <string name="load_gesture_library_summary">Падайце ўбудаваную бібліятэку для ўключэння ўводу жэстамі</string>
     <string name="incognito">Прымусовы рэжым інкогніта</string>
     <string name="more_keys_strip_description">Больш клавіш</string>
     <string name="theme_navbar">Колер панэлі навігацыі</string>
@@ -172,7 +171,6 @@
     <string name="load_gesture_library_message">Вам спатрэбіцца бібліятэка для «%s». Несумяшчальныя бібліятэкі могуць выйсці з ладу пры выкарыстанні жэставага ўводу.
 \n
 \nПапярэджанне: загрузка знешняга кода можа пагражаць бяспецы. Выкарыстоўвайце толькі бібліятэку з крыніцы, якой давяраеце.</string>
-    <string name="load_gesture_library_button_delete">Выдаліць бібліятэку</string>
     <string name="checksum_mismatch_message">Невядомы файл бібліятэкі. Вы ўпэўненыя, што атрымалі яго з надзейнай крыніцы, і гэта для «%s»?</string>
     <string name="show_popup_keys_normal">Паказаць варыянты, вызначаныя ў мовах клавіятуры</string>
     <string name="show_popup_keys_more">Дадаць распаўсюджаныя варыянты</string>
@@ -181,7 +179,6 @@
     <string name="split_spacer_scale">Адлегласць падзелу</string>
     <string name="prefs_always_show_suggestions_summary">Ігнараваць запыты іншых праграм на адключэнне прапаноў (можа выклікаць праблемы)</string>
     <string name="switch_language">Змена мовы</string>
-    <string name="load_gesture_library_button_load">Загрузіць бібліятэку</string>
     <string name="show_popup_keys_title">Паказаць больш літар з дыякрытычнымі знакамі пры ўтрыманні</string>
     <string name="more_autocorrect_summary">Аўтавыпраўленне, нават калі гэта відавочна не запытана ў полі ўводу</string>
     <string name="language_switch_key_switch_both">Змена абодвух</string>
@@ -201,7 +198,6 @@
     <string name="popup_keys_symbols" tools:keep="@string/popup_keys_symbols">Сімвалы</string>
     <string name="full_right" tools:keep="@string/full_right">Ў правы канец</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Ачысціць буфер абмену</string>
-    <string name="button_load_custom">Загрузіць файл</string>
     <string name="prefs_bottom_padding_scale">Вышыня ніжняй водступу</string>
     <string name="one_handed" tools:keep="@string/one_handed">Рэжым адной рукой</string>
     <string name="popup_keys_layout" tools:keep="@string/popup_keys_layout">Раскладка</string>
@@ -464,25 +460,20 @@
     <string name="clipboard_no_search_results">Нічога не знойдзена</string>
     <string name="clipboard_clear_all_confirmation">Вы ўпэўнены, што хочаце ачысціць усю гісторыю?</string>
     <string name="clear_all">Ачысціць усё</string>
-    <string name="load_gesture_library_button_download">Спампаваць бібліятэку</string>
     <string name="load_gesture_library_downloading">Спампоўка бібліятэкі жэстаў…</string>
     <string name="load_gesture_library_download_success">Спампоўка завершана! Перазапуск…</string>
     <string name="load_gesture_library_download_failed">Памылка спампоўкі: %s</string>
     <string name="load_handwriting_plugin">Загрузіць плагін рукапіснага ўводу</string>
-    <string name="load_handwriting_plugin_button_delete">Выдаліць плагін</string>
     <string name="load_handwriting_plugin_failed">Не ўдалося загрузіць APK плагіна рукапіснага ўводу</string>
     <string name="load_translation_plugin">Загрузіць плагін перакладу</string>
-    <string name="load_translation_plugin_button_delete">Выдаліць плагін</string>
     <string name="load_translation_plugin_failed">Не ўдалося загрузіць APK плагіна перакладу</string>
     <string name="load_offline_ai_plugin">Аўтаномны плагін AI</string>
     <string name="load_offline_ai_plugin_summary">Падаць APK-плагін для ўключэння мадэляў GGUF на прыладзе</string>
-    <string name="load_offline_ai_plugin_button_delete">Выдаліць плагін</string>
     <string name="load_offline_ai_plugin_failed">Не ўдалося загрузіць APK аўтаномнага плагіна AI</string>
     <string name="ocr">Распазнаванне тэксту (OCR)</string>
     <string name="ocr_title">Распазнаванне тэксту (OCR)</string>
     <string name="ocr_settings_title">Налады распазнавання тэксту</string>
     <string name="load_ocr_plugin">Загрузіць плагін OCR</string>
-    <string name="load_ocr_plugin_button_delete">Выдаліць плагін</string>
     <string name="load_ocr_plugin_success">Плагін OCR паспяхова імпартаваны</string>
     <string name="load_ocr_plugin_failed">Не ўдалося загрузіць APK плагіна OCR</string>
     <string name="ocr_plugin_required_title">Патрабуецца плагін OCR</string>
@@ -1064,7 +1055,6 @@
     <string name="word_learning_category">Навучанне словам</string>
     <string name="dictionary_installed_on_device">Усталявана на прыладзе</string>
     <string name="dictionary_available_in_repo">Даступна ў рэпазіторыі слоўнікаў</string>
-    <string name="dictionary_download_from_github">Спампаваць з GitHub</string>
     <string name="dictionary_no_active">Няма актыўных слоўнікаў</string>
     <string name="downloading_in_browser_import">Спампоўка ў браўзеры… імпартуйце слоўнік пасля завяршэння</string>
     <string name="personal_dict_import_gboard">Імпартаваць слоўнік Gboard</string>
@@ -1135,7 +1125,6 @@
     <string name="translation_import_failed">Не ўдалося імпартаваць мадэль перакладу</string>
     <string name="translation_model_browser_note">Спампуйце мадэль у браўзеры, затым імпартуйце .zip</string>
     <string name="translation_model_app_note">Спампуйце ў праграме або імпартуйце .zip</string>
-    <string name="translation_import_zip_button">Імпартаваць .zip</string>
     <string name="translation_model_builtin">Убудаваная</string>
     <string name="translation_model_downloaded_offline_ready">Спампавана (Гатова да афлайн)</string>
     <string name="translation_model_removed">Мадэль %s выдалена</string>
@@ -1144,7 +1133,6 @@
     <string name="translation_model_url_not_available">URL для спампоўкі недаступны</string>
     <string name="handwriting_models_title">Мадэлі рукапіснага ўводу</string>
     <string name="handwriting_import_model_title">Імпартаваць мадэль рукапісу</string>
-    <string name="handwriting_import_files_button">Імпартаваць файлы</string>
     <string name="handwriting_browser_download_note">Спампуйце мадэлі ў браўзеры, затым імпартуйце</string>
     <string name="handwriting_app_download_note">Спампуйце ў праграме або імпартуйце файлы</string>
     <string name="handwriting_status_ready_full">Гатова (Поўнае: Мадэль + FST)</string>
@@ -1218,7 +1206,6 @@
     <string name="label_all">Усё</string>
     <string name="label_word">Слова</string>
     <string name="next_step">Далей</string>
-    <string name="button_load_from_file">Загрузіць з файла</string>
 <string name="handwriting_plugin_update_available_dialog">Даступна абнаўленне для плагіна рукапіснага ўводу!
 Лакальная версія: %1$s
 Апошняя версія: %2$s
@@ -1252,8 +1239,6 @@
 Папярэджанне: загрузка знешняга коду можа быць рызыкай бяспекі. Выкарыстоўвайце толькі правераныя плагіны.</string>
     <string name="ocr_plugin_button_update_version">Абнавіць да %s</string>
     <string name="ocr_plugin_button_download_version">Спампаваць плагін (%s)</string>
-    <string name="ocr_plugin_button_download">Спампаваць плагін</string>
-    <string name="ocr_plugin_button_load_storage">Загрузіць APK са сховішча</string>
     <string name="ocr_plugin_removed_restarting">Плагін OCR выдалены. Перазапуск...</string>
     <string name="ocr_plugin_open_browser_toast">Адкрыццё рэлізаў GitHub у браўзеры… спампуйце APK і выкарыстоўвайце \'Загрузіць APK са сховішча\'</string>
     <string name="ocr_plugin_downloading">Спампоўванне плагіна...</string>
@@ -1315,7 +1300,6 @@
     <string name="button_import">Імпарт</string>
     <string name="sound_pack_browser_note">Спампуйце ў браўзеры, затым імпартуйце .zip</string>
     <string name="sound_pack_app_note">Спампуйце ў праграме або імпартуйце .zip</string>
-    <string name="sound_pack_import_zip">Імпартаваць .zip</string>
     <string name="search_sound_pack_placeholder">Пошук гукавога пакета…</string>
     <string name="sound_pack_default_system_desc">Стандартны сістэмны гук націскання клавіш</string>
     <string name="sound_pack_installed_title">Усталяваныя гукавыя пакеты</string>
@@ -1486,7 +1470,6 @@
     <string name="gif_plugin_not_installed_desc">Убудова GIF забяспечвае пошук і ўстаўку для GIPHY, Klipy і іншых пастаўшчыкоў без прадастаўлення сеткавага доступу да клавіятуры.</string>
     <string name="gif_plugin_untrusted_desc">Подпіс усталяванага плагіна GIF не супадае з давераным сертыфікатам.</string>
     <string name="gif_plugin_unavailable_desc">Служба плагіна GIF не адказвае. Калі ласка, запусціце плагін адзін раз або праверце яго дазволы.</string>
-    <string name="gif_download_plugin">Спампаваць плагін</string>
     <string name="gif_providers_title">Даступныя правайдэры</string>
     <string name="gif_dialog_title">Наладзьце ключ API</string>
     <string name="gif_provider_configured">Наладжаны</string>
@@ -1539,7 +1522,6 @@
     <string name="cjk_settings_title">Увод CJK</string>
     <string name="cjk_plugin_management">Кіраванне ўбудовамі</string>
     <string name="load_cjk_plugin">Загрузіце спадарожны плагін CJK</string>
-    <string name="load_cjk_plugin_button_delete">Выдаліць убудову</string>
     <string name="load_cjk_plugin_success">Убудова CJK паспяхова імпартавана</string>
     <string name="load_cjk_plugin_failed">Не ўдалося загрузіць APK плагіна CJK</string>
     <string name="cjk_plugin_active_status">Убудова актыўны</string>
@@ -1549,10 +1531,8 @@
     <string name="cjk_plugin_active_warning">Дапаможны плагін CJK актыўны (версія%s).\n\nПапярэджанне: загрузка вонкавага кода можа пагражаць бяспецы. Выкарыстоўвайце толькі плагін з крыніцы, якой давяраеце.</string>
     <string name="cjk_plugin_download_dialog_msg">Спампуйце або загрузіце афіцыйны спадарожны плагін LeanType CJK (APK), каб уключыць кітайскі піньінь і японскі ўвод Romaji-Kana-Kanji.\n\nПапярэджанне: загрузка знешняга кода можа пагражаць бяспецы. Выкарыстоўвайце толькі плагін з крыніцы, якой давяраеце.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Спампуйце або загрузіце плагін LeanType CJK (%s), каб уключыць кітайскі піньінь і японскі ўвод Romaji-Kana-Kanji.\n\nПапярэджанне: загрузка знешняга кода можа пагражаць бяспецы. Выкарыстоўвайце толькі плагін з крыніцы, якой давяраеце.</string>
-    <string name="cjk_plugin_button_download">Спампаваць і ўсталяваць</string>
     <string name="cjk_plugin_button_download_version">Спампаваць і ўсталяваць (%s)</string>
     <string name="cjk_plugin_button_update_version">Абнавіць да%s</string>
-    <string name="cjk_plugin_button_load_storage">Загрузіць са сховішча (APK)</string>
     <string name="cjk_plugin_loaded_restarting">Убудова CJK загружана. Перазапуск...</string>
     <string name="cjk_plugin_removed_restarting">Убудова CJK выдалены. Перазапуск...</string>
     <string name="cjk_plugin_open_browser_toast">Адкрыццё выпускаў GitHub у браўзеры… спампуйце APK і выкарыстоўвайце \'Загрузіць са сховішча\'</string>
@@ -1623,7 +1603,6 @@
     <string name="blocked_words_import_failed">Не ўдалося імпартаваць заблакіраваныя словы:%1$s</string>
     <string name="blocked_words_export_failed">Не ўдалося экспартаваць заблакіраваныя словы:%1$s</string>
     <string name="select_import_language">Выберыце мову па змаўчанні для імпартаваных слоў без моўных тэгаў:</string>
-    <string name="select_file">Выберыце файл</string>
     <string name="clear_learned_words_title">Выразныя вывучаныя словы</string>
     <string name="clear_learned_words_success">Вывучаныя словы ачышчаны</string>
     <string name="space_swipe_delete_word_entry">Выдаліць слова</string>
@@ -1661,7 +1640,6 @@
     <string name="text_expander_shortcuts_count">%d скарачэнняў</string>
     <string name="text_expander_all_hint">Фармат: === ярлык === з тэкстам пашырэння</string>
     <string name="text_expander_save_file">Захаваць як файл</string>
-    <string name="text_expander_load_file">Загрузіць з файла</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Немагчыма прачытаць або запісаць файл</string>
     <string name="text_expander_restore_previous">Аднавіць папярэдняе</string>
@@ -1786,9 +1764,6 @@
     <string name="language_pack_missing">%s: не ўсталявана, праграма паказвае англійскую мову</string>
     <string name="language_pack_dialog_title">Пераклад для %s</string>
     <string name="language_pack_dialog_message">Каб праграма займала менш месца, яе пераклады спампоўваюцца асобна. Спампуйце пераклад для %s або імпартуйце яго з файла.</string>
-    <string name="language_pack_download">Спампаваць пераклад</string>
-    <string name="language_pack_import">Імпартаваць з файла</string>
-    <string name="language_pack_remove">Выдаліць пераклад</string>
     <string name="language_pack_download_failed">Спампаванне не атрымалася. Для гэтай версіі праграмы пераклад пакуль недаступны.</string>
     <string name="language_pack_wrong_build">Гэты файл перакладу створаны для іншай версіі праграмы.</string>
     <string name="language_pack_invalid">Гэта не файл перакладу.</string>
@@ -1809,7 +1784,6 @@
     <string name="prefs_physical_key_long_press_popup">Утрымліванне фізічных клавіш для символаў са спліўнога меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Утрыманне фізічнай клавішы паказвае сімвалы яе спліўнога меню ў радку падказак; выберыце адзін, каб замяніць уведзеную літару</string>
     <string name="clipboard_history_retention">Захаванне гісторыі</string>
-    <string name="swipe_model_title">Адкрыты свайп-ўвод</string>
     <string name="abbreviation_unit_hours">%s г</string>
     <string name="abbreviation_unit_days">%s д</string>
     <string name="abbreviation_unit_months">%s мес</string>

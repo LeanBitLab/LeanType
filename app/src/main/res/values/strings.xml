@@ -157,7 +157,6 @@
     <string name="blocked_words_import_failed">Failed to import blocked words: %1$s</string>
     <string name="blocked_words_export_failed">Failed to export blocked words: %1$s</string>
     <string name="select_import_language">Select default language for imported words without language tags:</string>
-    <string name="select_file">Select file</string>
     <!-- Name of the main dictionary, as opposed to auxiliary dictionaries (medical/entertainment/sports...) -->
     <string name="main_dictionary">Main dictionary</string>
     <!-- Option to enable showing suggestions -->
@@ -407,20 +406,12 @@
     <string name="locales_with_dict">Languages with dictionaries</string>
     <!-- Preferences item for loading an external gesture typing library -->
     <string name="load_gesture_library">Load gesture typing library</string>
-    <!-- Description for "load_gesture_library" option -->
-    <string name="load_gesture_library_summary">Provide a native library to enable gesture typing</string>
 
     <!-- Message in load gesture library dialog -->
     <string name="load_gesture_library_message">You will need the library for \'%s\'. Incompatible libraries may crash when using gesture typing.
         \n\nWarning: loading external code can be a security risk. Only use a library from a source you trust.</string>
     <!-- Message when the library checksum doesn't match -->
     <string name="checksum_mismatch_message">Unknown library file. Are you sure you got it from a trusted source and it is for \'%s\'?</string>
-    <!-- Button text for loading gesture library -->
-    <string name="load_gesture_library_button_load">Load library</string>
-    <!-- Button text for deleting gesture library -->
-    <string name="load_gesture_library_button_delete">Delete library</string>
-    <!-- Button text for downloading gesture library -->
-    <string name="load_gesture_library_button_download">Download library</string>
     <!-- Message shown while downloading -->
     <string name="load_gesture_library_downloading">Downloading gesture library…</string>
     <!-- Message shown when download succeeds -->
@@ -429,22 +420,18 @@
     <string name="load_gesture_library_download_failed">Download failed: %s</string>
     <!-- Preferences item for loading an external handwriting plugin -->
     <string name="load_handwriting_plugin">Load handwriting plugin</string>
-    <string name="load_handwriting_plugin_button_delete">Delete plugin</string>
     <string name="load_handwriting_plugin_failed">Failed to load handwriting plugin APK</string>
     <!-- Preferences item for loading an external translation plugin -->
     <string name="load_translation_plugin">Load translation plugin</string>
-    <string name="load_translation_plugin_button_delete">Delete plugin</string>
     <string name="load_translation_plugin_failed">Failed to load translation plugin APK</string>
     <string name="load_offline_ai_plugin">Offline AI Plugin</string>
     <string name="load_offline_ai_plugin_summary">Provide an APK plugin to enable on-device GGUF models</string>
-    <string name="load_offline_ai_plugin_button_delete">Delete plugin</string>
     <string name="load_offline_ai_plugin_failed">Failed to load Offline AI plugin APK</string>
     <!-- Preferences item for loading an external OCR plugin -->
     <string name="ocr">Text Recognition (OCR)</string>
     <string name="ocr_title">Text Recognition (OCR)</string>
     <string name="ocr_settings_title">Text Recognition Settings</string>
     <string name="load_ocr_plugin">Load OCR plugin</string>
-    <string name="load_ocr_plugin_button_delete">Delete plugin</string>
     <string name="load_ocr_plugin_success">OCR plugin imported successfully</string>
     <string name="load_ocr_plugin_failed">Failed to load OCR plugin APK</string>
     <string name="ocr_plugin_required_title">OCR Plugin Required</string>
@@ -1032,8 +1019,6 @@ language, hence "No language". -->
     <string name="button_title_add_custom_layout">Add custom layout</string>
     <!-- Message text for adding a custom layout -->
     <string name="message_add_custom_layout">Select a file in a compatible format. Information about the formats is available %s.</string>
-    <!-- Button text for loading a custom layout, image or theme file. Preferably 10 characters or less. -->
-    <string name="button_load_custom">Load file</string>
     <!-- Button text for saving a theme file. Preferably 10 characters or less. -->
     <string name="button_save_file">Save to file</string>
     <!-- Button text for copying text to clipboard -->
@@ -1447,7 +1432,7 @@ New dictionary:
     <string name="handwriting_lang_follow_keyboard">Follow keyboard language</string>
     <string name="libraries_status_active">Active</string>
     <string name="libraries_status_not_installed">Not Installed</string>
-    <string name="swipe_model_title">Open-source swipe typing</string>
+    <string name="gesture_engine_google" translatable="false">Google</string>
     <!-- preference title for saving the log to a file -->
     <string name="save_log">Save log</string>
     <string name="log_options_title">Log options</string>
@@ -1478,9 +1463,6 @@ New dictionary:
     <string name="language_pack_missing">%s: not installed, the app shows English</string>
     <string name="language_pack_dialog_title">Translation for %s</string>
     <string name="language_pack_dialog_message">To keep the app small, its translations are downloaded separately. Download the translation for %s or import it from a file.</string>
-    <string name="language_pack_download">Download translation</string>
-    <string name="language_pack_import">Import from file</string>
-    <string name="language_pack_remove">Remove translation</string>
     <string name="language_pack_download_failed">Download failed. No translation is available for this app version yet.</string>
     <string name="language_pack_wrong_build">This translation file was made for a different app version.</string>
     <string name="language_pack_invalid">This file is not a translation file.</string>
@@ -1789,7 +1771,6 @@ New dictionary:
     <string name="text_expander_shortcuts_count">%d shortcuts</string>
     <string name="text_expander_all_hint">Format: === shortcut === followed by expansion text</string>
     <string name="text_expander_save_file">Save as file</string>
-    <string name="text_expander_load_file">Load from file</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Could not read or write the file</string>
     <string name="text_expander_restore_previous">Restore previous</string>
@@ -1991,7 +1972,6 @@ New dictionary:
     <string name="word_learning_category">Word learning</string>
     <string name="dictionary_installed_on_device">Installed on device</string>
     <string name="dictionary_available_in_repo">Available in dictionary repository</string>
-    <string name="dictionary_download_from_github">Download from GitHub</string>
     <string name="dictionary_no_active">No active dictionaries</string>
     <string name="downloading_in_browser_import">Downloading in browser… import dictionary once finished</string>
     <string name="personal_dict_import_gboard">Import Gboard Dictionary</string>
@@ -2049,7 +2029,6 @@ New dictionary:
     <string name="cjk_settings_title">CJK Input</string>
     <string name="cjk_plugin_management">Plugin Management</string>
     <string name="load_cjk_plugin">Load CJK companion plugin</string>
-    <string name="load_cjk_plugin_button_delete">Delete plugin</string>
     <string name="load_cjk_plugin_success">CJK plugin imported successfully</string>
     <string name="load_cjk_plugin_failed">Failed to load CJK plugin APK</string>
     <string name="cjk_plugin_active_status">Plugin active</string>
@@ -2059,10 +2038,8 @@ New dictionary:
     <string name="cjk_plugin_active_warning">CJK companion plugin is active (version %s).\n\nWarning: loading external code can be a security risk. Only use a plugin from a source you trust.</string>
     <string name="cjk_plugin_download_dialog_msg">Download or load the official LeanType CJK companion plugin (APK) to enable Chinese Pinyin and Japanese Romaji-Kana-Kanji input.\n\nWarning: loading external code can be a security risk. Only use a plugin from a source you trust.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Download or load LeanType CJK plugin (%s) to enable Chinese Pinyin and Japanese Romaji-Kana-Kanji input.\n\nWarning: loading external code can be a security risk. Only use a plugin from a source you trust.</string>
-    <string name="cjk_plugin_button_download">Download &amp; Install</string>
     <string name="cjk_plugin_button_download_version">Download &amp; Install (%s)</string>
     <string name="cjk_plugin_button_update_version">Update to %s</string>
-    <string name="cjk_plugin_button_load_storage">Load from storage (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK plugin loaded. Restarting...</string>
     <string name="cjk_plugin_removed_restarting">CJK plugin removed. Restarting...</string>
     <string name="cjk_plugin_open_browser_toast">Opening GitHub releases in browser… download the APK and use \'Load from storage\'</string>
@@ -2101,7 +2078,6 @@ New dictionary:
     <string name="translation_import_failed">Failed to import translation model</string>
     <string name="translation_model_browser_note">Download model in browser, then import .zip</string>
     <string name="translation_model_app_note">Download in app or import .zip</string>
-    <string name="translation_import_zip_button">Import .zip</string>
     <string name="translation_model_builtin">Built-in</string>
     <string name="translation_model_downloaded_offline_ready">Downloaded (Offline ready)</string>
     <string name="translation_model_removed">%s model removed</string>
@@ -2112,7 +2088,6 @@ New dictionary:
     <!-- Handwriting Models &amp; Dialog -->
     <string name="handwriting_models_title">Handwriting Models</string>
     <string name="handwriting_import_model_title">Import Handwriting Model</string>
-    <string name="handwriting_import_files_button">Import Files</string>
     <string name="handwriting_browser_download_note">Download models in browser, then import</string>
     <string name="handwriting_app_download_note">Download in app or import files</string>
     <string name="handwriting_status_ready_full">Ready (Full: Model + FST)</string>
@@ -2196,7 +2171,6 @@ New dictionary:
     <string name="label_all">All</string>
     <string name="label_word">Word</string>
     <string name="next_step">Next</string>
-    <string name="button_load_from_file">Load from file</string>
 
     <!-- Plugins Dialogs and Actions -->
     <string name="handwriting_plugin_update_available_dialog">An update is available for the handwriting plugin!\nLocal version: %1$s\nLatest version: %2$s\n\nDo you want to download and update?</string>
@@ -2213,8 +2187,6 @@ New dictionary:
     <string name="ocr_plugin_download_dialog_msg">Download the OCR plugin from GitHub, or load an APK from local storage.\n\nWarning: loading external code can be a security risk. Only use a plugin from a source you trust.</string>
     <string name="ocr_plugin_button_update_version">Update to %s</string>
     <string name="ocr_plugin_button_download_version">Download plugin (%s)</string>
-    <string name="ocr_plugin_button_download">Download plugin</string>
-    <string name="ocr_plugin_button_load_storage">Load APK from storage</string>
     <string name="ocr_plugin_removed_restarting">OCR plugin removed. Restarting...</string>
     <string name="ocr_plugin_open_browser_toast">Opening GitHub releases in browser… download the APK and use \'Load APK from storage\'</string>
     <string name="ocr_plugin_downloading">Downloading plugin...</string>
@@ -2281,7 +2253,6 @@ New dictionary:
     <!-- Sound Pack Dialog -->
     <string name="sound_pack_browser_note">Download in browser, then import .zip</string>
     <string name="sound_pack_app_note">Download in app or import .zip</string>
-    <string name="sound_pack_import_zip">Import .zip</string>
     <string name="search_sound_pack_placeholder">Search sound pack…</string>
     <string name="sound_pack_default_system_desc">Default system keypress click sound</string>
     <string name="sound_pack_installed_title">Installed Sound Packs</string>
@@ -2447,7 +2418,6 @@ New dictionary:
     <string name="gif_plugin_not_installed_desc">The GIF plugin provides search and insertion for GIPHY, Klipy, and other providers without granting network access to the keyboard.</string>
     <string name="gif_plugin_untrusted_desc">The installed GIF plugin signature does not match the trusted certificate.</string>
     <string name="gif_plugin_unavailable_desc">The GIF plugin service is not responding. Please launch the plugin once or verify its permissions.</string>
-    <string name="gif_download_plugin">Download plugin</string>
     <string name="gif_providers_title">Available Providers</string>
     <string name="gif_dialog_title">Configure API Key</string>
     <string name="gif_provider_active">Active</string>

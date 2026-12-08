@@ -97,7 +97,7 @@ fun LayoutPickerDialog(
         cancelButtonText = null,
         onConfirmed = { },
         confirmButtonText = null,
-        neutralButtonText = stringResource(R.string.button_load_custom),
+        neutralButtonText = stringResource(R.string.button_import),
         onNeutral = { picker.launch(layoutIntent) },
         title = { Text(setting.title) },
         content = {

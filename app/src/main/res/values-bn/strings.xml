@@ -60,10 +60,7 @@
     <string name="delete_swipe_summary">লেখার বড়ো অংশ একসাথে সিলেক্ট করে অপসারণ করার জন্য অভিস্পর্শ করুন</string>
     <string name="secondary_locale">বহুভাষী টাইপিং</string>
     <string name="load_gesture_library">অঙ্গুলিহেলন টাইপিং লাইব্রেরি অধিযোগ</string>
-    <string name="load_gesture_library_summary">অঙ্গুলিহেলনের মাধ্যমে টাইপিং সক্রিয় করার জন্য স্থানীয় লাইব্রেরি সরবরাহ</string>
     <string name="load_gesture_library_message">\'%s\' এর জন্য লাইব্রেরি প্রয়োজন। অসামঞ্জস্যপূর্ণ লাইব্রেরি ব্যবহার অঙ্গুলিহেলন টাইপিংয়ের সময় ক্রাশ করতে পারে। \n\nসতর্কতা: বাহ্যিক কোডের অধিযোজন নিরাপত্তা ঝুঁকির কারণ হতে পারে। বিশ্বস্ত উৎসের লাইব্রেরি ব্যবহার করুন।</string>
-    <string name="load_gesture_library_button_load">লাইব্রেরি অধিযোগ</string>
-    <string name="load_gesture_library_button_delete">লাইব্রেরি বিলোপ</string>
     <string name="autospace_after_punctuation">যতিচিহ্নের পরে স্বয়ংক্রিয় স্পেস</string>
     <string name="autospace_after_punctuation_summary">নতুন শব্দ লেখার সময় যতিচিহ্নের পরে স্বয়ংক্রিয়ভাবে স্পেস বসবে</string>
     <string name="url_detection_title">ইউআরএল শনাক্তকরণ</string>
@@ -219,7 +216,6 @@
     <string name="right" tools:keep="@string/right">ডান</string>
     <string name="up" tools:keep="@string/up">উপর</string>
     <string name="down" tools:keep="@string/down">নিচ</string>
-    <string name="button_load_custom">ফাইল অধিযোগ</string>
     <string name="file_read_error">অপঠনযোগ্য ফাইল</string>
     <string name="layout_error">লেআউট ত্রুটি: %s</string>
     <string name="edit_layout">মূল লেআউট সম্পাদনা করতে ট্যাপ করুন</string>
@@ -450,7 +446,6 @@
     <string name="blocked_words_import_failed">অবরুদ্ধ শব্দ আমদানি ব্যর্থ হয়েছে: %1$s</string>
     <string name="blocked_words_export_failed">অবরুদ্ধ শব্দ রপ্তানি ব্যর্থ হয়েছে: %1$s</string>
     <string name="select_import_language">ভাষা-ট্যাগবিহীন আমদানিকৃত শব্দের জন্য ডিফল্ট ভাষা নির্বাচন করুন:</string>
-    <string name="select_file">ফাইল নির্বাচন</string>
     <string name="suggestions_count_in_strip">পরামর্শের সংখ্যা</string>
     <string name="suggestions_count_in_strip_summary">সাজেশন বারে একসাথে কতগুলো পরামর্শ শব্দ দেখানো হবে</string>
     <string name="auto_correction_trigger">স্বয়ংক্রিয় সংশোধন চালু হবে</string>
@@ -556,25 +551,20 @@
     <string name="delete_swipe_word_by_word_summary">মুছুন বোতাম থেকে বামে সোয়াইপ করে সম্পূর্ণ শব্দ নির্বাচন ও মুছুন</string>
     <string name="custom_text_styles_title">কাস্টম টেক্সট স্টাইল</string>
     <string name="custom_text_styles_summary">প্রতি লাইনে একটি স্টাইল। ফরম্যাট: নাম: স্টাইলকৃত A-Z a-z 0-9 (৫২ বা ৬২টি অক্ষর)।</string>
-    <string name="load_gesture_library_button_download">লাইব্রেরি ডাউনলোড করুন</string>
     <string name="load_gesture_library_downloading">জেসচার লাইব্রেরি ডাউনলোড হচ্ছে…</string>
     <string name="load_gesture_library_download_success">ডাউনলোড সম্পন্ন! পুনরায় চালু হচ্ছে…</string>
     <string name="load_gesture_library_download_failed">ডাউনলোড ব্যর্থ হয়েছে: %s</string>
     <string name="load_handwriting_plugin">হস্তাক্ষর প্লাগইন লোড</string>
-    <string name="load_handwriting_plugin_button_delete">প্লাগইন মুছুন</string>
     <string name="load_handwriting_plugin_failed">হস্তাক্ষর প্লাগইন APK লোড করতে ব্যর্থ হয়েছে</string>
     <string name="load_translation_plugin">অনুবাদ প্লাগইন লোড</string>
-    <string name="load_translation_plugin_button_delete">প্লাগইন মুছুন</string>
     <string name="load_translation_plugin_failed">অনুবাদ প্লাগইন APK লোড করতে ব্যর্থ হয়েছে</string>
     <string name="load_offline_ai_plugin">অফলাইন AI প্লাগইন</string>
     <string name="load_offline_ai_plugin_summary">ডিভাইসে GGUF মডেল সক্রিয় করতে একটি APK প্লাগইন প্রদান করুন</string>
-    <string name="load_offline_ai_plugin_button_delete">প্লাগইন মুছুন</string>
     <string name="load_offline_ai_plugin_failed">অফলাইন AI প্লাগইন APK লোড করতে ব্যর্থ হয়েছে</string>
     <string name="ocr">টেক্সট শনাক্তকরণ (OCR)</string>
     <string name="ocr_title">টেক্সট শনাক্তকরণ (OCR)</string>
     <string name="ocr_settings_title">টেক্সট শনাক্তকরণ সেটিংস</string>
     <string name="load_ocr_plugin">OCR প্লাগইন লোড</string>
-    <string name="load_ocr_plugin_button_delete">প্লাগইন মুছুন</string>
     <string name="load_ocr_plugin_success">OCR প্লাগইন সফলভাবে ইমপোর্ট করা হয়েছে</string>
     <string name="load_ocr_plugin_failed">OCR প্লাগইন APK লোড করতে ব্যর্থ হয়েছে</string>
     <string name="ocr_plugin_required_title">OCR প্লাগইন প্রয়োজন</string>
@@ -954,7 +944,6 @@
     <string name="text_expander_shortcuts_count">%dটি শর্টকাট</string>
     <string name="text_expander_all_hint">ফরম্যাট: === shortcut === এবং পরবর্তীতে বর্ধিত টেক্সট</string>
     <string name="text_expander_save_file">ফাইল হিসেবে সংরক্ষণ</string>
-    <string name="text_expander_load_file">ফাইল থেকে লোড</string>
     <string name="text_expander_file_error">ফাইল পড়া বা লেখা সম্ভব হয়নি</string>
     <string name="text_expander_restore_previous">পূর্ববর্তী অবস্থায় পুনরুদ্ধার</string>
     <string name="text_expander_restore_previous_confirm">সর্বশেষ সংরক্ষণের পূর্বের অবস্থায় শর্টকাটগুলো পুনরুদ্ধার করবেন? বর্তমান অবস্থা সংরক্ষিত থাকবে, যাতে আপনি আবার ফিরে যেতে পারেন।</string>
@@ -1134,7 +1123,6 @@
     <string name="word_learning_category">শব্দ শিখন</string>
     <string name="dictionary_installed_on_device">ডিভাইসে ইনস্টলকৃত</string>
     <string name="dictionary_available_in_repo">অভিধান রিপোজিটরিতে উপলব্ধ</string>
-    <string name="dictionary_download_from_github">GitHub থেকে ডাউনলোড করুন</string>
     <string name="dictionary_no_active">কোনো সক্রিয় অভিধান নেই</string>
     <string name="downloading_in_browser_import">ব্রাউজারে ডাউনলোড হচ্ছে… শেষ হলে অভিধান ইমপোর্ট করুন</string>
     <string name="personal_dict_import_gboard">Gboard অভিধান ইমপোর্ট করুন</string>
@@ -1185,7 +1173,6 @@
     <string name="cjk_settings_title">CJK ইনপুট</string>
     <string name="cjk_plugin_management">প্লাগইন ব্যবস্থাপনা</string>
     <string name="load_cjk_plugin">CJK কম্প্যানিয়ন প্লাগইন লোড করুন</string>
-    <string name="load_cjk_plugin_button_delete">প্লাগইন মুছুন</string>
     <string name="load_cjk_plugin_success">CJK প্লাগইন সফলভাবে ইম্পোর্ট করা হয়েছে</string>
     <string name="load_cjk_plugin_failed">CJK প্লাগইন APK লোড করতে ব্যর্থ</string>
     <string name="cjk_plugin_active_status">প্লাগইন সক্রিয়</string>
@@ -1195,10 +1182,8 @@
     <string name="cjk_plugin_active_warning">CJK সহযোগী প্লাগইন সক্রিয় রয়েছে (সংস্করণ %s)।\n\nসতর্কতা: বাহ্যিক কোড লোড করা নিরাপত্তা ঝুঁকি হতে পারে। শুধুমাত্র বিশ্বস্ত উৎসের প্লাগইন ব্যবহার করুন।</string>
     <string name="cjk_plugin_download_dialog_msg">চীনা পিনয়িন এবং জাপানি রোমাজি-কানা-কাঞ্জি ইনপুট সক্রিয় করতে অফিসিয়াল LeanType CJK সহযোগী প্লাগইন (APK) ডাউনলোড বা লোড করুন।\n\nসতর্কতা: বাহ্যিক কোড লোড করা নিরাপত্তা ঝুঁকি হতে পারে। শুধুমাত্র বিশ্বস্ত উৎসের প্লাগইন ব্যবহার করুন।</string>
     <string name="cjk_plugin_download_dialog_version_msg">চীনা পিনয়িন এবং জাপানি রোমাজি-কানা-কাঞ্জি ইনপুট সক্রিয় করতে LeanType CJK প্লাগইন (%s) ডাউনলোড বা লোড করুন।\n\nসতর্কতা: বাহ্যিক কোড লোড করা নিরাপত্তা ঝুঁকি হতে পারে। শুধুমাত্র বিশ্বস্ত উৎসের প্লাগইন ব্যবহার করুন।</string>
-    <string name="cjk_plugin_button_download">ডাউনলোড ও ইনস্টল</string>
     <string name="cjk_plugin_button_download_version">ডাউনলোড ও ইনস্টল (%s)</string>
     <string name="cjk_plugin_button_update_version">%s-এ আপডেট করুন</string>
-    <string name="cjk_plugin_button_load_storage">স্টোরেজ থেকে লোড করুন (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK প্লাগইন লোড হয়েছে। রিস্টার্ট হচ্ছে...</string>
     <string name="cjk_plugin_removed_restarting">CJK প্লাগইন সরানো হয়েছে। রিস্টার্ট হচ্ছে...</string>
     <string name="cjk_plugin_open_browser_toast">ব্রাউজারে GitHub রিলিজ খোলা হচ্ছে… APK ডাউনলোড করুন এবং \'স্টোরেজ থেকে লোড করুন\' ব্যবহার করুন</string>
@@ -1235,7 +1220,6 @@
     <string name="translation_import_failed">অনুবাদ মডেল ইম্পোর্ট করতে ব্যর্থ</string>
     <string name="translation_model_browser_note">ব্রাউজারে মডেল ডাউনলোড করুন, তারপর .zip ইম্পোর্ট করুন</string>
     <string name="translation_model_app_note">অ্যাপে ডাউনলোড করুন অথবা .zip ইম্পোর্ট করুন</string>
-    <string name="translation_import_zip_button">.zip ইম্পোর্ট</string>
     <string name="translation_model_builtin">অন্তর্নির্মিত</string>
     <string name="translation_model_downloaded_offline_ready">ডাউনলোড করা হয়েছে (অফলাইনে ব্যবহারের জন্য প্রস্তুত)</string>
     <string name="translation_model_removed">%s মডেল সরানো হয়েছে</string>
@@ -1244,7 +1228,6 @@
     <string name="translation_model_url_not_available">ডাউনলোড URL উপলব্ধ নেই</string>
     <string name="handwriting_models_title">হাতের লেখার মডেল</string>
     <string name="handwriting_import_model_title">হাতের লেখার মডেল ইম্পোর্ট</string>
-    <string name="handwriting_import_files_button">ফাইল ইম্পোর্ট</string>
     <string name="handwriting_browser_download_note">ব্রাউজারে মডেল ডাউনলোড করুন, তারপর ইম্পোর্ট করুন</string>
     <string name="handwriting_app_download_note">অ্যাপে ডাউনলোড করুন অথবা ফাইল ইম্পোর্ট করুন</string>
     <string name="handwriting_status_ready_full">প্রস্তুত (সম্পূর্ণ: মডেল + FST)</string>
@@ -1321,7 +1304,6 @@
     <string name="label_all">সব</string>
     <string name="label_word">শব্দ</string>
     <string name="next_step">পরবর্তী</string>
-    <string name="button_load_from_file">ফাইল থেকে লোড করুন</string>
     <string name="handwriting_plugin_update_available_dialog">হ্যান্ডরাইটিং প্লাগইনের জন্য একটি আপডেট উপলব্ধ!\nস্থানীয় সংস্করণ: %1$s\nসর্বশেষ সংস্করণ: %2$s\n\nআপনি কি ডাউনলোড করে আপডেট করতে চান?</string>
     <string name="handwriting_plugin_active_warning">হ্যান্ডরাইটিং প্লাগইন সক্রিয় (সংস্করণ %s)।\n\nসতর্কতা: বাহ্যিক কোড লোড করা নিরাপত্তার জন্য ঝুঁকিপূর্ণ হতে পারে। শুধুমাত্র বিশ্বস্ত উৎসের প্লাগইন ব্যবহার করুন।</string>
     <string name="handwriting_plugin_download_dialog_version_msg">GitHub থেকে সর্বশেষ হ্যান্ডরাইটিং প্লাগইন (সংস্করণ %s) ডাউনলোড করুন, অথবা লোকাল স্টোরেজ থেকে একটি APK লোড করুন।\n\nসতর্কতা: বাহ্যিক কোড লোড করা নিরাপত্তার জন্য ঝুঁকিপূর্ণ হতে পারে। শুধুমাত্র বিশ্বস্ত উৎসের প্লাগইন ব্যবহার করুন।</string>
@@ -1335,8 +1317,6 @@
     <string name="ocr_plugin_download_dialog_msg">GitHub থেকে OCR প্লাগইন ডাউনলোড করুন, অথবা লোকাল স্টোরেজ থেকে একটি APK লোড করুন।\n\nসতর্কতা: বাহ্যিক কোড লোড করা নিরাপত্তার জন্য ঝুঁকিপূর্ণ হতে পারে। শুধুমাত্র বিশ্বস্ত উৎসের প্লাগইন ব্যবহার করুন।</string>
     <string name="ocr_plugin_button_update_version">%s সংস্করণে আপডেট করুন</string>
     <string name="ocr_plugin_button_download_version">প্লাগইন ডাউনলোড করুন (%s)</string>
-    <string name="ocr_plugin_button_download">প্লাগইন ডাউনলোড করুন</string>
-    <string name="ocr_plugin_button_load_storage">স্টোরেজ থেকে APK লোড করুন</string>
     <string name="ocr_plugin_removed_restarting">OCR প্লাগইন অপসারিত হয়েছে। রিস্টার্ট হচ্ছে...</string>
     <string name="ocr_plugin_open_browser_toast">ব্রাউজারে GitHub রিলিজ খোলা হচ্ছে… APK ডাউনলোড করুন এবং \'স্টোরেজ থেকে APK লোড করুন\' ব্যবহার করুন</string>
     <string name="ocr_plugin_downloading">প্লাগইন ডাউনলোড হচ্ছে...</string>
@@ -1392,7 +1372,6 @@
     <string name="button_import">ইম্পোর্ট</string>
     <string name="sound_pack_browser_note">ব্রাউজারে ডাউনলোড করে .zip ফাইল ইম্পোর্ট করুন</string>
     <string name="sound_pack_app_note">অ্যাপে ডাউনলোড করুন বা .zip ফাইল ইম্পোর্ট করুন</string>
-    <string name="sound_pack_import_zip">.zip ইম্পোর্ট</string>
     <string name="search_sound_pack_placeholder">সাউন্ড প্যাক অনুসন্ধান…</string>
     <string name="sound_pack_default_system_desc">ডিফল্ট সিস্টেম কিপ্রেস ক্লিক শব্দ</string>
     <string name="sound_pack_installed_title">ইনস্টল করা সাউন্ড প্যাক</string>
@@ -1525,7 +1504,6 @@
     <string name="gif_plugin_not_installed_desc">GIF প্লাগইন কিবোর্ডকে নেটওয়ার্ক অ্যাক্সেস না দিয়েই GIPHY, Klipy ও অন্যান্য সরবরাহকারীর অনুসন্ধান এবং সংযোজনের সুবিধা দেয়।</string>
     <string name="gif_plugin_untrusted_desc">ইনস্টল করা GIF প্লাগইনের স্বাক্ষর বিশ্বস্ত সার্টিফিকেটের সাথে মেলে না।</string>
     <string name="gif_plugin_unavailable_desc">GIF প্লাগইন পরিষেবা সাড়া দিচ্ছে না। অনুগ্রহ করে প্লাগইনটি একবার চালু করুন অথবা এর অনুমতি যাচাই করুন।</string>
-    <string name="gif_download_plugin">প্লাগইন ডাউনলোড করুন</string>
     <string name="gif_providers_title">উপলব্ধ সরবরাহকারী</string>
     <string name="gif_dialog_title">API কী কনফিগার করুন</string>
     <string name="gif_provider_active">সক্রিয়</string>
@@ -1647,9 +1625,6 @@
     <string name="language_pack_missing">%s: ইনস্টল করা নেই, অ্যাপ ইংরেজি দেখাবে</string>
     <string name="language_pack_dialog_title">%s-এর অনুবাদ</string>
     <string name="language_pack_dialog_message">অ্যাপের আকার ছোট রাখতে এর অনুবাদ আলাদাভাবে ডাউনলোড করা হয়। %s-এর অনুবাদ ডাউনলোড করুন অথবা একটি ফাইল থেকে ইম্পোর্ট করুন।</string>
-    <string name="language_pack_download">অনুবাদ ডাউনলোড করুন</string>
-    <string name="language_pack_import">ফাইল থেকে ইম্পোর্ট করুন</string>
-    <string name="language_pack_remove">অনুবাদ সরিয়ে ফেলুন</string>
     <string name="language_pack_download_failed">ডাউনলোড ব্যর্থ হয়েছে। এই অ্যাপ সংস্করণের জন্য এখনো কোনো অনুবাদ পাওয়া যায়নি।</string>
     <string name="language_pack_wrong_build">এই অনুবাদ ফাইলটি অন্য অ্যাপ সংস্করণের জন্য তৈরি করা হয়েছে।</string>
     <string name="language_pack_invalid">এটি একটি অনুবাদ ফাইল নয়।</string>
@@ -1670,7 +1645,6 @@
     <string name="prefs_physical_key_long_press_popup">ফিজিক্যাল কী চেপে ধরে পপআপ অক্ষর দেখুন</string>
     <string name="prefs_physical_key_long_press_popup_summary">ফিজিক্যাল কী চেপে ধরলে সাজেশন বারে তার পপআপের অক্ষরগুলো দেখায়; টাইপ করা অক্ষরের পরিবর্তে একটি বেছে নিন</string>
     <string name="clipboard_history_retention">ইতিহাস সংরক্ষণের মেয়াদ</string>
-    <string name="swipe_model_title">মুক্ত-উৎস সোয়াইপ টাইপিং</string>
     <string name="abbreviation_unit_hours">%s ঘ</string>
     <string name="abbreviation_unit_days">%s দি</string>
     <string name="abbreviation_unit_months">%s মা</string>

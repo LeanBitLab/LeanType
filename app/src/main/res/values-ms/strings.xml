@@ -130,12 +130,9 @@
     <string name="secondary_locale">Penaipan pelbagai bahasa</string>
     <string name="locales_with_dict">Bahasa dengan kamus</string>
     <string name="load_gesture_library">Muatkan pustaka penaipan gerak isyarat</string>
-    <string name="load_gesture_library_summary">Sediakan pustaka asli untuk mendayakan penaipan gerak isyarat</string>
     <string name="delete_swipe">Padam sapuan</string>
     <string name="load_gesture_library_message">Anda memerlukan pustaka untuk \'%s\'. Pustaka yang tidak serasi mungkin akan ranap ketika menggunakan penaipan gerak isyarat. \n\nAmaran: kod luaran mungkin mempunyai risiko keselamatan. Hanya gunakan pustaka dari sumber yang anda percayai.</string>
     <string name="checksum_mismatch_message">Fail pustaka tidak diketahui. Adakah anda pasti anda mendapatinya dari sumber yang dipercayai dan ianya untuk \'%s\'?</string>
-    <string name="load_gesture_library_button_load">Muatkan pustaka</string>
-    <string name="load_gesture_library_button_delete">Padam pustaka</string>
     <string name="autospace_after_punctuation">Masukkan ruang selepas tanda baca</string>
     <string name="autospace_after_punctuation_summary">Masukkan ruang secara automatik selepas tanda baca ketika menaip perkataan baru</string>
     <string name="autospace_after_suggestion">Masukkan ruang selepas memilih cadangan</string>
@@ -216,7 +213,6 @@
     <string name="blocked_words_import_failed">Gagal mengimport perkataan yang disekat: %1$s</string>
     <string name="blocked_words_export_failed">Gagal mengeksport perkataan yang disekat: %1$s</string>
     <string name="select_import_language">Pilih bahasa lalai untuk perkataan yang diimport tanpa tag bahasa:</string>
-    <string name="select_file">Pilih fail</string>
     <string name="prefs_always_show_suggestions">Sentiasa tunjukkan cadangan</string>
     <string name="prefs_always_show_suggestions_summary">Abaikan permintaan apl lain untuk melumpuhkan cadangan (mungkin menyebabkan masalah)</string>
     <string name="prefs_always_show_suggestions_except_web_text">Jangan sentiasa tunjukkan cadangan untuk medan edit web</string>
@@ -347,25 +343,20 @@
     <string name="delete_swipe_word_by_word_summary">Pilih dan padam keseluruhan perkataan dengan meleret ke kiri dari kekunci padam</string>
     <string name="custom_text_styles_title">Gaya teks tersuai</string>
     <string name="custom_text_styles_summary">Satu gaya setiap baris. Format: Nama: gaya A-Z a-z 0-9 (52 atau 62 aksara).</string>
-    <string name="load_gesture_library_button_download">Muat turun pustaka</string>
     <string name="load_gesture_library_downloading">Memuat turun pustaka gerak isyarat…</string>
     <string name="load_gesture_library_download_success">Muat turun selesai! Memulakan semula…</string>
     <string name="load_gesture_library_download_failed">Muat turun gagal: %s</string>
     <string name="load_handwriting_plugin">Muatkan plugin tulisan tangan</string>
-    <string name="load_handwriting_plugin_button_delete">Padam plugin</string>
     <string name="load_handwriting_plugin_failed">Gagal memuatkan APK plugin tulisan tangan</string>
     <string name="load_translation_plugin">Muatkan plugin terjemahan</string>
-    <string name="load_translation_plugin_button_delete">Padam plugin</string>
     <string name="load_translation_plugin_failed">Gagal memuatkan APK plugin terjemahan</string>
     <string name="load_offline_ai_plugin">Plugin AI Luar Talian</string>
     <string name="load_offline_ai_plugin_summary">Sediakan plugin APK untuk mendayakan model GGUF di peranti</string>
-    <string name="load_offline_ai_plugin_button_delete">Padam plugin</string>
     <string name="load_offline_ai_plugin_failed">Gagal memuatkan APK plugin AI Luar Talian</string>
     <string name="ocr">Pengecaman Teks (OCR)</string>
     <string name="ocr_title">Pengecaman Teks (OCR)</string>
     <string name="ocr_settings_title">Tetapan Pengecaman Teks</string>
     <string name="load_ocr_plugin">Muatkan plugin OCR</string>
-    <string name="load_ocr_plugin_button_delete">Padam plugin</string>
     <string name="load_ocr_plugin_success">Plugin OCR berjaya diimport</string>
     <string name="load_ocr_plugin_failed">Gagal memuatkan APK plugin OCR</string>
     <string name="ocr_plugin_required_title">Plugin OCR Diperlukan</string>
@@ -644,7 +635,6 @@
     <string name="load">Muatkan</string>
     <string name="button_title_add_custom_layout">Tambah susun atur tersuai</string>
     <string name="message_add_custom_layout">Pilih fail dalam format yang serasi. Maklumat tentang format tersedia di %s.</string>
-    <string name="button_load_custom">Muatkan fail</string>
     <string name="button_save_file">Simpan ke fail</string>
     <string name="copy_to_clipboard">Salin ke Papan Keratan</string>
     <string name="file_read_error">Tidak dapat membaca fail</string>
@@ -1066,7 +1056,6 @@ Kamus baharu:
     <string name="text_expander_shortcuts_count">%d pintasan</string>
     <string name="text_expander_all_hint">Format: === pintasan === diikuti teks kembangan</string>
     <string name="text_expander_save_file">Simpan sebagai fail</string>
-    <string name="text_expander_load_file">Muatkan daripada fail</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Tidak dapat membaca atau menulis fail</string>
     <string name="text_expander_restore_previous">Pulihkan sebelumnya</string>
@@ -1248,7 +1237,6 @@ Kamus baharu:
     <string name="word_learning_category">Pembelajaran perkataan</string>
     <string name="dictionary_installed_on_device">Dipasang pada peranti</string>
     <string name="dictionary_available_in_repo">Tersedia dalam repositori kamus</string>
-    <string name="dictionary_download_from_github">Muat turun daripada GitHub</string>
     <string name="dictionary_no_active">Tiada kamus aktif</string>
     <string name="downloading_in_browser_import">Memuat turun dalam penyemak imbas… import kamus setelah selesai</string>
     <string name="personal_dict_import_gboard">Import Kamus Gboard</string>
@@ -1299,7 +1287,6 @@ Kamus baharu:
     <string name="cjk_settings_title">Input CJK</string>
     <string name="cjk_plugin_management">Pengurusan Pemalam</string>
     <string name="load_cjk_plugin">Muatkan pemalam pendamping CJK</string>
-    <string name="load_cjk_plugin_button_delete">Padamkan pemalam</string>
     <string name="load_cjk_plugin_success">Pemalam CJK berjaya diimport</string>
     <string name="load_cjk_plugin_failed">Gagal memuatkan APK pemalam CJK</string>
     <string name="cjk_plugin_active_status">Pemalam aktif</string>
@@ -1309,10 +1296,8 @@ Kamus baharu:
     <string name="cjk_plugin_active_warning">Pemalam pendamping CJK aktif (versi %s).\n\nAmaran: memuatkan kod luaran boleh mendatangkan risiko keselamatan. Hanya gunakan pemalam daripada sumber yang anda percayai.</string>
     <string name="cjk_plugin_download_dialog_msg">Muat turun atau muatkan pemalam pendamping CJK rasmi LeanType (APK) untuk mendayakan input Pinyin Cina dan Romaji-Kana-Kanji Jepun.\n\nAmaran: memuatkan kod luaran boleh mendatangkan risiko keselamatan. Hanya gunakan pemalam daripada sumber yang anda percayai.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Muat turun atau muatkan pemalam CJK LeanType (%s) untuk mendayakan input Pinyin Cina dan Romaji-Kana-Kanji Jepun.\n\nAmaran: memuatkan kod luaran boleh mendatangkan risiko keselamatan. Hanya gunakan pemalam daripada sumber yang anda percayai.</string>
-    <string name="cjk_plugin_button_download">Muat Turun &amp; Pasang</string>
     <string name="cjk_plugin_button_download_version">Muat Turun &amp; Pasang (%s)</string>
     <string name="cjk_plugin_button_update_version">Kemas kini kepada %s</string>
-    <string name="cjk_plugin_button_load_storage">Muatkan daripada storan (APK)</string>
     <string name="cjk_plugin_loaded_restarting">Pemalam CJK dimuatkan. Memulakan semula...</string>
     <string name="cjk_plugin_removed_restarting">Pemalam CJK dialih keluar. Memulakan semula...</string>
     <string name="cjk_plugin_open_browser_toast">Membuka keluaran GitHub dalam penyemak imbas… muat turun APK dan gunakan \'Muatkan daripada storan\'</string>
@@ -1349,7 +1334,6 @@ Kamus baharu:
     <string name="translation_import_failed">Gagal mengimport model terjemahan</string>
     <string name="translation_model_browser_note">Muat turun model dalam penyemak imbas, kemudian import .zip</string>
     <string name="translation_model_app_note">Muat turun dalam aplikasi atau import .zip</string>
-    <string name="translation_import_zip_button">Import .zip</string>
     <string name="translation_model_builtin">Terbina dalam</string>
     <string name="translation_model_downloaded_offline_ready">Dimuat turun (Sedia luar talian)</string>
     <string name="translation_model_removed">Model %s dialih keluar</string>
@@ -1358,7 +1342,6 @@ Kamus baharu:
     <string name="translation_model_url_not_available">URL muat turun tidak tersedia</string>
     <string name="handwriting_models_title">Model Tulisan Tangan</string>
     <string name="handwriting_import_model_title">Import Model Tulisan Tangan</string>
-    <string name="handwriting_import_files_button">Import Fail</string>
     <string name="handwriting_browser_download_note">Muat turun model dalam penyemak imbas, kemudian import</string>
     <string name="handwriting_app_download_note">Muat turun dalam aplikasi atau import fail</string>
     <string name="handwriting_status_ready_full">Sedia (Penuh: Model + FST)</string>
@@ -1435,7 +1418,6 @@ Kamus baharu:
     <string name="label_all">Semua</string>
     <string name="label_word">Perkataan</string>
     <string name="next_step">Seterusnya</string>
-    <string name="button_load_from_file">Muatkan daripada fail</string>
     <string name="handwriting_plugin_update_available_dialog">Kemas kini tersedia untuk pemalam tulisan tangan!\nVersi setempat: %1$s\nVersi terkini: %2$s\n\nAdakah anda mahu memuat turun dan mengemas kini?</string>
     <string name="handwriting_plugin_active_warning">Pemalam tulisan tangan aktif (versi %s).\n\nAmaran: memuatkan kod luar boleh membawa risiko keselamatan. Hanya gunakan pemalam daripada sumber yang anda percayai.</string>
     <string name="handwriting_plugin_download_dialog_version_msg">Muat turun pemalam tulisan tangan terkini (versi %s) daripada GitHub, atau muatkan APK daripada storan setempat.\n\nAmaran: memuatkan kod luar boleh membawa risiko keselamatan. Hanya gunakan pemalam daripada sumber yang anda percayai.</string>
@@ -1449,8 +1431,6 @@ Kamus baharu:
     <string name="ocr_plugin_download_dialog_msg">Muat turun pemalam OCR daripada GitHub, atau muatkan APK daripada storan setempat.\n\nAmaran: memuatkan kod luar boleh membawa risiko keselamatan. Hanya gunakan pemalam daripada sumber yang anda percayai.</string>
     <string name="ocr_plugin_button_update_version">Kemas kini kepada %s</string>
     <string name="ocr_plugin_button_download_version">Muat turun pemalam (%s)</string>
-    <string name="ocr_plugin_button_download">Muat turun pemalam</string>
-    <string name="ocr_plugin_button_load_storage">Muatkan APK daripada storan</string>
     <string name="ocr_plugin_removed_restarting">Pemalam OCR dialih keluar. Memulakan semula...</string>
     <string name="ocr_plugin_open_browser_toast">Membuka keluaran GitHub dalam pelayar… muat turun APK dan gunakan \'Muatkan APK daripada storan\'</string>
     <string name="ocr_plugin_downloading">Memuat turun pemalam...</string>
@@ -1506,7 +1486,6 @@ Kamus baharu:
     <string name="button_import">Import</string>
     <string name="sound_pack_browser_note">Muat turun dalam pelayar, kemudian import .zip</string>
     <string name="sound_pack_app_note">Muat turun dalam aplikasi atau import .zip</string>
-    <string name="sound_pack_import_zip">Import .zip</string>
     <string name="search_sound_pack_placeholder">Cari pek bunyi…</string>
     <string name="sound_pack_default_system_desc">Bunyi klik tekan kekunci sistem lalai</string>
     <string name="sound_pack_installed_title">Pek Bunyi Dipasang</string>
@@ -1639,7 +1618,6 @@ Kamus baharu:
     <string name="gif_plugin_not_installed_desc">Pemalam GIF menyediakan carian dan pemasukan untuk GIPHY, Klipy, dan penyedia lain tanpa memberikan akses rangkaian kepada papan kekunci.</string>
     <string name="gif_plugin_untrusted_desc">Tandatangan pemalam GIF yang dipasang tidak sepadan dengan sijil yang dipercayai.</string>
     <string name="gif_plugin_unavailable_desc">Perkhidmatan pemalam GIF tidak bertindak balas. Sila lancarkan pemalam sekali atau sahkan kebenarannya.</string>
-    <string name="gif_download_plugin">Muat turun pemalam</string>
     <string name="gif_providers_title">Penyedia Tersedia</string>
     <string name="gif_dialog_title">Konfigurasikan Kunci API</string>
     <string name="gif_provider_active">Aktif</string>
@@ -1688,9 +1666,6 @@ Kamus baharu:
     <string name="language_pack_missing">%s: tidak dipasang, aplikasi memaparkan Bahasa Inggeris</string>
     <string name="language_pack_dialog_title">Terjemahan untuk %s</string>
     <string name="language_pack_dialog_message">Untuk memastikan aplikasi kecil, terjemahannya dimuat turun secara berasingan. Muat turun terjemahan untuk %s atau import daripada fail.</string>
-    <string name="language_pack_download">Muat turun terjemahan</string>
-    <string name="language_pack_import">Import daripada fail</string>
-    <string name="language_pack_remove">Alih keluar terjemahan</string>
     <string name="language_pack_download_failed">Muat turun gagal. Tiada terjemahan tersedia untuk versi aplikasi ini lagi.</string>
     <string name="language_pack_wrong_build">Fail terjemahan ini dibuat untuk versi aplikasi yang berbeza.</string>
     <string name="language_pack_invalid">Fail ini bukan fail terjemahan.</string>
@@ -1711,7 +1686,6 @@ Kamus baharu:
     <string name="prefs_physical_key_long_press_popup">Tekan lama kekunci fizikal untuk aksara popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Menahan kekunci fizikal akan menunjukkan aksara popupnya dalam bar cadangan; pilih satu untuk menggantikan huruf yang ditaip</string>
     <string name="clipboard_history_retention">Pengekalan sejarah</string>
-    <string name="swipe_model_title">Penaipan leret sumber terbuka</string>
     <string name="abbreviation_unit_hours">%s j</string>
     <string name="abbreviation_unit_days">%s h</string>
     <string name="abbreviation_unit_months">%s bln</string>

@@ -200,21 +200,15 @@
     <string name="secondary_locale">کثیر لسانی ٹائپنگ</string>
     <string name="locales_with_dict">لغات والی زبانیں</string>
     <string name="load_gesture_library">اشارہ ٹائپنگ لائبریری لوڈ کریں</string>
-    <string name="load_gesture_library_summary">اشارہ ٹائپنگ کو فعال کرنے کے لیے ایک مقامی لائبریری فراہم کریں</string>
     <string name="load_gesture_library_message">آپ کو \'%s\' کے لیے لائبریری درکار ہوگی۔ غیر مطابقت پذیر لائبریریاں اشارہ ٹائپنگ کے دوران کریش کر سکتی ہیں۔
         \n\nانتباہ: بیرونی کوڈ لوڈ کرنا ایک حفاظتی خطرہ ہو سکتا ہے۔ صرف کسی معتبر ذریعہ سے لائبریری استعمال کریں۔</string>
     <string name="checksum_mismatch_message">نامعلوم لائبریری فائل۔ کیا آپ کو یقین ہے کہ یہ کسی معتبر ذریعہ سے ہے اور \'%s\' کے لیے ہے؟</string>
-    <string name="load_gesture_library_button_load">لائبریری لوڈ کریں</string>
-    <string name="load_gesture_library_button_delete">لائبریری حذف کریں</string>
-    <string name="load_gesture_library_button_download">لائبریری ڈاؤن لوڈ کریں</string>
     <string name="load_gesture_library_downloading">اشارہ لائبریری ڈاؤن لوڈ ہو رہی ہے…</string>
     <string name="load_gesture_library_download_success">ڈاؤن لوڈ مکمل! دوبارہ شروع ہو رہا ہے…</string>
     <string name="load_gesture_library_download_failed">ڈاؤن لوڈ ناکام: %s</string>
     <string name="load_handwriting_plugin">ہینڈ رائٹنگ پلگ ان لوڈ کریں</string>
-    <string name="load_handwriting_plugin_button_delete">پلگ ان حذف کریں</string>
     <string name="load_handwriting_plugin_failed">ہینڈ رائٹنگ پلگ ان APK لوڈ کرنے میں ناکام</string>
     <string name="load_translation_plugin">ترجمہ پلگ ان لوڈ کریں</string>
-    <string name="load_translation_plugin_button_delete">پلگ ان حذف کریں</string>
     <string name="load_translation_plugin_failed">ترجمہ پلگ ان APK لوڈ کرنے میں ناکام</string>
     <string name="handwriting">ہینڈ رائٹنگ</string>
     <string name="delete_handwriting_model">ڈاؤن لوڈ کردہ ماڈل حذف کریں</string>
@@ -457,7 +451,6 @@
     <string name="load">لوڈ کریں</string>
     <string name="button_title_add_custom_layout">حسب ضرورت لے آؤٹ شامل کریں</string>
     <string name="message_add_custom_layout">ہم آہنگ فارمیٹ میں ایک فائل منتخب کریں۔ فارمیٹس کے بارے میں معلومات %s پر دستیاب ہے۔</string>
-    <string name="button_load_custom">فائل لوڈ کریں</string>
     <string name="button_save_file">فائل میں محفوظ کریں</string>
     <string name="copy_to_clipboard">کلپ بورڈ میں کاپی کریں</string>
     <string name="file_read_error">فائل نہیں پڑھی جا سکتی</string>
@@ -784,13 +777,11 @@
     <string name="suggestion_balance_desc_5">انتہائی ذاتی نوعیت کا\nلغت کے مقابلے میں سیکھی گئی ہسٹری اور ذاتی الفاظ کو سختی سے ترجیح دیتا ہے۔</string>
     <string name="load_offline_ai_plugin">آف لائن AI پلگ ان</string>
     <string name="load_offline_ai_plugin_summary">ڈیوائس پر مقامی GGUF ماڈلز کو فعال کرنے کے لیے پلگ ان APK فراہم کریں</string>
-    <string name="load_offline_ai_plugin_button_delete">پلگ ان حذف کریں</string>
     <string name="load_offline_ai_plugin_failed">آف لائن AI پلگ ان APK لوڈ کرنے میں ناکامی</string>
     <string name="ocr">متن کی شناخت (OCR)</string>
     <string name="ocr_title">متن کی شناخت (OCR)</string>
     <string name="ocr_settings_title">متن کی شناخت کی ترتیبات</string>
     <string name="load_ocr_plugin">OCR پلگ ان لوڈ کریں</string>
-    <string name="load_ocr_plugin_button_delete">پلگ ان حذف کریں</string>
     <string name="load_ocr_plugin_success">OCR پلگ ان کامیابی سے امپورٹ ہو گیا</string>
     <string name="load_ocr_plugin_failed">OCR پلگ ان APK لوڈ کرنے میں ناکامی</string>
     <string name="ocr_plugin_required_title">OCR پلگ ان درکار ہے</string>
@@ -1134,7 +1125,6 @@
     <string name="word_learning_category">الفاظ سیکھنا</string>
     <string name="dictionary_installed_on_device">ڈیوائس پر انسٹال شدہ</string>
     <string name="dictionary_available_in_repo">لغت کے ذخیرے میں دستیاب</string>
-    <string name="dictionary_download_from_github">GitHub سے ڈاؤن لوڈ کریں</string>
     <string name="dictionary_no_active">کوئی فعال لغت نہیں</string>
     <string name="downloading_in_browser_import">براؤزر میں ڈاؤن لوڈ ہو رہا ہے… مکمل ہونے پر لغت امپورٹ کریں</string>
     <string name="personal_dict_import_gboard">Gboard لغت امپورٹ کریں</string>
@@ -1197,7 +1187,6 @@
     <string name="translation_import_failed">ترجمہ ماڈل امپورٹ کرنے میں ناکامی</string>
     <string name="translation_model_browser_note">براؤزر میں ماڈل ڈاؤن لوڈ کریں، پھر .zip امپورٹ کریں</string>
     <string name="translation_model_app_note">ایپ میں ڈاؤن لوڈ کریں یا .zip فائل امپورٹ کریں</string>
-    <string name="translation_import_zip_button">.zip امپورٹ کریں</string>
     <string name="translation_model_builtin">بلٹ ان</string>
     <string name="translation_model_downloaded_offline_ready">ڈاؤن لوڈ شدہ (آف لائن تیار)</string>
     <string name="translation_model_removed">%s ماڈل ہٹا دیا گیا</string>
@@ -1206,7 +1195,6 @@
     <string name="translation_model_url_not_available">ڈاؤن لوڈ URL دستیاب نہیں ہے</string>
     <string name="handwriting_models_title">ہاتھ سے لکھائی کے ماڈلز</string>
     <string name="handwriting_import_model_title">ہاتھ سے لکھائی کا ماڈل امپورٹ کریں</string>
-    <string name="handwriting_import_files_button">فائلیں امپورٹ کریں</string>
     <string name="handwriting_browser_download_note">براؤزر میں ماڈلز ڈاؤن لوڈ کریں، پھر امپورٹ کریں</string>
     <string name="handwriting_app_download_note">ایپ میں ڈاؤن لوڈ کریں یا فائلیں امپورٹ کریں</string>
     <string name="handwriting_status_ready_full">تیار (مکمل: ماڈل + FST)</string>
@@ -1280,7 +1268,6 @@
     <string name="label_all">سبھی</string>
     <string name="label_word">لفظ</string>
     <string name="next_step">اگلا</string>
-    <string name="button_load_from_file">فائل سے لوڈ کریں</string>
 <string name="handwriting_plugin_update_available_dialog">ہینڈ رائٹنگ پلگ اِن کے لیے اپ ڈیٹ دستیاب ہے!
 مقامی ورژن: %1$s
 تازہ ترین ورژن: %2$s
@@ -1314,8 +1301,6 @@
 انتباہ: بیرونی کوڈ لوڈ کرنا سیکیورٹی رسک ہو سکتا ہے۔ صرف قابل اعتماد ذرائع کے پلگ اِنز استعمال کریں۔</string>
     <string name="ocr_plugin_button_update_version">%s پر اپ ڈیٹ کریں</string>
     <string name="ocr_plugin_button_download_version">پلگ اِن ڈاؤن لوڈ کریں (%s)</string>
-    <string name="ocr_plugin_button_download">پلگ اِن ڈاؤن لوڈ کریں</string>
-    <string name="ocr_plugin_button_load_storage">اسٹوریج سے APK لوڈ کریں</string>
     <string name="ocr_plugin_removed_restarting">OCR پلگ اِن ہٹا دیا گیا۔ دوبارہ شروع ہو رہا ہے...</string>
     <string name="ocr_plugin_open_browser_toast">براؤزر میں GitHub ریلیزز کھول رہا ہے… APK ڈاؤن لوڈ کریں اور \'اسٹوریج سے APK لوڈ کریں\' استعمال کریں</string>
     <string name="ocr_plugin_downloading">پلگ اِن ڈاؤن لوڈ ہو رہا ہے...</string>
@@ -1377,7 +1362,6 @@
     <string name="button_import">درآمد کریں</string>
     <string name="sound_pack_browser_note">براؤزر میں ڈاؤن لوڈ کریں، پھر .zip درآمد کریں</string>
     <string name="sound_pack_app_note">ایپ میں ڈاؤن لوڈ کریں یا .zip درآمد کریں</string>
-    <string name="sound_pack_import_zip">.zip درآمد کریں</string>
     <string name="search_sound_pack_placeholder">صوتی پیک تلاش کریں…</string>
     <string name="sound_pack_default_system_desc">سسٹم کی پہلے سے طے شدہ کی کلک آواز</string>
     <string name="sound_pack_installed_title">انسٹال شدہ صوتی پیک</string>
@@ -1541,7 +1525,6 @@
     <string name="gif_plugin_not_installed_desc">GIF پلگ ان GIPHY، Klipy، اور دیگر فراہم کنندگان کو کی بورڈ تک نیٹ ورک تک رسائی دیے بغیر تلاش اور اندراج فراہم کرتا ہے۔</string>
     <string name="gif_plugin_untrusted_desc">انسٹال کردہ GIF پلگ ان دستخط قابل اعتماد سرٹیفکیٹ سے میل نہیں کھاتا ہے۔</string>
     <string name="gif_plugin_unavailable_desc">GIF پلگ ان سروس جواب نہیں دے رہی ہے۔ براہ کرم پلگ ان کو ایک بار لانچ کریں یا اس کی اجازتوں کی تصدیق کریں۔</string>
-    <string name="gif_download_plugin">پلگ ان ڈاؤن لوڈ کریں۔</string>
     <string name="gif_providers_title">دستیاب فراہم کنندگان</string>
     <string name="gif_dialog_title">API کلید کو ترتیب دیں۔</string>
     <string name="gif_provider_configured">تشکیل شدہ</string>
@@ -1594,7 +1577,6 @@
     <string name="cjk_settings_title">CJK ان پٹ</string>
     <string name="cjk_plugin_management">پلگ ان مینجمنٹ</string>
     <string name="load_cjk_plugin">CJK ساتھی پلگ ان لوڈ کریں۔</string>
-    <string name="load_cjk_plugin_button_delete">پلگ ان کو حذف کریں۔</string>
     <string name="load_cjk_plugin_success">CJK پلگ ان کامیابی کے ساتھ درآمد ہو گیا۔</string>
     <string name="load_cjk_plugin_failed">CJK پلگ ان APK لوڈ کرنے میں ناکام</string>
     <string name="cjk_plugin_active_status">پلگ ان فعال</string>
@@ -1604,10 +1586,8 @@
     <string name="cjk_plugin_active_warning">CJK ساتھی پلگ ان فعال ہے (ورژن%s)۔\n\nانتباہ: بیرونی کوڈ لوڈ کرنا سیکیورٹی کے لیے خطرہ ہو سکتا ہے۔ صرف اس ذریعہ سے پلگ ان استعمال کریں جس پر آپ بھروسہ کریں۔</string>
     <string name="cjk_plugin_download_dialog_msg">چینی پنین اور جاپانی روماجی-کانا-کانجی ان پٹ کو فعال کرنے کے لیے آفیشل LeanType CJK کمپینئن پلگ ان (APK) کو ڈاؤن لوڈ یا لوڈ کریں۔\n\nانتباہ: بیرونی کوڈ لوڈ کرنا سیکیورٹی کا خطرہ ہو سکتا ہے۔ صرف اس ذریعہ سے پلگ ان استعمال کریں جس پر آپ بھروسہ کریں۔</string>
     <string name="cjk_plugin_download_dialog_version_msg">چینی پنین اور جاپانی روماجی-کانا-کانجی ان پٹ کو فعال کرنے کے لیے LeanType CJK پلگ ان (%s) کو ڈاؤن لوڈ یا لوڈ کریں۔\n\nانتباہ: بیرونی کوڈ لوڈ کرنا سیکیورٹی کا خطرہ ہو سکتا ہے۔ صرف اس ذریعہ سے پلگ ان استعمال کریں جس پر آپ بھروسہ کریں۔</string>
-    <string name="cjk_plugin_button_download">ڈاؤن لوڈ اور انسٹال کریں۔</string>
     <string name="cjk_plugin_button_download_version">ڈاؤن لوڈ اور انسٹال کریں (%s)</string>
     <string name="cjk_plugin_button_update_version">%sمیں اپ ڈیٹ کریں</string>
-    <string name="cjk_plugin_button_load_storage">اسٹوریج سے لوڈ کریں (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK پلگ ان لوڈ ہو گیا۔ دوبارہ شروع ہو رہا ہے...</string>
     <string name="cjk_plugin_removed_restarting">CJK پلگ ان ہٹا دیا گیا۔ دوبارہ شروع ہو رہا ہے...</string>
     <string name="cjk_plugin_open_browser_toast">براؤزر میں GitHub ریلیز کو کھولنا… APK ڈاؤن لوڈ کریں اور \'لوڈ فرام اسٹوریج\' استعمال کریں۔</string>
@@ -1678,7 +1658,6 @@
     <string name="blocked_words_import_failed">مسدود الفاظ کو درآمد کرنے میں ناکام:%1$s</string>
     <string name="blocked_words_export_failed">مسدود الفاظ برآمد کرنے میں ناکام:%1$s</string>
     <string name="select_import_language">لینگویج ٹیگز کے بغیر درآمد شدہ الفاظ کے لیے ڈیفالٹ زبان منتخب کریں:</string>
-    <string name="select_file">فائل منتخب کریں۔</string>
     <string name="clear_learned_words_title">سیکھے ہوئے الفاظ کو صاف کریں۔</string>
     <string name="clear_learned_words_success">سیکھے ہوئے الفاظ صاف ہو گئے۔</string>
     <string name="space_swipe_delete_word_entry">لفظ حذف کریں۔</string>
@@ -1716,7 +1695,6 @@
     <string name="text_expander_shortcuts_count">%d شارٹ کٹس</string>
     <string name="text_expander_all_hint">فارمیٹ: === شارٹ کٹ === بعد میں توسیع کا متن</string>
     <string name="text_expander_save_file">فائل کے طور پر محفوظ کریں۔</string>
-    <string name="text_expander_load_file">فائل سے لوڈ کریں۔</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">فائل کو پڑھ یا لکھ نہیں سکا</string>
     <string name="text_expander_restore_previous">سابقہ ​​کو بحال کریں۔</string>
@@ -1790,9 +1768,6 @@
     <string name="language_pack_missing">%s: انسٹال نہیں، ایپ انگریزی دکھاتی ہے</string>
     <string name="language_pack_dialog_title">%s کا ترجمہ</string>
     <string name="language_pack_dialog_message">ایپ کا سائز چھوٹا رکھنے کے لیے، اس کے ترجمے الگ سے ڈاؤن لوڈ ہوتے ہیں۔ %s کا ترجمہ ڈاؤن لوڈ کریں یا فائل سے درآمد کریں۔</string>
-    <string name="language_pack_download">ترجمہ ڈاؤن لوڈ کریں</string>
-    <string name="language_pack_import">فائل سے درآمد کریں</string>
-    <string name="language_pack_remove">ترجمہ ہٹائیں</string>
     <string name="language_pack_download_failed">ڈاؤن لوڈ ناکام ہوا۔ اس ایپ ورژن کے لیے ابھی کوئی ترجمہ دستیاب نہیں ہے۔</string>
     <string name="language_pack_wrong_build">یہ ترجمے کی فائل کسی دوسرے ایپ ورژن کے لیے بنائی گئی تھی۔</string>
     <string name="language_pack_invalid">یہ فائل ترجمے کی فائل نہیں ہے۔</string>
@@ -1813,7 +1788,6 @@
     <string name="prefs_physical_key_long_press_popup">پاپ اپ حروف کے لیے فزیکل کیز کو دبائے رکھیں</string>
     <string name="prefs_physical_key_long_press_popup_summary">فزیکل کی کو دبانے سے تجاویز کی پٹی میں اس کے پاپ اپ کے حروف دکھائی دیتے ہیں، ٹائپ کیے گئے حرف کی جگہ لینے کے لیے کوئی ایک منتخب کریں</string>
     <string name="clipboard_history_retention">ہسٹری برقرار رکھنے کی مدت</string>
-    <string name="swipe_model_title">اوپن سورس سوائپ ٹائپنگ</string>
     <string name="abbreviation_unit_hours">%s گھنٹے</string>
     <string name="abbreviation_unit_days">%s د</string>
     <string name="abbreviation_unit_months">%s ماہ</string>

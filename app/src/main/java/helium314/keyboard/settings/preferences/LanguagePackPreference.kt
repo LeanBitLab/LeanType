@@ -6,9 +6,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -87,27 +89,30 @@ fun LanguagePackPreference() {
                     LinearProgressIndicator(progress = { currentProgress }, modifier = Modifier.fillMaxWidth())
                     return@Column
                 }
-                Button(onClick = {
-                    if (!hasInternet) { // offline flavor: get the file in the browser, then import it
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LanguagePacks.RELEASES_URL)))
-                        return@Button
-                    }
-                    progress = 0f
-                    scope.launch {
-                        val result = withContext(Dispatchers.IO) {
-                            LanguagePacks.download(ctx) { p -> scope.launch { progress = p } }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = {
+                        if (!hasInternet) { // offline flavor: get the file in the browser, then import it
+                            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LanguagePacks.RELEASES_URL)))
+                            return@Button
                         }
-                        finish(result)
-                    }
-                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.language_pack_download)) }
-                OutlinedButton(onClick = {
-                    launcher.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"))
-                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.language_pack_import)) }
-                if (installed) {
+                        progress = 0f
+                        scope.launch {
+                            val result = withContext(Dispatchers.IO) {
+                                LanguagePacks.download(ctx) { p -> scope.launch { progress = p } }
+                            }
+                            finish(result)
+                        }
+                    }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.download)) }
                     OutlinedButton(onClick = {
-                        LanguagePacks.remove(ctx)
-                        finish(LanguagePacks.Result.OK)
-                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.language_pack_remove)) }
+                        launcher.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"))
+                    }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.button_import)) }
+                    if (installed) {
+                        Button(onClick = {
+                            LanguagePacks.remove(ctx)
+                            finish(LanguagePacks.Result.OK)
+                        }, modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) { Text(stringResource(R.string.delete)) }
+                    }
                 }
             }
         }

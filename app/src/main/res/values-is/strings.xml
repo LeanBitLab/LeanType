@@ -106,8 +106,6 @@
     <string name="spell_checker_service_name">Stafsetningarleiðrétting LeanType</string>
     <string name="ime_settings">LeanType</string>
     <string name="button_backup">Öryggisafrit</string>
-    <string name="load_gesture_library_button_load">Hlaða inn orðasafni</string>
-    <string name="load_gesture_library_button_delete">Eyða orðasafni</string>
     <string name="layout_emoji_bottom_row" tools:keep="@string/layout_emoji_bottom_row">Tjáningartákn í neðstu röð</string>
     <string name="dictionary_settings_category">Orðasöfn</string>
     <string name="internal_dictionary_summary">Innra aðalorðasafn</string>
@@ -160,7 +158,6 @@
     <string name="voice" tools:keep="@string/voice">Raddinnsláttur</string>
     <string name="one_handed" tools:keep="@string/one_handed">Einnar-handar hamur</string>
     <string name="file_read_error">Get ekki lesið skrá</string>
-    <string name="button_load_custom">Hlaða inn skrá</string>
     <string name="subtype_xdq">Kaitag</string>
     <string name="subtype_generic_sebeolsik_390">%s (Sebeolsik 390)</string>
     <string name="subtype_probhat_bn_BD">%s (Probhat)</string>
@@ -321,7 +318,6 @@
     <string name="prefs_long_press_symbol_for_numpad">Ýttu lengi á táknalykil til að fá talnaborð</string>
     <string name="center_suggestion_text_to_enter_summary">Við að ýta á bilslá eða greinarmerki verður tillagan í miðjunni sett inn</string>
     <string name="checksum_mismatch_message">Óþekkt orðasafnsskrá. Ertu viss um að þú hafi fengið hana frá áreiðanlegum aðila og að hún sé fyrir \'%s\'?</string>
-    <string name="load_gesture_library_summary">Gefðu upp innfellt aðgerðasafn til að virkja innslátt með bendingum</string>
     <string name="backup_restore_message">Vista eða hlaða inn úr skrá. Aðvörun: endurheimta mun yfirskrifa fyrirliggjandi gögn</string>
     <string name="layout_clip_bottom_row" tools:keep="@string/layout_clip_bottom_row">Neðsta röð klippispjalds</string>
     <string name="auto_hide_toolbar_summary">Fela verkfærastikuna þegar tillögur eru í boði</string>

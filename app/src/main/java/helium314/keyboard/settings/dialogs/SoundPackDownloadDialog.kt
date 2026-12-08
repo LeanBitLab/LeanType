@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
@@ -128,33 +129,23 @@ fun SoundPackDownloadDialog(
     PreferenceDialog(
         onDismissRequest = onDismissRequest,
         title = stringResource(R.string.prefs_keypress_sound_style_dialog_title),
+        buttons = {
+            OutlinedButton(onClick = { importLauncher.launch("*/*") }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.button_import))
+            }
+        },
         content = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(480.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
+                Text(
                         text = if (isOffline) stringResource(R.string.sound_pack_browser_note) else stringResource(R.string.sound_pack_app_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        modifier = Modifier.padding(bottom = 8.dp)
                     )
-                    Button(
-                        onClick = { importLauncher.launch("*/*") },
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                        modifier = Modifier.height(32.dp)
-                    ) {
-                        Text(stringResource(R.string.sound_pack_import_zip), style = MaterialTheme.typography.labelMedium)
-                    }
-                }
 
                 OutlinedTextField(
                     value = searchQuery,

@@ -170,10 +170,7 @@
     <string name="button_restore">Restablecer</string>
     <string name="secondary_locale">Escritura varios idiomas</string>
     <string name="load_gesture_library">Cargar biblioteca de xestos ao escribir</string>
-    <string name="load_gesture_library_summary">Proporcionar unha biblioteca nativa para activar escritura por xestos</string>
     <string name="checksum_mismatch_message">Ficheiro de biblioteca descoñecido. Tes a certeza de que procede dunha fonte de confianza e é valida para \'%s\'?</string>
-    <string name="load_gesture_library_button_load">Cargar biblioteca</string>
-    <string name="load_gesture_library_button_delete">Eliminar biblioteca</string>
     <string name="autospace_after_punctuation">Espazo após puntuación</string>
     <string name="autospace_after_punctuation_summary">Engadir un espazo automáticamente despois de escribir un signo de puntuación</string>
     <string name="show_popup_keys_title">Mostrar máis letras co signos diacríticos nas emerxentes</string>
@@ -218,7 +215,6 @@
     <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
     <string name="button_title_add_custom_layout">Engadir disposición persoal</string>
     <string name="message_add_custom_layout">Elixe un ficheiro cun formato compatible. Tes información sobre os formatos en %s.</string>
-    <string name="button_load_custom">Cargar ficheiro</string>
     <string name="file_read_error">Non se puido ler o ficheiro</string>
     <string name="delete_layout">Queres eliminar a disposición persoal %s?</string>
     <string name="layout_error">Erro na disposición: %s</string>

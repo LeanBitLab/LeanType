@@ -221,16 +221,14 @@ fun LoadTranslationPluginPreference(
                         }
                     }
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         if (!hasPlugin || updateAvailable) {
                             Button(
                                 onClick = { startDownload() },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Text(if (updateAvailable) stringResource(R.string.updates_badge_update) else stringResource(R.string.download))
                             }
@@ -246,9 +244,9 @@ fun LoadTranslationPluginPreference(
                                         launcher.launch(intent)
                                     } catch (_: Exception) { }
                                 },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Text(stringResource(R.string.button_load_from_file))
+                                Text(stringResource(R.string.button_import))
                             }
                         }
                         if (hasPlugin) {
@@ -269,9 +267,9 @@ fun LoadTranslationPluginPreference(
                                     containerColor = MaterialTheme.colorScheme.error,
                                     contentColor = MaterialTheme.colorScheme.onError
                                 ),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Text(stringResource(R.string.load_translation_plugin_button_delete))
+                                Text(stringResource(R.string.delete))
                             }
                         }
                     }

@@ -106,7 +106,7 @@ fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
         ConfirmationDialog(
             onDismissRequest = { showSelectionDialog = false },
             title = { Text(stringResource(R.string.customize_background_image)) },
-            confirmButtonText = stringResource(R.string.button_load_custom),
+            confirmButtonText = stringResource(R.string.button_import),
             onConfirmed = { launcher.launch(intent) },
             neutralButtonText = stringResource(R.string.delete),
             onNeutral = {

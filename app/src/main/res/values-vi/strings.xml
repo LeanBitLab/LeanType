@@ -254,7 +254,6 @@
     <string name="blocked_words_import_failed">Không thể nhập từ bị chặn: %1$s</string>
     <string name="blocked_words_export_failed">Không thể xuất từ bị chặn: %1$s</string>
     <string name="select_import_language">Chọn ngôn ngữ mặc định cho các từ nhập không có thẻ ngôn ngữ:</string>
-    <string name="select_file">Chọn tệp</string>
     <string name="prefs_always_show_suggestions_except_web_text">Không luôn hiển thị gợi ý cho các trường chỉnh sửa web</string>
     <string name="prefs_always_show_suggestions_except_web_text_summary">Các trường chỉnh sửa web (thường gặp trong trình duyệt) là nguyên nhân phổ biến gây ra sự cố với tùy chọn luôn hiển thị gợi ý</string>
     <string name="suggestions_count_in_strip">Số lượng gợi ý</string>
@@ -382,31 +381,23 @@
     <string name="custom_text_styles_summary">Mỗi kiểu một dòng. Định dạng: Tên: styled A-Z a-z 0-9 (52 hoặc 62 ký tự).</string>
     <string name="locales_with_dict">Ngôn ngữ có từ điển</string>
     <string name="load_gesture_library">Tải thư viện nhập bằng cử chỉ</string>
-    <string name="load_gesture_library_summary">Cung cấp thư viện gốc để bật nhập bằng cử chỉ</string>
     <string name="load_gesture_library_message">Bạn sẽ cần thư viện cho \'%s\'. Thư viện không tương thích có thể gây sập ứng dụng khi dùng nhập bằng cử chỉ.
         \n\nCảnh báo: tải mã bên ngoài có thể gây rủi ro bảo mật. Chỉ sử dụng thư viện từ nguồn bạn tin cậy.</string>
     <string name="checksum_mismatch_message">Tệp thư viện không xác định. Bạn có chắc đã lấy nó từ nguồn đáng tin cậy và nó dành cho \'%s\' không?</string>
-    <string name="load_gesture_library_button_load">Tải thư viện</string>
-    <string name="load_gesture_library_button_delete">Xóa thư viện</string>
-    <string name="load_gesture_library_button_download">Tải xuống thư viện</string>
     <string name="load_gesture_library_downloading">Đang tải thư viện cử chỉ…</string>
     <string name="load_gesture_library_download_success">Tải xuống hoàn tất! Đang khởi động lại…</string>
     <string name="load_gesture_library_download_failed">Tải xuống thất bại: %s</string>
     <string name="load_handwriting_plugin">Tải plugin nhận dạng chữ viết tay</string>
-    <string name="load_handwriting_plugin_button_delete">Xóa plugin</string>
     <string name="load_handwriting_plugin_failed">Không thể tải tệp APK plugin nhận dạng chữ viết tay</string>
     <string name="load_translation_plugin">Tải plugin dịch</string>
-    <string name="load_translation_plugin_button_delete">Xóa plugin</string>
     <string name="load_translation_plugin_failed">Không thể tải tệp APK plugin dịch</string>
     <string name="load_offline_ai_plugin">Plugin AI ngoại tuyến</string>
     <string name="load_offline_ai_plugin_summary">Cung cấp plugin APK để bật các mô hình GGUF chạy trên thiết bị</string>
-    <string name="load_offline_ai_plugin_button_delete">Xóa plugin</string>
     <string name="load_offline_ai_plugin_failed">Không thể tải tệp APK plugin AI ngoại tuyến</string>
     <string name="ocr">Nhận dạng văn bản (OCR)</string>
     <string name="ocr_title">Nhận dạng văn bản (OCR)</string>
     <string name="ocr_settings_title">Cài đặt nhận dạng văn bản</string>
     <string name="load_ocr_plugin">Tải plugin OCR</string>
-    <string name="load_ocr_plugin_button_delete">Xóa plugin</string>
     <string name="load_ocr_plugin_success">Đã nhập plugin OCR thành công</string>
     <string name="load_ocr_plugin_failed">Không thể tải tệp APK plugin OCR</string>
     <string name="ocr_plugin_required_title">Cần plugin OCR</string>
@@ -708,7 +699,6 @@
     <string name="edit">Chỉnh sửa</string>
     <string name="load">Tải</string>
     <string name="message_add_custom_layout">Chọn tệp có định dạng tương thích. Thông tin về các định dạng có sẵn tại %s.</string>
-    <string name="button_load_custom">Tải tệp</string>
     <string name="button_save_file">Lưu vào tệp</string>
     <string name="copy_to_clipboard">Sao chép vào khay nhớ tạm</string>
     <string name="file_read_error">Không thể đọc tệp</string>
@@ -1064,7 +1054,6 @@ Từ điển mới:
     <string name="text_expander_shortcuts_count">%d phím tắt</string>
     <string name="text_expander_all_hint">Định dạng: === phím tắt === theo sau là văn bản mở rộng</string>
     <string name="text_expander_save_file">Lưu thành tệp</string>
-    <string name="text_expander_load_file">Tải từ tệp</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Không thể đọc hoặc ghi tệp</string>
     <string name="text_expander_restore_previous">Khôi phục bản trước đó</string>
@@ -1246,7 +1235,6 @@ Từ điển mới:
     <string name="word_learning_category">Học từ</string>
     <string name="dictionary_installed_on_device">Đã cài đặt trên thiết bị</string>
     <string name="dictionary_available_in_repo">Có sẵn trong kho từ điển</string>
-    <string name="dictionary_download_from_github">Tải xuống từ GitHub</string>
     <string name="dictionary_no_active">Không có từ điển nào đang hoạt động</string>
     <string name="downloading_in_browser_import">Đang tải xuống trong trình duyệt… nhập từ điển sau khi hoàn tất</string>
     <string name="personal_dict_import_gboard">Nhập từ điển Gboard</string>
@@ -1297,7 +1285,6 @@ Từ điển mới:
     <string name="cjk_settings_title">Nhập liệu CJK</string>
     <string name="cjk_plugin_management">Quản lý tiện ích mở rộng</string>
     <string name="load_cjk_plugin">Tải tiện ích CJK đồng hành</string>
-    <string name="load_cjk_plugin_button_delete">Xóa tiện ích mở rộng</string>
     <string name="load_cjk_plugin_success">Đã nhập tiện ích CJK thành công</string>
     <string name="load_cjk_plugin_failed">Không thể tải APK tiện ích CJK</string>
     <string name="cjk_plugin_active_status">Tiện ích mở rộng đang hoạt động</string>
@@ -1307,10 +1294,8 @@ Từ điển mới:
     <string name="cjk_plugin_active_warning">Tiện ích CJK đồng hành đang hoạt động (phiên bản %s).\n\nCảnh báo: Tải mã từ bên ngoài có thể gây rủi ro bảo mật. Chỉ sử dụng tiện ích mở rộng từ nguồn bạn tin cậy.</string>
     <string name="cjk_plugin_download_dialog_msg">Tải xuống hoặc tải tiện ích CJK đồng hành chính thức của LeanType (APK) để bật tính năng nhập bính âm tiếng Trung và Romaji-Kana-Kanji tiếng Nhật.\n\nCảnh báo: Tải mã từ bên ngoài có thể gây rủi ro bảo mật. Chỉ sử dụng tiện ích mở rộng từ nguồn bạn tin cậy.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Tải xuống hoặc nạp tiện ích CJK LeanType (%s) để bật tính năng nhập bính âm tiếng Trung và Romaji-Kana-Kanji tiếng Nhật.\n\nCảnh báo: Tải mã từ bên ngoài có thể gây rủi ro bảo mật. Chỉ sử dụng tiện ích mở rộng từ nguồn bạn tin cậy.</string>
-    <string name="cjk_plugin_button_download">Tải xuống &amp; cài đặt</string>
     <string name="cjk_plugin_button_download_version">Tải xuống &amp; cài đặt (%s)</string>
     <string name="cjk_plugin_button_update_version">Cập nhật lên %s</string>
-    <string name="cjk_plugin_button_load_storage">Tải từ bộ nhớ (APK)</string>
     <string name="cjk_plugin_loaded_restarting">Đã tải tiện ích CJK. Đang khởi động lại...</string>
     <string name="cjk_plugin_removed_restarting">Đã xóa tiện ích CJK. Đang khởi động lại...</string>
     <string name="cjk_plugin_open_browser_toast">Đang mở các bản phát hành GitHub trong trình duyệt… hãy tải xuống APK và sử dụng \'Tải từ bộ nhớ\'</string>
@@ -1347,7 +1332,6 @@ Từ điển mới:
     <string name="translation_import_failed">Không thể nhập mô hình dịch thuật</string>
     <string name="translation_model_browser_note">Tải mô hình trong trình duyệt, sau đó nhập tệp .zip</string>
     <string name="translation_model_app_note">Tải trong ứng dụng hoặc nhập tệp .zip</string>
-    <string name="translation_import_zip_button">Nhập .zip</string>
     <string name="translation_model_builtin">Tích hợp sẵn</string>
     <string name="translation_model_downloaded_offline_ready">Đã tải xuống (Sẵn sàng ngoại tuyến)</string>
     <string name="translation_model_removed">Đã xóa mô hình %s</string>
@@ -1356,7 +1340,6 @@ Từ điển mới:
     <string name="translation_model_url_not_available">URL tải xuống không khả dụng</string>
     <string name="handwriting_models_title">Mô hình chữ viết tay</string>
     <string name="handwriting_import_model_title">Nhập mô hình chữ viết tay</string>
-    <string name="handwriting_import_files_button">Nhập tệp</string>
     <string name="handwriting_browser_download_note">Tải mô hình trong trình duyệt, sau đó nhập vào</string>
     <string name="handwriting_app_download_note">Tải trong ứng dụng hoặc nhập tệp</string>
     <string name="handwriting_status_ready_full">Sẵn sàng (Đầy đủ: Mô hình + FST)</string>
@@ -1433,7 +1416,6 @@ Từ điển mới:
     <string name="label_all">Tất cả</string>
     <string name="label_word">Từ</string>
     <string name="next_step">Tiếp theo</string>
-    <string name="button_load_from_file">Tải từ tệp</string>
     <string name="handwriting_plugin_update_available_dialog">Đã có bản cập nhật cho plugin chữ viết tay!\nPhiên bản cục bộ: %1$s\nPhiên bản mới nhất: %2$s\n\nBạn có muốn tải về và cập nhật không?</string>
     <string name="handwriting_plugin_active_warning">Plugin chữ viết tay đang hoạt động (phiên bản %s).\n\nCảnh báo: việc tải mã từ bên ngoài có thể gây rủi ro bảo mật. Chỉ sử dụng plugin từ nguồn bạn tin cậy.</string>
     <string name="handwriting_plugin_download_dialog_version_msg">Tải xuống plugin chữ viết tay mới nhất (phiên bản %s) từ GitHub hoặc tải tệp APK từ bộ nhớ cục bộ.\n\nCảnh báo: việc tải mã từ bên ngoài có thể gây rủi ro bảo mật. Chỉ sử dụng plugin từ nguồn bạn tin cậy.</string>
@@ -1447,8 +1429,6 @@ Từ điển mới:
     <string name="ocr_plugin_download_dialog_msg">Tải xuống plugin OCR từ GitHub hoặc tải tệp APK từ bộ nhớ cục bộ.\n\nCảnh báo: việc tải mã từ bên ngoài có thể gây rủi ro bảo mật. Chỉ sử dụng plugin từ nguồn bạn tin cậy.</string>
     <string name="ocr_plugin_button_update_version">Cập nhật lên %s</string>
     <string name="ocr_plugin_button_download_version">Tải xuống plugin (%s)</string>
-    <string name="ocr_plugin_button_download">Tải xuống plugin</string>
-    <string name="ocr_plugin_button_load_storage">Tải APK từ bộ nhớ</string>
     <string name="ocr_plugin_removed_restarting">Đã xóa plugin OCR. Đang khởi động lại...</string>
     <string name="ocr_plugin_open_browser_toast">Đang mở các bản phát hành GitHub trong trình duyệt… hãy tải xuống APK và dùng \'Tải APK từ bộ nhớ\'</string>
     <string name="ocr_plugin_downloading">Đang tải xuống tiện ích bổ sung...</string>
@@ -1504,7 +1484,6 @@ Từ điển mới:
     <string name="button_import">Nhập</string>
     <string name="sound_pack_browser_note">Tải xuống trong trình duyệt, sau đó nhập tệp .zip</string>
     <string name="sound_pack_app_note">Tải xuống trong ứng dụng hoặc nhập tệp .zip</string>
-    <string name="sound_pack_import_zip">Nhập tệp .zip</string>
     <string name="search_sound_pack_placeholder">Tìm kiếm gói âm thanh…</string>
     <string name="sound_pack_default_system_desc">Âm thanh nhấp khi nhấn phím mặc định của hệ thống</string>
     <string name="sound_pack_installed_title">Gói âm thanh đã cài đặt</string>
@@ -1637,7 +1616,6 @@ Từ điển mới:
     <string name="gif_plugin_not_installed_desc">Plugin GIF cung cấp tính năng tìm kiếm và chèn cho GIPHY, Klipy cùng các nhà cung cấp khác mà không cần cấp quyền truy cập mạng cho bàn phím.</string>
     <string name="gif_plugin_untrusted_desc">Chữ ký của plugin GIF đã cài đặt không khớp với chứng chỉ tin cậy.</string>
     <string name="gif_plugin_unavailable_desc">Dịch vụ plugin GIF không phản hồi. Vui lòng mở plugin một lần hoặc kiểm tra các quyền của plugin.</string>
-    <string name="gif_download_plugin">Tải xuống plugin</string>
     <string name="gif_providers_title">Nhà cung cấp khả dụng</string>
     <string name="gif_dialog_title">Định cấu hình khóa API</string>
     <string name="gif_provider_active">Đang hoạt động</string>
@@ -1686,9 +1664,6 @@ Từ điển mới:
     <string name="language_pack_missing">%s: chưa cài đặt, ứng dụng hiển thị tiếng Anh</string>
     <string name="language_pack_dialog_title">Bản dịch cho %s</string>
     <string name="language_pack_dialog_message">Để giữ ứng dụng nhỏ gọn, bản dịch được tải xuống riêng. Tải bản dịch cho %s hoặc nhập từ tệp.</string>
-    <string name="language_pack_download">Tải bản dịch</string>
-    <string name="language_pack_import">Nhập từ tệp</string>
-    <string name="language_pack_remove">Xóa bản dịch</string>
     <string name="language_pack_download_failed">Tải xuống thất bại. Chưa có bản dịch cho phiên bản ứng dụng này.</string>
     <string name="language_pack_wrong_build">Tệp bản dịch này được tạo cho phiên bản ứng dụng khác.</string>
     <string name="language_pack_invalid">Đây không phải là tệp bản dịch.</string>
@@ -1709,7 +1684,6 @@ Từ điển mới:
     <string name="prefs_physical_key_long_press_popup">Nhấn giữ phím vật lý để hiện ký tự popup</string>
     <string name="prefs_physical_key_long_press_popup_summary">Khi nhấn giữ phím vật lý, các ký tự trong popup của phím đó sẽ hiện trên thanh gợi ý. Chọn một ký tự để thay thế chữ cái đã gõ</string>
     <string name="clipboard_history_retention">Thời gian lưu lịch sử</string>
-    <string name="swipe_model_title">Nhập liệu vuốt mã nguồn mở</string>
     <string name="abbreviation_unit_hours">%s giờ</string>
     <string name="abbreviation_unit_days">%s ngày</string>
     <string name="abbreviation_unit_months">%s th</string>

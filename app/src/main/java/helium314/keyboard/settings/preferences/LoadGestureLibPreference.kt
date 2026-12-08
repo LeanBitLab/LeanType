@@ -94,6 +94,7 @@ fun LoadGestureLibPreference(
     @DrawableRes icon: Int? = null,
     restartOnSuccess: Boolean = true,
     onSuccess: (() -> Unit)? = null,
+    showLegacy: Boolean = helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib",
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
@@ -133,16 +134,28 @@ fun LoadGestureLibPreference(
         }
     }
 
-    fun startDownload() {
+    fun installPlugin(file: File) {
+        isDownloading = false
+        if (SwipeDecoder.installPlugin(ctx, file)) {
+            removeGestureLib(ctx) // one engine at a time: the plugin replaces a supplied library
+            showDialog = false
+            onSuccess?.invoke()
+        } else {
+            FeedbackManager.message(ctx, R.string.file_read_error)
+        }
+    }
+
+    fun startDownload(plugin: Boolean) {
         isDownloading = true
         downloadProgress = 0f
         scope.launch {
-            GestureLibraryDownloader.downloadLibrary(ctx) { percent ->
-                downloadProgress = (percent / 100f).coerceIn(0f, 1f)
-            }.fold(
+            val onProgress = { percent: Int -> downloadProgress = (percent / 100f).coerceIn(0f, 1f) }
+            val result = if (plugin) GestureLibraryDownloader.downloadLibrary(ctx, SwipeDecoder.PLUGIN_URL, onProgress)
+                else GestureLibraryDownloader.downloadLibrary(ctx, onProgress = onProgress)
+            result.fold(
                 onSuccess = { downloadedFile ->
-                    val checksum = ChecksumCalculator.checksum(downloadedFile) ?: ""
-                    renameToLibFileAndRestart(downloadedFile, checksum)
+                    if (plugin) installPlugin(downloadedFile)
+                    else renameToLibFileAndRestart(downloadedFile, ChecksumCalculator.checksum(downloadedFile) ?: "")
                 },
                 onFailure = { error ->
                     isDownloading = false
@@ -155,24 +168,23 @@ fun LoadGestureLibPreference(
     }
 
     var tempFilePath: String? by rememberSaveable { mutableStateOf(null) }
+    // one import button for both engines: an APK (zip) is the swipe plugin, an ELF file is a gesture library
     val launcher = filePicker { uri ->
-        val tmpfile = File(ctx.filesDir.absolutePath + File.separator + "tmplib")
+        val tmpfile = File(ctx.filesDir, "tmplib")
         try {
-            val otherTemporaryFile = File(ctx.filesDir.absolutePath + File.separator + "tmpfile")
-            FileUtils.copyContentUriToNewFile(uri, ctx, otherTemporaryFile)
-            val inputStream = FileInputStream(otherTemporaryFile)
-            val outputStream = FileOutputStream(tmpfile)
-            outputStream.use {
-                tmpfile.setReadOnly()
-                FileUtils.copyStreamToOtherStream(inputStream, it)
-            }
-            otherTemporaryFile.delete()
-
-            val checksum = ChecksumCalculator.checksum(tmpfile) ?: ""
-            if (checksum == JniUtils.expectedDefaultChecksum()) {
-                renameToLibFileAndRestart(tmpfile, checksum)
-            } else {
-                tempFilePath = tmpfile.absolutePath
+            FileUtils.copyContentUriToNewFile(uri, ctx, tmpfile)
+            val magic = tmpfile.inputStream().use { input -> ByteArray(4).also { input.read(it) } }
+            when {
+                magic.contentEquals(byteArrayOf('P'.code.toByte(), 'K'.code.toByte(), 3, 4)) -> installPlugin(tmpfile)
+                magic.contentEquals(byteArrayOf(0x7f, 'E'.code.toByte(), 'L'.code.toByte(), 'F'.code.toByte())) -> {
+                    val checksum = ChecksumCalculator.checksum(tmpfile) ?: ""
+                    if (checksum == JniUtils.expectedDefaultChecksum()) renameToLibFileAndRestart(tmpfile, checksum)
+                    else tempFilePath = tmpfile.absolutePath
+                }
+                else -> {
+                    tmpfile.delete()
+                    FeedbackManager.message(ctx, R.string.file_read_error)
+                }
             }
         } catch (e: IOException) {
             tmpfile.delete()
@@ -180,10 +192,12 @@ fun LoadGestureLibPreference(
         }
     }
 
+    val pluginInstalled = SwipeDecoder.isInstalled(ctx)
+    val libInstalled = isGestureLibInstalled(ctx)
     Preference(
         name = title,
         description = summary ?: stringResource(
-            if (isGestureLibInstalled(ctx)) R.string.libraries_status_active
+            if (pluginInstalled || libInstalled) R.string.libraries_status_active
             else R.string.libraries_status_not_installed
         ),
         icon = icon,
@@ -197,130 +211,108 @@ fun LoadGestureLibPreference(
         ) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 
+    @Composable
+    fun EngineRow(name: String, installed: Boolean, plugin: Boolean, onDelete: () -> Unit) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(if (installed) R.string.libraries_status_active else R.string.libraries_status_not_installed),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (installed) {
+                Button(
+                    onClick = onDelete,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) { Text(stringResource(R.string.delete)) }
+            } else {
+                Button(
+                    onClick = {
+                        if (hasInternet) {
+                            startDownload(plugin)
+                        } else {
+                            showDialog = false
+                            val url = (if (plugin) SwipeDecoder.PLUGIN_URL else GestureLibraryDownloader.getDownloadUrl())
+                                ?: "https://github.com/Helium314/HeliBoard/releases"
+                            try {
+                                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                android.widget.Toast.makeText(ctx, ctx.getString(R.string.gesture_lib_open_browser_toast), android.widget.Toast.LENGTH_LONG).show()
+                            } catch (_: Exception) {}
+                        }
+                    }
+                ) { Text(stringResource(R.string.download)) }
+            }
+        }
+    }
+
     if (showDialog) {
-        val isInstalled = isGestureLibInstalled(ctx)
         helium314.keyboard.settings.dialogs.PreferenceDialog(
             onDismissRequest = { if (!isDownloading) showDialog = false },
             title = stringResource(R.string.load_gesture_library),
             showCloseButton = !isDownloading,
+            scrollContent = true,
             buttons = {
                 if (isDownloading) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = if (downloadProgress > 0f) {
-                                    "${stringResource(R.string.load_gesture_library_downloading)} ${(downloadProgress * 100).toInt()}%"
-                                } else {
-                                    stringResource(R.string.load_gesture_library_downloading)
-                                },
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+                    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                        Text(
+                            text = if (downloadProgress > 0f) {
+                                "${stringResource(R.string.load_gesture_library_downloading)} ${(downloadProgress * 100).toInt()}%"
+                            } else {
+                                stringResource(R.string.load_gesture_library_downloading)
+                            },
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                         if (downloadProgress > 0f) {
-                            LinearProgressIndicator(
-                                progress = { downloadProgress },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp)
-                            )
+                            LinearProgressIndicator(progress = { downloadProgress }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                         } else {
-                            LinearProgressIndicator(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp)
-                            )
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                         }
                     }
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (!isInstalled) {
-                            if (hasInternet) {
-                                Button(
-                                    onClick = { startDownload() },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(stringResource(R.string.load_gesture_library_button_download))
-                                }
-                            } else {
-                                Button(
-                                    onClick = {
-                                        showDialog = false
-                                        val url = GestureLibraryDownloader.getDownloadUrl() ?: "https://github.com/Helium314/HeliBoard/releases"
-                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                                        }
-                                        try {
-                                            ctx.startActivity(intent)
-                                            android.widget.Toast.makeText(ctx, ctx.getString(R.string.gesture_lib_open_browser_toast), android.widget.Toast.LENGTH_LONG).show()
-                                        } catch (_: Exception) {}
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(stringResource(R.string.load_gesture_library_button_download))
-                                }
-                            }
-                        }
-
-                        if (!isInstalled) {
-                            OutlinedButton(
-                                onClick = {
-                                    showDialog = false
-                                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-                                        .addCategory(Intent.CATEGORY_OPENABLE)
-                                        .setType("application/octet-stream")
-                                    launcher.launch(intent)
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(stringResource(R.string.load_gesture_library_button_load))
-                            }
-                        }
-
-                        if (isInstalled) {
-                            Button(
-                                onClick = {
-                                    removeGestureLib(ctx)
-                                    onSuccess?.invoke()
-                                    showDialog = false
-                                    if (restartOnSuccess) {
-                                        scope.launch {
-                                            FeedbackManager.message(ctx, R.string.gesture_lib_removed_restarting)
-                                            delay(3000)
-                                            Runtime.getRuntime().exit(0)
-                                        }
-                                    }
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.error,
-                                    contentColor = MaterialTheme.colorScheme.onError
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(stringResource(R.string.load_gesture_library_button_delete))
-                            }
-                        }
-                    }
+                    OutlinedButton(
+                        onClick = {
+                            showDialog = false
+                            launcher.launch(Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                .addCategory(Intent.CATEGORY_OPENABLE)
+                                .setType("*/*"))
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    ) { Text(stringResource(R.string.button_import)) }
                 }
             }
         ) {
-            Text(
-                text = stringResource(R.string.load_gesture_library_message, abi),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (!isDownloading) Column {
+                if (SwipeDecoder.available) EngineRow(stringResource(R.string.button_default), pluginInstalled, true) {
+                    SwipeDecoder.uninstall(ctx)
+                    showDialog = false
+                    onSuccess?.invoke()
+                }
+                if (showLegacy) {
+                    EngineRow(stringResource(R.string.gesture_engine_google), libInstalled, false) {
+                        removeGestureLib(ctx)
+                        onSuccess?.invoke()
+                        showDialog = false
+                        if (restartOnSuccess) {
+                            scope.launch {
+                                FeedbackManager.message(ctx, R.string.gesture_lib_removed_restarting)
+                                delay(3000)
+                                Runtime.getRuntime().exit(0)
+                            }
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.load_gesture_library_message, abi),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+            }
         }
     }
 

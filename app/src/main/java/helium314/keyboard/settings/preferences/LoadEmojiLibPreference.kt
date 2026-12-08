@@ -211,15 +211,13 @@ fun LoadEmojiLibPreference(
                         }
                     }
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Button(
                             onClick = { startDownload() },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.download))
                         }
@@ -231,9 +229,9 @@ fun LoadEmojiLibPreference(
                                     .setType("application/octet-stream")
                                 launcher.launch(intent)
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f)
                         ) {
-                            Text(stringResource(R.string.button_load_from_file))
+                            Text(stringResource(R.string.button_import))
                         }
                         if (isInstalled) {
                             Button(
@@ -246,7 +244,7 @@ fun LoadEmojiLibPreference(
                                     containerColor = MaterialTheme.colorScheme.error,
                                     contentColor = MaterialTheme.colorScheme.onError
                                 ),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Text(stringResource(R.string.delete))
                             }

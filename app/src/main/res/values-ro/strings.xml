@@ -133,7 +133,6 @@
     <string name="button_restore">Restaurare</string>
     <string name="secondary_locale">Tastare multilingvă</string>
     <string name="load_gesture_library">Încarcă biblioteca de tastare prin gesturi</string>
-    <string name="load_gesture_library_summary">Furnizează o bibliotecă nativă pentru a activa tastarea prin gesturi</string>
     <string name="show_popup_keys_more">Adaugă variante comune</string>
     <string name="show_popup_keys_all">Adaugă toate variantele disponibile</string>
     <string name="url_detection_title">Detectare URL</string>
@@ -170,7 +169,6 @@
     <string name="prefs_long_press_symbol_for_numpad">Apasă lung tasta simbol pentru tastatura numerică</string>
     <string name="button_title_add_custom_layout">Adaugă un aspect personalizat</string>
     <string name="message_add_custom_layout">Selectează un fișier într-un format compatibil. Informațiile despre formate sunt disponibile %s.</string>
-    <string name="button_load_custom">Încarcă fișierul</string>
     <string name="file_read_error">Nu se poate citi fișierul</string>
     <string name="edit_layout">Atinge pentru a edita aspectul brut</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">Simboluri</string>
@@ -236,8 +234,6 @@
     <string name="version">Versiune</string>
     <string name="select_color_accent">Accent</string>
     <string name="checksum_mismatch_message">Fișier de bibliotecă necunoscut. Ești sigur că l-ai luat dintr-o sursă de încredere și este pentru „%s”?</string>
-    <string name="load_gesture_library_button_load">Încarcă biblioteca</string>
-    <string name="load_gesture_library_button_delete">Șterge biblioteca</string>
     <string name="autospace_after_punctuation">Spațiu automat după punctuație</string>
     <string name="autospace_after_punctuation_summary">Se introduce automat spațiu după semnul de punctuație atunci când introduci un cuvânt nou</string>
     <string name="show_popup_keys_title">Afișează mai multe litere cu semne diacritice în pop-up</string>
@@ -470,25 +466,20 @@
     <string name="clipboard_no_search_results">Nu au fost găsite rezultate</string>
     <string name="clipboard_clear_all_confirmation">Ești sigur că vrei să ștergi tot istoricul?</string>
     <string name="clear_all">Șterge tot</string>
-    <string name="load_gesture_library_button_download">Descarcă biblioteca</string>
     <string name="load_gesture_library_downloading">Se descarcă biblioteca de gesturi…</string>
     <string name="load_gesture_library_download_success">Descărcare completă! Se repornește…</string>
     <string name="load_gesture_library_download_failed">Descărcarea a eșuat: %s</string>
     <string name="load_handwriting_plugin">Încarcă plugin-ul pentru scris de mână</string>
-    <string name="load_handwriting_plugin_button_delete">Șterge plugin-ul</string>
     <string name="load_handwriting_plugin_failed">Nu s-a putut încărca APK-ul plugin-ului pentru scris de mână</string>
     <string name="load_translation_plugin">Încarcă plugin-ul de traducere</string>
-    <string name="load_translation_plugin_button_delete">Șterge plugin-ul</string>
     <string name="load_translation_plugin_failed">Nu s-a putut încărca APK-ul plugin-ului de traducere</string>
     <string name="load_offline_ai_plugin">Plugin AI Offline</string>
     <string name="load_offline_ai_plugin_summary">Furnizează un plugin APK pentru a activa modelele GGUF pe dispozitiv</string>
-    <string name="load_offline_ai_plugin_button_delete">Șterge plugin-ul</string>
     <string name="load_offline_ai_plugin_failed">Nu s-a putut încărca APK-ul plugin-ului AI Offline</string>
     <string name="ocr">Recunoașterea textului (OCR)</string>
     <string name="ocr_title">Recunoașterea textului (OCR)</string>
     <string name="ocr_settings_title">Setări de recunoaștere a textului</string>
     <string name="load_ocr_plugin">Încarcă plugin-ul OCR</string>
-    <string name="load_ocr_plugin_button_delete">Șterge plugin-ul</string>
     <string name="load_ocr_plugin_success">Plugin-ul OCR a fost importat cu succes</string>
     <string name="load_ocr_plugin_failed">Nu s-a putut încărca APK-ul plugin-ului OCR</string>
     <string name="ocr_plugin_required_title">Plugin OCR necesar</string>
@@ -1064,7 +1055,6 @@ Fără AI în fundal sau utilizare de rețea.</string>
     <string name="word_learning_category">Învățare cuvinte</string>
     <string name="dictionary_installed_on_device">Instalat pe dispozitiv</string>
     <string name="dictionary_available_in_repo">Disponibil în depozitul de dicționare</string>
-    <string name="dictionary_download_from_github">Descărcare de pe GitHub</string>
     <string name="dictionary_no_active">Niciun dicționar activ</string>
     <string name="downloading_in_browser_import">Se descarcă în browser… importați dicționarul după finalizare</string>
     <string name="personal_dict_import_gboard">Importă dicționar Gboard</string>
@@ -1135,7 +1125,6 @@ Avertisment: încărcarea de cod extern poate reprezenta un risc de securitate. 
     <string name="translation_import_failed">Importul modelului de traducere a eșuat</string>
     <string name="translation_model_browser_note">Descărcați modelul în browser, apoi importați .zip</string>
     <string name="translation_model_app_note">Descărcați în aplicație sau importați .zip</string>
-    <string name="translation_import_zip_button">Importă .zip</string>
     <string name="translation_model_builtin">Integrat</string>
     <string name="translation_model_downloaded_offline_ready">Descărcat (Gata offline)</string>
     <string name="translation_model_removed">Modelul %s a fost eliminat</string>
@@ -1144,7 +1133,6 @@ Avertisment: încărcarea de cod extern poate reprezenta un risc de securitate. 
     <string name="translation_model_url_not_available">URL de descărcare indisponibil</string>
     <string name="handwriting_models_title">Modele de scris de mână</string>
     <string name="handwriting_import_model_title">Importă model de scris de mână</string>
-    <string name="handwriting_import_files_button">Importă fișiere</string>
     <string name="handwriting_browser_download_note">Descărcați modelele în browser, apoi importați</string>
     <string name="handwriting_app_download_note">Descărcați în aplicație sau importați fișiere</string>
     <string name="handwriting_status_ready_full">Gata (Complet: Model + FST)</string>
@@ -1218,7 +1206,6 @@ Avertisment: încărcarea de cod extern poate reprezenta un risc de securitate. 
     <string name="label_all">Tot</string>
     <string name="label_word">Cuvânt</string>
     <string name="next_step">Următorul</string>
-    <string name="button_load_from_file">Încărcare din fișier</string>
 <string name="handwriting_plugin_update_available_dialog">Este disponibilă o actualizare pentru pluginul de scriere de mână!
 Versiune locală: %1$s
 Ultima versiune: %2$s
@@ -1252,8 +1239,6 @@ Avertisment: încărcarea de cod extern poate reprezenta un risc de securitate. 
 Avertisment: încărcarea de cod extern poate reprezenta un risc de securitate. Folosiți doar pluginuri din surse de încredere.</string>
     <string name="ocr_plugin_button_update_version">Actualizare la %s</string>
     <string name="ocr_plugin_button_download_version">Descărcare plugin (%s)</string>
-    <string name="ocr_plugin_button_download">Descărcare plugin</string>
-    <string name="ocr_plugin_button_load_storage">Încărcare APK din stocare</string>
     <string name="ocr_plugin_removed_restarting">Plugin OCR eliminat. Se repornește...</string>
     <string name="ocr_plugin_open_browser_toast">Se deschid versiunile GitHub în browser… descărcați APK-ul și folosiți \'Încărcare APK din stocare\'</string>
     <string name="ocr_plugin_downloading">Se descarcă pluginul...</string>
@@ -1315,7 +1300,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="button_import">Importare</string>
     <string name="sound_pack_browser_note">Descărcați în browser, apoi importați fișierul .zip</string>
     <string name="sound_pack_app_note">Descărcați în aplicație sau importați fișierul .zip</string>
-    <string name="sound_pack_import_zip">Importare .zip</string>
     <string name="search_sound_pack_placeholder">Căutare pachet de sunete…</string>
     <string name="sound_pack_default_system_desc">Sunet implicit de clic la apăsarea tastelor din sistem</string>
     <string name="sound_pack_installed_title">Pachete de sunete instalate</string>
@@ -1486,7 +1470,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="gif_plugin_not_installed_desc">Pluginul GIF oferă căutare și inserare pentru GIPHY, Klipy și alți furnizori fără a acorda acces la rețea la tastatură.</string>
     <string name="gif_plugin_untrusted_desc">Semnătura pluginului GIF instalată nu se potrivește cu certificatul de încredere.</string>
     <string name="gif_plugin_unavailable_desc">Serviciul de plugin GIF nu răspunde. Lansați pluginul o dată sau verificați permisiunile acestuia.</string>
-    <string name="gif_download_plugin">Descărcați pluginul</string>
     <string name="gif_providers_title">Furnizori disponibili</string>
     <string name="gif_dialog_title">Configurați cheia API</string>
     <string name="gif_provider_configured">Configurat</string>
@@ -1539,7 +1522,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="cjk_settings_title">Intrare CJK</string>
     <string name="cjk_plugin_management">Managementul pluginurilor</string>
     <string name="load_cjk_plugin">Încărcați pluginul însoțitor CJK</string>
-    <string name="load_cjk_plugin_button_delete">Ștergeți pluginul</string>
     <string name="load_cjk_plugin_success">Pluginul CJK a fost importat cu succes</string>
     <string name="load_cjk_plugin_failed">Nu s-a încărcat APK-ul pluginului CJK</string>
     <string name="cjk_plugin_active_status">Plugin activ</string>
@@ -1549,10 +1531,8 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="cjk_plugin_active_warning">Pluginul însoțitor CJK este activ (versiunea%s).\n\nAtenție: încărcarea codului extern poate reprezenta un risc de securitate. Folosiți doar un plugin dintr-o sursă în care aveți încredere.</string>
     <string name="cjk_plugin_download_dialog_msg">Descărcați sau încărcați pluginul însoțitor LeanType CJK (APK) oficial pentru a activa pinyinul chinezesc și japonezul Romaji-Kana-Kanji.\n\nAvertisment: încărcarea codului extern poate reprezenta un risc de securitate. Folosiți doar un plugin dintr-o sursă în care aveți încredere.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Descărcați sau încărcați pluginul LeanType CJK (%s) pentru a activa pinyinul chinezesc și japonezul Romaji-Kana-Kanji.\n\nAvertisment: încărcarea codului extern poate reprezenta un risc de securitate. Folosiți doar un plugin dintr-o sursă în care aveți încredere.</string>
-    <string name="cjk_plugin_button_download">Descărcați și instalați</string>
     <string name="cjk_plugin_button_download_version">Descărcați și instalați (%s)</string>
     <string name="cjk_plugin_button_update_version">Actualizați la%s</string>
-    <string name="cjk_plugin_button_load_storage">Încărcare din stocare (APK)</string>
     <string name="cjk_plugin_loaded_restarting">S-a încărcat pluginul CJK. Se repornește...</string>
     <string name="cjk_plugin_removed_restarting">Pluginul CJK a fost eliminat. Se repornește...</string>
     <string name="cjk_plugin_open_browser_toast">Deschiderea versiunilor GitHub în browser... descărcați APK-ul și utilizați „Încărcare din stocare”</string>
@@ -1623,7 +1603,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="blocked_words_import_failed">Nu s-au putut importa cuvintele blocate:%1$s</string>
     <string name="blocked_words_export_failed">Nu s-au putut exporta cuvintele blocate:%1$s</string>
     <string name="select_import_language">Selectați limba implicită pentru cuvintele importate fără etichete de limbă:</string>
-    <string name="select_file">Selectați fișierul</string>
     <string name="clear_learned_words_title">Cuvinte clare învățate</string>
     <string name="clear_learned_words_success">Cuvintele învățate șterse</string>
     <string name="space_swipe_delete_word_entry">Șterge cuvântul</string>
@@ -1661,7 +1640,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="text_expander_shortcuts_count">%d comenzi rapide</string>
     <string name="text_expander_all_hint">Format: === comandă rapidă === urmată de textul extinderii</string>
     <string name="text_expander_save_file">Salvați ca fișier</string>
-    <string name="text_expander_load_file">Încărcați din fișier</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Nu s-a putut citi sau scrie fișierul</string>
     <string name="text_expander_restore_previous">Restaurați anterior</string>
@@ -1786,9 +1764,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="language_pack_missing">%s: neinstalată, aplicația afișează engleza</string>
     <string name="language_pack_dialog_title">Traducere pentru %s</string>
     <string name="language_pack_dialog_message">Pentru a menține aplicația mică, traducerile sale se descarcă separat. Descarcă traducerea pentru %s sau importeaz-o dintr-un fișier.</string>
-    <string name="language_pack_download">Descarcă traducerea</string>
-    <string name="language_pack_import">Importă din fișier</string>
-    <string name="language_pack_remove">Elimină traducerea</string>
     <string name="language_pack_download_failed">Descărcarea a eșuat. Nu există încă o traducere pentru această versiune a aplicației.</string>
     <string name="language_pack_wrong_build">Acest fișier de traducere a fost creat pentru o altă versiune a aplicației.</string>
     <string name="language_pack_invalid">Acest fișier nu este un fișier de traducere.</string>
@@ -1809,7 +1784,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="prefs_physical_key_long_press_popup">Ține apăsate tastele fizice pentru caractere pop-up</string>
     <string name="prefs_physical_key_long_press_popup_summary">Ținerea apăsată a unei taste fizice afișează caracterele ferestrei sale pop-up în bara de sugestii; alege unul pentru a înlocui litera tastată</string>
     <string name="clipboard_history_retention">Păstrarea istoricului</string>
-    <string name="swipe_model_title">Introducere cu degetul cu sursă deschisă</string>
     <string name="abbreviation_unit_hours">%s h</string>
     <string name="abbreviation_unit_days">%s z</string>
     <string name="abbreviation_unit_months">%s l</string>

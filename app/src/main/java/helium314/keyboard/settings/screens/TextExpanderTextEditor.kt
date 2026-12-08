@@ -196,7 +196,7 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
                                 }
                                 DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }, shape = dropdownMenuShape) {
                                     DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.text_expander_load_file)) },
+                                        text = { Text(stringResource(R.string.button_import)) },
                                         onClick = { showMenu = false; loadFile.launch(arrayOf("text/*")) }
                                     )
                                     DropdownMenuItem(
