@@ -69,5 +69,5 @@
     <color name="keyboard_background_dark">#263238</color>
 
     <!-- Scrollbar color -->
-    <color name="toolbar_scrollbar">#66808080</color>
+    <color name="toolbar_scrollbar">#4D808080</color>
 </resources>
