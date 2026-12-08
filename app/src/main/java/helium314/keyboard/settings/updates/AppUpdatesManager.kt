@@ -6,6 +6,8 @@ import androidx.annotation.StringRes
 import androidx.core.content.edit
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.gesture.SwipeDecoder
+import helium314.keyboard.latin.gesture.SwipePluginLoader
 import helium314.keyboard.latin.ai.OfflineAiLoader
 import helium314.keyboard.latin.cjk.CjkPluginLoader
 import helium314.keyboard.latin.common.Links
@@ -136,6 +138,17 @@ object AppUpdatesManager {
             }
         ),
         PluginInfo(
+            id = "swipe",
+            nameRes = R.string.fine_tune_gesture_title,
+            defaultName = "Gesture typing",
+            iconRes = R.drawable.ic_settings_gesture,
+            repoReleasesApi = "https://api.github.com/repos/LeanBitLab/LeanType-Swipe-Plugin/releases/latest",
+            releasesPageUrl = "https://github.com/LeanBitLab/LeanType-Swipe-Plugin/releases",
+            getInstalledVersion = { ctx ->
+                if (SwipeDecoder.isInstalled(ctx)) SwipePluginLoader.version(ctx) ?: "1.0" else null
+            }
+        ),
+        PluginInfo(
             id = "offline_ai",
             nameRes = R.string.load_offline_ai_plugin,
             defaultName = "Offline AI Plugin",
@@ -184,8 +197,9 @@ object AppUpdatesManager {
     }
 
     fun isNewerVersion(current: String, remote: String): Boolean {
-        val cleanCurrent = current.removePrefix("v").substringBefore("-").trim()
-        val cleanRemote = remote.removePrefix("v").substringBefore("-").trim()
+        // the swipe plugin tags its releases "plugin-v1.0.0"
+        val cleanCurrent = current.removePrefix("plugin-").removePrefix("v").substringBefore("-").trim()
+        val cleanRemote = remote.removePrefix("plugin-").removePrefix("v").substringBefore("-").trim()
         val currentParts = cleanCurrent.split(".").mapNotNull { it.takeWhile { c -> c.isDigit() }.toIntOrNull() }
         val remoteParts = cleanRemote.split(".").mapNotNull { it.takeWhile { c -> c.isDigit() }.toIntOrNull() }
         val maxLen = maxOf(currentParts.size, remoteParts.size)
