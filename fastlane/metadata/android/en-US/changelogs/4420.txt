@@ -1,7 +1,8 @@
-- Added: Clipboard history limits are stepped sliders (1 minute to 1 year, 5 to 500 items)
-- Fixed: Pinned clipboard images no longer blank after cache cleaning
-- Fixed: Low tap on a number key in a word becomes the letter below
-- Fixed: Digit-only text expander shortcuts are suggested
+- Added: Open-source swipe typing as an optional plugin
+- Added: Clipboard history limits as stepped sliders
+- Added: Offline AI proofreads long texts line by line
+- Changed: One gesture engine dialog, same Import/Download/Delete buttons
+- Changed: Select Word works in any script
+- Fixed: Pinned clipboard images no longer go blank
 - Fixed: Floating keyboard stays above the gesture bar
-- Fixed: OCR plugin crash on mixed-ABI devices
-- Fixed: OCR Paste inserts only the selection
+- Fixed: Digit-only text expander shortcuts, OCR crash and Paste

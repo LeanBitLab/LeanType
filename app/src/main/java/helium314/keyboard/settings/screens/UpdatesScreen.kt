@@ -64,15 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
+    "• Added: Open-source swipe typing as an optional plugin, one gesture engine dialog",
     "• Added: Clipboard history limits are stepped sliders (1 minute to 1 year, 5 to 500 items)",
-    "• Changed: Select Word and word lookups follow the script of the layout you switched to",
+    "• Added: Offline AI proofreads long texts line by line (up to 30,000 characters)",
+    "• Changed: Same Import, Download and Delete buttons in all plugin and model dialogs",
+    "• Changed: Offline builds open the releases page from Check for updates",
+    "• Changed: Select Word works in any script and follows the layout you switched to",
     "• Fixed: Pinned clipboard images no longer go blank after cache cleaning",
-    "• Fixed: A low tap on a number key inside a word becomes the letter below if it makes a word",
-    "• Fixed: Digit-only text expander shortcuts are suggested",
     "• Fixed: Floating keyboard no longer goes behind the gesture navigation bar",
-    "• Fixed: OCR plugin crash on mixed-ABI devices",
-    "• Fixed: OCR Paste inserts only the selected text",
-    "• Fixed: Space swipe can shrink a selection made from the end of the text"
+    "• Fixed: Digit-only text expander shortcuts are suggested, OCR plugin crash and Paste",
+    "• Fixed: Restoring a wrong backup file no longer deletes data first"
 )
 
 @Composable
