@@ -843,7 +843,6 @@
     <string name="updates_github_sponsor_desc">حمایت مالی ماهانه یا یکباره از طریق GitHub Sponsors</string>
     <string name="updates_opencollective_title">کمک مالی در Open Collective</string>
     <string name="updates_opencollective_desc">حمایت از توسعه متن‌باز ما از طریق Open Collective</string>
-    <string name="updates_offline_notice">نسخه‌های آفلاین مجوز اینترنت برای بررسی خودکار به‌روزرسانی‌ها را ندارند.</string>
     <string name="updates_community_title">جامعه و شبکه‌های اجتماعی</string>
     <string name="updates_community_summary">برای دریافت به‌روزرسانی‌ها، بازخورد و گفتگو به کانال‌های رسمی ما بپیوندید</string>
     <string name="social_website">وبگاه</string>

@@ -746,7 +746,6 @@
     <string name="updates_github_sponsor_desc">Sponsorizează lunar sau o singură dată prin GitHub Sponsors</string>
     <string name="updates_opencollective_title">Donează pe Open Collective</string>
     <string name="updates_opencollective_desc">Susține dezvoltarea noastră open-source prin Open Collective</string>
-    <string name="updates_offline_notice">Versiunile offline nu au permisiunea de internet pentru a verifica automat actualizările.</string>
     <string name="updates_community_title">Comunitate și Rețele Sociale</string>
     <string name="updates_community_summary">Alătură-te canalelor noastre oficiale pentru actualizări, feedback și discuții</string>
     <string name="social_website">Site web</string>

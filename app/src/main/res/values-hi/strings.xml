@@ -280,7 +280,6 @@
     <string name="updates_github_sponsor_desc">GitHub Sponsors के माध्यम से मासिक या एकमुश्त दान करें</string>
     <string name="updates_opencollective_title">Open Collective पर दान करें</string>
     <string name="updates_opencollective_desc">Open Collective के साथ हमारे ओपन सोर्स विकास का समर्थन करें</string>
-    <string name="updates_offline_notice">ऑफ़लाइन संस्करणों के पास स्वचालित रूप से अपडेट जांचने के लिए इंटरनेट अनुमति नहीं है।</string>
     <string name="updates_community_title">समुदाय और सोशल मीडिया</string>
     <string name="updates_community_summary">अपडेट, प्रतिक्रिया और चर्चाओं के लिए हमारे आधिकारिक चैनलों से जुड़ें</string>
     <string name="social_website">वेबसाइट</string>

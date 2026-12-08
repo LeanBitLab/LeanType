@@ -745,7 +745,6 @@
     <string name="updates_github_sponsor_desc">Sponzorirajte mjesečno ili jednokratno putem GitHub Sponsorsa</string>
     <string name="updates_opencollective_title">Donirajte na Open Collective</string>
     <string name="updates_opencollective_desc">Podržite naš razvoj otvorenog koda putem Open Collectivea</string>
-    <string name="updates_offline_notice">Offline verzije nemaju dozvolu za internet za automatsku provjeru ažuriranja.</string>
     <string name="updates_community_title">Zajednica &amp; društvene mreže</string>
     <string name="updates_community_summary">Pridružite se našim službenim kanalima za ažuriranja, povratne informacije i rasprave</string>
     <string name="social_website">Web stranica</string>

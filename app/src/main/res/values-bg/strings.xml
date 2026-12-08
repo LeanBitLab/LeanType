@@ -782,7 +782,6 @@
     <string name="updates_github_sponsor_desc">Спонсорирайте месечно или еднократно чрез GitHub Sponsors</string>
     <string name="updates_opencollective_title">Дарете в Open Collective</string>
     <string name="updates_opencollective_desc">Подкрепете нашата разработка с отворен код чрез Open Collective</string>
-    <string name="updates_offline_notice">Офлайн версиите нямат разрешение за интернет, за да проверяват автоматично за актуализации.</string>
     <string name="updates_community_title">Общност &amp; социални мрежи</string>
     <string name="updates_community_summary">Присъединете се към нашите официални канали за актуализации, обратна връзка и дискусии</string>
     <string name="social_website">Уебсайт</string>

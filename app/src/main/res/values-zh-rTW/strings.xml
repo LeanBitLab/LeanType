@@ -804,7 +804,6 @@
     <string name="updates_github_sponsor_desc">透過 GitHub Sponsors 進行每月或單次贊助</string>
     <string name="updates_opencollective_title">在 Open Collective 上贊助</string>
     <string name="updates_opencollective_desc">透過 Open Collective 支持我們的開源開發</string>
-    <string name="updates_offline_notice">離線版本未具備網際網路權限，無法自動檢查更新。</string>
     <string name="updates_community_title">社群與社交平台</string>
     <string name="updates_community_summary">加入我們的官方管道以獲取最新消息、意見回饋與參與討論</string>
     <string name="social_website">網站</string>

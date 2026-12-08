@@ -816,7 +816,6 @@
     <string name="updates_github_sponsor_desc">GitHub Sponsors-এর মাধ্যমে মাসিক বা এককালীন স্পনসর করুন</string>
     <string name="updates_opencollective_title">Open Collective-এ অনুদান দিন</string>
     <string name="updates_opencollective_desc">Open Collective-এর মাধ্যমে আমাদের ওপেন সোর্স উন্নয়নে সহায়তা করুন</string>
-    <string name="updates_offline_notice">অফলাইন বিল্ডগুলোতে স্বয়ংক্রিয়ভাবে আপডেট পরীক্ষা করার জন্য ইন্টারনেট পারমিশন নেই।</string>
     <string name="updates_community_title">কমিউনিটি ও সোশ্যাল</string>
     <string name="updates_community_summary">আপডেট, মতামত ও আলোচনার জন্য আমাদের অফিসিয়াল চ্যানেলে যোগ দিন</string>
     <string name="social_website">ওয়েবসাইট</string>

@@ -840,7 +840,6 @@
     <string name="updates_github_sponsor_desc">GitHub Sponsors를 통해 매월 또는 일회성으로 후원하세요</string>
     <string name="updates_opencollective_title">Open Collective에서 후원</string>
     <string name="updates_opencollective_desc">Open Collective를 통해 오픈소스 개발을 후원해 주세요</string>
-    <string name="updates_offline_notice">오프라인 빌드는 인터넷 권한이 없어 업데이트를 자동으로 확인할 수 없습니다.</string>
     <string name="updates_community_title">커뮤니티 및 소셜</string>
     <string name="updates_community_summary">공식 채널에 참여하여 업데이트, 의견, 토론을 확인하세요</string>
     <string name="social_website">웹사이트</string>

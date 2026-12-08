@@ -753,7 +753,6 @@
     <string name="updates_github_sponsor_desc">תמוך חודשית או חד-פעמית דרך GitHub Sponsors</string>
     <string name="updates_opencollective_title">תרום ב-Open Collective</string>
     <string name="updates_opencollective_desc">תמוך בפיתוח הקוד הפתוח שלנו דרך Open Collective</string>
-    <string name="updates_offline_notice">לגרסאות לא מקוונות אין הרשאת אינטרנט לבדוק עדכונים אוטומטית.</string>
     <string name="updates_community_title">קהילה ורשתות חברתיות</string>
     <string name="updates_community_summary">הצטרף לערוצים הרשמיים שלנו לעדכונים, משוב ודיונים</string>
     <string name="social_website">אתר אינטרנט</string>

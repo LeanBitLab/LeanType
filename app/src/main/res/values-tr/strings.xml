@@ -866,7 +866,6 @@
     <string name="updates_github_sponsor_desc">GitHub Sponsors ile aylık veya tek seferlik bağışta bulunun</string>
     <string name="updates_opencollective_title">Open Collective üzerinden bağış yapın</string>
     <string name="updates_opencollective_desc">Açık kaynak geliştirmemizi Open Collective ile destekleyin</string>
-    <string name="updates_offline_notice">Çevrimdışı sürümlerin güncellemeleri otomatik denetlemek için İnternet izni yoktur.</string>
     <string name="updates_community_title">Topluluk &amp; sosyal ağlar</string>
     <string name="updates_community_summary">Güncellemeler, geri bildirimler ve tartışmalar için resmi kanallarımıza katılın</string>
     <string name="social_website">Web Sitesi</string>
