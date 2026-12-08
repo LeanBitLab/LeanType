@@ -750,7 +750,6 @@
     <string name="updates_github_sponsor_desc">通过 GitHub Sponsors 按月或一次性赞助</string>
     <string name="updates_opencollective_title">在 Open Collective 上捐赠</string>
     <string name="updates_opencollective_desc">通过 Open Collective 支持我们的开源开发</string>
-    <string name="updates_offline_notice">离线构建版本没有互联网权限，无法自动检查更新。</string>
     <string name="updates_community_title">社区与社交媒体</string>
     <string name="updates_community_summary">加入我们的官方频道以获取更新、反馈和讨论</string>
     <string name="social_website">网站</string>

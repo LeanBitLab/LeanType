@@ -938,7 +938,6 @@
     <string name="updates_github_sponsor_desc">Χορηγία μηνιαίως ή εφάπαξ δωρεά μέσω GitHub Sponsors</string>
     <string name="updates_opencollective_title">Δωρεά στο Open Collective</string>
     <string name="updates_opencollective_desc">Υποστηρίξτε την ανάπτυξη ανοιχτού κώδικα μέσω του Open Collective</string>
-    <string name="updates_offline_notice">Οι εκδόσεις εκτός σύνδεσης δεν έχουν άδεια διαδικτύου για αυτόματο έλεγχο ενημερώσεων.</string>
     <string name="updates_community_title">Κοινότητα &amp; κοινωνικά δίκτυα</string>
     <string name="updates_community_summary">Εγγραφείτε στα επίσημα κανάλια μας για ενημερώσεις, σχόλια και συζητήσεις</string>
     <string name="social_website">Ιστότοπος</string>

@@ -905,7 +905,6 @@ Nouveau dictionnaire:
     <string name="updates_github_sponsor_desc">Soutenez mensuellement ou ponctuellement via GitHub Sponsors</string>
     <string name="updates_opencollective_title">Faire un don sur Open Collective</string>
     <string name="updates_opencollective_desc">Soutenez notre développement open-source via Open Collective</string>
-    <string name="updates_offline_notice">Les versions hors ligne n\'ont pas l\'autorisation Internet pour vérifier automatiquement les mises à jour.</string>
     <string name="updates_community_title">Communauté &amp; réseaux</string>
     <string name="updates_community_summary">Rejoignez nos canaux officiels pour les mises à jour, avis et discussions</string>
     <string name="social_website">Site web</string>

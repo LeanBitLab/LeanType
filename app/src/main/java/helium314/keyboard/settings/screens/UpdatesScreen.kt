@@ -256,7 +256,7 @@ fun UpdatesScreen(
                     }
                 }
 
-                // Section 1: App Updates (OMITTED entirely on offline flavor)
+                // Section 1: App Updates (offline flavor: a link to the releases page)
                 if (isOnlineFlavor) {
                     Card(
                         modifier = Modifier
@@ -422,11 +422,12 @@ fun UpdatesScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         )
                     ) {
-                        Text(
-                            text = stringResource(R.string.updates_offline_notice),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(16.dp)
+                        // no internet permission here: open the releases page instead of checking
+                        Preference(
+                            name = stringResource(R.string.updates_check_title),
+                            description = stringResource(R.string.updates_installed_version, BuildConfig.VERSION_NAME, BuildConfig.FLAVOR),
+                            icon = R.drawable.ic_settings_updates,
+                            onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Links.GITHUB_RELEASES_PAGE.toUri())) }
                         )
                     }
                 }

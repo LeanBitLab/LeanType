@@ -855,7 +855,6 @@ Từ điển mới:
     <string name="updates_github_sponsor_desc">Tài trợ hàng tháng hoặc một lần qua GitHub Sponsors</string>
     <string name="updates_opencollective_title">Ủng hộ trên Open Collective</string>
     <string name="updates_opencollective_desc">Hỗ trợ phát triển mã nguồn mở của chúng tôi qua Open Collective</string>
-    <string name="updates_offline_notice">Các bản dựng ngoại tuyến không có quyền truy cập internet để tự động kiểm tra bản cập nhật.</string>
     <string name="updates_community_title">Cộng đồng &amp; Mạng xã hội</string>
     <string name="updates_community_summary">Tham gia các kênh chính thức của chúng tôi để nhận thông tin cập nhật, phản hồi và thảo luận</string>
     <string name="social_website">Trang web</string>

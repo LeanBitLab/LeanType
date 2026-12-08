@@ -907,7 +907,6 @@
     <string name="updates_github_sponsor_desc">Patrocine mensual o puntualmente mediante GitHub Sponsors</string>
     <string name="updates_opencollective_title">Donar en Open Collective</string>
     <string name="updates_opencollective_desc">Apoye nuestro desarrollo de código abierto mediante Open Collective</string>
-    <string name="updates_offline_notice">Las versiones sin conexión no tienen permiso de Internet para buscar actualizaciones automáticamente.</string>
     <string name="updates_community_title">Comunidad y redes sociales</string>
     <string name="updates_community_summary">Únase a nuestros canales oficiales para actualizaciones, comentarios y debates</string>
     <string name="social_website">Sitio web</string>

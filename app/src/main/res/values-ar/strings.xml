@@ -907,7 +907,6 @@
     <string name="updates_github_sponsor_desc">رعاية شهرية أو تبرع لمرة واحدة عبر GitHub Sponsors</string>
     <string name="updates_opencollective_title">التبرع عبر Open Collective</string>
     <string name="updates_opencollective_desc">ادعم تطويرنا مفتوح المصدر عبر Open Collective</string>
-    <string name="updates_offline_notice">الإصدارات بلا إنترنت ليس لديها إذن إنترنت للتحقق التلقائي من التحديثات.</string>
     <string name="updates_community_title">المجتمع &amp; الشبكات الاجتماعية</string>
     <string name="updates_community_summary">انضم إلى قنواتنا الرسمية للتحديثات والملاحظات والنقاشات</string>
     <string name="social_website">الموقع الإلكتروني</string>

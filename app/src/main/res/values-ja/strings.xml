@@ -842,7 +842,6 @@
     <string name="updates_github_sponsor_desc">GitHub Sponsorsで毎月または1回のみ支援できます</string>
     <string name="updates_opencollective_title">Open Collectiveで寄付</string>
     <string name="updates_opencollective_desc">Open Collectiveでオープンソース開発を支援してください</string>
-    <string name="updates_offline_notice">オフライン版にはインターネット権限がないため、アップデートを自動確認できません。</string>
     <string name="updates_community_title">コミュニティとSNS</string>
     <string name="updates_community_summary">公式チャンネルでアップデート情報の入手、フィードバック、ディスカッションにご参加ください</string>
     <string name="social_website">ウェブサイト</string>

@@ -900,7 +900,6 @@
     <string name="updates_github_sponsor_desc">Спонсировать ежемесячно или разово через GitHub Sponsors</string>
     <string name="updates_opencollective_title">Пожертвовать на Open Collective</string>
     <string name="updates_opencollective_desc">Поддержите нашу открытую разработку через Open Collective</string>
-    <string name="updates_offline_notice">Офлайн-сборки не имеют доступа к интернету для автоматической проверки обновлений.</string>
     <string name="updates_community_title">Сообщество &amp; соцсети</string>
     <string name="updates_community_summary">Присоединяйтесь к нашим официальным каналам для обновлений, отзывов и обсуждений</string>
     <string name="social_website">Веб-сайт</string>

@@ -745,7 +745,6 @@
     <string name="updates_github_sponsor_desc">Szponzoráljon havonta vagy egyszeri alkalommal a GitHub Sponsors-on keresztül</string>
     <string name="updates_opencollective_title">Adományozás az Open Collective-en</string>
     <string name="updates_opencollective_desc">Támogassa nyílt forráskódú fejlesztésünket az Open Collective-en keresztül</string>
-    <string name="updates_offline_notice">Az offline build-ek nem rendelkeznek internet-hozzáférési engedéllyel a frissítések automatikus ellenőrzéséhez.</string>
     <string name="updates_community_title">Közösség &amp; közösségi média</string>
     <string name="updates_community_summary">Csatlakozzon hivatalos csatornáinkhoz a frissítésekért, visszajelzésekért és beszélgetésekért</string>
     <string name="social_website">Weboldal</string>

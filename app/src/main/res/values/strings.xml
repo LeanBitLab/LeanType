@@ -1415,7 +1415,6 @@ New dictionary:
     <string name="updates_github_sponsor_desc">Sponsor monthly or one-time via GitHub Sponsors</string>
     <string name="updates_opencollective_title">Donate on Open Collective</string>
     <string name="updates_opencollective_desc">Support our open-source development via Open Collective</string>
-    <string name="updates_offline_notice">Offline builds do not have internet permission to check for updates automatically.</string>
     <string name="updates_community_title">Community &amp; Socials</string>
     <string name="updates_community_summary">Join our official channels for updates, feedback, and discussions</string>
     <string name="social_website">Website</string>

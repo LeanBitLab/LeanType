@@ -744,7 +744,6 @@
     <string name="updates_github_sponsor_desc">Падтрымлівайце штомесяц або аднаразова праз GitHub Sponsors</string>
     <string name="updates_opencollective_title">Ахвяраваць на Open Collective</string>
     <string name="updates_opencollective_desc">Падтрымайце нашу распрацоўку з адкрытым зыходным кодам праз Open Collective</string>
-    <string name="updates_offline_notice">Аўтаномныя зборкі не маюць дазволу на доступ да Інтэрнэту для аўтаматычнай праверкі абнаўленняў.</string>
     <string name="updates_community_title">Супольнасць і сацыяльныя сеткі</string>
     <string name="updates_community_summary">Далучайцеся да нашых афіцыйных каналаў для атрымання абнаўленняў, зваротнай сувязі і абмеркаванняў</string>
     <string name="social_website">Вэб-сайт</string>

@@ -881,7 +881,6 @@
     <string name="updates_github_sponsor_desc">GitHub ஸ்பான்சர்கள் மூலம் மாதந்தோறும் அல்லது ஒருமுறை நிதியளி</string>
     <string name="updates_opencollective_title">Open Collective மூலம் நன்கொடை அளி</string>
     <string name="updates_opencollective_desc">Open Collective மூலம் எங்கள் திறந்த மூல மேம்பாட்டிற்கு ஆதரவு அளி</string>
-    <string name="updates_offline_notice">ஆஃப்லைன் பதிப்புகளுக்கு புதுப்பிப்புகளை தானாக சரிபார்க்க இணைய அனுமதி இல்லை.</string>
     <string name="updates_community_title">சமூகம் &amp; சமூக ஊடகங்கள்</string>
     <string name="updates_community_summary">புதுப்பிப்புகள், கருத்துகள் மற்றும் விவாதங்களுக்கு எங்கள் அதிகாரப்பூர்வ சேனல்களில் இணையவும்</string>
     <string name="social_website">இணையதளம்</string>

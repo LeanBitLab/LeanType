@@ -747,7 +747,6 @@
     <string name="updates_github_sponsor_desc">Sponzorujte měsíčně nebo jednorázově přes GitHub Sponsors</string>
     <string name="updates_opencollective_title">Přispět na Open Collective</string>
     <string name="updates_opencollective_desc">Podpořte náš open-source vývoj přes Open Collective</string>
-    <string name="updates_offline_notice">Offline sestavení nemají oprávnění k internetu pro automatickou kontrolu aktualizací.</string>
     <string name="updates_community_title">Komunita &amp; sociální sítě</string>
     <string name="updates_community_summary">Připojte se k našim oficiálním kanálům pro aktualizace, zpětnou vazbu a diskuse</string>
     <string name="social_website">Webová stránka</string>

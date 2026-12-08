@@ -782,7 +782,6 @@
     <string name="updates_github_sponsor_desc">Toeta igakuiselt või ühekordselt GitHub Sponsorsi kaudu</string>
     <string name="updates_opencollective_title">Anneta Open Collective\'is</string>
     <string name="updates_opencollective_desc">Toeta meie avatud lähtekoodiga arendust Open Collective\'i kaudu</string>
-    <string name="updates_offline_notice">Offlain versioonidel pole uuenduste automaatseks kontrollimiseks internetiõigust.</string>
     <string name="updates_community_title">Kogukond &amp; sotsiaalmeedia</string>
     <string name="updates_community_summary">Liitu meie ametlike kanalitega uuenduste, tagasiside ja arutelude jaoks</string>
     <string name="social_website">Veebileht</string>

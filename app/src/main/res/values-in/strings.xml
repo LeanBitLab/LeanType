@@ -751,7 +751,6 @@
     <string name="updates_github_sponsor_desc">Sponsori bulanan atau satu kali melalui GitHub Sponsors</string>
     <string name="updates_opencollective_title">Donasi di Open Collective</string>
     <string name="updates_opencollective_desc">Dukung pengembangan sumber terbuka kami melalui Open Collective</string>
-    <string name="updates_offline_notice">Build offline tidak memiliki izin internet untuk memeriksa pembaruan secara otomatis.</string>
     <string name="updates_community_title">Komunitas &amp; Sosial</string>
     <string name="updates_community_summary">Bergabunglah dengan saluran resmi kami untuk pembaruan, umpan balik, dan diskusi</string>
     <string name="social_website">Situs Web</string>

@@ -748,7 +748,6 @@
     <string name="updates_github_sponsor_desc">Підтримуйте щомісяця або одноразово через GitHub Sponsors</string>
     <string name="updates_opencollective_title">Пожертвувати на Open Collective</string>
     <string name="updates_opencollective_desc">Підтримайте нашу розробку з відкритим кодом через Open Collective</string>
-    <string name="updates_offline_notice">Офлайн-збірки не мають дозволу на доступ до інтернету для автоматичної перевірки оновлень.</string>
     <string name="updates_community_title">Спільнота &amp; соцмережі</string>
     <string name="updates_community_summary">Приєднуйтесь до наших офіційних каналів для отримання оновлень, відгуків та обговорень</string>
     <string name="social_website">Вебсайт</string>

@@ -741,7 +741,6 @@
     <string name="updates_github_sponsor_desc">Remkite kas mėnesį arba vieną kartą per GitHub Sponsors</string>
     <string name="updates_opencollective_title">Paaukoti per Open Collective</string>
     <string name="updates_opencollective_desc">Paremkite mūsų atvirojo kodo kūrimą per Open Collective</string>
-    <string name="updates_offline_notice">Neprisijungus sukurtos versijos neturi interneto leidimo automatiškai tikrinti atnaujinimų.</string>
     <string name="updates_community_title">Bendruomenė ir socialiniai tinklai</string>
     <string name="updates_community_summary">Prisijunkite prie mūsų oficialių kanalų, kad gautumėte atnaujinimų, atsiliepimų ir dalyvautumėte diskusijose</string>
     <string name="social_website">Svetainė</string>

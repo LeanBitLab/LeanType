@@ -907,7 +907,6 @@
     <string name="updates_github_sponsor_desc">Supporta mensilmente o una tantum tramite GitHub Sponsors</string>
     <string name="updates_opencollective_title">Dona su Open Collective</string>
     <string name="updates_opencollective_desc">Supporta il nostro sviluppo open source tramite Open Collective</string>
-    <string name="updates_offline_notice">Le build offline non dispongono dell\'autorizzazione Internet per verificare automaticamente gli aggiornamenti.</string>
     <string name="updates_community_title">Community &amp; social</string>
     <string name="updates_community_summary">Unisciti ai nostri canali ufficiali per aggiornamenti, feedback e discussioni</string>
     <string name="social_website">Sito web</string>
