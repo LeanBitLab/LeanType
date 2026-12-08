@@ -22,7 +22,7 @@
             android:layout_height="@dimen/config_suggestions_strip_edge_key_width"
             android:layout_gravity="center_vertical"
             android:layout_weight="0"
-            android:layout_marginStart="1dp"
+            android:layout_marginStart="4dp"
             android:background="@drawable/toolbar_key_background"
             style="?attr/suggestionWordStyle"
             android:contentDescription="@string/more_keys_strip_description" />
@@ -32,14 +32,17 @@
             android:layout_weight="1"
             android:layout_height="match_parent"
             android:fillViewport="true"
-            android:scrollbarThumbHorizontal="@color/toolbar_scrollbar"
+            android:scrollbarThumbHorizontal="@drawable/toolbar_scrollbar_thumb"
+            android:scrollbarSize="3dp"
             android:visibility="gone">
             <LinearLayout
                 android:id="@+id/toolbar"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:orientation="horizontal"
-                style="?attr/suggestionWordStyle">
+                style="?attr/suggestionWordStyle"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp">
             </LinearLayout>
         </HorizontalScrollView>
         <!-- Provide audio and haptic feedback by ourselves based on the keyboard settings.
@@ -75,7 +78,8 @@
                 android:layout_weight="1"
                 android:layout_height="match_parent"
                 android:fillViewport="true"
-                android:scrollbarThumbHorizontal="@color/toolbar_scrollbar">
+                android:scrollbarThumbHorizontal="@drawable/toolbar_scrollbar_thumb"
+            android:scrollbarSize="3dp">
                 <LinearLayout
                     android:id="@+id/translate_language_list"
                     android:layout_width="wrap_content"

@@ -42,7 +42,8 @@
         android:layout_height="@dimen/config_suggestions_strip_height"
         android:fillViewport="true"
         style="?attr/suggestionStripViewStyle"
-        android:scrollbarThumbHorizontal="@color/toolbar_scrollbar" >
+        android:scrollbarThumbHorizontal="@drawable/toolbar_scrollbar_thumb"
+            android:scrollbarSize="3dp" >
         <LinearLayout
             android:id="@+id/clipboard_strip"
             android:layout_width="match_parent"
@@ -99,7 +100,8 @@
         android:fillViewport="true"
         android:visibility="gone"
         style="?attr/suggestionStripViewStyle"
-        android:scrollbarThumbHorizontal="@color/toolbar_scrollbar">
+        android:scrollbarThumbHorizontal="@drawable/toolbar_scrollbar_thumb"
+            android:scrollbarSize="3dp">
         <LinearLayout
             android:id="@+id/ocr_strip"
             android:layout_width="wrap_content"
