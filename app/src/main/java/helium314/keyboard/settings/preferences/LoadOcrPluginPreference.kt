@@ -216,21 +216,19 @@ fun LoadOcrPluginPreference(
                         }
                     }
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         if (!hasPlugin || updateAvailable) {
                             Button(
                                 onClick = { startDownload() },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.weight(1f)
                             ) {
                                 val buttonText = when {
                                     updateAvailable -> stringResource(R.string.ocr_plugin_button_update_version, remoteVersion ?: "")
                                     remoteVersion != null -> stringResource(R.string.ocr_plugin_button_download_version, remoteVersion ?: "")
-                                    else -> stringResource(R.string.ocr_plugin_button_download)
+                                    else -> stringResource(R.string.download)
                                 }
                                 Text(buttonText)
                             }
@@ -246,9 +244,9 @@ fun LoadOcrPluginPreference(
                                     launcher.launch(intent)
                                 } catch (_: Exception) {}
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f)
                         ) {
-                            Text(stringResource(R.string.ocr_plugin_button_load_storage))
+                            Text(stringResource(R.string.button_import))
                         }
 
                         if (hasPlugin) {
@@ -269,9 +267,9 @@ fun LoadOcrPluginPreference(
                                     containerColor = MaterialTheme.colorScheme.error,
                                     contentColor = MaterialTheme.colorScheme.onError
                                 ),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Text(stringResource(R.string.load_ocr_plugin_button_delete))
+                                Text(stringResource(R.string.delete))
                             }
                         }
                     }

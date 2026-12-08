@@ -142,13 +142,10 @@
     <string name="button_restore">Berreskuratu</string>
     <string name="secondary_locale">Idazketa eleanitza</string>
     <string name="load_gesture_library">Kargatu keinu-idazketaren liburutegia</string>
-    <string name="load_gesture_library_summary">Hornitu jatorrizko liburutegi bat keinu-idazketa gaitzeko</string>
     <string name="load_gesture_library_message">\'%s\' liburutegia beharko duzu. Bateraezinak diren liburutegiek huts egin dezakete keinu-idazketa erabiltzean.
 \n
 \nAbisua: kanpoko kodea kargatzea segurtasun arriskua izan daiteke. Erabili soilik konfiantzazko iturri bateko liburutegi bat.</string>
     <string name="checksum_mismatch_message">Liburutegiko fitxategi ezezaguna. Ziur iturri fidagarri batetik lortu duzula eta \'%s\'rentzat dela?</string>
-    <string name="load_gesture_library_button_load">Kargatu liburutegia</string>
-    <string name="load_gesture_library_button_delete">Ezabatu liburutegia</string>
     <string name="show_popup_keys_title">Erakutsi pop-up leihoan ikur diakritikoak dituzten letra gehiago</string>
     <string name="show_popup_keys_normal">Erakutsi teklatuko hizkuntzetako aldaerak</string>
     <string name="show_popup_keys_more">Gehitu ohiko aldaerak</string>
@@ -207,7 +204,6 @@
     <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
     <string name="button_title_add_custom_layout">Gehitu diseinu pertsonalizatua</string>
     <string name="message_add_custom_layout">Hautatu fitxategi bat formatu bateragarri batean. Formatuei buruzko informazioa eskuragarri dago %s.</string>
-    <string name="button_load_custom">Kargatu fitxategia</string>
     <string name="file_read_error">Ezin da fitxategia irakurri</string>
     <string name="delete_layout">Benetan ezabatu %s diseinu pertsonalizatua?</string>
     <string name="edit_layout">Sakatu diseinu gordina editatzeko</string>

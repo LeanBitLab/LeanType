@@ -154,11 +154,9 @@
     <string name="select_color_accent">强调</string>
     <string name="language_switch_key_behavior">语言切换键行为</string>
     <string name="button_restore">还原</string>
-    <string name="load_gesture_library_summary">提供本地库以启用滑行输入</string>
     <string name="load_gesture_library_message">您将需要“%s”的库。使用滑行输入时，不兼容的库可能会崩溃。
 \n
 \n警告：加载外部代码可能存在安全风险。仅使用您信任来源的库。</string>
-    <string name="load_gesture_library_button_load">加载库</string>
     <string name="right" tools:keep="@string/right">右</string>
     <string name="up" tools:keep="@string/up">上</string>
     <string name="popup_keys_number" tools:keep="@string/popup_keys_number">数字行</string>
@@ -175,7 +173,6 @@
     <string name="center_suggestion_text_to_enter_summary">按空格键或标点时，将输入中间的建议</string>
     <string name="backup_error">备份错误：%s</string>
     <string name="button_backup">备份</string>
-    <string name="load_gesture_library_button_delete">删除库</string>
     <string name="backup_restore_message">保存或从文件加载。警告：还原将覆盖现有数据</string>
     <string name="show_popup_keys_title">弹出显示更多带有变音符号的字母</string>
     <string name="show_popup_keys_normal">显示以键盘语言定义的变体</string>
@@ -250,7 +247,6 @@
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">清除剪贴板</string>
     <string name="prefs_narrow_key_gaps">缩小键间隔</string>
     <string name="load">加载</string>
-    <string name="button_load_custom">加载文件</string>
     <string name="user_dict_word_already_present">此字词已存在于 %s 用户字典中。请再输入一个。</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">圆形</string>
     <string name="auto_user_color">自动选择颜色</string>
@@ -485,25 +481,20 @@
     <string name="clipboard_no_search_results">未找到结果</string>
     <string name="clipboard_clear_all_confirmation">确定要清除所有历史记录吗？</string>
     <string name="clear_all">清除全部</string>
-    <string name="load_gesture_library_button_download">下载库</string>
     <string name="load_gesture_library_downloading">正在下载手势库…</string>
     <string name="load_gesture_library_download_success">下载完成！正在重启…</string>
     <string name="load_gesture_library_download_failed">下载失败：%s</string>
     <string name="load_handwriting_plugin">加载手写插件</string>
-    <string name="load_handwriting_plugin_button_delete">删除插件</string>
     <string name="load_handwriting_plugin_failed">加载手写插件 APK 失败</string>
     <string name="load_translation_plugin">加载翻译插件</string>
-    <string name="load_translation_plugin_button_delete">删除插件</string>
     <string name="load_translation_plugin_failed">加载翻译插件 APK 失败</string>
     <string name="load_offline_ai_plugin">离线 AI 插件</string>
     <string name="load_offline_ai_plugin_summary">提供 APK 插件以启用设备端 GGUF 模型</string>
-    <string name="load_offline_ai_plugin_button_delete">删除插件</string>
     <string name="load_offline_ai_plugin_failed">加载离线 AI 插件 APK 失败</string>
     <string name="ocr">文本识别 (OCR)</string>
     <string name="ocr_title">文本识别 (OCR)</string>
     <string name="ocr_settings_title">文本识别设置</string>
     <string name="load_ocr_plugin">加载 OCR 插件</string>
-    <string name="load_ocr_plugin_button_delete">删除插件</string>
     <string name="load_ocr_plugin_success">OCR 插件导入成功</string>
     <string name="load_ocr_plugin_failed">加载 OCR 插件 APK 失败</string>
     <string name="ocr_plugin_required_title">需要 OCR 插件</string>
@@ -1033,7 +1024,6 @@
     <string name="word_learning_category">词汇学习</string>
     <string name="dictionary_installed_on_device">已在设备上安装</string>
     <string name="dictionary_available_in_repo">词典库中可用</string>
-    <string name="dictionary_download_from_github">从 GitHub 下载</string>
     <string name="dictionary_no_active">无已启用的词典</string>
     <string name="downloading_in_browser_import">正在浏览器中下载… 完成后导入词典</string>
     <string name="personal_dict_import_gboard">导入 Gboard 词典</string>
@@ -1104,7 +1094,6 @@
     <string name="translation_import_failed">导入翻译模型失败</string>
     <string name="translation_model_browser_note">在浏览器中下载模型，然后导入 .zip</string>
     <string name="translation_model_app_note">在应用内下载或导入 .zip</string>
-    <string name="translation_import_zip_button">导入 .zip</string>
     <string name="translation_model_builtin">内置</string>
     <string name="translation_model_downloaded_offline_ready">已下载（离线就绪）</string>
     <string name="translation_model_removed">已移除 %s 模型</string>
@@ -1113,7 +1102,6 @@
     <string name="translation_model_url_not_available">下载链接不可用</string>
     <string name="handwriting_models_title">手写模型</string>
     <string name="handwriting_import_model_title">导入手写模型</string>
-    <string name="handwriting_import_files_button">导入文件</string>
     <string name="handwriting_browser_download_note">在浏览器中下载模型，然后导入</string>
     <string name="handwriting_app_download_note">在应用内下载或导入文件</string>
     <string name="handwriting_status_ready_full">就绪（完整：模型 + FST）</string>
@@ -1187,7 +1175,6 @@
     <string name="label_all">全选</string>
     <string name="label_word">词语</string>
     <string name="next_step">下一步</string>
-    <string name="button_load_from_file">从文件加载</string>
 <string name="handwriting_plugin_update_available_dialog">手写插件有可用更新！
 本地版本：%1$s
 最新版本：%2$s
@@ -1221,8 +1208,6 @@
 警告：加载外部代码可能存在安全风险。请仅使用来自可信来源的插件。</string>
     <string name="ocr_plugin_button_update_version">更新至 %s</string>
     <string name="ocr_plugin_button_download_version">下载插件 (%s)</string>
-    <string name="ocr_plugin_button_download">下载插件</string>
-    <string name="ocr_plugin_button_load_storage">从存储加载 APK</string>
     <string name="ocr_plugin_removed_restarting">OCR 插件已移除。正在重启...</string>
     <string name="ocr_plugin_open_browser_toast">正在浏览器中打开 GitHub Releases… 请下载 APK 并使用\'从存储加载 APK\'</string>
     <string name="ocr_plugin_downloading">正在下载插件...</string>
@@ -1284,7 +1269,6 @@
     <string name="button_import">导入</string>
     <string name="sound_pack_browser_note">在浏览器中下载，然后导入 .zip</string>
     <string name="sound_pack_app_note">在应用内下载或导入 .zip</string>
-    <string name="sound_pack_import_zip">导入 .zip</string>
     <string name="search_sound_pack_placeholder">搜索按键音效包…</string>
     <string name="sound_pack_default_system_desc">系统默认按键音</string>
     <string name="sound_pack_installed_title">已安装的音效包</string>
@@ -1455,7 +1439,6 @@
     <string name="gif_plugin_not_installed_desc">GIF 插件为 GIPHY、Klipy 和其他提供商提供搜索和插入功能，而无需授予键盘的网络访问权限。</string>
     <string name="gif_plugin_untrusted_desc">安装的 GIF 插件签名与受信任的证书不匹配。</string>
     <string name="gif_plugin_unavailable_desc">GIF 插件服务没有响应。请启动该插件一次或验证其权限。</string>
-    <string name="gif_download_plugin">下载插件</string>
     <string name="gif_providers_title">可用的提供商</string>
     <string name="gif_dialog_title">配置API密钥</string>
     <string name="gif_provider_configured">已配置</string>
@@ -1508,7 +1491,6 @@
     <string name="cjk_settings_title">中日韩输入</string>
     <string name="cjk_plugin_management">插件管理</string>
     <string name="load_cjk_plugin">加载 CJK 配套插件</string>
-    <string name="load_cjk_plugin_button_delete">删除插件</string>
     <string name="load_cjk_plugin_success">CJK 插件导入成功</string>
     <string name="load_cjk_plugin_failed">无法加载 CJK 插件 APK</string>
     <string name="cjk_plugin_active_status">插件活跃</string>
@@ -1518,10 +1500,8 @@
     <string name="cjk_plugin_active_warning">CJK 配套插件处于活动状态（版本%s）。\n\n警告：加载外部代码可能存在安全风险。仅使用您信任来源的插件。</string>
     <string name="cjk_plugin_download_dialog_msg">下载或加载官方 LeanType CJK 配套插件 (APK) 以启用中文拼音和日文罗马字假名汉字输入。\n\n警告：加载外部代码可能存在安全风险。仅使用您信任来源的插件。</string>
     <string name="cjk_plugin_download_dialog_version_msg">下载或加载 LeanType CJK 插件 (%s) 以启用中文拼音和日文罗马字假名汉字输入。\n\n警告：加载外部代码可能存在安全风险。仅使用您信任来源的插件。</string>
-    <string name="cjk_plugin_button_download">下载并安装</string>
     <string name="cjk_plugin_button_download_version">下载并安装 (%s)</string>
     <string name="cjk_plugin_button_update_version">更新至%s</string>
-    <string name="cjk_plugin_button_load_storage">从存储加载 (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK 插件已加载。正在重新启动...</string>
     <string name="cjk_plugin_removed_restarting">CJK 插件已删除。正在重新启动...</string>
     <string name="cjk_plugin_open_browser_toast">在浏览器中打开 GitHub 版本...下载 APK 并使用“从存储加载”</string>
@@ -1591,7 +1571,6 @@
     <string name="blocked_words_import_failed">无法导入阻止的字词：%1$s</string>
     <string name="blocked_words_export_failed">无法导出阻止的字词：%1$s</string>
     <string name="select_import_language">为没有语言标签的导入单词选择默认语言：</string>
-    <string name="select_file">选择文件</string>
     <string name="clear_learned_words_title">清晰学过的单词</string>
     <string name="clear_learned_words_success">已学单词清除</string>
     <string name="space_swipe_delete_word_entry">删除单词</string>
@@ -1628,7 +1607,6 @@
     <string name="text_expander_shortcuts_count">%d 个快捷方式</string>
     <string name="text_expander_all_hint">格式：=== 快捷方式 === 后跟扩展文本</string>
     <string name="text_expander_save_file">另存为文件</string>
-    <string name="text_expander_load_file">从文件加载</string>
     <string name="text_expander_file_name">文本快捷方式.txt</string>
     <string name="text_expander_file_error">无法读取或写入文件</string>
     <string name="text_expander_restore_previous">恢复以前的</string>
@@ -1753,9 +1731,6 @@
     <string name="language_pack_missing">%s：未安装，应用将显示英文</string>
     <string name="language_pack_dialog_title">%s 的翻译</string>
     <string name="language_pack_dialog_message">为了保持应用体积小巧，翻译文件需单独下载。请下载 %s 的翻译，或从文件导入。</string>
-    <string name="language_pack_download">下载翻译</string>
-    <string name="language_pack_import">从文件导入</string>
-    <string name="language_pack_remove">移除翻译</string>
     <string name="language_pack_download_failed">下载失败。此应用版本暂无可用翻译。</string>
     <string name="language_pack_wrong_build">此翻译文件适用于其他应用版本。</string>
     <string name="language_pack_invalid">此文件不是翻译文件。</string>
@@ -1776,7 +1751,6 @@
     <string name="prefs_physical_key_long_press_popup">按住实体键显示弹出字符</string>
     <string name="prefs_physical_key_long_press_popup_summary">按住实体键时，候选栏会显示其弹出字符，选择一个即可替换已输入的字母</string>
     <string name="clipboard_history_retention">历史记录保留时间</string>
-    <string name="swipe_model_title">开源滑行输入</string>
     <string name="abbreviation_unit_hours">%s 小时</string>
     <string name="abbreviation_unit_days">%s 天</string>
     <string name="abbreviation_unit_months">%s 月</string>

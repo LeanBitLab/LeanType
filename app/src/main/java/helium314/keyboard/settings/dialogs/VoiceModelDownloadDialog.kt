@@ -182,8 +182,8 @@ fun VoiceModelDownloadDialog(
                             },
                             enabled = activeDownloadingId == null,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError
                             ),
                             modifier = Modifier.height(36.dp)
                         ) {
@@ -264,15 +264,15 @@ private fun ModelDownloadRow(
                     onClick = onDelete,
                     enabled = !isAnyModelDownloading,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
                     ),
                     modifier = Modifier.height(36.dp)
                 ) {
                     Text(stringResource(R.string.delete))
                 }
             } else {
-                OutlinedButton(
+                Button(
                     onClick = onDownload,
                     enabled = !isAnyModelDownloading,
                     modifier = Modifier.height(36.dp)

@@ -621,7 +621,7 @@ private fun MainLayoutRow(
                 title = { Text(stringResource(R.string.button_title_add_custom_layout)) },
                 content = { Text(annotated) },
                 onConfirmed = { showLayoutEditDialog = "new layout" to "" },
-                neutralButtonText = stringResource(R.string.button_load_custom),
+                neutralButtonText = stringResource(R.string.button_import),
                 onNeutral = {
                     showAddLayoutDialog = false
                     layoutPicker.launch(layoutIntent)

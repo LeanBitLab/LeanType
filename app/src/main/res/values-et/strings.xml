@@ -140,9 +140,7 @@
     <string name="center_suggestion_text_to_enter_summary">Tühiku- või punktiklahvi vajutusel sisestame keskmise soovituse</string>
     <string name="enable_clipboard_history_summary">Kui see eelistus pole kasutusel, siis lõikelaua klahv asetab selle, mis lõikelaual parasjagu leidub</string>
     <string name="enable_clipboard_history">Luba lõikelaua ajaloo salvestamine</string>
-    <string name="load_gesture_library_button_delete">Kustuta viibete teek</string>
     <string name="backup_restore_title">Varundamine ja taastamine</string>
-    <string name="load_gesture_library_button_load">Laadi viibete teek</string>
     <string name="backup_error">Varunduse viga: %s</string>
     <string name="button_backup">Tee varukoopia</string>
     <string name="secondary_locale">Kirjutamine mitmes keeles</string>
@@ -164,7 +162,6 @@
     <string name="full_left" tools:keep="@string/full_left">Täis vasak</string>
     <string name="full_right" tools:keep="@string/full_right">Täis parem</string>
     <string name="left" tools:keep="@string/left">Vasakule</string>
-    <string name="load_gesture_library_summary">Kasuta oma teeki, mis kirjeldab trükkimisel kasutatavaid viipamisi</string>
     <string name="delete_swipe_summary">Alustades viipamist kustutamise nupust luba suurema kustutatava teksti valimine</string>
     <string name="popup_order">Vali hüpikakna klahvide järjekord</string>
     <string name="show_hints_summary">Näita klahvide pika vajutuse vihjeid</string>
@@ -195,7 +192,6 @@
     <string name="page_up" tools:keep="@string/page_up">Lehekülg üles</string>
     <string name="show_hints">Näita klahvide vihjeid</string>
     <string name="quick_pin_toolbar_keys">Tõsta tööriistariba nupp esile pika vajutusega</string>
-    <string name="button_load_custom">Laadi fail</string>
     <string name="subtype_mns">Mansi</string>
     <string name="prefs_space_bar_text">Sinu tekst tühikuklahvil</string>
     <string name="clipboard_toolbar_keys">Vali lõikelaua nupud tööriistariba jaoks</string>
@@ -517,25 +513,20 @@
     <string name="clipboard_no_search_results">Tulemusi ei leitud</string>
     <string name="clipboard_clear_all_confirmation">Kas olete kindel, et soovite kogu ajaloo tühjendada?</string>
     <string name="clear_all">Tühjenda kõik</string>
-    <string name="load_gesture_library_button_download">Laadi teek alla</string>
     <string name="load_gesture_library_downloading">Viipeteegi allalaadimine…</string>
     <string name="load_gesture_library_download_success">Allalaadimine lõpetatud! Taaskäivitamine…</string>
     <string name="load_gesture_library_download_failed">Allalaadimine ebaõnnestus: %s</string>
     <string name="load_handwriting_plugin">Laadi käekirja plugin</string>
-    <string name="load_handwriting_plugin_button_delete">Kustuta plugin</string>
     <string name="load_handwriting_plugin_failed">Käekirja plugina APK laadimine ebaõnnestus</string>
     <string name="load_translation_plugin">Laadi tõlkeplugin</string>
-    <string name="load_translation_plugin_button_delete">Kustuta plugin</string>
     <string name="load_translation_plugin_failed">Tõlkeplugina APK laadimine ebaõnnestus</string>
     <string name="load_offline_ai_plugin">Offlain AI plugin</string>
     <string name="load_offline_ai_plugin_summary">Paku APK pluginat seadmes olevate GGUF mudelite lubamiseks</string>
-    <string name="load_offline_ai_plugin_button_delete">Kustuta plugin</string>
     <string name="load_offline_ai_plugin_failed">Offlain AI plugina APK laadimine ebaõnnestus</string>
     <string name="ocr">Tekstituvastus (OCR)</string>
     <string name="ocr_title">Tekstituvastus (OCR)</string>
     <string name="ocr_settings_title">Tekstituvastuse seaded</string>
     <string name="load_ocr_plugin">Laadi OCR plugin</string>
-    <string name="load_ocr_plugin_button_delete">Kustuta plugin</string>
     <string name="load_ocr_plugin_success">OCR plugin edukalt imporditud</string>
     <string name="load_ocr_plugin_failed">OCR plugina APK laadimine ebaõnnestus</string>
     <string name="ocr_plugin_required_title">Vajalik on OCR plugin</string>
@@ -1064,7 +1055,6 @@ Taustal ei tööta AI ega kasutata võrku.</string>
     <string name="word_learning_category">Sõnade õppimine</string>
     <string name="dictionary_installed_on_device">Seadmesse installitud</string>
     <string name="dictionary_available_in_repo">Saadaval sõnastike hoidlas</string>
-    <string name="dictionary_download_from_github">Laadi alla GitHubist</string>
     <string name="dictionary_no_active">Aktiivseid sõnastikke pole</string>
     <string name="downloading_in_browser_import">Allalaadimine brauseris… impordi sõnastik pärast lõpetamist</string>
     <string name="personal_dict_import_gboard">Impordi Gboardi sõnastik</string>
@@ -1135,7 +1125,6 @@ Hoiatus: välise koodi laadimine võib olla turvarisk. Kasutage ainult usaldusv�
     <string name="translation_import_failed">Tõlkemudeli importimine ebaõnnestus</string>
     <string name="translation_model_browser_note">Laadige mudel alla brauseris, seejärel importige .zip</string>
     <string name="translation_model_app_note">Laadige alla rakenduses või importige .zip</string>
-    <string name="translation_import_zip_button">Impordi .zip</string>
     <string name="translation_model_builtin">Sisseehitatud</string>
     <string name="translation_model_downloaded_offline_ready">Alla laaditud (offlainis valmis)</string>
     <string name="translation_model_removed">%s mudel eemaldatud</string>
@@ -1144,7 +1133,6 @@ Hoiatus: välise koodi laadimine võib olla turvarisk. Kasutage ainult usaldusv�
     <string name="translation_model_url_not_available">Allalaadimise URL pole saadaval</string>
     <string name="handwriting_models_title">Käekirjamudelid</string>
     <string name="handwriting_import_model_title">Impordi käekirjamudel</string>
-    <string name="handwriting_import_files_button">Impordi failid</string>
     <string name="handwriting_browser_download_note">Laadige mudelid alla brauseris, seejärel importige</string>
     <string name="handwriting_app_download_note">Laadige alla rakenduses või importige failid</string>
     <string name="handwriting_status_ready_full">Valmis (Täielik: mudel + FST)</string>
@@ -1218,7 +1206,6 @@ Hoiatus: välise koodi laadimine võib olla turvarisk. Kasutage ainult usaldusv�
     <string name="label_all">Kõik</string>
     <string name="label_word">Sõna</string>
     <string name="next_step">Edasi</string>
-    <string name="button_load_from_file">Laadi failist</string>
 <string name="handwriting_plugin_update_available_dialog">Käsitsikirja plugina jaoks on saadaval värskendus!
 Kohalik versioon: %1$s
 Uusim versioon: %2$s
@@ -1252,8 +1239,6 @@ Hoiatus: välise koodi laadimine võib olla turvarisk. Kasutage ainult usaldusv�
 Hoiatus: välise koodi laadimine võib olla turvarisk. Kasutage ainult usaldusväärsest allikast pärit pluginaid.</string>
     <string name="ocr_plugin_button_update_version">Värskenda versioonile %s</string>
     <string name="ocr_plugin_button_download_version">Laadi plugin alla (%s)</string>
-    <string name="ocr_plugin_button_download">Laadi plugin alla</string>
-    <string name="ocr_plugin_button_load_storage">Laadi APK salvestusruumist</string>
     <string name="ocr_plugin_removed_restarting">OCR-plugin eemaldatud. Taaskäivitamine...</string>
     <string name="ocr_plugin_open_browser_toast">GitHubi väljalasete avamine brauseris… laadige alla APK ja kasutage valikut \'Laadi APK salvestusruumist\'</string>
     <string name="ocr_plugin_downloading">Plugina allalaadimine...</string>
@@ -1315,7 +1300,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="button_import">Impordi</string>
     <string name="sound_pack_browser_note">Laadige brauseris alla, seejärel importige .zip</string>
     <string name="sound_pack_app_note">Laadige rakenduses alla või importige .zip</string>
-    <string name="sound_pack_import_zip">Impordi .zip</string>
     <string name="search_sound_pack_placeholder">Otsi helipaketti…</string>
     <string name="sound_pack_default_system_desc">Süsteemi vaikimisi klahvivajutuse klõpsuheli</string>
     <string name="sound_pack_installed_title">Installitud helipaketid</string>
@@ -1486,7 +1470,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="gif_plugin_not_installed_desc">GIF-i pistikprogramm pakub GIPHYi, Klipy ja teiste pakkujate otsingut ja sisestamist ilma klaviatuurile võrgujuurdepääsu andmata.</string>
     <string name="gif_plugin_untrusted_desc">Installitud GIF-i pistikprogrammi allkiri ei ühti usaldusväärse sertifikaadiga.</string>
     <string name="gif_plugin_unavailable_desc">GIF-i pistikprogrammi teenus ei reageeri. Käivitage pistikprogramm üks kord või kontrollige selle õigusi.</string>
-    <string name="gif_download_plugin">Laadige alla pistikprogramm</string>
     <string name="gif_providers_title">Saadaolevad pakkujad</string>
     <string name="gif_dialog_title">Seadistage API võti</string>
     <string name="gif_provider_configured">Seadistatud</string>
@@ -1539,7 +1522,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="cjk_settings_title">CJK sisend</string>
     <string name="cjk_plugin_management">Pistikprogrammide haldamine</string>
     <string name="load_cjk_plugin">Laadige CJK kaaspistikprogramm</string>
-    <string name="load_cjk_plugin_button_delete">Kustuta pistikprogramm</string>
     <string name="load_cjk_plugin_success">CJK pistikprogrammi importimine õnnestus</string>
     <string name="load_cjk_plugin_failed">CJK pistikprogrammi APK laadimine ebaõnnestus</string>
     <string name="cjk_plugin_active_status">Plugin aktiivne</string>
@@ -1549,10 +1531,8 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="cjk_plugin_active_warning">CJK kaasplugin on aktiivne (versioon%s).\n\nHoiatus: välise koodi laadimine võib olla turvarisk. Kasutage ainult usaldusväärse allika pistikprogrammi.</string>
     <string name="cjk_plugin_download_dialog_msg">Laadige alla või laadige alla ametlik LeanType\'i CJK kaaspistikprogramm (APK), et lubada Hiina pinyini ja jaapani Romaji-Kana-Kanji sisendit.\n\nHoiatus: välise koodi laadimine võib olla turvarisk. Kasutage ainult usaldusväärse allika pistikprogrammi.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Laadige alla või laadige LeanType CJK pistikprogramm (%s), et lubada Hiina pinyini ja jaapani Romaji-Kana-Kanji sisendit.\n\nHoiatus: välise koodi laadimine võib olla turvarisk. Kasutage ainult usaldusväärse allika pistikprogrammi.</string>
-    <string name="cjk_plugin_button_download">Laadige alla ja installige</string>
     <string name="cjk_plugin_button_download_version">Laadi alla ja installi (%s)</string>
     <string name="cjk_plugin_button_update_version">Värskenda versioonile%s</string>
-    <string name="cjk_plugin_button_load_storage">Laadi salvestusruumist (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK pistikprogramm on laaditud. Taaskäivitamine...</string>
     <string name="cjk_plugin_removed_restarting">CJK plugin eemaldatud. Taaskäivitamine...</string>
     <string name="cjk_plugin_open_browser_toast">GitHubi versioonide avamine brauseris… laadige alla APK ja kasutage käsku \"Laadi salvestusruumist\"</string>
@@ -1623,7 +1603,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="blocked_words_import_failed">Blokeeritud sõnade importimine ebaõnnestus:%1$s</string>
     <string name="blocked_words_export_failed">Blokeeritud sõnade eksportimine ebaõnnestus:%1$s</string>
     <string name="select_import_language">Valige ilma keelemärgenditeta imporditud sõnade jaoks vaikekeel:</string>
-    <string name="select_file">Valige fail</string>
     <string name="clear_learned_words_title">Selge õpitud sõnad</string>
     <string name="clear_learned_words_success">Õpitud sõnad kustutatud</string>
     <string name="space_swipe_delete_word_entry">Kustuta sõna</string>
@@ -1661,7 +1640,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="text_expander_shortcuts_count">%d otseteed</string>
     <string name="text_expander_all_hint">Vorming: === otsetee === millele järgneb laienduse tekst</string>
     <string name="text_expander_save_file">Salvesta failina</string>
-    <string name="text_expander_load_file">Laadi failist</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Faili ei saanud lugeda ega kirjutada</string>
     <string name="text_expander_restore_previous">Taasta eelmine</string>
@@ -1786,9 +1764,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="language_pack_missing">%s: pole paigaldatud, rakendus kuvab inglise keeles</string>
     <string name="language_pack_dialog_title">Tõlge keelele %s</string>
     <string name="language_pack_dialog_message">Rakenduse väiksena hoidmiseks laaditakse tõlked eraldi alla. Laadige alla keele %s tõlge või importige see failist.</string>
-    <string name="language_pack_download">Laadi tõlge alla</string>
-    <string name="language_pack_import">Impordi failist</string>
-    <string name="language_pack_remove">Eemalda tõlge</string>
     <string name="language_pack_download_failed">Allalaadimine ebaõnnestus. Sellele rakenduse versioonile pole veel tõlget saadaval.</string>
     <string name="language_pack_wrong_build">See tõlkefail on loodud teise rakenduse versiooni jaoks.</string>
     <string name="language_pack_invalid">See fail ei ole tõlkefail.</string>
@@ -1809,7 +1784,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="prefs_physical_key_long_press_popup">Füüsiliste klahvide hoidmisel kuvatakse hüpikakna tähemärgid</string>
     <string name="prefs_physical_key_long_press_popup_summary">Füüsilise klahvi hoidmisel kuvatakse soovitusribal selle hüpikakna tähemärgid; valige üks, et trükitud täht asendada</string>
     <string name="clipboard_history_retention">Ajaloo säilitamine</string>
-    <string name="swipe_model_title">Avatud lähtekoodiga libistamise tuvastus</string>
     <string name="abbreviation_unit_hours">%s t</string>
     <string name="abbreviation_unit_days">%s p</string>
     <string name="abbreviation_unit_months">%s k</string>

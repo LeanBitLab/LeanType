@@ -167,8 +167,6 @@
     <string name="backup_restored">Sig. kopija je vraćena</string>
     <string name="secondary_locale">Višejezično pisanje</string>
     <string name="locales_with_dict">Jezici i rječnici</string>
-    <string name="load_gesture_library_button_load">Učitaj biblioteku</string>
-    <string name="load_gesture_library_button_delete">Izbriši biblioteku</string>
     <string name="autospace_after_suggestion">Automatski razmak nakon odabira prijedloga</string>
     <string name="autospace_before_gesture_typing">Automatski razmak prije riječi pisane kretnjom</string>
     <string name="autospace_after_gesture_typing">Automatski razmak nakon riječi pisane kretnjom</string>
@@ -195,7 +193,6 @@
     <string name="gesture_fast_typing_cooldown_instant">Uvijek pokreni odmah</string>
     <string name="backup_restore_message">Spremi u ili učitaj iz datoteke. Upozorenje: vraćanje podataka će pisati preko postojećih podataka</string>
     <string name="load_gesture_library">Učitaj biblioteku za pisanje kretnjama</string>
-    <string name="load_gesture_library_summary">Pruža izvornu biblioteku za omogućavanje pisanja kretnjama</string>
     <string name="load_gesture_library_message">Bit će Vam potrebna biblioteka za „%s”. Nekompatibilne biblioteke mogu se srušiti prilikom pisanja kretnjama. \n\nUpozorenje: učitavanje vanjskog koda može predstavljati sigurnosni rizik. Samo koristite biblioteke iz pouzdanih izvora.</string>
     <string name="checksum_mismatch_message">Nepoznata datoteka biblioteke. Jeste li sigurni da dolazi iz pouzdanog izvora i da je za „%s”?</string>
     <string name="popup_order">Odaberi poredak skočnih tipki</string>
@@ -272,7 +269,6 @@
     <string name="load">Učitaj</string>
     <string name="button_title_add_custom_layout">Dodaj prilagođeni raspored</string>
     <string name="message_add_custom_layout">Odaberite datoteku kompatibilnog formata. Informacije o formatima dostupne su %s.</string>
-    <string name="button_load_custom">Učitaj datoteku</string>
     <string name="button_save_file">Spremi dat.</string>
     <string name="copy_to_clipboard">Kopiraj u međuspremnik</string>
     <string name="file_read_error">Nije moguće pročitati datoteku</string>
@@ -480,25 +476,20 @@
     <string name="clipboard_no_search_results">Nema pronađenih rezultata</string>
     <string name="clipboard_clear_all_confirmation">Jeste li sigurni da želite očistiti svu povijest?</string>
     <string name="clear_all">Očisti sve</string>
-    <string name="load_gesture_library_button_download">Preuzmi knjižnicu</string>
     <string name="load_gesture_library_downloading">Preuzimanje knjižnice gesti…</string>
     <string name="load_gesture_library_download_success">Preuzimanje dovršeno! Ponovno pokretanje…</string>
     <string name="load_gesture_library_download_failed">Preuzimanje nije uspjelo: %s</string>
     <string name="load_handwriting_plugin">Učitaj dodatak za rukopis</string>
-    <string name="load_handwriting_plugin_button_delete">Izbriši dodatak</string>
     <string name="load_handwriting_plugin_failed">Nije uspjelo učitavanje APK-a dodatka za rukopis</string>
     <string name="load_translation_plugin">Učitaj dodatak za prevođenje</string>
-    <string name="load_translation_plugin_button_delete">Izbriši dodatak</string>
     <string name="load_translation_plugin_failed">Nije uspjelo učitavanje APK-a dodatka za prevođenje</string>
     <string name="load_offline_ai_plugin">Offline AI dodatak</string>
     <string name="load_offline_ai_plugin_summary">Navedite APK dodatak za omogućavanje GGUF modela na uređaju</string>
-    <string name="load_offline_ai_plugin_button_delete">Izbriši dodatak</string>
     <string name="load_offline_ai_plugin_failed">Nije uspjelo učitavanje APK-a Offline AI dodatka</string>
     <string name="ocr">Prepoznavanje teksta (OCR)</string>
     <string name="ocr_title">Prepoznavanje teksta (OCR)</string>
     <string name="ocr_settings_title">Postavke prepoznavanja teksta</string>
     <string name="load_ocr_plugin">Učitaj OCR dodatak</string>
-    <string name="load_ocr_plugin_button_delete">Izbriši dodatak</string>
     <string name="load_ocr_plugin_success">OCR dodatak uspješno importiran</string>
     <string name="load_ocr_plugin_failed">Nije uspjelo učitavanje APK-a OCR dodatka</string>
     <string name="ocr_plugin_required_title">Potreban je OCR dodatak</string>
@@ -1027,7 +1018,6 @@ Bez AI u pozadini ili korištenja mreže.</string>
     <string name="word_learning_category">Učenje riječi</string>
     <string name="dictionary_installed_on_device">Instalirano na uređaju</string>
     <string name="dictionary_available_in_repo">Dostupno u repozitoriju rječnika</string>
-    <string name="dictionary_download_from_github">Preuzmi s GitHuba</string>
     <string name="dictionary_no_active">Nema aktivnih rječnika</string>
     <string name="downloading_in_browser_import">Preuzimanje u pregledniku… uvezite rječnik kada završi</string>
     <string name="personal_dict_import_gboard">Uvezi Gboard rječnik</string>
@@ -1098,7 +1088,6 @@ Upozorenje: učitavanje vanjskog koda može biti sigurnosni rizik. Koristite sam
     <string name="translation_import_failed">Uvoz modela prevođenja nije uspio</string>
     <string name="translation_model_browser_note">Preuzmite model u pregledniku, a zatim uvezite .zip</string>
     <string name="translation_model_app_note">Preuzmite u aplikaciji ili uvezite .zip</string>
-    <string name="translation_import_zip_button">Uvezi .zip</string>
     <string name="translation_model_builtin">Ugrađeno</string>
     <string name="translation_model_downloaded_offline_ready">Preuzeto (Spremno offline)</string>
     <string name="translation_model_removed">Model %s uklonjen</string>
@@ -1107,7 +1096,6 @@ Upozorenje: učitavanje vanjskog koda može biti sigurnosni rizik. Koristite sam
     <string name="translation_model_url_not_available">URL za preuzimanje nije dostupan</string>
     <string name="handwriting_models_title">Modeli rukopisa</string>
     <string name="handwriting_import_model_title">Uvezi model rukopisa</string>
-    <string name="handwriting_import_files_button">Uvezi datoteke</string>
     <string name="handwriting_browser_download_note">Preuzmite modele u pregledniku, a zatim uvezite</string>
     <string name="handwriting_app_download_note">Preuzmite u aplikaciji ili uvezite datoteke</string>
     <string name="handwriting_status_ready_full">Spremno (Potpuno: Model + FST)</string>
@@ -1181,7 +1169,6 @@ Upozorenje: učitavanje vanjskog koda može biti sigurnosni rizik. Koristite sam
     <string name="label_all">Sve</string>
     <string name="label_word">Riječ</string>
     <string name="next_step">Dalje</string>
-    <string name="button_load_from_file">Učitaj iz datoteke</string>
 <string name="handwriting_plugin_update_available_dialog">Dostupno je ažuriranje za dodatak za rukopis!
 Lokalna verzija: %1$s
 Najnovija verzija: %2$s
@@ -1215,8 +1202,6 @@ Upozorenje: učitavanje vanjskog koda može biti sigurnosni rizik. Koristite sam
 Upozorenje: učitavanje vanjskog koda može biti sigurnosni rizik. Koristite samo dodatke iz pouzdanih izvora.</string>
     <string name="ocr_plugin_button_update_version">Ažuriraj na %s</string>
     <string name="ocr_plugin_button_download_version">Preuzmi dodatak (%s)</string>
-    <string name="ocr_plugin_button_download">Preuzmi dodatak</string>
-    <string name="ocr_plugin_button_load_storage">Učitaj APK iz pohrane</string>
     <string name="ocr_plugin_removed_restarting">OCR dodatak je uklonjen. Ponovno pokretanje...</string>
     <string name="ocr_plugin_open_browser_toast">Otvaranje GitHub izdanja u pregledniku… preuzmite APK i upotrijebite \'Učitaj APK iz pohrane\'</string>
     <string name="ocr_plugin_downloading">Preuzimanje dodatka...</string>
@@ -1278,7 +1263,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="button_import">Uvoz</string>
     <string name="sound_pack_browser_note">Preuzmite u pregledniku, a zatim uvezite .zip</string>
     <string name="sound_pack_app_note">Preuzmite u aplikaciji ili uvezite .zip</string>
-    <string name="sound_pack_import_zip">Uvezi .zip</string>
     <string name="search_sound_pack_placeholder">Traži zvučni paket…</string>
     <string name="sound_pack_default_system_desc">Zadani zvuk klika tipke sustava</string>
     <string name="sound_pack_installed_title">Instalirani zvučni paketi</string>
@@ -1449,7 +1433,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="gif_plugin_not_installed_desc">GIF dodatak omogućuje pretraživanje i umetanje za GIPHY, Klipy i druge pružatelje usluga bez dopuštanja mrežnog pristupa tipkovnici.</string>
     <string name="gif_plugin_untrusted_desc">Potpis instaliranog GIF dodatka ne odgovara pouzdanom certifikatu.</string>
     <string name="gif_plugin_unavailable_desc">Usluga GIF dodatka ne reagira. Jednom pokrenite dodatak ili provjerite njegova dopuštenja.</string>
-    <string name="gif_download_plugin">Preuzmite dodatak</string>
     <string name="gif_providers_title">Dostupni pružatelji usluga</string>
     <string name="gif_dialog_title">Konfigurirajte API ključ</string>
     <string name="gif_provider_configured">Konfigurirano</string>
@@ -1502,7 +1485,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="cjk_settings_title">CJK ulaz</string>
     <string name="cjk_plugin_management">Upravljanje dodacima</string>
     <string name="load_cjk_plugin">Učitaj popratni dodatak CJK</string>
-    <string name="load_cjk_plugin_button_delete">Izbriši dodatak</string>
     <string name="load_cjk_plugin_success">Dodatak CJK uspješno je uvezen</string>
     <string name="load_cjk_plugin_failed">Učitavanje APK-a CJK dodatka nije uspjelo</string>
     <string name="cjk_plugin_active_status">Dodatak aktivan</string>
@@ -1512,10 +1494,8 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="cjk_plugin_active_warning">CJK popratni dodatak je aktivan (verzija%s).\n\nUpozorenje: učitavanje vanjskog koda može predstavljati sigurnosni rizik. Koristite samo dodatak iz izvora kojem vjerujete.</string>
     <string name="cjk_plugin_download_dialog_msg">Preuzmite ili učitajte službeni prateći dodatak LeanType CJK (APK) kako biste omogućili kineski Pinyin i japanski Romaji-Kana-Kanji unos.\n\nUpozorenje: učitavanje vanjskog koda može biti sigurnosni rizik. Koristite samo dodatak iz izvora kojem vjerujete.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Preuzmite ili učitajte LeanType CJK dodatak (%s) kako biste omogućili kineski Pinyin i japanski Romaji-Kana-Kanji unos.\n\nUpozorenje: učitavanje vanjskog koda može biti sigurnosni rizik. Koristite samo dodatak iz izvora kojem vjerujete.</string>
-    <string name="cjk_plugin_button_download">Preuzmite i instalirajte</string>
     <string name="cjk_plugin_button_download_version">Preuzmi i instaliraj (%s)</string>
     <string name="cjk_plugin_button_update_version">Ažuriraj na%s</string>
-    <string name="cjk_plugin_button_load_storage">Učitavanje iz pohrane (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK dodatak je učitan. Ponovno pokretanje...</string>
     <string name="cjk_plugin_removed_restarting">CJK dodatak uklonjen. Ponovno pokretanje...</string>
     <string name="cjk_plugin_open_browser_toast">Otvaranje GitHub izdanja u pregledniku… preuzmite APK i upotrijebite \'Učitaj iz pohrane\'</string>
@@ -1586,7 +1566,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="blocked_words_import_failed">Uvoz blokiranih riječi nije uspio:%1$s</string>
     <string name="blocked_words_export_failed">Izvoz blokiranih riječi nije uspio:%1$s</string>
     <string name="select_import_language">Odaberite zadani jezik za uvezene riječi bez jezičnih oznaka:</string>
-    <string name="select_file">Odaberite datoteku</string>
     <string name="clear_learned_words_title">Jasne naučene riječi</string>
     <string name="clear_learned_words_success">Naučene riječi izbrisane</string>
     <string name="space_swipe_delete_word_entry">Izbriši riječ</string>
@@ -1624,7 +1603,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="text_expander_shortcuts_count">%d prečaca</string>
     <string name="text_expander_all_hint">Format: === prečac === praćen tekstom proširenja</string>
     <string name="text_expander_save_file">Spremi kao datoteku</string>
-    <string name="text_expander_load_file">Učitaj iz datoteke</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Nije moguće pročitati ili napisati datoteku</string>
     <string name="text_expander_restore_previous">Vrati prethodno</string>
@@ -1749,9 +1727,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="language_pack_missing">%s: nije instaliran, aplikacija prikazuje engleski</string>
     <string name="language_pack_dialog_title">Prijevod za %s</string>
     <string name="language_pack_dialog_message">Kako bi aplikacija ostala mala, prijevodi se preuzimaju zasebno. Preuzmite prijevod za %s ili ga uvezite iz datoteke.</string>
-    <string name="language_pack_download">Preuzmi prijevod</string>
-    <string name="language_pack_import">Uvezi iz datoteke</string>
-    <string name="language_pack_remove">Ukloni prijevod</string>
     <string name="language_pack_download_failed">Preuzimanje nije uspjelo. Za ovu verziju aplikacije prijevod još nije dostupan.</string>
     <string name="language_pack_wrong_build">Ova datoteka prijevoda izrađena je za drugu verziju aplikacije.</string>
     <string name="language_pack_invalid">Ova datoteka nije datoteka prijevoda.</string>
@@ -1772,7 +1747,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="prefs_physical_key_long_press_popup">Dugo pritiskajte fizičke tipke za znakove iskočnog izbornika</string>
     <string name="prefs_physical_key_long_press_popup_summary">Dugim pritiskom fizičke tipke prikazuju se znakovi njezina iskočnog izbornika u traci prijedloga. Odaberite jedan za zamjenu upisanog slova</string>
     <string name="clipboard_history_retention">Zadržavanje povijesti</string>
-    <string name="swipe_model_title">Otvoreno softversko prepoznavanje gestama</string>
     <string name="abbreviation_unit_hours">%s h</string>
     <string name="abbreviation_unit_days">%s d</string>
     <string name="abbreviation_unit_months">%s mo</string>

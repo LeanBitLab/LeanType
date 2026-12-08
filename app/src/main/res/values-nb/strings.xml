@@ -180,13 +180,10 @@
     <string name="dictionary_load_error">Feil ved innlasting av ordbok-fil</string>
     <string name="switch_language">Bytt språk</string>
     <string name="load_gesture_library">Last inn bevegelsesskrivebibliotek</string>
-    <string name="load_gesture_library_summary">Definer et innebygd bibliotek for å aktivere bevegelsesskriving</string>
     <string name="load_gesture_library_message">Du trenger bibliotek for \'%s\'. Ukompatible bibliotek kan tryne når man bruker bevegelsesskriving
 \n
 \nAdvarsel: Å laste inn ukompabile bibliotek kan være en sikkerhetsrisiko. Bru kun bibliotek fra kilder du stoler på.</string>
     <string name="checksum_mismatch_message">Ukjent bibliotekfil. Er du sikker på at kilden for \'%s\' er sikker?</string>
-    <string name="load_gesture_library_button_load">Last inn bibliotek</string>
-    <string name="load_gesture_library_button_delete">Slett bibliotek</string>
     <string name="autospace_after_punctuation">Automatisk mellomrom etter punktum</string>
     <string name="autospace_after_punctuation_summary">Automatisk mellomrom etter punktum når man skriver et nytt ord</string>
     <string name="show_popup_keys_normal">Vise varianter definert i tastaturspråk (standard)</string>
@@ -210,7 +207,6 @@
     <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <string name="about_github_link">Se på GitHub</string>
     <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
-    <string name="button_load_custom">Last inn fil</string>
     <string name="layout_error">Oppsettsfeil: %s</string>
     <string name="customize_background_image">Sett bakgrunnsbilde</string>
     <string name="day_or_night_image">Sett bilde for dag- eller natt-modus?</string>

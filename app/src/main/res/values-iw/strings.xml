@@ -156,13 +156,11 @@
     <string name="backup_restore_title">גיבוי ושחזור</string>
     <string name="checksum_mismatch_message">קובץ ספריה בלתי ידוע. האם אתם בטוחים שקיבלתם אותו ממקור מהימן ושהוא מיועד ל\'%s\'?</string>
     <string name="backup_restore_message">שמירה לקובץ או טעינה מקובץ. אזהרה: שחזור נתונים יחליף את הנתונים הקיימים</string>
-    <string name="load_gesture_library_summary">נדרש לבחור ספריה תואמת כדי לאפשר הקלדה במחוות</string>
     <string name="load_gesture_library_message">נדרשת הספריה המתאימה ל\'%s\'. ספריות שאינן תואמות עלולות לקרוס בשימוש בהקלדה במחוות.
 \n
 \nאזהרה: טעינת קוד חיצוני עלולה להוות סיכון אבטחה. השתמשו רק בספריה ממקור שאתם בוטחים בו.</string>
     <string name="show_popup_keys_all">הוספת כל הניבים הזמינים</string>
     <string name="url_detection_summary">נסיון לאיתור כתובות URL ודומות כמילה יחידה</string>
-    <string name="load_gesture_library_button_delete">מחיקת ספריה</string>
     <string name="language_and_layouts_title">שפות ופריסות</string>
     <string name="toolbar_keys">בחירת כפתורי סרגל הכלים</string>
     <string name="prefs_narrow_key_gaps">מרווחי צרים בין המקשים</string>
@@ -223,7 +221,6 @@
     <string name="button_restore">שחזור</string>
     <string name="secondary_locale">הקלדה מרובת-שפות</string>
     <string name="load_gesture_library">טעינת ספריית הקלדה במחוות</string>
-    <string name="load_gesture_library_button_load">טעינת ספריה</string>
     <string name="switch_language">מעבר שפות</string>
     <string name="restore_error">שגיאה בשחזור מהגיבוי: %s</string>
     <string name="show_popup_keys_title">הצגת תווים נוספים עם סימני הבחן (דיאקריטיים) בחלונית הקופצת</string>
@@ -266,7 +263,6 @@
     <string name="suggest_clipboard_content_summary">הצגת התוכן שהועתק ללוח לאחרונה כהצעה</string>
     <string name="hint_source">בחירת מקור הרמזים</string>
     <string name="popup_order">בחירת סדר המקשים בחלונית הקופצת</string>
-    <string name="button_load_custom">טעינת קובץ</string>
     <string name="customize_background_image">הגדרת תמונת רקע</string>
     <string name="all_colors">הצגת כל הצבעים</string>
     <string name="select_color_background">רקע המקלדת</string>
@@ -488,25 +484,20 @@
     <string name="clipboard_no_search_results">לא נמצאו תוצאות</string>
     <string name="clipboard_clear_all_confirmation">האם אתה בטוח שברצונך לנקות את כל ההיסטוריה?</string>
     <string name="clear_all">נקה הכל</string>
-    <string name="load_gesture_library_button_download">הורד ספרייה</string>
     <string name="load_gesture_library_downloading">מוריד ספריית מחוות…</string>
     <string name="load_gesture_library_download_success">ההורדה הושלמה! מפעיל מחדש…</string>
     <string name="load_gesture_library_download_failed">ההורדה נכשלה: %s</string>
     <string name="load_handwriting_plugin">טען תוסף כתב יד</string>
-    <string name="load_handwriting_plugin_button_delete">מחק תוסף</string>
     <string name="load_handwriting_plugin_failed">טעינת APK תוסף כתב היד נכשלה</string>
     <string name="load_translation_plugin">טען תוסף תרגום</string>
-    <string name="load_translation_plugin_button_delete">מחק תוסף</string>
     <string name="load_translation_plugin_failed">טעינת APK תוסף התרגום נכשלה</string>
     <string name="load_offline_ai_plugin">תוסף AI לא מקוון</string>
     <string name="load_offline_ai_plugin_summary">ספק תוסף APK כדי לאפשר מודלי GGUF במכשיר</string>
-    <string name="load_offline_ai_plugin_button_delete">מחק תוסף</string>
     <string name="load_offline_ai_plugin_failed">טעינת APK תוסף AI לא מקוון נכשלה</string>
     <string name="ocr">זיהוי טקסט (OCR)</string>
     <string name="ocr_title">זיהוי טקסט (OCR)</string>
     <string name="ocr_settings_title">הגדרות זיהוי טקסט</string>
     <string name="load_ocr_plugin">טען תוסף OCR</string>
-    <string name="load_ocr_plugin_button_delete">מחק תוסף</string>
     <string name="load_ocr_plugin_success">תוסף OCR יובא בהצלחה</string>
     <string name="load_ocr_plugin_failed">טעינת APK תוסף OCR נכשלה</string>
     <string name="ocr_plugin_required_title">נדרש תוסף OCR</string>
@@ -1035,7 +1026,6 @@
     <string name="word_learning_category">לימוד מילים</string>
     <string name="dictionary_installed_on_device">מותקן במכשיר</string>
     <string name="dictionary_available_in_repo">זמין במאגר המילונים</string>
-    <string name="dictionary_download_from_github">הורד מ-GitHub</string>
     <string name="dictionary_no_active">אין מילונים פעילים</string>
     <string name="downloading_in_browser_import">מוריד בדפדפן… ייבא מילון בסיום</string>
     <string name="personal_dict_import_gboard">ייבא מילון Gboard</string>
@@ -1106,7 +1096,6 @@
     <string name="translation_import_failed">ייבוא מודל התרגום נכשל</string>
     <string name="translation_model_browser_note">הורד מודל בדפדפן, ואז ייבא .zip</string>
     <string name="translation_model_app_note">הורד באפליקציה או ייבא .zip</string>
-    <string name="translation_import_zip_button">ייבא .zip</string>
     <string name="translation_model_builtin">מובנה</string>
     <string name="translation_model_downloaded_offline_ready">הורד (מוכן לשימוש לא מקוון)</string>
     <string name="translation_model_removed">מודל %s הוסר</string>
@@ -1115,7 +1104,6 @@
     <string name="translation_model_url_not_available">כתובת ה-URL להורדה אינה זמינה</string>
     <string name="handwriting_models_title">מודלי כתב יד</string>
     <string name="handwriting_import_model_title">ייבא מודל כתב יד</string>
-    <string name="handwriting_import_files_button">ייבא קבצים</string>
     <string name="handwriting_browser_download_note">הורד מודלים בדפדפן, ואז ייבא</string>
     <string name="handwriting_app_download_note">הורד באפליקציה או ייבא קבצים</string>
     <string name="handwriting_status_ready_full">מוכן (מלא: מודל + FST)</string>
@@ -1189,7 +1177,6 @@
     <string name="label_all">הכל</string>
     <string name="label_word">מילה</string>
     <string name="next_step">הבא</string>
-    <string name="button_load_from_file">טען מקובץ</string>
 <string name="handwriting_plugin_update_available_dialog">קיים עדכון זמין עבור תוסף כתב היד!
 גרסה מקומית: %1$s
 גרסה אחרונה: %2$s
@@ -1223,8 +1210,6 @@
 אזהרה: טעינת קוד חיצוני עלולה להוות סיכון אבטחה. השתמש רק בתוספים ממקורות מהימנים.</string>
     <string name="ocr_plugin_button_update_version">עדכן ל-%s</string>
     <string name="ocr_plugin_button_download_version">הורד תוסף (%s)</string>
-    <string name="ocr_plugin_button_download">הורד תוסף</string>
-    <string name="ocr_plugin_button_load_storage">טען APK מהאחסון</string>
     <string name="ocr_plugin_removed_restarting">תוסף OCR הוסר. מפעיל מחדש...</string>
     <string name="ocr_plugin_open_browser_toast">פותח את מהדורות GitHub בדפדפן… הורד את ה-APK והשתמש ב\'טען APK מהאחסון\'</string>
     <string name="ocr_plugin_downloading">מוריד תוסף...</string>
@@ -1286,7 +1271,6 @@
     <string name="button_import">ייבוא</string>
     <string name="sound_pack_browser_note">הורד בדפדפן ולאחר מכן ייבא .zip</string>
     <string name="sound_pack_app_note">הורד באפליקציה או ייבא .zip</string>
-    <string name="sound_pack_import_zip">ייבא .zip</string>
     <string name="search_sound_pack_placeholder">חיפוש חבילת צלילים…</string>
     <string name="sound_pack_default_system_desc">צליל לחיצת מקש ברירת מחדל של המערכת</string>
     <string name="sound_pack_installed_title">חבילות צלילים מותקנות</string>
@@ -1457,7 +1441,6 @@
     <string name="gif_plugin_not_installed_desc">תוסף GIF מספק חיפוש והוספה עבור GIPHY, Klipy וספקים אחרים מבלי להעניק גישה לרשת למקלדת.</string>
     <string name="gif_plugin_untrusted_desc">חתימת הפלאגין GIF המותקן אינה תואמת לאישור המהימן.</string>
     <string name="gif_plugin_unavailable_desc">שירות הפלאגין GIF אינו מגיב. אנא הפעל את הפלאגין פעם אחת או אמת את ההרשאות שלו.</string>
-    <string name="gif_download_plugin">הורד תוסף</string>
     <string name="gif_providers_title">ספקים זמינים</string>
     <string name="gif_dialog_title">הגדר מפתח API</string>
     <string name="gif_provider_configured">מוגדר</string>
@@ -1510,7 +1493,6 @@
     <string name="cjk_settings_title">קלט CJK</string>
     <string name="cjk_plugin_management">ניהול תוספים</string>
     <string name="load_cjk_plugin">טען תוסף CJK companion</string>
-    <string name="load_cjk_plugin_button_delete">מחק תוסף</string>
     <string name="load_cjk_plugin_success">תוסף CJK יובא בהצלחה</string>
     <string name="load_cjk_plugin_failed">טעינת ה-APK של הפלאגין CJK נכשלה</string>
     <string name="cjk_plugin_active_status">תוסף פעיל</string>
@@ -1520,10 +1502,8 @@
     <string name="cjk_plugin_active_warning">הפלאגין CJK companion פעיל (גרסה%s).\n\nאזהרה: טעינת קוד חיצוני עלולה להיות סיכון אבטחה. השתמש רק בתוסף ממקור שאתה סומך עליו.</string>
     <string name="cjk_plugin_download_dialog_msg">הורד או טען את הפלאגין הרשמי של LeanType CJK (APK) כדי לאפשר כניסת Pinyin סינית ו-Romaji-Kana-Kanji יפנית.\n\nאזהרה: טעינת קוד חיצוני עלולה להיות סיכון אבטחה. השתמש רק בתוסף ממקור שאתה סומך עליו.</string>
     <string name="cjk_plugin_download_dialog_version_msg">הורד או טען את הפלאגין LeanType CJK (%s) כדי לאפשר כניסת Pinyin סינית ו-Romaji-Kana-Kanji יפנית.\n\nאזהרה: טעינת קוד חיצוני עלולה להיות סיכון אבטחה. השתמש רק בתוסף ממקור שאתה סומך עליו.</string>
-    <string name="cjk_plugin_button_download">הורד והתקן</string>
     <string name="cjk_plugin_button_download_version">הורד והתקן (%s)</string>
     <string name="cjk_plugin_button_update_version">עדכן ל-%s</string>
-    <string name="cjk_plugin_button_load_storage">טעינה מאחסון (APK)</string>
     <string name="cjk_plugin_loaded_restarting">תוסף CJK נטען. מופעל מחדש...</string>
     <string name="cjk_plugin_removed_restarting">תוסף CJK הוסר. מופעל מחדש...</string>
     <string name="cjk_plugin_open_browser_toast">פתיחת מהדורות GitHub בדפדפן... הורד את ה-APK והשתמש ב\'טען מאחסון\'</string>
@@ -1594,7 +1574,6 @@
     <string name="blocked_words_import_failed">ייבוא ​​מילים חסומות נכשל:%1$s</string>
     <string name="blocked_words_export_failed">ייצוא מילים חסומות נכשל:%1$s</string>
     <string name="select_import_language">בחר שפת ברירת מחדל עבור מילים מיובאות ללא תגי שפה:</string>
-    <string name="select_file">בחר קובץ</string>
     <string name="clear_learned_words_title">מילים נלמדות ברורות</string>
     <string name="clear_learned_words_success">מילים נלמדות נוקו</string>
     <string name="space_swipe_delete_word_entry">מחק מילה</string>
@@ -1632,7 +1611,6 @@
     <string name="text_expander_shortcuts_count">%d קיצורי דרך</string>
     <string name="text_expander_all_hint">פורמט: === קיצור דרך === ולאחריו טקסט ההרחבה</string>
     <string name="text_expander_save_file">שמור כקובץ</string>
-    <string name="text_expander_load_file">טען מהקובץ</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">לא ניתן היה לקרוא או לכתוב את הקובץ</string>
     <string name="text_expander_restore_previous">שחזר את הקודם</string>
@@ -1757,9 +1735,6 @@
     <string name="language_pack_missing">%s: לא מותקן, היישום מוצג באנגלית</string>
     <string name="language_pack_dialog_title">תרגום עבור %s</string>
     <string name="language_pack_dialog_message">כדי לשמור על גודל היישום קטן, התרגומים שלו מורדים בנפרד. הורד את התרגום עבור %s או ייבא אותו מקובץ.</string>
-    <string name="language_pack_download">הורדת תרגום</string>
-    <string name="language_pack_import">ייבוא מקובץ</string>
-    <string name="language_pack_remove">הסרת תרגום</string>
     <string name="language_pack_download_failed">ההורדה נכשלה. אין עדיין תרגום זמין לגרסת יישום זו.</string>
     <string name="language_pack_wrong_build">קובץ תרגום זה נוצר עבור גרסת יישום אחרת.</string>
     <string name="language_pack_invalid">קובץ זה אינו קובץ תרגום.</string>
@@ -1780,7 +1755,6 @@
     <string name="prefs_physical_key_long_press_popup">החזק מקשים פיזיים כדי להציג תווים קופצים</string>
     <string name="prefs_physical_key_long_press_popup_summary">החזקת מקש פיזי מציגה את התווים של התפריט הקופץ שלו בשורת ההצעות. בחר תו כדי להחליף את האות שהקלדת</string>
     <string name="clipboard_history_retention">שמירת היסטוריה</string>
-    <string name="swipe_model_title">הקלדה בהחלקה בקוד פתוח</string>
     <string name="abbreviation_unit_hours">%s ש׳</string>
     <string name="abbreviation_unit_days">%s ימ׳</string>
     <string name="abbreviation_unit_months">%s ח׳</string>

@@ -138,8 +138,6 @@
     <string name="button_restore">Gendan</string>
     <string name="secondary_locale">Flersproget skrivning</string>
     <string name="gesture_floating_preview_static">Flydende forhåndsvisning</string>
-    <string name="load_gesture_library_button_load">Indlæs bibliotek</string>
-    <string name="load_gesture_library_button_delete">Slet bibliotek</string>
     <string name="hint_source">Vælg hint-kilde</string>
     <string name="down" tools:keep="@string/down">Ned</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">Symboler</string>
@@ -211,7 +209,6 @@
     <string name="delete_layout">Slet brugerdefineret layout %s?</string>
     <string name="edit_layout">Tryk for at redigere rå layout</string>
     <string name="layout_symbols_shifted" tools:keep="@string/layout_symbols_shifted">Flere symboler</string>
-    <string name="button_load_custom">Indlæs fil</string>
     <string name="customize_background_image_landscape">Indstil baggrundsbillede (liggende)</string>
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">Dynamiske farver</string>
     <string name="theme_name_holo_white" tools:keep="@string/theme_name_holo_white">Holo-hvid</string>

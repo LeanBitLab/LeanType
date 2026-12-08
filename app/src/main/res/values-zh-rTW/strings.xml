@@ -196,7 +196,6 @@
     <string name="blocked_words_import_failed">匯入已封鎖的字詞失敗：%1$s</string>
     <string name="blocked_words_export_failed">匯出已封鎖的字詞失敗：%1$s</string>
     <string name="select_import_language">請選取沒有語言標籤的匯入字詞所使用的預設語言：</string>
-    <string name="select_file">選取檔案</string>
     <string name="prefs_always_show_suggestions">一律顯示建議</string>
     <string name="prefs_always_show_suggestions_summary">忽略其他應用程式要求停用建議的請求（可能造成問題）</string>
     <string name="prefs_always_show_suggestions_except_web_text">不要在網頁編輯欄位中一律顯示建議</string>
@@ -304,31 +303,23 @@
     <string name="secondary_locale">多語言輸入</string>
     <string name="locales_with_dict">具有字典的語言</string>
     <string name="load_gesture_library">載入手勢輸入程式庫</string>
-    <string name="load_gesture_library_summary">提供原生程式庫以啟用手勢輸入</string>
     <string name="load_gesture_library_message">你需要「%s」的程式庫。不相容的程式庫可能會在使用手勢輸入時導致當機。
         \n\n警告：載入外部程式碼可能有安全風險。請僅使用你信任來源的程式庫。</string>
     <string name="checksum_mismatch_message">無法辨識的程式庫檔案。你確定它來自可信任的來源，且適用於「%s」嗎？</string>
-    <string name="load_gesture_library_button_load">載入程式庫</string>
-    <string name="load_gesture_library_button_delete">刪除程式庫</string>
-    <string name="load_gesture_library_button_download">下載程式庫</string>
     <string name="load_gesture_library_downloading">正在下載手勢輸入程式庫…</string>
     <string name="load_gesture_library_download_success">下載完成！正在重新啟動…</string>
     <string name="load_gesture_library_download_failed">下載失敗：%s</string>
     <string name="load_handwriting_plugin">載入手寫外掛程式</string>
-    <string name="load_handwriting_plugin_button_delete">刪除外掛程式</string>
     <string name="load_handwriting_plugin_failed">無法載入手寫外掛程式 APK</string>
     <string name="load_translation_plugin">載入翻譯外掛程式</string>
-    <string name="load_translation_plugin_button_delete">刪除外掛程式</string>
     <string name="load_translation_plugin_failed">無法載入翻譯外掛程式 APK</string>
     <string name="load_offline_ai_plugin">離線 AI 外掛程式</string>
     <string name="load_offline_ai_plugin_summary">提供 APK 外掛程式以啟用裝置端 GGUF 模型</string>
-    <string name="load_offline_ai_plugin_button_delete">刪除外掛程式</string>
     <string name="load_offline_ai_plugin_failed">無法載入離線 AI 外掛程式 APK</string>
     <string name="ocr">文字辨識 (OCR)</string>
     <string name="ocr_title">文字辨識 (OCR)</string>
     <string name="ocr_settings_title">文字辨識設定</string>
     <string name="load_ocr_plugin">載入 OCR 外掛程式</string>
-    <string name="load_ocr_plugin_button_delete">刪除外掛程式</string>
     <string name="load_ocr_plugin_success">已成功匯入 OCR 外掛程式</string>
     <string name="load_ocr_plugin_failed">無法載入 OCR 外掛程式 APK</string>
     <string name="ocr_plugin_required_title">需要 OCR 外掛程式</string>
@@ -637,7 +628,6 @@
     <string name="edit">編輯</string>
     <string name="button_title_add_custom_layout">新增自訂鍵盤配置</string>
     <string name="message_add_custom_layout">請選取相容格式的檔案。格式相關資訊請見 %s。</string>
-    <string name="button_load_custom">載入檔案</string>
     <string name="button_save_file">儲存至檔案</string>
     <string name="copy_to_clipboard">複製到剪貼簿</string>
     <string name="file_read_error">無法讀取檔案</string>
@@ -1016,7 +1006,6 @@
     <string name="text_expander_shortcuts_count">%d 個快速鍵</string>
     <string name="text_expander_all_hint">格式：=== 快速鍵 === 後接展開文字</string>
     <string name="text_expander_save_file">另存為檔案</string>
-    <string name="text_expander_load_file">從檔案載入</string>
     <string name="text_expander_file_error">無法讀取或寫入檔案</string>
     <string name="text_expander_restore_previous">還原至上一版本</string>
     <string name="text_expander_restore_previous_confirm">是否還原為上次儲存前的快速鍵？目前狀態將會保留，以便您切換回來。</string>
@@ -1196,7 +1185,6 @@
     <string name="word_learning_category">字詞學習</string>
     <string name="dictionary_installed_on_device">已安裝於裝置</string>
     <string name="dictionary_available_in_repo">字典存放庫中可用</string>
-    <string name="dictionary_download_from_github">從 GitHub 下載</string>
     <string name="dictionary_no_active">無使用中的字典</string>
     <string name="downloading_in_browser_import">正在瀏覽器中下載…完成後請匯入字典</string>
     <string name="personal_dict_import_gboard">匯入 Gboard 字典</string>
@@ -1247,7 +1235,6 @@
     <string name="cjk_settings_title">中日韓輸入法</string>
     <string name="cjk_plugin_management">外掛程式管理</string>
     <string name="load_cjk_plugin">載入中日韓協同外掛程式</string>
-    <string name="load_cjk_plugin_button_delete">刪除外掛程式</string>
     <string name="load_cjk_plugin_success">已成功匯入中日韓外掛程式</string>
     <string name="load_cjk_plugin_failed">無法載入中日韓外掛程式 APK</string>
     <string name="cjk_plugin_active_status">外掛程式運作中</string>
@@ -1257,10 +1244,8 @@
     <string name="cjk_plugin_active_warning">中日韓協同外掛程式運作中 (版本 %s)。\n\n警告：載入外部程式碼可能存在安全性風險。請僅使用來自受信任來源的外掛程式。</string>
     <string name="cjk_plugin_download_dialog_msg">下載或載入官方 LeanType 中日韓協同外掛程式 (APK) 以啟用中文拼音與日文羅馬字轉假名/漢字輸入。\n\n警告：載入外部程式碼可能存在安全性風險。請僅使用來自受信任來源的外掛程式。</string>
     <string name="cjk_plugin_download_dialog_version_msg">下載或載入 LeanType 中日韓外掛程式 (%s) 以啟用中文拼音與日文羅馬字轉假名/漢字輸入。\n\n警告：載入外部程式碼可能存在安全性風險。請僅使用來自受信任來源的外掛程式。</string>
-    <string name="cjk_plugin_button_download">下載並安裝</string>
     <string name="cjk_plugin_button_download_version">下載並安裝 (%s)</string>
     <string name="cjk_plugin_button_update_version">更新至 %s</string>
-    <string name="cjk_plugin_button_load_storage">從儲存空間載入 (APK)</string>
     <string name="cjk_plugin_loaded_restarting">已載入中日韓外掛程式。正在重新啟動...</string>
     <string name="cjk_plugin_removed_restarting">已移除中日韓外掛程式。正在重新啟動...</string>
     <string name="cjk_plugin_open_browser_toast">正在瀏覽器中開啟 GitHub 版本發布頁面…請下載 APK 並使用「從儲存空間載入」</string>
@@ -1297,7 +1282,6 @@
     <string name="translation_import_failed">無法匯入翻譯模型</string>
     <string name="translation_model_browser_note">在瀏覽器中下載模型，然後匯入 .zip</string>
     <string name="translation_model_app_note">在應用程式中下載或匯入 .zip</string>
-    <string name="translation_import_zip_button">匯入 .zip</string>
     <string name="translation_model_builtin">內建</string>
     <string name="translation_model_downloaded_offline_ready">已下載 (可離線使用)</string>
     <string name="translation_model_removed">已移除 %s 模型</string>
@@ -1306,7 +1290,6 @@
     <string name="translation_model_url_not_available">無法取得下載網址</string>
     <string name="handwriting_models_title">手寫模型</string>
     <string name="handwriting_import_model_title">匯入手寫模型</string>
-    <string name="handwriting_import_files_button">匯入檔案</string>
     <string name="handwriting_browser_download_note">在瀏覽器中下載模型，然後匯入</string>
     <string name="handwriting_app_download_note">在應用程式中下載或匯入檔案</string>
     <string name="handwriting_status_ready_full">就緒 (完整：模型 + FST)</string>
@@ -1383,7 +1366,6 @@
     <string name="label_all">全部</string>
     <string name="label_word">字詞</string>
     <string name="next_step">下一步</string>
-    <string name="button_load_from_file">從檔案載入</string>
     <string name="handwriting_plugin_update_available_dialog">手寫外掛程式有可用更新！
 本機版本：%1$s
 最新版本：%2$s
@@ -1417,8 +1399,6 @@
 警告：載入外部程式碼可能存在安全性風險。請僅使用來自受信任來源的外掛程式。</string>
     <string name="ocr_plugin_button_update_version">更新至 %s</string>
     <string name="ocr_plugin_button_download_version">下載外掛程式 (%s)</string>
-    <string name="ocr_plugin_button_download">下載外掛程式</string>
-    <string name="ocr_plugin_button_load_storage">從儲存空間載入 APK</string>
     <string name="ocr_plugin_removed_restarting">OCR 外掛程式已移除。正在重新啟動…</string>
     <string name="ocr_plugin_open_browser_toast">正在瀏覽器中開啟 GitHub 版本發布頁面… 請下載 APK 並使用「從儲存空間載入 APK」</string>
     <string name="ocr_plugin_downloading">正在下載外掛程式…</string>
@@ -1480,7 +1460,6 @@
     <string name="button_import">匯入</string>
     <string name="sound_pack_browser_note">在瀏覽器中下載，然後匯入 .zip</string>
     <string name="sound_pack_app_note">在應用程式中下載或匯入 .zip</string>
-    <string name="sound_pack_import_zip">匯入 .zip</string>
     <string name="search_sound_pack_placeholder">搜尋音效包…</string>
     <string name="sound_pack_default_system_desc">預設系統按鍵點擊音效</string>
     <string name="sound_pack_installed_title">已安裝的音效包</string>
@@ -1613,7 +1592,6 @@
     <string name="gif_plugin_not_installed_desc">GIF 外掛程式提供 GIPHY、Klipy 和其他提供者的搜尋與插入功能，且無需授予鍵盤網路連線權限。</string>
     <string name="gif_plugin_untrusted_desc">已安裝的 GIF 外掛程式簽章與受信任的憑證不符。</string>
     <string name="gif_plugin_unavailable_desc">GIF 外掛程式服務沒有回應。請開啟一次該外掛程式，或確認其權限設定。</string>
-    <string name="gif_download_plugin">下載外掛程式</string>
     <string name="gif_providers_title">可用的提供者</string>
     <string name="gif_dialog_title">設定 API 金鑰</string>
     <string name="gif_provider_active">使用中</string>
@@ -1713,9 +1691,6 @@
     <string name="language_pack_missing">%s：未安裝，應用程式將顯示英文</string>
     <string name="language_pack_dialog_title">%s 的翻譯</string>
     <string name="language_pack_dialog_message">為了讓應用程式保持精簡，翻譯檔案將另外下載。請下載 %s 的翻譯，或從檔案匯入。</string>
-    <string name="language_pack_download">下載翻譯</string>
-    <string name="language_pack_import">從檔案匯入</string>
-    <string name="language_pack_remove">移除翻譯</string>
     <string name="language_pack_download_failed">下載失敗。此應用程式版本目前尚無可用的翻譯。</string>
     <string name="language_pack_wrong_build">此翻譯檔案是為其他應用程式版本製作的。</string>
     <string name="language_pack_invalid">此檔案不是翻譯檔案。</string>
@@ -1736,7 +1711,6 @@
     <string name="prefs_physical_key_long_press_popup">長按實體按鍵顯示彈出字元</string>
     <string name="prefs_physical_key_long_press_popup_summary">長按實體按鍵時，建議列會顯示該按鍵彈出視窗中的字元，選取其中一個即可取代已輸入的字母</string>
     <string name="clipboard_history_retention">歷史記錄保留時間</string>
-    <string name="swipe_model_title">開放原始碼滑動輸入</string>
     <string name="abbreviation_unit_hours">%s 小時</string>
     <string name="abbreviation_unit_days">%s 天</string>
     <string name="abbreviation_unit_months">%s 個月</string>

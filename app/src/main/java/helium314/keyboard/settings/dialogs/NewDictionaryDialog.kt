@@ -94,7 +94,7 @@ fun NewDictionaryDialog(
                 val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
                 ctx.sendBroadcast(newDictBroadcast)
             },
-            confirmButtonText = stringResource(if (dictFile.exists()) R.string.replace_dictionary else R.string.load_gesture_library_button_load),
+            confirmButtonText = stringResource(if (dictFile.exists()) R.string.replace_dictionary else R.string.button_import),
             cancelButtonText = stringResource(android.R.string.cancel),
             title = { Text(stringResource(R.string.add_new_dictionary_title)) },
             content = {

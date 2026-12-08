@@ -158,11 +158,8 @@
     <string name="secondary_locale">பன்மொழி தட்டச்சு</string>
     <string name="locales_with_dict">அகராதிகள் கொண்ட மொழிகள்</string>
     <string name="load_gesture_library">சைகை தட்டச்சு நூலகத்தை ஏற்றவும்</string>
-    <string name="load_gesture_library_summary">சைகை தட்டச்சு செய்வதை இயக்க, சொந்த நூலகத்தை வழங்கவும்</string>
     <string name="load_gesture_library_message">\'%s\'க்கான நூலகம் உங்களுக்குத் தேவைப்படும். சைகை தட்டச்சு செய்யும் போது பொருந்தாத நூலகங்கள் செயலிழக்கக்கூடும். \n\nஎச்சரிக்கை: வெளிப்புறக் குறியீட்டை ஏற்றுவது பாதுகாப்பு அபாயமாக இருக்கலாம். நீங்கள் நம்பும் மூலத்திலிருந்து மட்டுமே நூலகத்தைப் பயன்படுத்தவும்.</string>
     <string name="checksum_mismatch_message">அறியப்படாத நூலகக் கோப்பு. நம்பகமான மூலத்திலிருந்து அதைப் பெற்றுள்ளீர்கள், அது \'%s\'க்கானது என்பதில் உறுதியாக உள்ளீர்களா?</string>
-    <string name="load_gesture_library_button_load">நூலகத்தை ஏற்றவும்</string>
-    <string name="load_gesture_library_button_delete">நூலகத்தை நீக்கு</string>
     <string name="autospace_after_punctuation">நிறுத்தற்குறிக்குப் பிறகு ஆட்டோச்பேச்</string>
     <string name="autospace_after_punctuation_summary">புதிய சொல்லைத் தட்டச்சு செய்யும் போது நிறுத்தற்குறிக்குப் பிறகு தானாகவே இடத்தைச் செருகவும்</string>
     <string name="autospace_after_suggestion">பரிந்துரையைத் தேர்ந்தெடுத்த பிறகு ஆட்டோச்பேச்</string>
@@ -266,7 +263,6 @@
     <string name="load">ஏற்றவும்</string>
     <string name="button_title_add_custom_layout">தனிப்பயன் அமைப்பைச் சேர்க்கவும்</string>
     <string name="message_add_custom_layout">இணக்கமான வடிவத்தில் கோப்பைத் தேர்ந்தெடுக்கவும். வடிவங்களைப் பற்றிய செய்தி %s இல் உள்ளது.</string>
-    <string name="button_load_custom">கோப்பை ஏற்றவும்</string>
     <string name="button_save_file">கோப்பில் சேமிக்கவும்</string>
     <string name="copy_to_clipboard">இடைநிலைப்பலகைக்கு நகலெடுக்கவும்</string>
     <string name="file_read_error">கோப்பைப் படிக்க முடியவில்லை</string>
@@ -449,7 +445,6 @@
     <string name="blocked_words_import_failed">தடுக்கப்பட்ட சொற்களை இறக்குமதி செய்ய முடியவில்லை: %1$s</string>
     <string name="blocked_words_export_failed">தடுக்கப்பட்ட சொற்களை ஏற்றுமதி செய்ய முடியவில்லை: %1$s</string>
     <string name="select_import_language">மொழி குறிச்சொற்கள் இல்லாத இறக்குமதி சொற்களுக்கான இயல்புநிலை மொழியைத் தேர்ந்தெடுக்கவும்:</string>
-    <string name="select_file">கோப்பைத் தேர்ந்தெடுக்கவும்</string>
     <string name="suggestions_count_in_strip">பரிந்துரைகளின் எண்ணிக்கை</string>
     <string name="suggestions_count_in_strip_summary">பரிந்துரைப் பட்டியில் ஒரே நேரத்தில் எத்தனை பரிந்துரைச் சொற்களைக் காட்ட வேண்டும்</string>
     <string name="auto_correction_trigger">தானியங்கி திருத்தம் இயக்கப்படும் நேரம்</string>
@@ -555,25 +550,20 @@
     <string name="delete_swipe_word_by_word_summary">நீக்கு விசையிலிருந்து இடதுபுறமாக ஸ்வைப் செய்யும்போது முழு சொற்களைத் தேர்ந்தெடுத்து நீக்கவும்</string>
     <string name="custom_text_styles_title">தனிப்பயன் உரை பாணிகள்</string>
     <string name="custom_text_styles_summary">ஒவ்வொரு வரிக்கும் ஒரு பாணி. வடிவம்: பெயர்: styled A-Z a-z 0-9 (52 அல்லது 62 எழுத்துகள்).</string>
-    <string name="load_gesture_library_button_download">நூலகத்தைப் பதிவிறக்கு</string>
     <string name="load_gesture_library_downloading">சைகை நூலகம் பதிவிறக்கப்படுகிறது…</string>
     <string name="load_gesture_library_download_success">பதிவிறக்கம் முடிந்தது! மீண்டும் தொடங்குகிறது…</string>
     <string name="load_gesture_library_download_failed">பதிவிறக்கம் தோல்வியடைந்தது: %s</string>
     <string name="load_handwriting_plugin">கையெழுத்து செருகுநிரலை ஏற்றவும்</string>
-    <string name="load_handwriting_plugin_button_delete">செருகுநிரலை நீக்கு</string>
     <string name="load_handwriting_plugin_failed">கையெழுத்து செருகுநிரல் APK ஐ ஏற்ற முடியவில்லை</string>
     <string name="load_translation_plugin">மொழிபெயர்ப்பு செருகுநிரலை ஏற்றவும்</string>
-    <string name="load_translation_plugin_button_delete">செருகுநிரலை நீக்கு</string>
     <string name="load_translation_plugin_failed">மொழிபெயர்ப்பு செருகுநிரல் APK ஐ ஏற்ற முடியவில்லை</string>
     <string name="load_offline_ai_plugin">ஆஃப்லைன் AI செருகுநிரல்</string>
     <string name="load_offline_ai_plugin_summary">சாதனத்தில் GGUF மாதிரிகளை இயக்க APK செருகுநிரலை வழங்கவும்</string>
-    <string name="load_offline_ai_plugin_button_delete">செருகுநிரலை நீக்கு</string>
     <string name="load_offline_ai_plugin_failed">ஆஃப்லைன் AI செருகுநிரல் APK ஐ ஏற்ற முடியவில்லை</string>
     <string name="ocr">உரை அடையாளம் காணல் (OCR)</string>
     <string name="ocr_title">உரை அடையாளம் காணல் (OCR)</string>
     <string name="ocr_settings_title">உரை அடையாளம் காணல் அமைப்புகள்</string>
     <string name="load_ocr_plugin">OCR செருகுநிரலை ஏற்றவும்</string>
-    <string name="load_ocr_plugin_button_delete">செருகுநிரலை நீக்கு</string>
     <string name="load_ocr_plugin_success">OCR செருகுநிரல் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது</string>
     <string name="load_ocr_plugin_failed">OCR செருகுநிரல் APK ஐ ஏற்ற முடியவில்லை</string>
     <string name="ocr_plugin_required_title">OCR செருகுநிரல் தேவை</string>
@@ -1024,7 +1014,6 @@
     <string name="text_expander_shortcuts_count">%d குறுக்குவழிகள்</string>
     <string name="text_expander_all_hint">வடிவமைப்பு: === குறுக்குவழி === அதைத் தொடர்ந்து விரிவாக்க உரை</string>
     <string name="text_expander_save_file">கோப்பாகச் சேமிக்கவும்</string>
-    <string name="text_expander_load_file">கோப்பிலிருந்து ஏற்றவும்</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">கோப்பைப் படிக்கவோ எழுதவோ முடியவில்லை</string>
     <string name="text_expander_restore_previous">முந்தையதை மீட்டமை</string>
@@ -1206,7 +1195,6 @@
     <string name="word_learning_category">சொல் கற்றல்</string>
     <string name="dictionary_installed_on_device">சாதனத்தில் நிறுவப்பட்டுள்ளது</string>
     <string name="dictionary_available_in_repo">அகராதிக் களஞ்சியத்தில் கிடைக்கிறது</string>
-    <string name="dictionary_download_from_github">GitHub-லிருந்து பதிவிறக்கவும்</string>
     <string name="dictionary_no_active">செயலில் உள்ள அகராதிகள் இல்லை</string>
     <string name="downloading_in_browser_import">உலாவியில் பதிவிறக்குகிறது… முடிந்ததும் அகராதியை இறக்குமதி செய்யவும்</string>
     <string name="personal_dict_import_gboard">Gboard அகராதியை இறக்குமதி செய்யவும்</string>
@@ -1257,7 +1245,6 @@
     <string name="cjk_settings_title">CJK உள்ளீடு</string>
     <string name="cjk_plugin_management">செருகுநிரல் மேலாண்மை</string>
     <string name="load_cjk_plugin">CJK துணை செருகுநிரலை ஏற்று</string>
-    <string name="load_cjk_plugin_button_delete">செருகுநிரலை நீக்கு</string>
     <string name="load_cjk_plugin_success">CJK செருகுநிரல் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது</string>
     <string name="load_cjk_plugin_failed">CJK செருகுநிரல் APK-வை ஏற்றுவது தோல்வியடைந்தது</string>
     <string name="cjk_plugin_active_status">செருகுநிரல் செயலில் உள்ளது</string>
@@ -1267,10 +1254,8 @@
     <string name="cjk_plugin_active_warning">CJK துணை செருகுநிரல் செயலில் உள்ளது (பதிப்பு %s).\n\nஎச்சரிக்கை: வெளிப்புறக் குறியீட்டை ஏற்றுவது பாதுகாப்பு அபாயத்தை ஏற்படுத்தலாம். நீங்கள் நம்பும் மூலத்திலிருந்து மட்டுமே செருகுநிரலைப் பயன்படுத்தவும்.</string>
     <string name="cjk_plugin_download_dialog_msg">சீன பின்யின் மற்றும் ஜப்பானிய ரோமாஜி-கானா-காஞ்சி உள்ளீட்டை இயக்க, அதிகாரப்பூர்வ LeanType CJK துணை செருகுநிரலை (APK) பதிவிறக்கவும் அல்லது ஏற்றவும்.\n\nஎச்சரிக்கை: வெளிப்புறக் குறியீட்டை ஏற்றுவது பாதுகாப்பு அபாயத்தை ஏற்படுத்தலாம். நீங்கள் நம்பும் மூலத்திலிருந்து மட்டுமே செருகுநிரலைப் பயன்படுத்தவும்.</string>
     <string name="cjk_plugin_download_dialog_version_msg">சீன பின்யின் மற்றும் ஜப்பானிய ரோமாஜி-கானா-காஞ்சி உள்ளீட்டை இயக்க LeanType CJK செருகுநிரலை (%s) பதிவிறக்கவும் அல்லது ஏற்றவும்.\n\nஎச்சரிக்கை: வெளிப்புறக் குறியீட்டை ஏற்றுவது பாதுகாப்பு அபாயத்தை ஏற்படுத்தலாம். நீங்கள் நம்பும் மூலத்திலிருந்து மட்டுமே செருகுநிரலைப் பயன்படுத்தவும்.</string>
-    <string name="cjk_plugin_button_download">பதிவிறக்கி நிறுவு</string>
     <string name="cjk_plugin_button_download_version">பதிவிறக்கி நிறுவு (%s)</string>
     <string name="cjk_plugin_button_update_version">%s-க்கு புதுப்பி</string>
-    <string name="cjk_plugin_button_load_storage">சேமிப்பகத்திலிருந்து ஏற்று (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK செருகுநிரல் ஏற்றப்பட்டது. மறுதொடக்கம் செய்யப்படுகிறது...</string>
     <string name="cjk_plugin_removed_restarting">CJK செருகுநிரல் அகற்றப்பட்டது. மறுதொடக்கம் செய்யப்படுகிறது...</string>
     <string name="cjk_plugin_open_browser_toast">உலாவியில் GitHub வெளியீடுகள் திறக்கப்படுகின்றன… APK-ஐப் பதிவிறக்கி, \'சேமிப்பகத்திலிருந்து ஏற்று\' என்பதைப் பயன்படுத்தவும்</string>
@@ -1307,7 +1292,6 @@
     <string name="translation_import_failed">மொழிபெயர்ப்பு மாதிரியை இறக்குமதி செய்வது தோல்வியடைந்தது</string>
     <string name="translation_model_browser_note">உலாவியில் மாதிரியைப் பதிவிறக்கி, பின்னர் .zip-ஐ இறக்குமதி செய்யவும்</string>
     <string name="translation_model_app_note">பயன்பாட்டில் பதிவிறக்கவும் அல்லது .zip-ஐ இறக்குமதி செய்யவும்</string>
-    <string name="translation_import_zip_button">.zip-ஐ இறக்குமதி செய்</string>
     <string name="translation_model_builtin">உள்ளமைக்கப்பட்டவை</string>
     <string name="translation_model_downloaded_offline_ready">பதிவிறக்கப்பட்டது (ஆஃப்லைனில் தயார்)</string>
     <string name="translation_model_removed">%s மாதிரி அகற்றப்பட்டது</string>
@@ -1316,7 +1300,6 @@
     <string name="translation_model_url_not_available">பதிவிறக்க URL கிடைக்கவில்லை</string>
     <string name="handwriting_models_title">கையெழுத்து மாதிரிகள்</string>
     <string name="handwriting_import_model_title">கையெழுத்து மாதிரியை இறக்குமதி செய்</string>
-    <string name="handwriting_import_files_button">கோப்புகளை இறக்குமதி செய்</string>
     <string name="handwriting_browser_download_note">உலாவியில் மாதிரிகளைப் பதிவிறக்கி, பின் இறக்குமதி செய்யவும்</string>
     <string name="handwriting_app_download_note">பயன்பாட்டில் பதிவிறக்கவும் அல்லது கோப்புகளை இறக்குமதி செய்யவும்</string>
     <string name="handwriting_status_ready_full">தயார் (முழுமையானது: Model + FST)</string>
@@ -1393,7 +1376,6 @@
     <string name="label_all">அனைத்தும்</string>
     <string name="label_word">சொல்</string>
     <string name="next_step">அடுத்து</string>
-    <string name="button_load_from_file">கோப்பிலிருந்து ஏற்று</string>
     <string name="handwriting_plugin_update_available_dialog">கையெழுத்து செருகுநிரலுக்கு ஒரு புதிய புதுப்பிப்பு கிடைக்கிறது!\nஉள்ளூர் பதிப்பு: %1$s\nசமீபத்திய பதிப்பு: %2$s\n\nபதிவிறக்கம் செய்து புதுப்பிக்க விரும்புகிறீர்களா?</string>
     <string name="handwriting_plugin_active_warning">கையெழுத்து செருகுநிரல் செயலில் உள்ளது (பதிப்பு %s).\n\nஎச்சரிக்கை: வெளிப்புறக் குறியீட்டை ஏற்றுவது பாதுகாப்பு அபாயத்தை ஏற்படுத்தக்கூடும். நீங்கள் நம்பும் மூலத்திலிருந்து மட்டுமே செருகுநிரலைப் பயன்படுத்தவும்.</string>
     <string name="handwriting_plugin_download_dialog_version_msg">GitHub இலிருந்து சமீபத்திய கையெழுத்து செருகுநிரலை (பதிப்பு %s) பதிவிறக்கவும் அல்லது உள்ளூர் சேமிப்பகத்திலிருந்து APK ஐ ஏற்றவும்.\n\nஎச்சரிக்கை: வெளிப்புறக் குறியீட்டை ஏற்றுவது பாதுகாப்பு அபாயத்தை ஏற்படுத்தக்கூடும். நீங்கள் நம்பும் மூலத்திலிருந்து மட்டுமே செருகுநிரலைப் பயன்படுத்தவும்.</string>
@@ -1407,8 +1389,6 @@
     <string name="ocr_plugin_download_dialog_msg">GitHub இலிருந்து OCR செருகுநிரலைப் பதிவிறக்கவும் அல்லது உள்ளூர் சேமிப்பகத்திலிருந்து APK ஐ ஏற்றவும்.\n\nஎச்சரிக்கை: வெளிப்புறக் குறியீட்டை ஏற்றுவது பாதுகாப்பு அபாயத்தை ஏற்படுத்தக்கூடும். நீங்கள் நம்பும் மூலத்திலிருந்து மட்டுமே செருகுநிரலைப் பயன்படுத்தவும்.</string>
     <string name="ocr_plugin_button_update_version">%s பதிப்புக்கு புதுப்பி</string>
     <string name="ocr_plugin_button_download_version">செருகுநிரலைப் பதிவிறக்கு (%s)</string>
-    <string name="ocr_plugin_button_download">செருகுநிரலைப் பதிவிறக்கு</string>
-    <string name="ocr_plugin_button_load_storage">சேமிப்பகத்திலிருந்து APK ஐ ஏற்று</string>
     <string name="ocr_plugin_removed_restarting">OCR செருகுநிரல் அகற்றப்பட்டது. மறுதொடக்கம் செய்யப்படுகிறது...</string>
     <string name="ocr_plugin_open_browser_toast">உலாவியில் GitHub வெளியீடுகள் திறக்கப்படுகின்றன… APK ஐப் பதிவிறக்கி \'சேமிப்பகத்திலிருந்து APK ஐ ஏற்று\' என்பதைப் பயன்படுத்தவும்</string>
     <string name="ocr_plugin_downloading">செருகுநிரல் பதிவிறக்கப்படுகிறது...</string>
@@ -1464,7 +1444,6 @@
     <string name="button_import">இறக்குமதி செய்</string>
     <string name="sound_pack_browser_note">உலாவியில் பதிவிறக்கவும், பிறகு .zip கோப்பை இறக்குமதி செய்யவும்</string>
     <string name="sound_pack_app_note">ஆப்ஸில் பதிவிறக்கவும் அல்லது .zip கோப்பை இறக்குமதி செய்யவும்</string>
-    <string name="sound_pack_import_zip">.zip கோப்பை இறக்குமதி செய்</string>
     <string name="search_sound_pack_placeholder">ஒலித் தொகுப்பைத் தேடு…</string>
     <string name="sound_pack_default_system_desc">இயல்புநிலை கணினி விசை அழுத்த கிளிக் ஒலி</string>
     <string name="sound_pack_installed_title">நிறுவப்பட்ட ஒலித் தொகுப்புகள்</string>
@@ -1597,7 +1576,6 @@
     <string name="gif_plugin_not_installed_desc">விசைப்பலகைக்கு இணைய அணுகலை வழங்காமலேயே, GIPHY, Klipy மற்றும் பிற வழங்குநர்களிடமிருந்து தேடவும் செருகவும் GIF செருகுநிரல் உதவுகிறது.</string>
     <string name="gif_plugin_untrusted_desc">நிறுவப்பட்டுள்ள GIF செருகுநிரலின் கையொப்பம் நம்பகமான சான்றிதழுடன் பொருந்தவில்லை.</string>
     <string name="gif_plugin_unavailable_desc">GIF செருகுநிரல் சேவை பதிலளிக்கவில்லை. செருகுநிரலை ஒருமுறை திறக்கவும் அல்லது அதன் அனுமதிகளைச் சரிபார்க்கவும்.</string>
-    <string name="gif_download_plugin">செருகுநிரலைப் பதிவிறக்கவும்</string>
     <string name="gif_providers_title">கிடைக்கும் வழங்குநர்கள்</string>
     <string name="gif_dialog_title">API விசையை உள்ளமைக்கவும்</string>
     <string name="gif_provider_active">செயலில் உள்ளது</string>
@@ -1646,9 +1624,6 @@
     <string name="language_pack_missing">%s: நிறுவப்படவில்லை, ஆப் ஆங்கிலத்தில் காட்டப்படும்</string>
     <string name="language_pack_dialog_title">%s க்கான மொழிபெயர்ப்பு</string>
     <string name="language_pack_dialog_message">ஆப்பின் அளவைச் சிறியதாக வைத்திருக்க, அதன் மொழிபெயர்ப்புகள் தனியாகப் பதிவிறக்கப்படுகின்றன. %s க்கான மொழிபெயர்ப்பைப் பதிவிறக்கவும் அல்லது கோப்பிலிருந்து இறக்குமதி செய்யவும்.</string>
-    <string name="language_pack_download">மொழிபெயர்ப்பைப் பதிவிறக்கவும்</string>
-    <string name="language_pack_import">கோப்பிலிருந்து இறக்குமதி செய்</string>
-    <string name="language_pack_remove">மொழிபெயர்ப்பை அகற்று</string>
     <string name="language_pack_download_failed">பதிவிறக்கம் தோல்வியடைந்தது. இந்த ஆப் பதிப்பிற்கு மொழிபெயர்ப்பு இன்னும் கிடைக்கவில்லை.</string>
     <string name="language_pack_wrong_build">இந்த மொழிபெயர்ப்பு கோப்பு வேறு ஆப் பதிப்பிற்காக உருவாக்கப்பட்டது.</string>
     <string name="language_pack_invalid">இது மொழிபெயர்ப்பு கோப்பு அல்ல.</string>
@@ -1669,7 +1644,6 @@
     <string name="prefs_physical_key_long_press_popup">உருவ விசைகளை அழுத்திப் பிடித்து பாப்அப் எழுத்துகளைப் பெறவும்</string>
     <string name="prefs_physical_key_long_press_popup_summary">இயற்பியல் விசையை அழுத்திப் பிடிக்கும்போது அதன் பாப்அப் எழுத்துகள் பரிந்துரைப் பட்டியில் காட்டப்படும்; தட்டச்சு செய்த எழுத்தை மாற்ற ஒன்றைத் தேர்ந்தெடுக்கவும்</string>
     <string name="clipboard_history_retention">வரலாறு தக்கவைப்பு</string>
-    <string name="swipe_model_title">திறந்த மூல சறுக்கல் தட்டச்சு</string>
     <string name="abbreviation_unit_hours">%s ம</string>
     <string name="abbreviation_unit_days">%s நா</string>
     <string name="abbreviation_unit_months">%s மா</string>

@@ -62,7 +62,6 @@
     <string name="keyboard_layout_set">"Disposition"</string>
     <string name="button_title_add_custom_layout">Ajouter une disposition personnalisée</string>
     <string name="message_add_custom_layout">Sélectionner un fichier dans un format compatible. Des informations sur les formats sont disponibles %s.</string>
-    <string name="button_load_custom">Charger fichier</string>
     <string name="delete_layout">Souhaitez-vous réellement supprimer la disposition personnalisée %s ?</string>
     <string name="layout_error">Erreur de disposition : %s</string>
     <string name="edit_layout">Appuyez pour modifier la disposition d\'origine</string>
@@ -131,12 +130,9 @@ Nouveau dictionnaire:
     <string name="button_restore">Restaurer</string>
     <string name="secondary_locale">Saisie multilingue</string>
     <string name="load_gesture_library">Charger la bibliothèque de saisie gestuelle</string>
-    <string name="load_gesture_library_summary">Fournir une bibliothèque native pour activer la saisie gestuelle</string>
     <string name="load_gesture_library_message">Vous aurez besoin de la bibliothèque pour CPU \'%s\'. Les bibliothèques incompatibles peuvent crasher lors de l\'utilisation de la saisie gestuelle.
         \n\nAttention : le chargement de fichier externe peut constituer un risque pour la sécurité. N\'utilisez qu\'une bibliothèque provenant d\'une source en laquelle vous avez confiance.</string>
     <string name="checksum_mismatch_message">Fichier de bibliothèque inconnu. Êtes-vous sûr qu\'il provient d\'une source fiable et que c\'est pour CPU \'%s\' ?</string>
-    <string name="load_gesture_library_button_load">Charger bibliothèque</string>
-    <string name="load_gesture_library_button_delete">Supprimer bibliothèque</string>
     <string name="ime_settings">LeanType</string>
     <string name="settings_category_correction">Corrections</string>
     <string name="settings_category_suggestions">Suggestions</string>
@@ -468,15 +464,12 @@ Nouveau dictionnaire:
     <string name="clipboard_no_search_results">Aucun résultat trouvé</string>
     <string name="clipboard_clear_all_confirmation">Êtes-vous sûr de vouloir effacer tout l\'historique ?</string>
     <string name="clear_all">Tout effacer</string>
-    <string name="load_gesture_library_button_download">Télécharger la bibliothèque</string>
     <string name="load_gesture_library_downloading">Téléchargement de la bibliothèque gestuelle…</string>
     <string name="load_gesture_library_download_success">Téléchargement terminé ! Redémarrage…</string>
     <string name="load_gesture_library_download_failed">Échec du téléchargement : %s</string>
     <string name="load_handwriting_plugin">Charger le plugin d\'écriture manuscrite</string>
-    <string name="load_handwriting_plugin_button_delete">Supprimer le plugin</string>
     <string name="load_handwriting_plugin_failed">Échec du chargement du plugin APK d\'écriture manuscrite</string>
     <string name="load_translation_plugin">Charger le plugin de traduction</string>
-    <string name="load_translation_plugin_button_delete">Supprimer le plugin</string>
     <string name="load_translation_plugin_failed">Échec du chargement du plugin APK de traduction</string>
     <string name="handwriting">Écriture manuscrite</string>
     <string name="delete_handwriting_model">Supprimer le modèle téléchargé</string>
@@ -752,13 +745,11 @@ Nouveau dictionnaire:
     <string name="suggestion_balance_desc_5">Fortement personnalisé\nFavorise fortement l\'historique appris et les mots personnels par rapport au vocabulaire standard.</string>
     <string name="load_offline_ai_plugin">Plugin AI hors ligne</string>
     <string name="load_offline_ai_plugin_summary">Fournir un plugin APK pour activer les modèles GGUF locaux sur l\'appareil</string>
-    <string name="load_offline_ai_plugin_button_delete">Supprimer le plugin</string>
     <string name="load_offline_ai_plugin_failed">Échec du chargement de l\'APK du plugin AI hors ligne</string>
     <string name="ocr">Reconnaissance de texte (OCR)</string>
     <string name="ocr_title">Reconnaissance de texte (OCR)</string>
     <string name="ocr_settings_title">Paramètres de reconnaissance de texte</string>
     <string name="load_ocr_plugin">Charger le plugin OCR</string>
-    <string name="load_ocr_plugin_button_delete">Supprimer le plugin</string>
     <string name="load_ocr_plugin_success">Plugin OCR importé avec succès</string>
     <string name="load_ocr_plugin_failed">Échec du chargement de l\'APK du plugin OCR</string>
     <string name="ocr_plugin_required_title">Plugin OCR requis</string>
@@ -1101,7 +1092,6 @@ Nouveau dictionnaire:
     <string name="word_learning_category">Apprentissage des mots</string>
     <string name="dictionary_installed_on_device">Installé sur l\'appareil</string>
     <string name="dictionary_available_in_repo">Disponible dans le dépôt de dictionnaires</string>
-    <string name="dictionary_download_from_github">Télécharger depuis GitHub</string>
     <string name="dictionary_no_active">Aucun dictionnaire actif</string>
     <string name="downloading_in_browser_import">Téléchargement dans le navigateur… importez le dictionnaire une fois terminé</string>
     <string name="personal_dict_import_gboard">Importer le dictionnaire Gboard</string>
@@ -1164,7 +1154,6 @@ Nouveau dictionnaire:
     <string name="translation_import_failed">Échec de l\'importation du modèle de traduction</string>
     <string name="translation_model_browser_note">Téléchargez le modèle dans le navigateur, puis importez le fichier .zip</string>
     <string name="translation_model_app_note">Télécharger dans l\'application ou importer le fichier .zip</string>
-    <string name="translation_import_zip_button">Importer .zip</string>
     <string name="translation_model_builtin">Intégré</string>
     <string name="translation_model_downloaded_offline_ready">Téléchargé (Prêt hors ligne)</string>
     <string name="translation_model_removed">Modèle %s supprimé</string>
@@ -1173,7 +1162,6 @@ Nouveau dictionnaire:
     <string name="translation_model_url_not_available">URL de téléchargement non disponible</string>
     <string name="handwriting_models_title">Modèles d\'écriture manuscrite</string>
     <string name="handwriting_import_model_title">Importer un modèle d\'écriture manuscrite</string>
-    <string name="handwriting_import_files_button">Importer des fichiers</string>
     <string name="handwriting_browser_download_note">Téléchargez les modèles dans le navigateur, puis importez-les</string>
     <string name="handwriting_app_download_note">Télécharger dans l\'application ou importer des fichiers</string>
     <string name="handwriting_status_ready_full">Prêt (Complet : Modèle + FST)</string>
@@ -1247,7 +1235,6 @@ Nouveau dictionnaire:
     <string name="label_all">Tout</string>
     <string name="label_word">Mot</string>
     <string name="next_step">Suivant</string>
-    <string name="button_load_from_file">Charger depuis un fichier</string>
 <string name="handwriting_plugin_update_available_dialog">Une mise à jour est disponible pour le plugin d\'écriture manuscrite !
 Version locale : %1$s
 Dernière version : %2$s
@@ -1281,8 +1268,6 @@ Avertissement : le chargement de code externe peut présenter un risque de sécu
 Avertissement : le chargement de code externe peut présenter un risque de sécurité. N\'utilisez qu\'un plugin provenant d\'une source fiable.</string>
     <string name="ocr_plugin_button_update_version">Mettre à jour vers %s</string>
     <string name="ocr_plugin_button_download_version">Télécharger le plugin (%s)</string>
-    <string name="ocr_plugin_button_download">Télécharger le plugin</string>
-    <string name="ocr_plugin_button_load_storage">Charger l\'APK depuis le stockage</string>
     <string name="ocr_plugin_removed_restarting">Plugin OCR supprimé. Redémarrage...</string>
     <string name="ocr_plugin_open_browser_toast">Ouverture des versions GitHub dans le navigateur… téléchargez l\'APK et utilisez \'Charger l\'APK depuis le stockage\'</string>
     <string name="ocr_plugin_downloading">Téléchargement du plugin...</string>
@@ -1344,7 +1329,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="button_import">Importer</string>
     <string name="sound_pack_browser_note">Téléchargez dans le navigateur, puis importez le .zip</string>
     <string name="sound_pack_app_note">Téléchargez dans l\'application ou importez le .zip</string>
-    <string name="sound_pack_import_zip">Importer le .zip</string>
     <string name="search_sound_pack_placeholder">Rechercher un pack sonore…</string>
     <string name="sound_pack_default_system_desc">Son de clic de touche par défaut du système</string>
     <string name="sound_pack_installed_title">Packs sonores installés</string>
@@ -1508,7 +1492,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="gif_plugin_not_installed_desc">Le plugin GIF permet la recherche et l\'insertion de GIPHY, Klipy et d\'autres fournisseurs sans accorder l\'accès réseau au clavier.</string>
     <string name="gif_plugin_untrusted_desc">La signature du plugin GIF installé ne correspond pas au certificat de confiance.</string>
     <string name="gif_plugin_unavailable_desc">Le service du plugin GIF ne répond pas. Veuillez lancer le plugin une fois ou vérifier ses autorisations.</string>
-    <string name="gif_download_plugin">Télécharger le plug-in</string>
     <string name="gif_providers_title">Fournisseurs disponibles</string>
     <string name="gif_dialog_title">Configurer la clé API</string>
     <string name="gif_provider_configured">Configuré</string>
@@ -1561,7 +1544,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="cjk_settings_title">Entrée CJK</string>
     <string name="cjk_plugin_management">Gestion des plugins</string>
     <string name="load_cjk_plugin">Charger le plugin compagnon CJK</string>
-    <string name="load_cjk_plugin_button_delete">Supprimer le plugin</string>
     <string name="load_cjk_plugin_success">Plugin CJK importé avec succès</string>
     <string name="load_cjk_plugin_failed">Échec du chargement de l\'APK du plug-in CJK</string>
     <string name="cjk_plugin_active_status">Plugin actif</string>
@@ -1571,10 +1553,8 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="cjk_plugin_active_warning">Le plugin compagnon CJK est actif (version%s).\n\nAttention : le chargement de code externe peut constituer un risque pour la sécurité. Utilisez uniquement un plugin provenant d’une source de confiance.</string>
     <string name="cjk_plugin_download_dialog_msg">Téléchargez ou chargez le plugin compagnon officiel LeanType CJK (APK) pour activer la saisie du Pinyin chinois et du Romaji-Kana-Kanji japonais.\n\nAttention : le chargement de code externe peut constituer un risque de sécurité. Utilisez uniquement un plugin provenant d’une source de confiance.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Téléchargez ou chargez le plug-in LeanType CJK (%s) pour activer la saisie du Pinyin chinois et du Romaji-Kana-Kanji japonais.\n\nAttention : le chargement de code externe peut constituer un risque pour la sécurité. Utilisez uniquement un plugin provenant d’une source de confiance.</string>
-    <string name="cjk_plugin_button_download">Télécharger et installer</string>
     <string name="cjk_plugin_button_download_version">Télécharger et installer (%s)</string>
     <string name="cjk_plugin_button_update_version">Mettre à jour vers%s</string>
-    <string name="cjk_plugin_button_load_storage">Charger depuis le stockage (APK)</string>
     <string name="cjk_plugin_loaded_restarting">Plugin CJK chargé. Redémarrage...</string>
     <string name="cjk_plugin_removed_restarting">Plugin CJK supprimé. Redémarrage...</string>
     <string name="cjk_plugin_open_browser_toast">Ouverture des versions de GitHub dans le navigateur… téléchargez l\'APK et utilisez « Charger depuis le stockage »</string>
@@ -1645,7 +1625,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="blocked_words_import_failed">Échec de l\'importation des mots bloqués :%1$s</string>
     <string name="blocked_words_export_failed">Échec de l\'exportation des mots bloqués :%1$s</string>
     <string name="select_import_language">Sélectionnez la langue par défaut pour les mots importés sans balises de langue :</string>
-    <string name="select_file">Sélectionner un fichier</string>
     <string name="clear_learned_words_title">Mots clairs appris</string>
     <string name="clear_learned_words_success">Mots appris effacés</string>
     <string name="space_swipe_delete_word_entry">Supprimer le mot</string>
@@ -1682,7 +1661,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="text_expander_shortcuts_count">%d raccourcis</string>
     <string name="text_expander_all_hint">Format : === raccourci === suivi du texte de développement</string>
     <string name="text_expander_save_file">Enregistrer sous fichier</string>
-    <string name="text_expander_load_file">Charger à partir d\'un fichier</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Impossible de lire ou d\'écrire le fichier</string>
     <string name="text_expander_restore_previous">Restaurer le précédent</string>
@@ -1754,9 +1732,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="language_pack_missing">%s : non installée, l\'application affiche l\'anglais</string>
     <string name="language_pack_dialog_title">Traduction pour %s</string>
     <string name="language_pack_dialog_message">Pour garder l\'application légère, ses traductions sont téléchargées séparément. Téléchargez la traduction pour %s ou importez-la depuis un fichier.</string>
-    <string name="language_pack_download">Télécharger la traduction</string>
-    <string name="language_pack_import">Importer depuis un fichier</string>
-    <string name="language_pack_remove">Supprimer la traduction</string>
     <string name="language_pack_download_failed">Échec du téléchargement. Aucune traduction n\'est encore disponible pour cette version de l\'application.</string>
     <string name="language_pack_wrong_build">Ce fichier de traduction a été créé pour une autre version de l\'application.</string>
     <string name="language_pack_invalid">Ce fichier n\'est pas un fichier de traduction.</string>
@@ -1777,7 +1752,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="prefs_physical_key_long_press_popup">Maintenir les touches physiques pour afficher les caractères</string>
     <string name="prefs_physical_key_long_press_popup_summary">Maintenir une touche physique affiche les caractères de son appui prolongé dans la barre de suggestions ; choisissez-en un pour remplacer la lettre saisie</string>
     <string name="clipboard_history_retention">Conservation de l\'historique</string>
-    <string name="swipe_model_title">Saisie gestuelle open source</string>
     <string name="abbreviation_unit_hours">%s h</string>
     <string name="abbreviation_unit_days">%s j</string>
     <string name="abbreviation_unit_months">%s mois</string>

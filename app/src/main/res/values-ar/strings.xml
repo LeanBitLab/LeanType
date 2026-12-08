@@ -162,8 +162,6 @@
     <string name="button_backup">حفظ</string>
     <string name="button_restore">استرجاع</string>
     <string name="secondary_locale">الكتابة متعددة اللغات</string>
-    <string name="load_gesture_library_button_load">تحميل المكتبة</string>
-    <string name="load_gesture_library_button_delete">احذف المكتبة</string>
     <string name="load_gesture_library">حمّل مكتبة الإيماءة</string>
     <string name="popup_keys_symbols" tools:keep="@string/popup_keys_symbols">الرموز</string>
     <string name="clipboard" tools:keep="@string/clipboard">الحافظة</string>
@@ -177,7 +175,6 @@
     <string name="select_word" tools:keep="@string/select_word">اختر كلمة</string>
     <string name="one_handed" tools:keep="@string/one_handed">وضع اليد الواحدة</string>
     <string name="prefs_narrow_key_gaps">تقليص المسافة ما بين الأزرار</string>
-    <string name="button_load_custom">تحميل ملف</string>
     <string name="layout_symbols_shifted">المزيد من الرموز</string>
     <string name="button_title_add_custom_layout">أضف تخطيط مخصّص</string>
     <string name="file_read_error">تعذرت قراءة الملف</string>
@@ -215,7 +212,6 @@
     <string name="space_swipe_move_cursor_entry">حرّك المؤشر</string>
     <string name="backup_error">خطأ النسخ الاحتياطي: %s</string>
     <string name="restore_error">خطأ في استعادة النسخة الاحتياطية: %s</string>
-    <string name="load_gesture_library_summary">وفّر مكتبة أصلية لتمكين الكتابة بالإيماءات</string>
     <string name="load_gesture_library_message">ستحتاج إلى مكتبة \'%s\'. قد تتعطل المكتبات غير المتوافقة عند استخدام الكتابة بالإيماءات.
 \n
 \nتحذير: تحميل التعليمات البرمجية الخارجية يمكن أن يشكل خطراً أمنياً. استخدم فقط مكتبة من مصدر تثق به.</string>
@@ -470,15 +466,12 @@
     <string name="clipboard_no_search_results">لم يتم العثور على نتائج</string>
     <string name="clipboard_clear_all_confirmation">هل أنت متأكد أنك تريد مسح كل السجل؟</string>
     <string name="clear_all">مسح الكل</string>
-    <string name="load_gesture_library_button_download">تنزيل المكتبة</string>
     <string name="load_gesture_library_downloading">جارٍ تنزيل مكتبة الإيماءات…</string>
     <string name="load_gesture_library_download_success">اكتمل التنزيل! جارٍ إعادة التشغيل…</string>
     <string name="load_gesture_library_download_failed">فشل التنزيل: %s</string>
     <string name="load_handwriting_plugin">تحميل ملحق الكتابة اليدوية</string>
-    <string name="load_handwriting_plugin_button_delete">حذف الملحق</string>
     <string name="load_handwriting_plugin_failed">فشل تحميل ملف APK لملحق الكتابة اليدوية</string>
     <string name="load_translation_plugin">تحميل ملحق الترجمة</string>
-    <string name="load_translation_plugin_button_delete">حذف الملحق</string>
     <string name="load_translation_plugin_failed">فشل تحميل ملف APK لملحق الترجمة</string>
     <string name="handwriting">الكتابة اليدوية</string>
     <string name="delete_handwriting_model">حذف النموذج المُنزّل</string>
@@ -754,13 +747,11 @@
     <string name="suggestion_balance_desc_5">شديد التخصيص\nيفضل بقوة السجل المتعلم والكلمات الشخصية على القاموس.</string>
     <string name="load_offline_ai_plugin">إضافة AI بلا إنترنت</string>
     <string name="load_offline_ai_plugin_summary">توفير ملف APK لإضافة لتمكين نماذج GGUF المحلية على الجهاز</string>
-    <string name="load_offline_ai_plugin_button_delete">حذف الإضافة</string>
     <string name="load_offline_ai_plugin_failed">فشل تحميل ملف APK لإضافة AI بلا إنترنت</string>
     <string name="ocr">التعرف على النص (OCR)</string>
     <string name="ocr_title">التعرف على النص (OCR)</string>
     <string name="ocr_settings_title">إعدادات التعرف على النص</string>
     <string name="load_ocr_plugin">تحميل إضافة OCR</string>
-    <string name="load_ocr_plugin_button_delete">حذف الإضافة</string>
     <string name="load_ocr_plugin_success">تم استيراد إضافة OCR بنجاح</string>
     <string name="load_ocr_plugin_failed">فشل تحميل ملف APK لإضافة OCR</string>
     <string name="ocr_plugin_required_title">إضافة OCR مطلوبة</string>
@@ -1103,7 +1094,6 @@
     <string name="word_learning_category">تعلم الكلمات</string>
     <string name="dictionary_installed_on_device">مثبت على الجهاز</string>
     <string name="dictionary_available_in_repo">متوفر في مستودع القواميس</string>
-    <string name="dictionary_download_from_github">تنزيل من GitHub</string>
     <string name="dictionary_no_active">لا توجد قواميس نشطة</string>
     <string name="downloading_in_browser_import">جارٍ التنزيل في المتصفح… قم باستيراد القاموس فور الانتهاء</string>
     <string name="personal_dict_import_gboard">استيراد قاموس Gboard</string>
@@ -1166,7 +1156,6 @@
     <string name="translation_import_failed">فشل استيراد نموذج الترجمة</string>
     <string name="translation_model_browser_note">قم بتنزيل النموذج في المتصفح، ثم استورد ملف .zip</string>
     <string name="translation_model_app_note">تنزيل في التطبيق أو استيراد ملف .zip</string>
-    <string name="translation_import_zip_button">استيراد .zip</string>
     <string name="translation_model_builtin">مدمج</string>
     <string name="translation_model_downloaded_offline_ready">تم التنزيل (جاهز دون اتصال)</string>
     <string name="translation_model_removed">تمت إزالة نموذج %s</string>
@@ -1175,7 +1164,6 @@
     <string name="translation_model_url_not_available">رابط التنزيل URL غير متوفر</string>
     <string name="handwriting_models_title">نماذج الكتابة اليدوية</string>
     <string name="handwriting_import_model_title">استيراد نموذج الكتابة اليدوية</string>
-    <string name="handwriting_import_files_button">استيراد ملفات</string>
     <string name="handwriting_browser_download_note">قم بتنزيل النماذج في المتصفح، ثم استوردها</string>
     <string name="handwriting_app_download_note">تنزيل في التطبيق أو استيراد الملفات</string>
     <string name="handwriting_status_ready_full">جاهز (كامل: النموذج + FST)</string>
@@ -1249,7 +1237,6 @@
     <string name="label_all">الكل</string>
     <string name="label_word">كلمة</string>
     <string name="next_step">التالي</string>
-    <string name="button_load_from_file">تحميل من ملف</string>
 <string name="handwriting_plugin_update_available_dialog">يتوفر تحديث لملحق الكتابة اليدوية!
 الإصدار المحلي: %1$s
 أحدث إصدار: %2$s
@@ -1283,8 +1270,6 @@
 تحذير: قد يؤدي تحميل تعليمات برمجية خارجية إلى مخاطر أمنية. استخدم فقط الملحقات من مصادر موثوقة.</string>
     <string name="ocr_plugin_button_update_version">تحديث إلى %s</string>
     <string name="ocr_plugin_button_download_version">تنزيل الملحق (%s)</string>
-    <string name="ocr_plugin_button_download">تنزيل الملحق</string>
-    <string name="ocr_plugin_button_load_storage">تحميل APK من التخزين</string>
     <string name="ocr_plugin_removed_restarting">تمت إزالة ملحق OCR. جارٍ إعادة التشغيل...</string>
     <string name="ocr_plugin_open_browser_toast">جارٍ فتح إصدارات GitHub في المتصفح… قم بتنزيل APK واستخدم \'تحميل APK من التخزين\'</string>
     <string name="ocr_plugin_downloading">جارٍ تنزيل الملحق...</string>
@@ -1346,7 +1331,6 @@
     <string name="button_import">استيراد</string>
     <string name="sound_pack_browser_note">قم بالتنزيل في المتصفح ثم استيراد .zip</string>
     <string name="sound_pack_app_note">قم بالتنزيل في التطبيق أو استيراد .zip</string>
-    <string name="sound_pack_import_zip">استيراد .zip</string>
     <string name="search_sound_pack_placeholder">البحث عن حزمة أصوات…</string>
     <string name="sound_pack_default_system_desc">صوت النقر الافتراضي للمفاتيح في النظام</string>
     <string name="sound_pack_installed_title">حزم الأصوات المثبتة</string>
@@ -1510,7 +1494,6 @@
     <string name="gif_plugin_not_installed_desc">يوفر المكون الإضافي GIF إمكانية البحث والإدراج لموفري GIPHY وKlipy وغيرهم من مقدمي الخدمات دون منح الوصول إلى الشبكة إلى لوحة المفاتيح.</string>
     <string name="gif_plugin_untrusted_desc">توقيع البرنامج المساعد GIF المثبت لا يتطابق مع الشهادة الموثوقة.</string>
     <string name="gif_plugin_unavailable_desc">خدمة البرنامج المساعد GIF لا تستجيب. يرجى تشغيل البرنامج المساعد مرة واحدة أو التحقق من أذوناته.</string>
-    <string name="gif_download_plugin">تحميل البرنامج المساعد</string>
     <string name="gif_providers_title">مقدمي الخدمة المتاحين</string>
     <string name="gif_dialog_title">تكوين مفتاح API</string>
     <string name="gif_provider_configured">تم تكوينه</string>
@@ -1563,7 +1546,6 @@
     <string name="cjk_settings_title">إدخال سي جي كيه</string>
     <string name="cjk_plugin_management">إدارة البرنامج المساعد</string>
     <string name="load_cjk_plugin">قم بتحميل البرنامج المساعد المرافق لـ CJK</string>
-    <string name="load_cjk_plugin_button_delete">حذف البرنامج المساعد</string>
     <string name="load_cjk_plugin_success">تم استيراد البرنامج المساعد CJK بنجاح</string>
     <string name="load_cjk_plugin_failed">فشل تحميل APK للمكون الإضافي CJK</string>
     <string name="cjk_plugin_active_status">البرنامج المساعد نشط</string>
@@ -1573,10 +1555,8 @@
     <string name="cjk_plugin_active_warning">المكون الإضافي المرافق لـ CJK نشط (الإصدار%s).\n\nتحذير: يمكن أن يشكل تحميل التعليمات البرمجية الخارجية خطرًا أمنيًا. استخدم فقط مكونًا إضافيًا من مصدر تثق به.</string>
     <string name="cjk_plugin_download_dialog_msg">قم بتنزيل أو تحميل البرنامج المساعد الرسمي المرافق لـ LeanType CJK (APK) لتمكين إدخال لغة Pinyin الصينية وRomaji-Kana-Kanji اليابانية.\n\nتحذير: يمكن أن يشكل تحميل التعليمات البرمجية الخارجية خطرًا أمنيًا. استخدم فقط مكونًا إضافيًا من مصدر تثق به.</string>
     <string name="cjk_plugin_download_dialog_version_msg">قم بتنزيل أو تحميل المكون الإضافي LeanType CJK (%s) لتمكين إدخال لغة Pinyin الصينية وRomaji-Kana-Kanji اليابانية.\n\nتحذير: يمكن أن يشكل تحميل التعليمات البرمجية الخارجية خطرًا أمنيًا. استخدم فقط مكونًا إضافيًا من مصدر تثق به.</string>
-    <string name="cjk_plugin_button_download">تحميل وتثبيت</string>
     <string name="cjk_plugin_button_download_version">التنزيل والتثبيت (%s)</string>
     <string name="cjk_plugin_button_update_version">التحديث إلى%s</string>
-    <string name="cjk_plugin_button_load_storage">التحميل من التخزين (APK)</string>
     <string name="cjk_plugin_loaded_restarting">تم تحميل البرنامج المساعد CJK. جارٍ إعادة التشغيل...</string>
     <string name="cjk_plugin_removed_restarting">تمت إزالة البرنامج المساعد CJK. جارٍ إعادة التشغيل...</string>
     <string name="cjk_plugin_open_browser_toast">فتح إصدارات GitHub في المتصفح... قم بتنزيل APK واستخدم \'تحميل من وحدة التخزين\'</string>
@@ -1647,7 +1627,6 @@
     <string name="blocked_words_import_failed">فشل استيراد الكلمات المحظورة:%1$s</string>
     <string name="blocked_words_export_failed">فشل تصدير الكلمات المحظورة:%1$s</string>
     <string name="select_import_language">حدد اللغة الافتراضية للكلمات المستوردة بدون علامات اللغة:</string>
-    <string name="select_file">حدد الملف</string>
     <string name="clear_learned_words_title">مسح الكلمات المستفادة</string>
     <string name="clear_learned_words_success">تم مسح الكلمات التي تم تعلمها</string>
     <string name="space_swipe_delete_word_entry">حذف كلمة</string>
@@ -1685,7 +1664,6 @@
     <string name="text_expander_shortcuts_count">%d اختصار</string>
     <string name="text_expander_all_hint">الصيغة: === اختصار === متبوعًا بنص التوسيع</string>
     <string name="text_expander_save_file">حفظ كملف</string>
-    <string name="text_expander_load_file">تحميل من الملف</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">لا يمكن قراءة أو كتابة الملف</string>
     <string name="text_expander_restore_previous">استعادة السابقة</string>
@@ -1757,9 +1735,6 @@
     <string name="language_pack_missing">%s: غير مثبّتة، يعرض التطبيق الإنجليزية</string>
     <string name="language_pack_dialog_title">ترجمة %s</string>
     <string name="language_pack_dialog_message">للحفاظ على صغر حجم التطبيق، تُنزَّل ترجماته بشكل منفصل. نزّل ترجمة %s أو استوردها من ملف.</string>
-    <string name="language_pack_download">تنزيل الترجمة</string>
-    <string name="language_pack_import">استيراد من ملف</string>
-    <string name="language_pack_remove">إزالة الترجمة</string>
     <string name="language_pack_download_failed">فشل التنزيل. لا تتوفر ترجمة لهذا الإصدار من التطبيق بعد.</string>
     <string name="language_pack_wrong_build">ملف الترجمة هذا مُعدّ لإصدار مختلف من التطبيق.</string>
     <string name="language_pack_invalid">هذا الملف ليس ملف ترجمة.</string>
@@ -1780,7 +1755,6 @@
     <string name="prefs_physical_key_long_press_popup">استخدام المفاتيح الفعلية لإظهار أحرف النافذة المنبثقة</string>
     <string name="prefs_physical_key_long_press_popup_summary">عند الضغط على مفتاح فعلي، تظهر الأحرف الموجودة في نافذته المنبثقة في شريط الاقتراحات، واختر أحدها لاستبدال الحرف المكتوب</string>
     <string name="clipboard_history_retention">الاحتفاظ بالسجل</string>
-    <string name="swipe_model_title">الكتابة بالتمرير مفتوحة المصدر</string>
     <string name="abbreviation_unit_hours">%s س</string>
     <string name="abbreviation_unit_days">%s ي</string>
     <string name="abbreviation_unit_months">%s ش</string>

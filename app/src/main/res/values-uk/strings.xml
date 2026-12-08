@@ -148,7 +148,6 @@
     <string name="button_restore">Відновлення</string>
     <string name="secondary_locale">Багатомовний набір тексту</string>
     <string name="load_gesture_library">Завантажити бібліотеку введення жестами</string>
-    <string name="load_gesture_library_summary">Надайте вбудовану бібліотеку для увімкнення введення жестами</string>
     <string name="more_keys_strip_description">Більше клавіш</string>
     <string name="prefs_keyboard_height_scale">Масштабування клавіатури по висоті</string>
     <string name="number_row">Рядок цифр</string>
@@ -196,8 +195,6 @@
 \n
 \nУвага: завантаження зовнішнього коду може становити загрозу безпеці. Використовуйте бібліотеку лише з джерела, якому ви довіряєте.</string>
     <string name="checksum_mismatch_message">Невідомий файл бібліотеки. Ви впевнені, що отримали його з надійного джерела і призначене для «%s»?</string>
-    <string name="load_gesture_library_button_load">Завантажити бібліотеку</string>
-    <string name="load_gesture_library_button_delete">Видалити бібліотеку</string>
     <string name="show_popup_keys_title">Показувати більше літер із діакритичними знаками під час утримання</string>
     <string name="show_popup_keys_normal">Показати варіанти, визначені мовами клавіатури</string>
     <string name="show_popup_keys_all">Додати усі доступні варіанти</string>
@@ -234,7 +231,6 @@
     <string name="layout_symbols_arabic" tools:keep="@string/layout_symbols_arabic">Символи (арабські)</string>
     <string name="layout_symbols_shifted" tools:keep="@string/layout_symbols_shifted">Більше символів</string>
     <string name="layout_phone" tools:keep="@string/layout_phone">Телефон</string>
-    <string name="button_load_custom">Завантажити файл</string>
     <string name="file_read_error">Неможливо прочитати файл</string>
     <string name="delete_layout">Справді видалити власну розкладку %s?</string>
     <string name="layout_error">Помилка розкладки: %s</string>
@@ -475,25 +471,20 @@
     <string name="clipboard_no_search_results">Результатів не знайдено</string>
     <string name="clipboard_clear_all_confirmation">Ви впевнені, що хочете очистити всю історію?</string>
     <string name="clear_all">Очистити все</string>
-    <string name="load_gesture_library_button_download">Завантажити бібліотеку</string>
     <string name="load_gesture_library_downloading">Завантаження бібліотеки жестів…</string>
     <string name="load_gesture_library_download_success">Завантаження завершено! Перезапуск…</string>
     <string name="load_gesture_library_download_failed">Помилка завантаження: %s</string>
     <string name="load_handwriting_plugin">Завантажити плагін рукописного введення</string>
-    <string name="load_handwriting_plugin_button_delete">Видалити плагін</string>
     <string name="load_handwriting_plugin_failed">Не вдалося завантажити APK плагіна рукописного введення</string>
     <string name="load_translation_plugin">Завантажити плагін перекладу</string>
-    <string name="load_translation_plugin_button_delete">Видалити плагін</string>
     <string name="load_translation_plugin_failed">Не вдалося завантажити APK плагіна перекладу</string>
     <string name="load_offline_ai_plugin">Офлайн AI плагін</string>
     <string name="load_offline_ai_plugin_summary">Надайте плагін APK для ввімкнення локальних моделей GGUF</string>
-    <string name="load_offline_ai_plugin_button_delete">Видалити плагін</string>
     <string name="load_offline_ai_plugin_failed">Не вдалося завантажити APK офлайн AI плагіна</string>
     <string name="ocr">Розпізнавання тексту (OCR)</string>
     <string name="ocr_title">Розпізнавання тексту (OCR)</string>
     <string name="ocr_settings_title">Налаштування розпізнавання тексту</string>
     <string name="load_ocr_plugin">Завантажити плагін OCR</string>
-    <string name="load_ocr_plugin_button_delete">Видалити плагін</string>
     <string name="load_ocr_plugin_success">Плагін OCR успішно імпортовано</string>
     <string name="load_ocr_plugin_failed">Не вдалося завантажити APK плагіна OCR</string>
     <string name="ocr_plugin_required_title">Потрібен плагін OCR</string>
@@ -1030,7 +1021,6 @@
     <string name="word_learning_category">Вивчення слів</string>
     <string name="dictionary_installed_on_device">Встановлено на пристрої</string>
     <string name="dictionary_available_in_repo">Доступно в сховищі словників</string>
-    <string name="dictionary_download_from_github">Завантажити з GitHub</string>
     <string name="dictionary_no_active">Немає активних словників</string>
     <string name="downloading_in_browser_import">Завантаження у браузері… імпортуйте словник після завершення</string>
     <string name="personal_dict_import_gboard">Імпорт словника Gboard</string>
@@ -1101,7 +1091,6 @@
     <string name="translation_import_failed">Не вдалося імпортувати модель перекладу</string>
     <string name="translation_model_browser_note">Завантажте модель у браузері, потім імпортуйте .zip</string>
     <string name="translation_model_app_note">Завантажте в додатку або імпортуйте .zip</string>
-    <string name="translation_import_zip_button">Імпортувати .zip</string>
     <string name="translation_model_builtin">Вбудована</string>
     <string name="translation_model_downloaded_offline_ready">Завантажено (готово офлайн)</string>
     <string name="translation_model_removed">Модель %s видалено</string>
@@ -1110,7 +1099,6 @@
     <string name="translation_model_url_not_available">URL-адреса для завантаження недоступна</string>
     <string name="handwriting_models_title">Моделі рукописного введення</string>
     <string name="handwriting_import_model_title">Імпорт моделі рукописного введення</string>
-    <string name="handwriting_import_files_button">Імпортувати файли</string>
     <string name="handwriting_browser_download_note">Завантажте моделі в браузері, потім імпортуйте</string>
     <string name="handwriting_app_download_note">Завантажте в додатку або імпортуйте файли</string>
     <string name="handwriting_status_ready_full">Готово (повно: модель + FST)</string>
@@ -1184,7 +1172,6 @@
     <string name="label_all">Всі</string>
     <string name="label_word">Слово</string>
     <string name="next_step">Далі</string>
-    <string name="button_load_from_file">Завантажити з файлу</string>
 <string name="handwriting_plugin_update_available_dialog">Доступне оновлення для плагіна рукописного введення!
 Локальна версія: %1$s
 Остання версія: %2$s
@@ -1218,8 +1205,6 @@
 Увага: завантаження стороннього коду може становити загрозу безпеці. Використовуйте лише перевірені плагіни.</string>
     <string name="ocr_plugin_button_update_version">Оновити до %s</string>
     <string name="ocr_plugin_button_download_version">Завантажити плагін (%s)</string>
-    <string name="ocr_plugin_button_download">Завантажити плагін</string>
-    <string name="ocr_plugin_button_load_storage">Завантажити APK зі сховища</string>
     <string name="ocr_plugin_removed_restarting">Плагін OCR видалено. Перезапуск...</string>
     <string name="ocr_plugin_open_browser_toast">Відкриття релізів GitHub у браузері… завантажте APK і скористайтеся \'Завантажити APK зі сховища\'</string>
     <string name="ocr_plugin_downloading">Завантаження плагіна...</string>
@@ -1281,7 +1266,6 @@
     <string name="button_import">Імпорт</string>
     <string name="sound_pack_browser_note">Завантажте в браузері, потім імпортуйте .zip</string>
     <string name="sound_pack_app_note">Завантажте в додатку або імпортуйте .zip</string>
-    <string name="sound_pack_import_zip">Імпортувати .zip</string>
     <string name="search_sound_pack_placeholder">Пошук звукового пакета…</string>
     <string name="sound_pack_default_system_desc">Стандартний системний звук натискання клавіш</string>
     <string name="sound_pack_installed_title">Встановлені звукові пакети</string>
@@ -1452,7 +1436,6 @@
     <string name="gif_plugin_not_installed_desc">Плагін GIF забезпечує пошук і вставку для GIPHY, Klipy та інших постачальників без надання мережевого доступу до клавіатури.</string>
     <string name="gif_plugin_untrusted_desc">Установлений підпис плагіна GIF не відповідає надійному сертифікату.</string>
     <string name="gif_plugin_unavailable_desc">Служба плагіна GIF не відповідає. Будь ласка, запустіть плагін один раз або перевірте його дозволи.</string>
-    <string name="gif_download_plugin">Завантажити плагін</string>
     <string name="gif_providers_title">Доступні постачальники</string>
     <string name="gif_dialog_title">Налаштувати ключ API</string>
     <string name="gif_provider_configured">Налаштовано</string>
@@ -1505,7 +1488,6 @@
     <string name="cjk_settings_title">Вхід CJK</string>
     <string name="cjk_plugin_management">Керування плагінами</string>
     <string name="load_cjk_plugin">Завантажте додатковий плагін CJK</string>
-    <string name="load_cjk_plugin_button_delete">Видалити плагін</string>
     <string name="load_cjk_plugin_success">Плагін CJK успішно імпортовано</string>
     <string name="load_cjk_plugin_failed">Не вдалося завантажити APK плагіна CJK</string>
     <string name="cjk_plugin_active_status">Плагін активний</string>
@@ -1515,10 +1497,8 @@
     <string name="cjk_plugin_active_warning">Додатковий плагін CJK активний (версія%s).\n\nПопередження: завантаження зовнішнього коду може становити загрозу безпеці. Використовуйте плагін лише з джерела, якому довіряєте.</string>
     <string name="cjk_plugin_download_dialog_msg">Завантажте або завантажте офіційний супровідний плагін LeanType CJK (APK), щоб увімкнути китайський піньїнь і японський ромадзі-кана-кандзі.\n\nПопередження: завантаження зовнішнього коду може становити загрозу безпеці. Використовуйте плагін лише з джерела, якому довіряєте.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Завантажте або завантажте плагін LeanType CJK (%s), щоб увімкнути китайський піньїнь і японський ромадзі-кана-кандзі.\n\nПопередження: завантаження зовнішнього коду може становити загрозу безпеці. Використовуйте плагін лише з джерела, якому довіряєте.</string>
-    <string name="cjk_plugin_button_download">Завантажити та встановити</string>
     <string name="cjk_plugin_button_download_version">Завантажити та встановити (%s)</string>
     <string name="cjk_plugin_button_update_version">Оновити до%s</string>
-    <string name="cjk_plugin_button_load_storage">Завантажити зі сховища (APK)</string>
     <string name="cjk_plugin_loaded_restarting">Плагін CJK завантажено. Перезапуск...</string>
     <string name="cjk_plugin_removed_restarting">Плагін CJK видалено. Перезапуск...</string>
     <string name="cjk_plugin_open_browser_toast">Відкриття випусків GitHub у веб-переглядачі… завантажте APK і скористайтеся \'Завантажити зі сховища\'</string>
@@ -1589,7 +1569,6 @@
     <string name="blocked_words_import_failed">Не вдалося імпортувати заблоковані слова:%1$s</string>
     <string name="blocked_words_export_failed">Не вдалося експортувати заблоковані слова:%1$s</string>
     <string name="select_import_language">Виберіть мову за умовчанням для імпортованих слів без мовних тегів:</string>
-    <string name="select_file">Виберіть файл</string>
     <string name="clear_learned_words_title">Чітко вивчені слова</string>
     <string name="clear_learned_words_success">Вивчені слова очищені</string>
     <string name="space_swipe_delete_word_entry">Видалити слово</string>
@@ -1627,7 +1606,6 @@
     <string name="text_expander_shortcuts_count">%d скорочень</string>
     <string name="text_expander_all_hint">Формат: === ярлык === потім текст розширення</string>
     <string name="text_expander_save_file">Зберегти як файл</string>
-    <string name="text_expander_load_file">Завантажити з файлу</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Не вдалося прочитати або записати файл</string>
     <string name="text_expander_restore_previous">Відновити попереднє</string>
@@ -1752,9 +1730,6 @@
     <string name="language_pack_missing">%s: не встановлено, застосунок показує англійську мову</string>
     <string name="language_pack_dialog_title">Переклад для %s</string>
     <string name="language_pack_dialog_message">Щоб застосунок залишався невеликим, його переклади завантажуються окремо. Завантажте переклад для %s або імпортуйте його з файлу.</string>
-    <string name="language_pack_download">Завантажити переклад</string>
-    <string name="language_pack_import">Імпортувати з файлу</string>
-    <string name="language_pack_remove">Видалити переклад</string>
     <string name="language_pack_download_failed">Не вдалося завантажити. Для цієї версії застосунку переклад ще недоступний.</string>
     <string name="language_pack_wrong_build">Цей файл перекладу створено для іншої версії застосунку.</string>
     <string name="language_pack_invalid">Цей файл не є файлом перекладу.</string>
@@ -1775,7 +1750,6 @@
     <string name="prefs_physical_key_long_press_popup">Утримуйте фізичні клавіші для символів із спливаючого меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Утримання фізичної клавіші показує символи її спливаючого меню в смужці підказок. Виберіть один, щоб замінити введену літеру</string>
     <string name="clipboard_history_retention">Зберігання історії</string>
-    <string name="swipe_model_title">Відкрита модель розумного введення</string>
     <string name="abbreviation_unit_hours">%s год</string>
     <string name="abbreviation_unit_days">%s дн</string>
     <string name="abbreviation_unit_months">%s міс</string>

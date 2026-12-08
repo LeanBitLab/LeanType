@@ -135,10 +135,7 @@
     <string name="restore_error">Chyba při obnovení zálohy: %s</string>
     <string name="backup_error">Chyba při zálohování: %s</string>
     <string name="load_gesture_library">Načíst knihovnu pro psaní gesty</string>
-    <string name="load_gesture_library_summary">Zajistit nativní knihovnu umožňující psaní gesty</string>
     <string name="checksum_mismatch_message">Neznámý soubor knihovny. Jste si jisti, že jste jej získali z důvěryhodného zdroje a že je určen pro \'%s\'?</string>
-    <string name="load_gesture_library_button_load">Načíst knihovnu</string>
-    <string name="load_gesture_library_button_delete">Odstranit knihovnu</string>
     <string name="show_popup_keys_title">Zobrazit další písmena s diakritikou ve vyskakovacím okně</string>
     <string name="show_popup_keys_normal">Zobrazit varianty definované v jazycích klávesnice</string>
     <string name="show_popup_keys_more">Přidat společné varianty</string>
@@ -240,7 +237,6 @@
     <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <string name="subtype_generic_sebeolsik_390">%s (Sebeolsik 390)</string>
     <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
-    <string name="button_load_custom">Načíst soubor</string>
     <string name="theme_name_light" tools:keep="@string/theme_name_light">Světlý</string>
     <string name="theme_name_holo_white" tools:keep="@string/theme_name_holo_white">Holo bílá</string>
     <string name="theme_name_dark" tools:keep="@string/theme_name_dark">Tmavý</string>
@@ -482,25 +478,20 @@
     <string name="clipboard_no_search_results">Nebyly nalezeny žádné výsledky</string>
     <string name="clipboard_clear_all_confirmation">Opravdu chcete vymazat celou historii?</string>
     <string name="clear_all">Vymazat vše</string>
-    <string name="load_gesture_library_button_download">Stáhnout knihovnu</string>
     <string name="load_gesture_library_downloading">Stahování knihovny gest…</string>
     <string name="load_gesture_library_download_success">Stahování dokončeno! Restartování…</string>
     <string name="load_gesture_library_download_failed">Stahování selhalo: %s</string>
     <string name="load_handwriting_plugin">Načíst plugin ručního psaní</string>
-    <string name="load_handwriting_plugin_button_delete">Smazat plugin</string>
     <string name="load_handwriting_plugin_failed">Nepodařilo se načíst APK plugin ručního psaní</string>
     <string name="load_translation_plugin">Načíst plugin překladu</string>
-    <string name="load_translation_plugin_button_delete">Smazat plugin</string>
     <string name="load_translation_plugin_failed">Nepodařilo se načíst APK plugin překladu</string>
     <string name="load_offline_ai_plugin">Offline AI Plugin</string>
     <string name="load_offline_ai_plugin_summary">Poskytnout APK plugin pro povolení GGUF modelů na zařízení</string>
-    <string name="load_offline_ai_plugin_button_delete">Smazat plugin</string>
     <string name="load_offline_ai_plugin_failed">Nepodařilo se načíst APK Offline AI pluginu</string>
     <string name="ocr">Rozpoznávání textu (OCR)</string>
     <string name="ocr_title">Rozpoznávání textu (OCR)</string>
     <string name="ocr_settings_title">Nastavení rozpoznávání textu</string>
     <string name="load_ocr_plugin">Načíst OCR plugin</string>
-    <string name="load_ocr_plugin_button_delete">Smazat plugin</string>
     <string name="load_ocr_plugin_success">OCR plugin úspěšně importován</string>
     <string name="load_ocr_plugin_failed">Nepodařilo se načíst APK OCR pluginu</string>
     <string name="ocr_plugin_required_title">Vyžadován OCR plugin</string>
@@ -1029,7 +1020,6 @@
     <string name="word_learning_category">Učení slov</string>
     <string name="dictionary_installed_on_device">Nainstalováno v zařízení</string>
     <string name="dictionary_available_in_repo">Dostupné v repozitáři slovníků</string>
-    <string name="dictionary_download_from_github">Stáhnout z GitHub</string>
     <string name="dictionary_no_active">Žádné aktivní slovníky</string>
     <string name="downloading_in_browser_import">Stahování v prohlížeči… po dokončení importujte slovník</string>
     <string name="personal_dict_import_gboard">Importovat slovník Gboard</string>
@@ -1100,7 +1090,6 @@ Varování: načítání externího kódu může představovat bezpečnostní ri
     <string name="translation_import_failed">Import překladového modelu se nezdařil</string>
     <string name="translation_model_browser_note">Stáhněte model v prohlížeči, poté importujte .zip</string>
     <string name="translation_model_app_note">Stáhněte v aplikaci nebo importujte .zip</string>
-    <string name="translation_import_zip_button">Importovat .zip</string>
     <string name="translation_model_builtin">Vestavěný</string>
     <string name="translation_model_downloaded_offline_ready">Staženo (Offline připraveno)</string>
     <string name="translation_model_removed">Model %s odebrán</string>
@@ -1109,7 +1098,6 @@ Varování: načítání externího kódu může představovat bezpečnostní ri
     <string name="translation_model_url_not_available">URL ke stažení není k dispozici</string>
     <string name="handwriting_models_title">Modely rukopisu</string>
     <string name="handwriting_import_model_title">Importovat model rukopisu</string>
-    <string name="handwriting_import_files_button">Importovat soubory</string>
     <string name="handwriting_browser_download_note">Stáhněte modely v prohlížeči, poté importujte</string>
     <string name="handwriting_app_download_note">Stáhněte v aplikaci nebo importujte soubory</string>
     <string name="handwriting_status_ready_full">Připraveno (Kompletní: Model + FST)</string>
@@ -1183,7 +1171,6 @@ Varování: načítání externího kódu může představovat bezpečnostní ri
     <string name="label_all">Vše</string>
     <string name="label_word">Slovo</string>
     <string name="next_step">Další</string>
-    <string name="button_load_from_file">Načíst ze souboru</string>
 <string name="handwriting_plugin_update_available_dialog">Je k dispozici aktualizace pluginu pro psaní rukou!
 Místní verze: %1$s
 Nejnovější verze: %2$s
@@ -1217,8 +1204,6 @@ Varování: načítání externího kódu může představovat bezpečnostní ri
 Varování: načítání externího kódu může představovat bezpečnostní riziko. Používejte pouze pluginy z důvěryhodných zdrojů.</string>
     <string name="ocr_plugin_button_update_version">Aktualizovat na %s</string>
     <string name="ocr_plugin_button_download_version">Stáhnout plugin (%s)</string>
-    <string name="ocr_plugin_button_download">Stáhnout plugin</string>
-    <string name="ocr_plugin_button_load_storage">Načíst APK z úložiště</string>
     <string name="ocr_plugin_removed_restarting">Plugin OCR byl odebrán. Restartování...</string>
     <string name="ocr_plugin_open_browser_toast">Otevírání vydání GitHubu v prohlížeči… stáhněte APK a použijte \'Načíst APK z úložiště\'</string>
     <string name="ocr_plugin_downloading">Stahování pluginu...</string>
@@ -1280,7 +1265,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="button_import">Importovat</string>
     <string name="sound_pack_browser_note">Stáhněte v prohlížeči a poté importujte .zip</string>
     <string name="sound_pack_app_note">Stáhněte v aplikaci nebo importujte .zip</string>
-    <string name="sound_pack_import_zip">Importovat .zip</string>
     <string name="search_sound_pack_placeholder">Hledat zvukový balíček…</string>
     <string name="sound_pack_default_system_desc">Výchozí systémový zvuk stisknutí klávesy</string>
     <string name="sound_pack_installed_title">Nainstalované zvukové balíčky</string>
@@ -1451,7 +1435,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="gif_plugin_not_installed_desc">Zásuvný modul GIF poskytuje vyhledávání a vkládání pro GIPHY, Klipy a další poskytovatele bez udělování síťového přístupu ke klávesnici.</string>
     <string name="gif_plugin_untrusted_desc">Podpis nainstalovaného pluginu GIF neodpovídá důvěryhodnému certifikátu.</string>
     <string name="gif_plugin_unavailable_desc">Služba pluginu GIF neodpovídá. Spusťte plugin jednou nebo ověřte jeho oprávnění.</string>
-    <string name="gif_download_plugin">Stáhnout plugin</string>
     <string name="gif_providers_title">Dostupní poskytovatelé</string>
     <string name="gif_dialog_title">Konfigurace klíče API</string>
     <string name="gif_provider_configured">Nakonfigurováno</string>
@@ -1504,7 +1487,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="cjk_settings_title">Vstup CJK</string>
     <string name="cjk_plugin_management">Správa pluginů</string>
     <string name="load_cjk_plugin">Načtěte doprovodný plugin CJK</string>
-    <string name="load_cjk_plugin_button_delete">Smazat plugin</string>
     <string name="load_cjk_plugin_success">Plugin CJK byl úspěšně importován</string>
     <string name="load_cjk_plugin_failed">Načtení APK pluginu CJK se nezdařilo</string>
     <string name="cjk_plugin_active_status">Plugin je aktivní</string>
@@ -1514,10 +1496,8 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="cjk_plugin_active_warning">Doprovodný plugin CJK je aktivní (verze%s).\n\nUpozornění: načítání externího kódu může představovat bezpečnostní riziko. Používejte pouze plugin ze zdroje, kterému důvěřujete.</string>
     <string name="cjk_plugin_download_dialog_msg">Stáhněte si nebo načtěte oficiální doplněk LeanType CJK (APK), abyste povolili čínský pchin-jin a japonský vstup Romaji-Kana-Kanji.\n\nUpozornění: načítání externího kódu může představovat bezpečnostní riziko. Používejte pouze plugin ze zdroje, kterému důvěřujete.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Stáhněte nebo načtěte LeanType CJK plugin (%s), abyste povolili čínský pchin-jin a japonský vstup Romaji-Kana-Kanji.\n\nUpozornění: načítání externího kódu může představovat bezpečnostní riziko. Používejte pouze plugin ze zdroje, kterému důvěřujete.</string>
-    <string name="cjk_plugin_button_download">Stáhnout a nainstalovat</string>
     <string name="cjk_plugin_button_download_version">Stáhnout a nainstalovat (%s)</string>
     <string name="cjk_plugin_button_update_version">Aktualizovat na%s</string>
-    <string name="cjk_plugin_button_load_storage">Načíst z úložiště (APK)</string>
     <string name="cjk_plugin_loaded_restarting">Plugin CJK načten. Restartování...</string>
     <string name="cjk_plugin_removed_restarting">Plugin CJK odstraněn. Restartování...</string>
     <string name="cjk_plugin_open_browser_toast">Otevírání vydání GitHubu v prohlížeči... stáhněte si soubor APK a použijte \'Načíst z úložiště\'</string>
@@ -1588,7 +1568,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="blocked_words_import_failed">Nepodařilo se importovat blokovaná slova:%1$s</string>
     <string name="blocked_words_export_failed">Nepodařilo se exportovat blokovaná slova:%1$s</string>
     <string name="select_import_language">Vyberte výchozí jazyk pro importovaná slova bez jazykových značek:</string>
-    <string name="select_file">Vyberte soubor</string>
     <string name="clear_learned_words_title">Jasná naučená slova</string>
     <string name="clear_learned_words_success">Naučená slova vyčištěna</string>
     <string name="space_swipe_delete_word_entry">Smazat slovo</string>
@@ -1626,7 +1605,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="text_expander_shortcuts_count">%d zkratek</string>
     <string name="text_expander_all_hint">Formát: === zkratka === následovaná textem pro rozšíření</string>
     <string name="text_expander_save_file">Uložit jako soubor</string>
-    <string name="text_expander_load_file">Načíst ze souboru</string>
     <string name="text_expander_file_name">text_shorcuts.txt</string>
     <string name="text_expander_file_error">Soubor nelze číst ani zapisovat</string>
     <string name="text_expander_restore_previous">Obnovit předchozí</string>
@@ -1751,9 +1729,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="language_pack_missing">%s: není nainstalováno, aplikace zobrazuje angličtinu</string>
     <string name="language_pack_dialog_title">Překlad pro %s</string>
     <string name="language_pack_dialog_message">Aby aplikace zůstala malá, jsou její překlady stahovány samostatně. Stáhněte překlad pro %s nebo jej importujte ze souboru.</string>
-    <string name="language_pack_download">Stáhnout překlad</string>
-    <string name="language_pack_import">Importovat ze souboru</string>
-    <string name="language_pack_remove">Odebrat překlad</string>
     <string name="language_pack_download_failed">Stahování selhalo. Pro tuto verzi aplikace zatím není k dispozici žádný překlad.</string>
     <string name="language_pack_wrong_build">Tento soubor s překladem byl vytvořen pro jinou verzi aplikace.</string>
     <string name="language_pack_invalid">Tento soubor není souborem s překladem.</string>
@@ -1774,7 +1749,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="prefs_physical_key_long_press_popup">Podržet fyzické klávesy pro znaky z vyskakovacího menu</string>
     <string name="prefs_physical_key_long_press_popup_summary">Podržení fyzické klávesy zobrazí znaky jejího vyskakovacího menu v panelu návrhů; vyberte jeden a nahraďte tak napsané písmeno</string>
     <string name="clipboard_history_retention">Doba uchovávání historie</string>
-    <string name="swipe_model_title">Psaní přejetím prstem s otevřeným zdrojovým kódem</string>
     <string name="abbreviation_unit_hours">%sh</string>
     <string name="abbreviation_unit_days">%sd</string>
     <string name="abbreviation_unit_months">%směs</string>

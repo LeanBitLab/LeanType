@@ -149,15 +149,12 @@
     <string name="center_suggestion_text_to_enter">Altijd middelste suggestie gebruiken</string>
     <string name="center_suggestion_text_to_enter_summary">Bij spatie of interpunctie wordt de middelste suggestie ingevoerd</string>
     <string name="load_gesture_library">Bibliotheek laden voor typen met gebaren</string>
-    <string name="load_gesture_library_summary">Zorg voor een passende bibliotheek om typen met gebaren in te schakelen</string>
     <string name="button_backup">Back-up</string>
     <string name="button_restore">Terugzetten</string>
     <string name="backup_restore_message">Opslaan of laden vanuit bestand. Waarschuwing: terugzetten overschrijft bestaande gegevens</string>
     <string name="backup_restore_title">Back-up en terugzetten</string>
     <string name="secondary_locale">Meertalig typen</string>
     <string name="checksum_mismatch_message">Onbekend bibliotheekbestand. Komt het van een vertrouwde bron en is het geschikt voor \'%s\'?</string>
-    <string name="load_gesture_library_button_load">Bibliotheek laden</string>
-    <string name="load_gesture_library_button_delete">Bibliotheek verwijderen</string>
     <string name="show_popup_keys_title">Meer letters met diakritische tekens weergeven in pop-up</string>
     <string name="show_popup_keys_more">Algemene varianten toevoegen</string>
     <string name="show_popup_keys_all">Alle beschikbare varianten toevoegen</string>
@@ -178,7 +175,6 @@
     <string name="close_history" tools:keep="@string/close_history">Klembordgeschiedenis sluiten</string>
     <string name="clipboard_toolbar_keys">Klembord-werkbalktoetsen kiezen</string>
     <string name="prefs_long_press_symbol_for_numpad">Druk lang op de toets symbolen voor het numpad</string>
-    <string name="button_load_custom">Bestand laden</string>
     <string name="file_read_error">Kan bestand niet lezen</string>
     <string name="theme_name_black" tools:keep="@string/theme_name_black">Zwart</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">Symbolen</string>
@@ -502,25 +498,20 @@
     <string name="clipboard_no_search_results">Geen resultaten gevonden</string>
     <string name="clipboard_clear_all_confirmation">Weet u zeker dat u de hele geschiedenis wilt wissen?</string>
     <string name="clear_all">Alles wissen</string>
-    <string name="load_gesture_library_button_download">Bibliotheek downloaden</string>
     <string name="load_gesture_library_downloading">Bibliotheek voor gebaren downloaden…</string>
     <string name="load_gesture_library_download_success">Download voltooid! Opnieuw starten…</string>
     <string name="load_gesture_library_download_failed">Download mislukt: %s</string>
     <string name="load_handwriting_plugin">Handschrift-plugin laden</string>
-    <string name="load_handwriting_plugin_button_delete">Plugin verwijderen</string>
     <string name="load_handwriting_plugin_failed">Laden van handschrift-plugin APK mislukt</string>
     <string name="load_translation_plugin">Vertaalplugin laden</string>
-    <string name="load_translation_plugin_button_delete">Plugin verwijderen</string>
     <string name="load_translation_plugin_failed">Laden van vertaalplugin APK mislukt</string>
     <string name="load_offline_ai_plugin">Offline AI Plugin</string>
     <string name="load_offline_ai_plugin_summary">Bied een APK-plugin aan om lokale GGUF-modellen op het apparaat in te schakelen</string>
-    <string name="load_offline_ai_plugin_button_delete">Plugin verwijderen</string>
     <string name="load_offline_ai_plugin_failed">Laden van Offline AI-plugin APK mislukt</string>
     <string name="ocr">Tekstherkenning (OCR)</string>
     <string name="ocr_title">Tekstherkenning (OCR)</string>
     <string name="ocr_settings_title">Instellingen voor tekstherkenning</string>
     <string name="load_ocr_plugin">OCR-plugin laden</string>
-    <string name="load_ocr_plugin_button_delete">Plugin verwijderen</string>
     <string name="load_ocr_plugin_success">OCR-plugin succesvol geïmporteerd</string>
     <string name="load_ocr_plugin_failed">Laden van OCR-plugin APK mislukt</string>
     <string name="ocr_plugin_required_title">OCR-plugin vereist</string>
@@ -1077,7 +1068,6 @@ Geen AI op de achtergrond of netwerkgebruik.</string>
     <string name="word_learning_category">Woorden leren</string>
     <string name="dictionary_installed_on_device">Geïnstalleerd op apparaat</string>
     <string name="dictionary_available_in_repo">Beschikbaar in woordenboekrepository</string>
-    <string name="dictionary_download_from_github">Downloaden van GitHub</string>
     <string name="dictionary_no_active">Geen actieve woordenboeken</string>
     <string name="downloading_in_browser_import">Downloaden in browser… importeer woordenboek na afronding</string>
     <string name="personal_dict_import_gboard">Gboard-woordenboek importeren</string>
@@ -1148,7 +1138,6 @@ Waarschuwing: het laden van externe code kan een beveiligingsrisico vormen. Gebr
     <string name="translation_import_failed">Importeren van vertaalmodel mislukt</string>
     <string name="translation_model_browser_note">Download model in browser en importeer .zip</string>
     <string name="translation_model_app_note">Download in de app of importeer .zip</string>
-    <string name="translation_import_zip_button">.zip importeren</string>
     <string name="translation_model_builtin">Ingebouwd</string>
     <string name="translation_model_downloaded_offline_ready">Gedownload (Offline gereed)</string>
     <string name="translation_model_removed">%s-model verwijderd</string>
@@ -1157,7 +1146,6 @@ Waarschuwing: het laden van externe code kan een beveiligingsrisico vormen. Gebr
     <string name="translation_model_url_not_available">Download-URL niet beschikbaar</string>
     <string name="handwriting_models_title">Handschriftmodellen</string>
     <string name="handwriting_import_model_title">Handschriftmodel importeren</string>
-    <string name="handwriting_import_files_button">Bestanden importeren</string>
     <string name="handwriting_browser_download_note">Download modellen in browser en importeer</string>
     <string name="handwriting_app_download_note">Download in app of importeer bestanden</string>
     <string name="handwriting_status_ready_full">Gereed (Volledig: Model + FST)</string>
@@ -1231,7 +1219,6 @@ Waarschuwing: het laden van externe code kan een beveiligingsrisico vormen. Gebr
     <string name="label_all">Alles</string>
     <string name="label_word">Woord</string>
     <string name="next_step">Volgende</string>
-    <string name="button_load_from_file">Laden uit bestand</string>
 <string name="handwriting_plugin_update_available_dialog">Er is een update beschikbaar voor de handschrift-plug-in!
 Lokale versie: %1$s
 Nieuwste versie: %2$s
@@ -1265,8 +1252,6 @@ Waarschuwing: het laden van externe code kan een beveiligingsrisico vormen. Gebr
 Waarschuwing: het laden van externe code kan een beveiligingsrisico vormen. Gebruik alleen plug-ins van vertrouwde bronnen.</string>
     <string name="ocr_plugin_button_update_version">Bijwerken naar %s</string>
     <string name="ocr_plugin_button_download_version">Plug-in downloaden (%s)</string>
-    <string name="ocr_plugin_button_download">Plug-in downloaden</string>
-    <string name="ocr_plugin_button_load_storage">APK laden uit opslag</string>
     <string name="ocr_plugin_removed_restarting">OCR-plug-in verwijderd. Herstarten...</string>
     <string name="ocr_plugin_open_browser_toast">GitHub-releases openen in browser… download de APK en gebruik \'APK laden uit opslag\'</string>
     <string name="ocr_plugin_downloading">Plug-in downloaden...</string>
@@ -1328,7 +1313,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="button_import">Importeren</string>
     <string name="sound_pack_browser_note">Download in browser, importeer daarna .zip</string>
     <string name="sound_pack_app_note">Download in app of importeer .zip</string>
-    <string name="sound_pack_import_zip">.zip importeren</string>
     <string name="search_sound_pack_placeholder">Geluidspakket zoeken…</string>
     <string name="sound_pack_default_system_desc">Standaard systeemklikgeluid voor toetsaanslag</string>
     <string name="sound_pack_installed_title">Geïnstalleerde geluidspakketten</string>
@@ -1499,7 +1483,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="gif_plugin_not_installed_desc">De GIF-plug-in biedt zoeken en invoegen voor GIPHY, Klipy en andere providers zonder netwerktoegang tot het toetsenbord te verlenen.</string>
     <string name="gif_plugin_untrusted_desc">De geïnstalleerde handtekening van de GIF-plug-in komt niet overeen met het vertrouwde certificaat.</string>
     <string name="gif_plugin_unavailable_desc">De GIF-plug-inservice reageert niet. Start de plug-in één keer of controleer de rechten ervan.</string>
-    <string name="gif_download_plugin">Plugin downloaden</string>
     <string name="gif_providers_title">Beschikbare aanbieders</string>
     <string name="gif_dialog_title">Configureer API-sleutel</string>
     <string name="gif_provider_configured">Geconfigureerd</string>
@@ -1552,7 +1535,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="cjk_settings_title">CJK-invoer</string>
     <string name="cjk_plugin_management">Beheer van plug-ins</string>
     <string name="load_cjk_plugin">Laad de CJK-companion-plug-in</string>
-    <string name="load_cjk_plugin_button_delete">Plug-in verwijderen</string>
     <string name="load_cjk_plugin_success">CJK-plug-in is succesvol geïmporteerd</string>
     <string name="load_cjk_plugin_failed">Kan CJK-plugin-APK niet laden</string>
     <string name="cjk_plugin_active_status">Plug-in actief</string>
@@ -1562,10 +1544,8 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="cjk_plugin_active_warning">CJK begeleidende plug-in is actief (versie%s).\n\nWaarschuwing: het laden van externe code kan een veiligheidsrisico vormen. Gebruik alleen een plug-in van een bron die u vertrouwt.</string>
     <string name="cjk_plugin_download_dialog_msg">Download of laad de officiële LeanType CJK Companion Plugin (APK) om Chinese Pinyin- en Japanse Romaji-Kana-Kanji-invoer mogelijk te maken.\n\nWaarschuwing: het laden van externe code kan een veiligheidsrisico vormen. Gebruik alleen een plug-in van een bron die u vertrouwt.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Download of laad de LeanType CJK-plug-in (%s) om Chinese Pinyin- en Japanse Romaji-Kana-Kanji-invoer mogelijk te maken.\n\nWaarschuwing: het laden van externe code kan een veiligheidsrisico vormen. Gebruik alleen een plug-in van een bron die u vertrouwt.</string>
-    <string name="cjk_plugin_button_download">Downloaden en installeren</string>
     <string name="cjk_plugin_button_download_version">Downloaden en installeren (%s)</string>
     <string name="cjk_plugin_button_update_version">Update naar%s</string>
-    <string name="cjk_plugin_button_load_storage">Laden uit opslag (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK-plug-in geladen. Opnieuw opstarten...</string>
     <string name="cjk_plugin_removed_restarting">CJK-plug-in verwijderd. Opnieuw opstarten...</string>
     <string name="cjk_plugin_open_browser_toast">GitHub-releases openen in de browser… download de APK en gebruik \'Laden uit opslag\'</string>
@@ -1636,7 +1616,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="blocked_words_import_failed">Kan geblokkeerde woorden niet importeren:%1$s</string>
     <string name="blocked_words_export_failed">Kan geblokkeerde woorden niet exporteren:%1$s</string>
     <string name="select_import_language">Selecteer de standaardtaal voor geïmporteerde woorden zonder taaltags:</string>
-    <string name="select_file">Selecteer bestand</string>
     <string name="clear_learned_words_title">Duidelijke geleerde woorden</string>
     <string name="clear_learned_words_success">Geleerde woorden gewist</string>
     <string name="space_swipe_delete_word_entry">Woord verwijderen</string>
@@ -1674,7 +1653,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="text_expander_shortcuts_count">%d snelkoppelingen</string>
     <string name="text_expander_all_hint">Formaat: === snelkoppeling === gevolgd door uitbreidingstekst</string>
     <string name="text_expander_save_file">Opslaan als bestand</string>
-    <string name="text_expander_load_file">Laden uit bestand</string>
     <string name="text_expander_file_name">tekst_snelkoppelingen.txt</string>
     <string name="text_expander_file_error">Kan het bestand niet lezen of schrijven</string>
     <string name="text_expander_restore_previous">Vorige herstellen</string>
@@ -1799,9 +1777,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="language_pack_missing">%s: niet geïnstalleerd, de app toont Engels</string>
     <string name="language_pack_dialog_title">Vertaling voor %s</string>
     <string name="language_pack_dialog_message">Om de app klein te houden, worden de vertalingen apart gedownload. Download de vertaling voor %s of importeer deze uit een bestand.</string>
-    <string name="language_pack_download">Vertaling downloaden</string>
-    <string name="language_pack_import">Importeren uit bestand</string>
-    <string name="language_pack_remove">Vertaling verwijderen</string>
     <string name="language_pack_download_failed">Downloaden mislukt. Er is nog geen vertaling beschikbaar voor deze appversie.</string>
     <string name="language_pack_wrong_build">Dit vertalingsbestand is gemaakt voor een andere appversie.</string>
     <string name="language_pack_invalid">Dit bestand is geen vertalingsbestand.</string>
@@ -1822,7 +1797,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="prefs_physical_key_long_press_popup">Fysieke toetsen ingedrukt houden voor pop-uptekens</string>
     <string name="prefs_physical_key_long_press_popup_summary">Als je een fysieke toets ingedrukt houdt, worden de tekens van de pop-up in de suggestiebalk getoond. Kies er een om de getypte letter te vervangen</string>
     <string name="clipboard_history_retention">Geschiedenis bewaren</string>
-    <string name="swipe_model_title">Open-source swipe-typen</string>
     <string name="abbreviation_unit_hours">%s u</string>
     <string name="abbreviation_unit_days">%s d</string>
     <string name="abbreviation_unit_months">%s mnd</string>

@@ -113,12 +113,10 @@
     <string name="gesture_trail_fadeout_duration">Продължителност на живота на следата на жеста</string>
     <string name="delete_swipe">Изтриване с плъзгане</string>
     <string name="backup_restore_title">Архивиране и възстановяване</string>
-    <string name="load_gesture_library_summary">Осигурете собствена библиотека, за да активирате писането с жестове</string>
     <string name="split_spacer_scale">Разделено разстояние</string>
     <string name="language_switch_key_switch_both">Превключване и на двете</string>
     <string name="prefs_always_show_suggestions_summary">Игнорирайте искането на други приложения за деактивиране на предложенията (може да причини проблеми)</string>
     <string name="more_autocorrect">Повече автоматична корекция</string>
-    <string name="load_gesture_library_button_delete">Изтриване на библиотека</string>
     <string name="language_switch_key_behavior">Поведение на клавиша за превключване на език</string>
     <string name="more_autocorrect_summary">Автоматично коригиране, дори когато не е изрично поискано от полето за въвеждане</string>
     <string name="auto_correction_confidence">Доверие за автоматично коригиране</string>
@@ -148,7 +146,6 @@
     <string name="language_and_layouts_title">Езици и оформления</string>
     <string name="number_row">Ред с числа</string>
     <string name="popup_keys_language_priority" tools:keep="@string/popup_keys_language_priority">Език (приоритет)</string>
-    <string name="load_gesture_library_button_load">Заредете библиотеката</string>
     <string name="autospace_after_punctuation">Автоматичен интервал след препинателни знаци</string>
     <string name="show_popup_keys_main">Добавете много често срещани варианти (по подразбиране)</string>
     <string name="localized_number_row_summary">Предпочитайте локализирани пред латински цифри</string>
@@ -194,7 +191,6 @@
     <string name="load">Заредете</string>
     <string name="button_save_file">Запазване във файл</string>
     <string name="copy_to_clipboard">Копиране в клипборда</string>
-    <string name="button_load_custom">Заредете файл</string>
     <string name="emoji" tools:keep="@string/emoji">Емотикони</string>
     <string name="edit_layout">Докоснете, за да редактирате необработено оформление</string>
     <string name="day_or_night_image">Задаване на изображение за дневен или нощен режим?</string>
@@ -517,25 +513,20 @@
     <string name="clipboard_no_search_results">Няма намерени резултати</string>
     <string name="clipboard_clear_all_confirmation">Сигурни ли сте, че искате да изчистите цялата история?</string>
     <string name="clear_all">Изчистване на всичко</string>
-    <string name="load_gesture_library_button_download">Изтегляне на библиотека</string>
     <string name="load_gesture_library_downloading">Изтегляне на библиотеката за жестове…</string>
     <string name="load_gesture_library_download_success">Изтеглянето завърши! Рестартиране…</string>
     <string name="load_gesture_library_download_failed">Изтеглянето е неуспешно: %s</string>
     <string name="load_handwriting_plugin">Зареждане на плъгин за ръкописен текст</string>
-    <string name="load_handwriting_plugin_button_delete">Изтриване на плъгин</string>
     <string name="load_handwriting_plugin_failed">Неуспешно зареждане на APK плъгин за ръкописен текст</string>
     <string name="load_translation_plugin">Зареждане на плъгин за превод</string>
-    <string name="load_translation_plugin_button_delete">Изтриване на плъгин</string>
     <string name="load_translation_plugin_failed">Неуспешно зареждане на APK плъгин за превод</string>
     <string name="load_offline_ai_plugin">Офлайн AI плъгин</string>
     <string name="load_offline_ai_plugin_summary">Предоставяне на APK плъгин за активиране на GGUF модели на устройството</string>
-    <string name="load_offline_ai_plugin_button_delete">Изтриване на плъгин</string>
     <string name="load_offline_ai_plugin_failed">Неуспешно зареждане на APK на офлайн AI плъгин</string>
     <string name="ocr">Разпознаване на текст (OCR)</string>
     <string name="ocr_title">Разпознаване на текст (OCR)</string>
     <string name="ocr_settings_title">Настройки за разпознаване на текст</string>
     <string name="load_ocr_plugin">Зареждане на OCR плъгин</string>
-    <string name="load_ocr_plugin_button_delete">Изтриване на плъгин</string>
     <string name="load_ocr_plugin_success">OCR плъгинът е импортиран успешно</string>
     <string name="load_ocr_plugin_failed">Неуспешно зареждане на APK на OCR плъгин</string>
     <string name="ocr_plugin_required_title">Изисква се OCR плъгин</string>
@@ -1064,7 +1055,6 @@
     <string name="word_learning_category">Обучение на думи</string>
     <string name="dictionary_installed_on_device">Инсталиран на устройството</string>
     <string name="dictionary_available_in_repo">Наличен в хранилището за речници</string>
-    <string name="dictionary_download_from_github">Изтегляне от GitHub</string>
     <string name="dictionary_no_active">Няма активни речници</string>
     <string name="downloading_in_browser_import">Изтегляне в браузъра… импортирайте речника след приключване</string>
     <string name="personal_dict_import_gboard">Импортиране на речник от Gboard</string>
@@ -1135,7 +1125,6 @@
     <string name="translation_import_failed">Неуспешно импортиране на модела за превод</string>
     <string name="translation_model_browser_note">Изтеглете модела в браузъра, след което импортирайте .zip</string>
     <string name="translation_model_app_note">Изтеглете в приложението или импортирайте .zip</string>
-    <string name="translation_import_zip_button">Импортиране на .zip</string>
     <string name="translation_model_builtin">Вграден</string>
     <string name="translation_model_downloaded_offline_ready">Изтеглен (Готов за офлайн)</string>
     <string name="translation_model_removed">Моделът за %s е премахнат</string>
@@ -1144,7 +1133,6 @@
     <string name="translation_model_url_not_available">URL адресът за изтегляне не е наличен</string>
     <string name="handwriting_models_title">Модели за ръкопис</string>
     <string name="handwriting_import_model_title">Импортиране на модел за ръкопис</string>
-    <string name="handwriting_import_files_button">Импортиране на файлове</string>
     <string name="handwriting_browser_download_note">Изтеглете модели в браузъра, след което импортирайте</string>
     <string name="handwriting_app_download_note">Изтеглете в приложението или импортирайте файлове</string>
     <string name="handwriting_status_ready_full">Готов (Пълен: Модел + FST)</string>
@@ -1218,7 +1206,6 @@
     <string name="label_all">Всичко</string>
     <string name="label_word">Дума</string>
     <string name="next_step">Напред</string>
-    <string name="button_load_from_file">Зареждане от файл</string>
 <string name="handwriting_plugin_update_available_dialog">Налична е актуализация за приставката за ръкописен текст!
 Локална версия: %1$s
 Последна версия: %2$s
@@ -1252,8 +1239,6 @@
 Предупреждение: зареждането на външен код може да бъде риск за сигурността. Използвайте само приставки от надеждни източници.</string>
     <string name="ocr_plugin_button_update_version">Актуализиране до %s</string>
     <string name="ocr_plugin_button_download_version">Изтегляне на приставка (%s)</string>
-    <string name="ocr_plugin_button_download">Изтегляне на приставка</string>
-    <string name="ocr_plugin_button_load_storage">Зареждане на APK от хранилището</string>
     <string name="ocr_plugin_removed_restarting">Приставката OCR е премахната. Рестартиране...</string>
     <string name="ocr_plugin_open_browser_toast">Отваряне на изданията в GitHub в браузъра… изтеглете APK и използвайте \'Зареждане на APK от хранилището\'</string>
     <string name="ocr_plugin_downloading">Изтегляне на приставка...</string>
@@ -1315,7 +1300,6 @@
     <string name="button_import">Импортиране</string>
     <string name="sound_pack_browser_note">Изтеглете в браузъра, след което импортирайте .zip</string>
     <string name="sound_pack_app_note">Изтеглете в приложението или импортирайте .zip</string>
-    <string name="sound_pack_import_zip">Импортиране на .zip</string>
     <string name="search_sound_pack_placeholder">Търсене на звуков пакет…</string>
     <string name="sound_pack_default_system_desc">Системен звук при натискане на клавиш по подразбиране</string>
     <string name="sound_pack_installed_title">Инсталирани звукови пакети</string>
@@ -1486,7 +1470,6 @@
     <string name="gif_plugin_not_installed_desc">GIF плъгинът осигурява търсене и вмъкване за GIPHY, Klipy и други доставчици, без да предоставя мрежов достъп до клавиатурата.</string>
     <string name="gif_plugin_untrusted_desc">Подписът на инсталирания GIF плъгин не съответства на надеждния сертификат.</string>
     <string name="gif_plugin_unavailable_desc">Услугата за приставка за GIF не отговаря. Моля, стартирайте плъгина веднъж или проверете неговите разрешения.</string>
-    <string name="gif_download_plugin">Изтеглете плъгина</string>
     <string name="gif_providers_title">Налични доставчици</string>
     <string name="gif_dialog_title">Конфигуриране на API ключ</string>
     <string name="gif_provider_configured">Конфигуриран</string>
@@ -1539,7 +1522,6 @@
     <string name="cjk_settings_title">Вход CJK</string>
     <string name="cjk_plugin_management">Управление на плъгини</string>
     <string name="load_cjk_plugin">Заредете CJK придружаващ плъгин</string>
-    <string name="load_cjk_plugin_button_delete">Изтриване на приставката</string>
     <string name="load_cjk_plugin_success">Приставката CJK е импортирана успешно</string>
     <string name="load_cjk_plugin_failed">Неуспешно зареждане на APK на приставката CJK</string>
     <string name="cjk_plugin_active_status">Приставката е активна</string>
@@ -1549,10 +1531,8 @@
     <string name="cjk_plugin_active_warning">Придружаващата приставка CJK е активна (версия%s).\n\nПредупреждение: зареждането на външен код може да представлява риск за сигурността. Използвайте само плъгин от източник, на който имате доверие.</string>
     <string name="cjk_plugin_download_dialog_msg">Изтеглете или заредете официалния придружаващ плъгин LeanType CJK (APK), за да активирате въвеждането на китайски пинин и японски ромаджи-кана-канджи.\n\nПредупреждение: зареждането на външен код може да представлява риск за сигурността. Използвайте само плъгин от източник, на който имате доверие.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Изтеглете или заредете приставката LeanType CJK (%s), за да активирате въвеждането на китайски пинин и японски ромаджи-кана-канджи.\n\nПредупреждение: зареждането на външен код може да представлява риск за сигурността. Използвайте само плъгин от източник, на който имате доверие.</string>
-    <string name="cjk_plugin_button_download">Изтеглете и инсталирайте</string>
     <string name="cjk_plugin_button_download_version">Изтегляне и инсталиране (%s)</string>
     <string name="cjk_plugin_button_update_version">Актуализиране до%s</string>
-    <string name="cjk_plugin_button_load_storage">Зареждане от хранилище (APK)</string>
     <string name="cjk_plugin_loaded_restarting">Плъгинът CJK е зареден. Рестартира се...</string>
     <string name="cjk_plugin_removed_restarting">Плъгинът CJK е премахнат. Рестартира се...</string>
     <string name="cjk_plugin_open_browser_toast">Отваряне на версии на GitHub в браузър… изтеглете APK и използвайте \'Зареждане от хранилище\'</string>
@@ -1623,7 +1603,6 @@
     <string name="blocked_words_import_failed">Неуспешно импортиране на блокирани думи:%1$s</string>
     <string name="blocked_words_export_failed">Неуспешно експортиране на блокирани думи:%1$s</string>
     <string name="select_import_language">Изберете език по подразбиране за импортирани думи без езикови тагове:</string>
-    <string name="select_file">Изберете файл</string>
     <string name="clear_learned_words_title">Ясно научени думи</string>
     <string name="clear_learned_words_success">Научените думи са изчистени</string>
     <string name="space_swipe_delete_word_entry">Изтриване на дума</string>
@@ -1661,7 +1640,6 @@
     <string name="text_expander_shortcuts_count">%d преки пътища</string>
     <string name="text_expander_all_hint">Формат: === пряк път === последван от текста за разширяване</string>
     <string name="text_expander_save_file">Запазете като файл</string>
-    <string name="text_expander_load_file">Зареждане от файл</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Файлът не можа да се прочете или запише</string>
     <string name="text_expander_restore_previous">Възстановяване на предишното</string>
@@ -1786,9 +1764,6 @@
     <string name="language_pack_missing">%s: не е инсталиран, приложението показва английски</string>
     <string name="language_pack_dialog_title">Превод за %s</string>
     <string name="language_pack_dialog_message">За да е малко приложението, преводите му се изтеглят отделно. Изтеглете превода за %s или го импортирайте от файл.</string>
-    <string name="language_pack_download">Изтегляне на превод</string>
-    <string name="language_pack_import">Импортиране от файл</string>
-    <string name="language_pack_remove">Премахване на превода</string>
     <string name="language_pack_download_failed">Изтеглянето е неуспешно. Все още няма превод за тази версия на приложението.</string>
     <string name="language_pack_wrong_build">Този файл с превод е създаден за друга версия на приложението.</string>
     <string name="language_pack_invalid">Този файл не е файл с превод.</string>
@@ -1809,7 +1784,6 @@
     <string name="prefs_physical_key_long_press_popup">Задържане на физически клавиши за знаци от изскачащото меню</string>
     <string name="prefs_physical_key_long_press_popup_summary">Задържането на физически клавиш показва знаците от неговото изскачащо меню в лентата с предложения; изберете един, за да замените въведената буква</string>
     <string name="clipboard_history_retention">Период на запазване на историята</string>
-    <string name="swipe_model_title">Софтуер с отворен код за въвеждане с плъзгане</string>
     <string name="abbreviation_unit_hours">%s ч</string>
     <string name="abbreviation_unit_days">%s д</string>
     <string name="abbreviation_unit_months">%s мес</string>

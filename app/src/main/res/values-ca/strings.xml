@@ -195,7 +195,6 @@
     <string name="language_and_layouts_title">Idiomes i disposicions</string>
     <string name="subtype_xdq">Kaytak</string>
     <string name="subtype_generic_extended">%s (Estès)</string>
-    <string name="button_load_custom">Carrega fitxer</string>
     <string name="subtype_generic_phonetic">%s (Fonètic)</string>
     <string name="button_title_add_custom_layout">Afegeix una disposició personalitzada</string>
     <string name="copy_to_clipboard">Copia al porta-retalls</string>
@@ -213,7 +212,6 @@
     <string name="button_backup">Còpia de seguretat</string>
     <string name="button_restore">Restaura</string>
     <string name="secondary_locale">Escriptura multilingüe</string>
-    <string name="load_gesture_library_summary">Proporciona una biblioteca nativa per habilitar l\'escriptura per gestos</string>
     <string name="show_popup_keys_normal">Mostra les variants definides en els idiomes del teclat</string>
     <string name="show_popup_keys_more">Afegeix variants habituals</string>
     <string name="show_popup_keys_all">Afegeix totes les variants disponibles</string>
@@ -230,8 +228,6 @@
     <string name="prefs_bottom_padding_scale">Escala de farciment inferior</string>
     <string name="load_gesture_library">Carrega la biblioteca d\'escriptura gestual</string>
     <string name="load_gesture_library_message">Necessitareu la biblioteca per a \'%s\'. Les biblioteques incompatibles poden fallar quan s\'utilitza l\'escriptura gestual. \n\nAvís: carregar codi extern pot suposar un risc de seguretat. Utilitzeu només una biblioteca d\'una font de confiança.</string>
-    <string name="load_gesture_library_button_load">Carregar biblioteca</string>
-    <string name="load_gesture_library_button_delete">Suprimir la biblioteca</string>
     <string name="checksum_mismatch_message">Fitxer de biblioteca desconegut. Segur que l\'heu obtingut d\'una font de confiança i que és per a «%s»?</string>
     <string name="popup_keys_symbols" tools:keep="@string/popup_keys_symbols">Símbols</string>
     <string name="toolbar_keys">Selecciona les tecles de la barra d\'eines</string>

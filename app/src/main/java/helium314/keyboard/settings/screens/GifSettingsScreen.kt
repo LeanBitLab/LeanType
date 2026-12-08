@@ -139,7 +139,7 @@ fun GifSettingsScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(stringResource(R.string.gif_download_plugin))
+                            Text(stringResource(R.string.download))
                         }
                     } else {
                         if (connectionState != GifPluginManager.State.CONNECTED && connectionState != GifPluginManager.State.CONNECTING) {

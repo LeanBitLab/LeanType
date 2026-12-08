@@ -723,7 +723,7 @@ private fun SetupMainDictionaries(subtypes: List<InputMethodSubtype>) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.button_load_from_file))
+                Text(stringResource(R.string.button_import))
             }
         }
     }

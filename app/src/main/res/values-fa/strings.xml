@@ -170,7 +170,6 @@
     <string name="blocked_words_import_failed">وارد کردن کلمات مسدودشده ناموفق بود: %1$s</string>
     <string name="blocked_words_export_failed">صادر کردن کلمات مسدودشده ناموفق بود: %1$s</string>
     <string name="select_import_language">زبان پیش‌فرض برای کلمات واردشده بدون برچسب زبان را انتخاب کنید:</string>
-    <string name="select_file">انتخاب پرونده</string>
     <string name="prefs_always_show_suggestions">همیشه پیشنهادها را نشان بده</string>
     <string name="prefs_always_show_suggestions_summary">درخواست برنامه‌های دیگر برای غیرفعال کردن پیشنهادها را نادیده می‌گیرد (ممکن است مشکل ایجاد کند)</string>
     <string name="prefs_always_show_suggestions_except_web_text">برای فیلدهای ویرایش وب، همیشه پیشنهادها را نشان نده</string>
@@ -314,31 +313,23 @@
     <string name="secondary_locale">تایپ چندزبانه</string>
     <string name="locales_with_dict">زبان‌های دارای واژه‌نامه</string>
     <string name="load_gesture_library">بارگذاری کتابخانه تایپ با حرکت</string>
-    <string name="load_gesture_library_summary">یک کتابخانه بومی برای فعال‌سازی تایپ با حرکت ارائه کنید</string>
     <string name="load_gesture_library_message">به کتابخانه \'%s\' نیاز خواهید داشت. کتابخانه‌های ناسازگار ممکن است هنگام استفاده از تایپ با حرکت باعث کرش شوند.
         \n\nهشدار: بارگذاری کد خارجی می‌تواند خطر امنیتی داشته باشد. فقط کتابخانه‌ای را استفاده کنید که از منبعی معتبر دریافت کرده‌اید.</string>
     <string name="checksum_mismatch_message">فایل کتابخانه ناشناخته است. مطمئنید که از منبع معتبر دریافت کرده‌اید و برای \'%s\' است؟</string>
-    <string name="load_gesture_library_button_load">بارگذاری کتابخانه</string>
-    <string name="load_gesture_library_button_delete">حذف کتابخانه</string>
-    <string name="load_gesture_library_button_download">دانلود کتابخانه</string>
     <string name="load_gesture_library_downloading">در حال دانلود کتابخانه تایپ با حرکت…</string>
     <string name="load_gesture_library_download_success">دانلود کامل شد! در حال راه‌اندازی مجدد…</string>
     <string name="load_gesture_library_download_failed">دانلود ناموفق بود: %s</string>
     <string name="load_handwriting_plugin">بارگذاری افزونه دست‌نویس</string>
-    <string name="load_handwriting_plugin_button_delete">حذف افزونه</string>
     <string name="load_handwriting_plugin_failed">بارگذاری فایل APK افزونه دست‌نویس ناموفق بود</string>
     <string name="load_translation_plugin">بارگذاری افزونه ترجمه</string>
-    <string name="load_translation_plugin_button_delete">حذف افزونه</string>
     <string name="load_translation_plugin_failed">بارگذاری فایل APK افزونه ترجمه ناموفق بود</string>
     <string name="load_offline_ai_plugin">افزونه هوش مصنوعی آفلاین</string>
     <string name="load_offline_ai_plugin_summary">یک افزونه APK برای فعال‌سازی مدل‌های GGUF روی دستگاه ارائه کنید</string>
-    <string name="load_offline_ai_plugin_button_delete">حذف افزونه</string>
     <string name="load_offline_ai_plugin_failed">بارگذاری فایل APK افزونه هوش مصنوعی آفلاین ناموفق بود</string>
     <string name="ocr">تشخیص متن (OCR)</string>
     <string name="ocr_title">تشخیص متن (OCR)</string>
     <string name="ocr_settings_title">تنظیمات تشخیص متن</string>
     <string name="load_ocr_plugin">بارگذاری افزونه OCR</string>
-    <string name="load_ocr_plugin_button_delete">حذف افزونه</string>
     <string name="load_ocr_plugin_success">افزونه OCR با موفقیت وارد شد</string>
     <string name="load_ocr_plugin_failed">بارگذاری فایل APK افزونه OCR ناموفق بود</string>
     <string name="ocr_plugin_required_title">افزونه OCR لازم است</string>
@@ -651,7 +642,6 @@
     <string name="load">بارگیری</string>
     <string name="button_title_add_custom_layout">افزودن چیدمان سفارشی</string>
     <string name="message_add_custom_layout">یک فایل با فرمت سازگار انتخاب کنید. اطلاعات درباره فرمت‌ها در %s موجود است.</string>
-    <string name="button_load_custom">بارگیری فایل</string>
     <string name="button_save_file">ذخیره در فایل</string>
     <string name="copy_to_clipboard">کپی در بریده‌دان</string>
     <string name="file_read_error">فایل خوانده نمی‌شود</string>
@@ -1069,7 +1059,6 @@
     <string name="text_expander_shortcuts_count">%d میانبر</string>
     <string name="text_expander_all_hint">قالب: === shortcut === و به دنبال آن متن بسط‌یافته</string>
     <string name="text_expander_save_file">ذخیره به‌عنوان فایل</string>
-    <string name="text_expander_load_file">بارگیری از فایل</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">فایل خوانده یا ذخیره نشد</string>
     <string name="text_expander_restore_previous">بازیابی قبلی</string>
@@ -1251,7 +1240,6 @@
     <string name="word_learning_category">یادگیری کلمات</string>
     <string name="dictionary_installed_on_device">نصبشده در دستگاه</string>
     <string name="dictionary_available_in_repo">موجود در مخزن واژهنامه</string>
-    <string name="dictionary_download_from_github">بارگیری از GitHub</string>
     <string name="dictionary_no_active">بدون واژهنامه فعال</string>
     <string name="downloading_in_browser_import">در حال بارگیری در مرورگر… پس از اتمام، واژهنامه را وارد کنید</string>
     <string name="personal_dict_import_gboard">درونریزی واژهنامه Gboard</string>
@@ -1302,7 +1290,6 @@
     <string name="cjk_settings_title">ورودی CJK</string>
     <string name="cjk_plugin_management">مدیریت افزونه</string>
     <string name="load_cjk_plugin">بارگیری افزونه مکمل CJK</string>
-    <string name="load_cjk_plugin_button_delete">حذف افزونه</string>
     <string name="load_cjk_plugin_success">افزونه CJK با موفقیت درونریزی شد</string>
     <string name="load_cjk_plugin_failed">بارگیری فایل APK افزونه CJK ناموفق بود</string>
     <string name="cjk_plugin_active_status">پلاگین فعال است</string>
@@ -1312,10 +1299,8 @@
     <string name="cjk_plugin_active_warning">پلاگین همراه CJK فعال است (نسخه %s).\n\nهشدار: بارگیری کد خارجی میتواند یک خطر امنیتی باشد. فقط از پلاگین منبعی که به آن اعتماد دارید استفاده کنید.</string>
     <string name="cjk_plugin_download_dialog_msg">برای فعالسازی ورودی پینیین چینی و روماجی-کانا-کانجی ژاپنی، پلاگین همراه رسمی LeanType CJK (فایل APK) را بارگیری یا بارگذاری کنید.\n\nهشدار: بارگیری کد خارجی میتواند یک خطر امنیتی باشد. فقط از پلاگین منبعی که به آن اعتماد دارید استفاده کنید.</string>
     <string name="cjk_plugin_download_dialog_version_msg">برای فعالسازی ورودی پینیین چینی و روماجی-کانا-کانجی ژاپنی، پلاگین LeanType CJK (%s) را بارگیری یا بارگذاری کنید.\n\nهشدار: بارگیری کد خارجی میتواند یک خطر امنیتی باشد. فقط از پلاگین منبعی که به آن اعتماد دارید استفاده کنید.</string>
-    <string name="cjk_plugin_button_download">بارگیری و نصب</string>
     <string name="cjk_plugin_button_download_version">بارگیری و نصب (%s)</string>
     <string name="cjk_plugin_button_update_version">بهروزرسانی به %s</string>
-    <string name="cjk_plugin_button_load_storage">بارگذاری از حافظه (APK)</string>
     <string name="cjk_plugin_loaded_restarting">پلاگین CJK بارگذاری شد. در حال راهاندازی مجدد...</string>
     <string name="cjk_plugin_removed_restarting">پلاگین CJK حذف شد. در حال راهاندازی مجدد...</string>
     <string name="cjk_plugin_open_browser_toast">در حال باز کردن نسخههای انتشار GitHub در مرورگر… فایل APK را بارگیری کنید و از «بارگذاری از حافظه» استفاده کنید</string>
@@ -1352,7 +1337,6 @@
     <string name="translation_import_failed">درونریزی مدل ترجمه انجام نشد</string>
     <string name="translation_model_browser_note">مدل را در مرورگر بارگیری کنید، سپس فایل .zip را درونریزی نمایید</string>
     <string name="translation_model_app_note">بارگیری در برنامه یا درونریزی .zip</string>
-    <string name="translation_import_zip_button">درونریزی .zip</string>
     <string name="translation_model_builtin">داخلی</string>
     <string name="translation_model_downloaded_offline_ready">بارگیری شد (آماده بهصورت آفلاین)</string>
     <string name="translation_model_removed">مدل %s حذف شد</string>
@@ -1361,7 +1345,6 @@
     <string name="translation_model_url_not_available">نشانی وب بارگیری در دسترس نیست</string>
     <string name="handwriting_models_title">مدلهای دستخط</string>
     <string name="handwriting_import_model_title">درونریزی مدل دستخط</string>
-    <string name="handwriting_import_files_button">درونریزی فایلها</string>
     <string name="handwriting_browser_download_note">مدلها را در مرورگر بارگیری کنید، سپس درونریزی نمایید</string>
     <string name="handwriting_app_download_note">بارگیری در برنامه یا درونریزی فایلها</string>
     <string name="handwriting_status_ready_full">آماده (کامل: مدل + FST)</string>
@@ -1438,7 +1421,6 @@
     <string name="label_all">همه</string>
     <string name="label_word">کلمه</string>
     <string name="next_step">بعدی</string>
-    <string name="button_load_from_file">بارگیری از فایل</string>
     <string name="handwriting_plugin_update_available_dialog">یک به‌روزرسانی برای افزونه دست‌نویس در دسترس است!\nنسخه فعلی: %1$s\nجدیدترین نسخه: %2$s\n\nمایل به بارگیری و به‌روزرسانی هستید؟</string>
     <string name="handwriting_plugin_active_warning">افزونه دست‌نویس فعال است (نسخه %s).\n\nهشدار: بارگیری کد خارجی می‌تواند یک خطر امنیتی باشد. فقط از افزونه منابعی استفاده کنید که به آن‌ها اعتماد دارید.</string>
     <string name="handwriting_plugin_download_dialog_version_msg">جدیدترین نسخه افزونه دست‌نویس (نسخه %s) را از GitHub بارگیری کنید، یا فایل APK را از حافظه دستگاه بارگذاری نمایید.\n\nهشدار: بارگیری کد خارجی می‌تواند یک خطر امنیتی باشد. فقط از افزونه منابعی استفاده کنید که به آن‌ها اعتماد دارید.</string>
@@ -1452,8 +1434,6 @@
     <string name="ocr_plugin_download_dialog_msg">افزونه OCR را از GitHub بارگیری کنید، یا فایل APK را از حافظه دستگاه بارگذاری نمایید.\n\nهشدار: بارگیری کد خارجی می‌تواند یک خطر امنیتی باشد. فقط از افزونه منابعی استفاده کنید که به آن‌ها اعتماد دارید.</string>
     <string name="ocr_plugin_button_update_version">به‌روزرسانی به %s</string>
     <string name="ocr_plugin_button_download_version">بارگیری افزونه (%s)</string>
-    <string name="ocr_plugin_button_download">بارگیری افزونه</string>
-    <string name="ocr_plugin_button_load_storage">بارگذاری APK از حافظه</string>
     <string name="ocr_plugin_removed_restarting">افزونه OCR حذف شد. در حال راه‌اندازی مجدد...</string>
     <string name="ocr_plugin_open_browser_toast">در حال باز کردن نسخه‌های انتشار GitHub در مرورگر… فایل APK را دانلود کرده و از گزینه «بارگذاری APK از حافظه» استفاده کنید</string>
     <string name="ocr_plugin_downloading">در حال بارگیری افزونه...</string>
@@ -1509,7 +1489,6 @@
     <string name="button_import">درون‌ریزی</string>
     <string name="sound_pack_browser_note">بارگیری در مرورگر، سپس درون‌ریزی zip.</string>
     <string name="sound_pack_app_note">بارگیری در برنامه یا درون‌ریزی zip.</string>
-    <string name="sound_pack_import_zip">درون‌ریزی zip.</string>
     <string name="search_sound_pack_placeholder">جستجوی بسته صوتی…</string>
     <string name="sound_pack_default_system_desc">صدای کلیک پیش‌فرض سیستم هنگام فشردن کلید</string>
     <string name="sound_pack_installed_title">بسته‌های صوتی نصب‌شده</string>
@@ -1642,7 +1621,6 @@
     <string name="gif_plugin_not_installed_desc">پلاگین GIF امکان جستجو و درج از GIPHY، Klipy و سایر ارائه‌دهندگان را بدون دسترسی صفحه‌کلید به اینترنت فراهم می‌کند.</string>
     <string name="gif_plugin_untrusted_desc">امضای پلاگین GIF نصب‌شده با گواهی معتبر مطابقت ندارد.</string>
     <string name="gif_plugin_unavailable_desc">سرویس پلاگین GIF پاسخگو نیست. لطفاً یک‌بار پلاگین را باز کنید یا مجوزهای آن را بررسی نمایید.</string>
-    <string name="gif_download_plugin">دانلود پلاگین</string>
     <string name="gif_providers_title">ارائه‌دهندگان موجود</string>
     <string name="gif_dialog_title">پیکربندی کلید API</string>
     <string name="gif_provider_active">فعال</string>
@@ -1691,9 +1669,6 @@
     <string name="language_pack_missing">%s: نصب نشده است، برنامه به انگلیسی نمایش داده می‌شود</string>
     <string name="language_pack_dialog_title">ترجمه برای %s</string>
     <string name="language_pack_dialog_message">برای کوچک نگه داشتن برنامه، ترجمه‌های آن جداگانه دانلود می‌شوند. ترجمه %s را دانلود کنید یا از یک فایل وارد کنید.</string>
-    <string name="language_pack_download">دانلود ترجمه</string>
-    <string name="language_pack_import">وارد کردن از فایل</string>
-    <string name="language_pack_remove">حذف ترجمه</string>
     <string name="language_pack_download_failed">دانلود ناموفق بود. هنوز ترجمه‌ای برای این نسخه از برنامه در دسترس نیست.</string>
     <string name="language_pack_wrong_build">این فایل ترجمه برای نسخه‌ای دیگر از برنامه ساخته شده است.</string>
     <string name="language_pack_invalid">این فایل، فایل ترجمه نیست.</string>
@@ -1714,7 +1689,6 @@
     <string name="prefs_physical_key_long_press_popup">نگه‌داشتن کلیدهای فیزیکی برای نویسه‌های پاپ‌آپ</string>
     <string name="prefs_physical_key_long_press_popup_summary">نگه‌داشتن یک کلید فیزیکی، نویسه‌های پاپ‌آپ آن را در نوار پیشنهادها نشان می‌دهد؛ یکی را انتخاب کنید تا حرف تایپ‌شده جایگزین شود</string>
     <string name="clipboard_history_retention">مدت نگهداری سابقه</string>
-    <string name="swipe_model_title">تایپ با کشیدن متن‌باز</string>
     <string name="abbreviation_unit_hours">%s س</string>
     <string name="abbreviation_unit_days">%s ر</string>
     <string name="abbreviation_unit_months">%s ماه</string>

@@ -329,23 +329,11 @@ fun DictionaryScreen(
                 }
             },
             buttons = {
-                Column(
+                Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
-                        onClick = {
-                            showAddDictDialog = false
-                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-                                .addCategory(Intent.CATEGORY_OPENABLE)
-                                .setType("application/octet-stream")
-                            dictPicker.launch(intent)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.load_gesture_library_button_load))
-                    }
-                    OutlinedButton(
                         onClick = {
                             showAddDictDialog = false
                             val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Links.DICTIONARY_URL)).apply {
@@ -355,9 +343,21 @@ fun DictionaryScreen(
                                 ctx.startActivity(intent)
                             } catch (_: Exception) {}
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Text(stringResource(R.string.dictionary_download_from_github))
+                        Text(stringResource(R.string.download))
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showAddDictDialog = false
+                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                .addCategory(Intent.CATEGORY_OPENABLE)
+                                .setType("application/octet-stream")
+                            dictPicker.launch(intent)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(stringResource(R.string.button_import))
                     }
                 }
             }

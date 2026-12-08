@@ -160,11 +160,8 @@
     <string name="secondary_locale">Kelių kalbų įvedimas</string>
     <string name="locales_with_dict">Kalbos ir žodynai</string>
     <string name="load_gesture_library">Įkelti gestų biblioteką</string>
-    <string name="load_gesture_library_summary">Naudoti vidinę biblioteką rašymui gestais</string>
     <string name="load_gesture_library_message">Jums reikės bibliotekos skirtos \"%s:. Netinkamos bibliotekos gali išjungti programą.\n\nĮspėjimas: išorinio kodo įkėlimas yra saugumo rizika. Naudokite tik patikimus šaltinius.</string>
     <string name="checksum_mismatch_message">Nežinomas bibliotekos failas. Ar tikrai gavote jį iš patikimo šaltinio ir jis skirtas \"%s\"?</string>
-    <string name="load_gesture_library_button_load">Įkelti biblioteką</string>
-    <string name="load_gesture_library_button_delete">Pašalinti biblioteką</string>
     <string name="autospace_after_punctuation">Po skyrybos ženklo automatinis tarpas</string>
     <string name="autospace_after_punctuation_summary">Rašant naują žodį, po skyrybos ženklo automatiškai bus parašytas tarpas</string>
     <string name="autospace_after_suggestion">Pasirinkus pasiūlymą po jo atsiras tarpas</string>
@@ -238,7 +235,6 @@
     <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik paskutinis)</string>
     <string name="button_title_add_custom_layout">Pridėti pasirinktinį išdėstymą</string>
     <string name="message_add_custom_layout">Pasirinkite failą suderinamu formatu. Informacija apie formatus prieinama čia %s.</string>
-    <string name="button_load_custom">Įkelti failą</string>
     <string name="file_read_error">Nepavyko perskaityti failo</string>
     <string name="delete_layout">Tikrai pašalinti pasirinktinį išdėstymą %s?</string>
     <string name="layout_error">Išdėstymo klaida: %s</string>
@@ -475,25 +471,20 @@
     <string name="clipboard_no_search_results">Rezultatų nerasta</string>
     <string name="clipboard_clear_all_confirmation">Ar tikrai norite išvalyti visą istoriją?</string>
     <string name="clear_all">Išvalyti viską</string>
-    <string name="load_gesture_library_button_download">Atsisiųsti biblioteką</string>
     <string name="load_gesture_library_downloading">Atsisiunčiama gestų biblioteka…</string>
     <string name="load_gesture_library_download_success">Atsisiuntimas baigtas! Paleidžiama iš naujo…</string>
     <string name="load_gesture_library_download_failed">Atsisiuntimas nepavyko: %s</string>
     <string name="load_handwriting_plugin">Įkelti rankraščio papildinį</string>
-    <string name="load_handwriting_plugin_button_delete">Ištrinti papildinį</string>
     <string name="load_handwriting_plugin_failed">Nepavyko įkelti rankraščio papildinio APK</string>
     <string name="load_translation_plugin">Įkelti vertimo papildinį</string>
-    <string name="load_translation_plugin_button_delete">Ištrinti papildinį</string>
     <string name="load_translation_plugin_failed">Nepavyko įkelti vertimo papildinio APK</string>
     <string name="load_offline_ai_plugin">Neprisijungus AI papildinys</string>
     <string name="load_offline_ai_plugin_summary">Pateikti APK papildinį, kad būtų įjungti GGUF modeliai įrenginyje</string>
-    <string name="load_offline_ai_plugin_button_delete">Ištrinti papildinį</string>
     <string name="load_offline_ai_plugin_failed">Nepavyko įkelti neprisijungus AI papildinio APK</string>
     <string name="ocr">Teksto atpažinimas (OCR)</string>
     <string name="ocr_title">Teksto atpažinimas (OCR)</string>
     <string name="ocr_settings_title">Teksto atpažinimo nustatymai</string>
     <string name="load_ocr_plugin">Įkelti OCR papildinį</string>
-    <string name="load_ocr_plugin_button_delete">Ištrinti papildinį</string>
     <string name="load_ocr_plugin_success">OCR papildinys sėkmingai importuotas</string>
     <string name="load_ocr_plugin_failed">Nepavyko įkelti OCR papildinio APK</string>
     <string name="ocr_plugin_required_title">Reikalingas OCR papildinys</string>
@@ -1065,7 +1056,6 @@ Jokio foninio AI ar tinklo pėdsako.</string>
     <string name="word_learning_category">Žodžių mokymasis</string>
     <string name="dictionary_installed_on_device">Įdiegta įrenginyje</string>
     <string name="dictionary_available_in_repo">Prieinama žodynų saugykloje</string>
-    <string name="dictionary_download_from_github">Atsisiųsti iš GitHub</string>
     <string name="dictionary_no_active">Nėra aktyvių žodynų</string>
     <string name="downloading_in_browser_import">Atsisiunčiama naršyklėje… baigę importuokite žodyną</string>
     <string name="personal_dict_import_gboard">Importuoti Gboard žodyną</string>
@@ -1136,7 +1126,6 @@ Ar norite atsisiųsti ir atnaujinti?</string>
     <string name="translation_import_failed">Nepavyko importuoti vertimo modelio</string>
     <string name="translation_model_browser_note">Atsisiųskite modelį naršyklėje, tada importuokite .zip</string>
     <string name="translation_model_app_note">Atsisiųskite programėlėje arba importuokite .zip</string>
-    <string name="translation_import_zip_button">Importuoti .zip</string>
     <string name="translation_model_builtin">Integruotas</string>
     <string name="translation_model_downloaded_offline_ready">Atsisiųsta (paruošta naudoti neprisijungus)</string>
     <string name="translation_model_removed">%s modelis pašalintas</string>
@@ -1145,7 +1134,6 @@ Ar norite atsisiųsti ir atnaujinti?</string>
     <string name="translation_model_url_not_available">Atsisiuntimo URL nepasiekiamas</string>
     <string name="handwriting_models_title">Rankraščio modeliai</string>
     <string name="handwriting_import_model_title">Importuoti rankraščio modelį</string>
-    <string name="handwriting_import_files_button">Importuoti failus</string>
     <string name="handwriting_browser_download_note">Atsisiųskite modelius naršyklėje, tada importuokite</string>
     <string name="handwriting_app_download_note">Atsisiųskite programėlėje arba importuokite failus</string>
     <string name="handwriting_status_ready_full">Paruošta (visas: modelis + FST)</string>
@@ -1219,7 +1207,6 @@ Ar norite atsisiųsti ir atnaujinti?</string>
     <string name="label_all">Visi</string>
     <string name="label_word">Žodis</string>
     <string name="next_step">Kitas</string>
-    <string name="button_load_from_file">Įkelti iš failo</string>
 <string name="handwriting_plugin_update_available_dialog">Yra pasiekiamas rankraščio įskiepio atnaujinimas!
 Vietinė versija: %1$s
 Naujausia versija: %2$s
@@ -1253,8 +1240,6 @@ Ar norite atsisiųsti ir atnaujinti?</string>
 Įspėjimas: išorinio kodo įkėlimas gali kelti saugumo pavojų. Naudokite tik patikimų šaltinių įskiepius.</string>
     <string name="ocr_plugin_button_update_version">Atnaujinti į %s</string>
     <string name="ocr_plugin_button_download_version">Atsisiųsti įskiepį (%s)</string>
-    <string name="ocr_plugin_button_download">Atsisiųsti įskiepį</string>
-    <string name="ocr_plugin_button_load_storage">Įkelti APK iš saugyklos</string>
     <string name="ocr_plugin_removed_restarting">OCR įskiepis pašalintas. Paleidžiama iš naujo...</string>
     <string name="ocr_plugin_open_browser_toast">Atidaromi GitHub leidimai naršyklėje… atsisiųskite APK ir pasirinkite \'Įkelti APK iš saugyklos\'</string>
     <string name="ocr_plugin_downloading">Atsisiunčiamas įskiepis...</string>
@@ -1316,7 +1301,6 @@ Ar norite atnaujinti?</string>
     <string name="button_import">Importuoti</string>
     <string name="sound_pack_browser_note">Atsisiųskite naršyklėje, tada importuokite .zip</string>
     <string name="sound_pack_app_note">Atsisiųskite programėlėje arba importuokite .zip</string>
-    <string name="sound_pack_import_zip">Importuoti .zip</string>
     <string name="search_sound_pack_placeholder">Ieškoti garso paketo…</string>
     <string name="sound_pack_default_system_desc">Numatytasis sistemos klavišų paspaudimo garsas</string>
     <string name="sound_pack_installed_title">Įdiegti garso paketai</string>
@@ -1487,7 +1471,6 @@ Ar norite atnaujinti?</string>
     <string name="gif_plugin_not_installed_desc">GIF papildinys suteikia GIPHY, Klipy ir kitų teikėjų paiešką ir įterpimą nesuteikdamas tinklo prieigos prie klaviatūros.</string>
     <string name="gif_plugin_untrusted_desc">Įdiegto GIF papildinio parašas neatitinka patikimo sertifikato.</string>
     <string name="gif_plugin_unavailable_desc">GIF papildinio paslauga nereaguoja. Vieną kartą paleiskite papildinį arba patikrinkite jo leidimus.</string>
-    <string name="gif_download_plugin">Atsisiųsti papildinį</string>
     <string name="gif_providers_title">Galimi tiekėjai</string>
     <string name="gif_dialog_title">Konfigūruoti API raktą</string>
     <string name="gif_provider_configured">Sukonfigūruota</string>
@@ -1540,7 +1523,6 @@ Ar norite atnaujinti?</string>
     <string name="cjk_settings_title">CJK įvestis</string>
     <string name="cjk_plugin_management">Papildinių valdymas</string>
     <string name="load_cjk_plugin">Įkelti CJK papildinį</string>
-    <string name="load_cjk_plugin_button_delete">Ištrinti papildinį</string>
     <string name="load_cjk_plugin_success">CJK papildinys sėkmingai importuotas</string>
     <string name="load_cjk_plugin_failed">Nepavyko įkelti CJK papildinio APK</string>
     <string name="cjk_plugin_active_status">Papildinys aktyvus</string>
@@ -1550,10 +1532,8 @@ Ar norite atnaujinti?</string>
     <string name="cjk_plugin_active_warning">CJK papildomas įskiepis aktyvus (versija%s).\n\nĮspėjimas: išorinio kodo įkėlimas gali kelti pavojų saugumui. Naudokite tik papildinį iš šaltinio, kuriuo pasitikite.</string>
     <string name="cjk_plugin_download_dialog_msg">Atsisiųskite arba įkelkite oficialų LeanType CJK papildinį (APK), kad įgalintumėte kinų Pinyin ir japonų Romaji-Kana-Kanji įvestį.\n\nĮspėjimas: išorinio kodo įkėlimas gali kelti pavojų saugumui. Naudokite tik papildinį iš šaltinio, kuriuo pasitikite.</string>
     <string name="cjk_plugin_download_dialog_version_msg">Atsisiųskite arba įkelkite LeanType CJK papildinį (%s), kad įgalintumėte kinų Pinyin ir japonų Romaji-Kana-Kanji įvestį.\n\nĮspėjimas: išorinio kodo įkėlimas gali kelti pavojų saugumui. Naudokite tik papildinį iš šaltinio, kuriuo pasitikite.</string>
-    <string name="cjk_plugin_button_download">Atsisiųskite ir įdiekite</string>
     <string name="cjk_plugin_button_download_version">Atsisiųskite ir įdiekite (%s)</string>
     <string name="cjk_plugin_button_update_version">Atnaujinti į%s</string>
-    <string name="cjk_plugin_button_load_storage">Įkelti iš saugyklos (APK)</string>
     <string name="cjk_plugin_loaded_restarting">CJK įskiepis įkeltas. Paleidžiama iš naujo...</string>
     <string name="cjk_plugin_removed_restarting">CJK įskiepis pašalintas. Paleidžiama iš naujo...</string>
     <string name="cjk_plugin_open_browser_toast">Naršyklėje atidaromi „GitHub“ leidimai… atsisiųskite APK ir naudokite \'Įkelti iš saugyklos\'</string>
@@ -1624,7 +1604,6 @@ Ar norite atnaujinti?</string>
     <string name="blocked_words_import_failed">Nepavyko importuoti užblokuotų žodžių:%1$s</string>
     <string name="blocked_words_export_failed">Nepavyko eksportuoti užblokuotų žodžių:%1$s</string>
     <string name="select_import_language">Pasirinkite numatytąją kalbą importuojamiems žodžiams be kalbos žymų:</string>
-    <string name="select_file">Pasirinkite failą</string>
     <string name="clear_learned_words_title">Aiškūs išmokti žodžiai</string>
     <string name="clear_learned_words_success">Išmokti žodžiai išvalyti</string>
     <string name="space_swipe_delete_word_entry">Ištrinti žodį</string>
@@ -1662,7 +1641,6 @@ Ar norite atnaujinti?</string>
     <string name="text_expander_shortcuts_count">%d spartieji klavišai</string>
     <string name="text_expander_all_hint">Formatas: === spartusis klavišas === po kurio eina išplėtimo tekstas</string>
     <string name="text_expander_save_file">Išsaugoti kaip failą</string>
-    <string name="text_expander_load_file">Įkelti iš failo</string>
     <string name="text_expander_file_name">text_shortcuts.txt</string>
     <string name="text_expander_file_error">Nepavyko nuskaityti ar parašyti failo</string>
     <string name="text_expander_restore_previous">Atkurti ankstesnį</string>
@@ -1787,9 +1765,6 @@ Ar norite atnaujinti?</string>
     <string name="language_pack_missing">%s: neįdiegta, programa rodoma anglų kalba</string>
     <string name="language_pack_dialog_title">%s vertimas</string>
     <string name="language_pack_dialog_message">Kad programa būtų mažesnė, jos vertimai atsisiunčiami atskirai. Atsisiųskite %s vertimą arba importuokite jį iš failo.</string>
-    <string name="language_pack_download">Atsisiųsti vertimą</string>
-    <string name="language_pack_import">Importuoti iš failo</string>
-    <string name="language_pack_remove">Pašalinti vertimą</string>
     <string name="language_pack_download_failed">Atsisiuntimas nepavyko. Šiai programos versijai vertimo dar nėra.</string>
     <string name="language_pack_wrong_build">Šis vertimo failas skirtas kitai programos versijai.</string>
     <string name="language_pack_invalid">Šis failas nėra vertimo failas.</string>
@@ -1810,7 +1785,6 @@ Ar norite atnaujinti?</string>
     <string name="prefs_physical_key_long_press_popup">Laikyti fizinius klavišus, kad būtų rodomi papildomi simboliai</string>
     <string name="prefs_physical_key_long_press_popup_summary">Laikant nuspaustą fizinį klavišą, įrankių juostoje rodomi jo papildomo meniu simboliai. Pasirinkite vieną, kad pakeistumėte įvestą raidę</string>
     <string name="clipboard_history_retention">Istorijos saugojimas</string>
-    <string name="swipe_model_title">Atviro kodo braukimo rašymo modelis</string>
     <string name="abbreviation_unit_hours">%s val.</string>
     <string name="abbreviation_unit_days">%s d.</string>
     <string name="abbreviation_unit_months">%s mėn.</string>
