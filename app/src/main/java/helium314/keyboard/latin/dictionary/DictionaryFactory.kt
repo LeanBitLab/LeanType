@@ -104,6 +104,25 @@ object DictionaryFactory {
             killDictionary(file)
             return null
         }
+        // directory packs are native-loaded third-party data: if the process died while loading one last time, drop it instead of crash-looping
+        val guard = if (file.isDirectory) File(file.parentFile?.parentFile?.parentFile, "dict_load_guard/${file.parentFile?.name}_${file.name}") else null
+        if (guard != null) {
+            if (guard.exists()) {
+                guard.delete()
+                killDictionary(file)
+                return null
+            }
+            guard.parentFile?.mkdirs()
+            guard.createNewFile()
+        }
+        try {
+            return loadDictionary(file, locale)
+        } finally {
+            guard?.delete()
+        }
+    }
+
+    private fun loadDictionary(file: File, locale: Locale): Dictionary? {
         val header = DictionaryInfoUtils.getDictionaryFileHeaderOrNull(file)
         if (header == null) {
             killDictionary(file)
@@ -114,7 +133,6 @@ object DictionaryFactory {
         val readOnlyBinaryDictionary = ReadOnlyBinaryDictionary(
             file.absolutePath, 0, if (file.isFile) file.length() else 0L, false, dictLocale, dictType
         )
-
         if (readOnlyBinaryDictionary.isValidDictionary) {
             if (locale.language == "ko") {
                 // Use KoreanDictionary for Korean locale
