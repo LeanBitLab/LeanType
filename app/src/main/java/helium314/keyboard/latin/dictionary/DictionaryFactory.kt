@@ -98,8 +98,9 @@ object DictionaryFactory {
         file: File,
         locale: Locale
     ): Dictionary? {
-        if (!file.isFile) return null
-        if (file.length() < 1024) {
+        // a directory is a v403 dictionary (<name>/<name>.header + .body), the native side picks the format by path type
+        if (!file.isFile && !file.isDirectory) return null
+        if (file.isFile && file.length() < 1024) {
             killDictionary(file)
             return null
         }
@@ -111,7 +112,7 @@ object DictionaryFactory {
         val dictType = header.mIdString.split(":").first()
         val dictLocale = header.mLocaleString.constructLocale()
         val readOnlyBinaryDictionary = ReadOnlyBinaryDictionary(
-            file.absolutePath, 0, file.length(), false, dictLocale, dictType
+            file.absolutePath, 0, if (file.isFile) file.length() else 0L, false, dictLocale, dictType
         )
 
         if (readOnlyBinaryDictionary.isValidDictionary) {
@@ -128,6 +129,6 @@ object DictionaryFactory {
 
     private fun killDictionary(file: File) {
         Log.e("DictionaryFactory", "could not load dictionary ${file.parentFile?.name}/${file.name}, deleting")
-        file.delete()
+        file.deleteRecursively()
     }
 }
