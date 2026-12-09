@@ -11,6 +11,7 @@ import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
@@ -116,6 +117,32 @@ fun Context.getDisplayContext(): Context {
     // keyboard layout with this context.
     val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
     return createDisplayContext(wm.defaultDisplay)
+}
+
+/**
+ * Whether window flag and attribute changes can be dispatched right now.
+ * They go through WindowManagerGlobal.updateViewLayout, which throws "View ... not attached to window
+ * manager" while the decor view is detached. Android 17 can dispatch a configuration change to the IME
+ * window context before the window is attached (#1127), so every window change has to be skipped until
+ * this returns true.
+ */
+fun Window.isAttachedToWindowManager(): Boolean = decorView.isAttachedToWindow
+
+/** Runs [action] as soon as the decor view is attached to the window manager, or right away if it already is. */
+fun Window.runWhenAttached(action: () -> Unit) {
+    if (isAttachedToWindowManager()) {
+        action()
+        return
+    }
+    val decor = decorView
+    val listener = object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) {
+            v.removeOnAttachStateChangeListener(this)
+            action()
+        }
+        override fun onViewDetachedFromWindow(v: View) = Unit
+    }
+    decor.addOnAttachStateChangeListener(listener)
 }
 
 /** Override layout parameters to expand SoftInputWindow to the entire screen, See setInputView and SoftInputWindow.updateWidthHeight */

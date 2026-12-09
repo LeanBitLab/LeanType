@@ -94,8 +94,10 @@ import helium314.keyboard.latin.suggestions.VoiceVisualizerView
 import helium314.keyboard.latin.touchinputconsumer.GestureConsumer
 import helium314.keyboard.latin.utils.createInputMethodPickerDialog
 import helium314.keyboard.latin.utils.getDisplayContext
+import helium314.keyboard.latin.utils.isAttachedToWindowManager
 import helium314.keyboard.latin.utils.isBrightColor
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.runWhenAttached
 import helium314.keyboard.latin.utils.updateSoftInputWindowLayoutParameters
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.ExecutorUtils
@@ -546,12 +548,22 @@ class LatinIME : InputMethodService(),
         return keyboardSwitcher.onCreateInputView(getDisplayContext(), isHardwareAcceleratedDrawingEnabled)
     }
 
+    /**
+     * Applies the layout parameters of [view] to the IME window. Window attributes cannot be changed before
+     * the window is attached: doing so throws "View ... not attached to window manager" on Android 17, where
+     * a configuration change can arrive while the window is still detached (#1127). While detached the
+     * parameters are applied as soon as the window is attached.
+     */
+    private fun updateInputViewWindowLayout(view: View?) {
+        window?.window?.runWhenAttached { updateSoftInputWindowLayoutParameters(view) }
+    }
+
     override fun setInputView(view: View) {
         super.setInputView(view)
         mInputView = view
         lastVoiceKeepScreenOn = null
         insetsUpdater = setInsetsOutlineProvider(view)
-        updateSoftInputWindowLayoutParameters(inputView)
+        updateInputViewWindowLayout(inputView)
         
         suggestionStripView = view.findViewById(R.id.suggestion_strip_view)
         suggestionStripView?.let { strip ->
@@ -735,6 +747,7 @@ class LatinIME : InputMethodService(),
 
     fun forceInsetsRefresh() {
         val win = window?.window ?: return
+        if (!win.isAttachedToWindowManager()) return
         val attrs = win.attributes ?: return
         val origHeight = attrs.height
         val decor = win.decorView
@@ -1490,7 +1503,7 @@ class LatinIME : InputMethodService(),
         } else {
             floatingKeyboardManager?.onFinishExtractMode()
         }
-        updateSoftInputWindowLayoutParameters(inputView)
+        updateInputViewWindowLayout(inputView)
     }
 
     override fun onUpdateExtractingVisibility(ei: EditorInfo) {
@@ -2312,6 +2325,11 @@ class LatinIME : InputMethodService(),
     @Suppress("DEPRECATION")
     private fun setNavigationBarColor() {
         val window = window?.window ?: return
+        // Android 17 dispatches a configuration change before the IME window is attached. Changing the window
+        // then throws "View ... not attached to window manager" and the IME restarts into the same change,
+        // which makes the crash repeat as a loop (#1127). The color is applied in onWindowShown and
+        // onStartInputView once the window is attached.
+        if (!window.isAttachedToWindowManager()) return
         if (!originalNavBarSaved && window.navigationBarColor != Color.TRANSPARENT) {
             originalNavBarColor = window.navigationBarColor
             originalNavBarFlags = window.decorView.systemUiVisibility
@@ -2355,6 +2373,7 @@ class LatinIME : InputMethodService(),
     private fun clearNavigationBarColor() {
         if (!originalNavBarSaved) return
         val window = window?.window ?: return
+        if (!window.isAttachedToWindowManager()) return
         window.navigationBarColor = originalNavBarColor
         
         val view = window.decorView
@@ -2369,6 +2388,7 @@ class LatinIME : InputMethodService(),
 
     private fun workaroundForHuaweiStatusBarIssue() {
         val window = window?.window ?: return
+        if (!window.isAttachedToWindowManager()) return
         if (FloatingKeyboardManager.isFloatingMode(displayContext ?: this)) {
             window.statusBarColor = Color.TRANSPARENT
             return
