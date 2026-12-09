@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.dictionary
+
+import helium314.keyboard.latin.utils.ChecksumCalculator
+import helium314.keyboard.latin.utils.Log
+import java.io.File
+import java.util.UUID
+import java.util.zip.ZipInputStream
+
+/**
+ * Installs a v403 dictionary pack (zip with the dictionary files at its root) as the directory [localeDir]/[name].
+ * Order: sha256 of the zip, safe unzip into [stagingRoot] (must be on the same filesystem as [localeDir], and not inside the dicts folder),
+ * [validate] on the staged directory, then swap. An existing install is only replaced once the new one is complete and valid.
+ */
+object DictPackInstaller {
+    private const val TAG = "DictPackInstaller"
+    private const val MAX_ENTRIES = 16
+    private const val MAX_UNPACKED_BYTES = 64L shl 20
+
+    fun install(zip: File, sha256: String, localeDir: File, name: String, stagingRoot: File, validate: (File) -> Boolean): Boolean {
+        if (!ChecksumCalculator.checksum(zip).equals(sha256, ignoreCase = true)) {
+            Log.e(TAG, "sha256 mismatch for $name")
+            return false
+        }
+        val staged = File(stagingRoot, "new_${UUID.randomUUID()}").apply { mkdirs() }
+        val backup = File(stagingRoot, "old_${UUID.randomUUID()}")
+        val target = File(localeDir, name)
+        try {
+            if (!unzipSafe(zip, staged) || !validate(staged)) return false
+            localeDir.mkdirs()
+            val hadOld = target.exists()
+            if (hadOld && !target.renameTo(backup)) return false
+            if (!staged.renameTo(target)) {
+                if (hadOld) backup.renameTo(target) // put the old pack back
+                return false
+            }
+            return true
+        } finally {
+            staged.deleteRecursively()
+            backup.deleteRecursively()
+        }
+    }
+
+    // flat files only: no sub-directories, no path tricks, bounded size and count
+    private fun unzipSafe(zip: File, dir: File): Boolean {
+        var count = 0
+        var total = 0L
+        ZipInputStream(zip.inputStream().buffered()).use { zin ->
+            while (true) {
+                val entry = zin.nextEntry ?: break
+                val entryName = entry.name
+                if (entry.isDirectory || ++count > MAX_ENTRIES || entryName.any { it == '/' || it == '\\' } || entryName.startsWith(".")) {
+                    Log.e(TAG, "rejected zip entry $entryName")
+                    return false
+                }
+                File(dir, entryName).outputStream().use { out ->
+                    val buf = ByteArray(8192)
+                    while (true) {
+                        val n = zin.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_UNPACKED_BYTES) return false
+                        out.write(buf, 0, n)
+                    }
+                }
+            }
+        }
+        return count > 0
+    }
+}
