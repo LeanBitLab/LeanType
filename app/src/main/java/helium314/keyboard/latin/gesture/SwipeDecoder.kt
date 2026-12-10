@@ -4,10 +4,13 @@ package helium314.keyboard.latin.gesture
 import android.content.Context
 import android.os.Build
 import android.os.Process
+import android.os.UserManager
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.dictionary.DictionaryFactory
+import helium314.keyboard.latin.dictionary.WordConsumer
 import helium314.keyboard.latin.utils.DictionaryInfoUtils
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Log
@@ -15,6 +18,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
@@ -90,6 +94,8 @@ object SwipeDecoder {
 
     // one load at a time: a load reads the whole dictionary and holds a second engine while it builds
     private val loader by lazy { Executors.newSingleThreadExecutor { Thread(it, "swipe-load") } }
+    // reading a dictionary takes seconds and gets its own thread, so it never delays a build from a saved list
+    private val reader by lazy { Executors.newSingleThreadExecutor { Thread(it, "swipe-words") } }
     private var handle = 0L
     private var handleEngine: ISwipeEngine? = null // the engine that made [handle]
     private var loadedId: String? = null
@@ -108,14 +114,16 @@ object SwipeDecoder {
         if (area.id == loadedId || area.id == pendingId || area.id == failedId) return
         pendingId = area.id
         val appContext = context.applicationContext
-        loader.execute {
-            try {
-                if (isWanted(area)) load(appContext, area, facilitator)
-            } catch (e: Exception) {
-                Log.e(TAG, "could not load the swipe engine", e)
-                synchronized(this) { failedId = area.id }
-            }
-            synchronized(this) { if (pendingId == area.id) pendingId = null }
+        loader.run(area) { load(appContext, area, facilitator) }
+        loader.execute { synchronized(this) { if (pendingId == area.id) pendingId = null } }
+    }
+
+    private fun ExecutorService.run(area: Area, task: () -> Unit) = execute {
+        try {
+            if (isWanted(area)) task()
+        } catch (e: Exception) {
+            Log.e(TAG, "could not load the swipe engine", e)
+            synchronized(this@SwipeDecoder) { failedId = area.id }
         }
     }
 
@@ -138,28 +146,76 @@ object SwipeDecoder {
     // read each time and never copied to disk.
     // shortcut: words learned or removed after loading are missed until the engine is loaded again
     private fun load(context: Context, area: Area, facilitator: DictionaryFacilitator) {
-        val cache = File(context.noBackupFilesDir, "swipe-words-${area.locale}.tsv")
+        val cache = wordsFile(context, area.locale)
         val cached = if (cache.exists()) cache.readBytes() else null
-        val personal = readWords(facilitator, area.locale, Dictionary.TYPE_USER_HISTORY).orEmptyBytes() +
-            readWords(facilitator, area.locale, Dictionary.TYPE_USER).orEmptyBytes()
-        if (cached != null) publish(context, area, cached + personal)
+        if (cached != null) publish(context, area, cached + personalWords(facilitator, area.locale))
         if (cached != null && (area.locale in checkedLocales || cache.lastModified() > newestSource(context, area.locale))) return
-        if (!isWanted(area)) return
-        val start = System.currentTimeMillis()
-        // null or empty: not loaded yet, or the language changed while reading. The next call tries again
-        val main = readWords(facilitator, area.locale, Dictionary.TYPE_MAIN)
-        if (main == null || main.isEmpty()) return
-        Log.i(TAG, "read ${main.size / 1024} KB of dictionary words in ${System.currentTimeMillis() - start} ms")
-        checkedLocales.add(area.locale)
-        if (cached.contentEquals(main)) {
+        reader.run(area) { refresh(context, area, facilitator, cache) }
+    }
+
+    /** Brings the saved word list up to date, then has the engine built again if it is missing or outdated. */
+    private fun refresh(context: Context, area: Area, facilitator: DictionaryFacilitator, cache: File) {
+        val old = if (cache.exists()) cache.readBytes() else null
+        var main = old
+        // an earlier request may have read the dictionary while this one was waiting
+        if (old == null || area.locale !in checkedLocales) {
+            val start = System.currentTimeMillis()
+            // null or empty: not loaded yet, or the language changed while reading. The next call tries again
+            main = readWords(facilitator, area.locale, Dictionary.TYPE_MAIN)
+            if (main == null || main.isEmpty()) return
+            Log.i(TAG, "read ${main.size / 1024} KB of dictionary words in ${System.currentTimeMillis() - start} ms")
+            save(area.locale, cache, old, main)
+        }
+        val words = main ?: return
+        val changed = !old.contentEquals(words)
+        // engines are built on one thread only
+        loader.run(area) {
+            if (changed || synchronized(this) { loadedId } != area.id)
+                publish(context, area, words + personalWords(facilitator, area.locale))
+        }
+    }
+
+    /** Saves the word lists of [locales] ahead of time, so a language swipes the first time it is switched to. */
+    fun preload(context: Context, locales: List<Locale>, useEmojiDict: Boolean) {
+        if (!isInstalled(context) || context.getSystemService(UserManager::class.java)?.isUserUnlocked != true) return
+        val appContext = context.applicationContext
+        locales.forEach { locale ->
+            reader.execute {
+                try {
+                    val cache = wordsFile(appContext, locale)
+                    if (cache.exists() && (locale in checkedLocales || cache.lastModified() > newestSource(appContext, locale)))
+                        return@execute
+                    val start = System.currentTimeMillis()
+                    // a dictionary of its own, the facilitator only has those of the current language
+                    val dictionary = DictionaryFactory.createMainDictionaryCollection(appContext, locale, useEmojiDict)
+                    val words = try { lines { dictionary.forEachWord(it) } } finally { dictionary.close() }
+                    if (words.isEmpty()) return@execute
+                    Log.i(TAG, "preloaded $locale, ${words.size / 1024} KB in ${System.currentTimeMillis() - start} ms")
+                    save(locale, cache, if (cache.exists()) cache.readBytes() else null, words)
+                } catch (e: Exception) {
+                    Log.e(TAG, "could not preload the swipe words of $locale", e)
+                }
+            }
+        }
+    }
+
+    private fun wordsFile(context: Context, locale: Locale) = File(context.noBackupFilesDir, "swipe-words-$locale.tsv")
+
+    /** Writes [words] to [cache] unless they are the [old] ones, on the reader thread only. */
+    private fun save(locale: Locale, cache: File, old: ByteArray?, words: ByteArray) {
+        checkedLocales.add(locale)
+        if (old.contentEquals(words)) {
             cache.setLastModified(System.currentTimeMillis())
             return
         }
-        val partial = File(context.noBackupFilesDir, "${cache.name}.tmp")
-        partial.writeBytes(main)
+        val partial = File(cache.parentFile, "${cache.name}.tmp")
+        partial.writeBytes(words)
         check(partial.renameTo(cache)) { "could not save the swipe word list" }
-        publish(context, area, main + personal)
     }
+
+    private fun personalWords(facilitator: DictionaryFacilitator, locale: Locale) =
+        readWords(facilitator, locale, Dictionary.TYPE_USER_HISTORY).orEmptyBytes() +
+            readWords(facilitator, locale, Dictionary.TYPE_USER).orEmptyBytes()
 
     private fun ByteArray?.orEmptyBytes() = this ?: ByteArray(0)
 
@@ -173,12 +229,17 @@ object SwipeDecoder {
     /** "word, tab, frequency" lines, or null if the facilitator is not (or no longer) on [locale]. */
     private fun readWords(facilitator: DictionaryFacilitator, locale: Locale, dictType: String): ByteArray? {
         if (facilitator.mainLocale != locale) return null
+        val words = lines { facilitator.forEachWord(dictType, it) }
+        return if (facilitator.mainLocale == locale) words else null
+    }
+
+    private fun lines(forEachWord: (WordConsumer) -> Unit): ByteArray {
         val words = ByteArrayOutputStream()
-        facilitator.forEachWord(dictType) { word, frequency ->
+        forEachWord { word, frequency ->
             // frequency 0 marks words a dictionary must not suggest, the offensive ones among them
             if (frequency > 0) words.write("$word\t$frequency\n".toByteArray())
         }
-        return if (facilitator.mainLocale == locale) words.toByteArray() else null
+        return words.toByteArray()
     }
 
     private fun publish(context: Context, area: Area, words: ByteArray) {
