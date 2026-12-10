@@ -50,6 +50,7 @@ import helium314.keyboard.settings.filePicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -147,16 +148,19 @@ fun LoadEmojiLibPreference(
 
 
     val launcher = filePicker { uri ->
-        if (cachePath != null) {
-            val targetFile = File(cachePath, dictName)
+        if (cachePath != null) scope.launch {
             try {
-                writeViaTempFile(targetFile, File(ctx.filesDir, TMP_NAME)) {
-                    FileUtils.copyContentUriToNewFile(uri, ctx, it)
+                withContext(Dispatchers.IO) { // the file can be large, or come from a cloud provider
+                    writeViaTempFile(File(cachePath, dictName), File.createTempFile(TMP_NAME, null, ctx.filesDir)) {
+                        FileUtils.copyContentUriToNewFile(uri, ctx, it)
+                    }
                 }
                 FeedbackManager.message(ctx, ctx.getString(R.string.emoji_dict_loaded_success))
                 showDialog = false
                 refreshAndLoad()
-            } catch (e: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // a provider can also throw SecurityException and others
                 Toast.makeText(ctx, ctx.getString(R.string.emoji_dict_load_failed), Toast.LENGTH_SHORT).show()
             }
         }

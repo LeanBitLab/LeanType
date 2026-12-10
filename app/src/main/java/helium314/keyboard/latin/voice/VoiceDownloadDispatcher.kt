@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -192,11 +191,3 @@ object VoiceDownloadDispatcher {
         }
     }
 }
-
-// Retained for backward-compatibility if any pending system downloads exist
-class DownloadCompleteReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        // No-op in modern in-app download architecture
-    }
-}
-

@@ -91,6 +91,7 @@ object SoundPackRules {
     )
 
     fun isValidId(id: String): Boolean {
-        return id.matches(Regex("^[A-Za-z0-9._-]+$"))
+        // the id is a folder name: "." and ".." would point at the folder of all packs or above it
+        return id.matches(Regex("^[A-Za-z0-9._-]+$")) && id.any { it != '.' }
     }
 }
