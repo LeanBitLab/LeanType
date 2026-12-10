@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
+import helium314.keyboard.settings.dictionaryPickerIntent
 import helium314.keyboard.latin.utils.getActivity
 import androidx.activity.compose.BackHandler
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
@@ -715,11 +716,7 @@ private fun SetupMainDictionaries(subtypes: List<InputMethodSubtype>) {
         if (BuildConfig.FLAVOR == "offline") {
             androidx.compose.material3.OutlinedButton(
                 onClick = {
-                    picker.launch(
-                        Intent(Intent.ACTION_OPEN_DOCUMENT)
-                            .addCategory(Intent.CATEGORY_OPENABLE)
-                            .setType("application/octet-stream")
-                    )
+                    picker.launch(dictionaryPickerIntent)
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {

@@ -45,6 +45,23 @@ class DictPackInstallerTest {
         assertEquals("v1", File(localeDir, "ngram.dict/a.body").readText())
     }
 
+    @Test fun unpacksLanguageZip() {
+        val dir = File(root, "pack")
+        val main = DictPackInstaller.unpackLanguagePack(zip("main.dict" to "m", "ngram.dict.header" to "h", "ngram.dict.body" to "b"), dir)!!
+        assertEquals("m", main.readText())
+        assertEquals("b", File(dir, "ngram.dict/ngram.dict.body").readText())
+        assertTrue(DictPackInstaller.isZip(zip("main.dict" to "m")))
+        assertFalse(DictPackInstaller.isZip(main))
+    }
+
+    @Test fun refusesOtherZips() {
+        val dir = File(root, "pack")
+        assertEquals(null, DictPackInstaller.unpackLanguagePack(zip("ngram.dict.header" to "h", "ngram.dict.body" to "b"), dir))
+        assertEquals(null, DictPackInstaller.unpackLanguagePack(zip("main.dict" to "m", "ngram.dict.body" to "b"), dir))
+        assertEquals(null, DictPackInstaller.unpackLanguagePack(zip("main.dict" to "m", "../evil" to "x"), dir))
+        assertFalse(dir.exists())
+    }
+
     @Test fun rejectsPathTraversalAndSubdirs() {
         assertFalse(install(zip("../evil" to "x")))
         assertFalse(install(zip("sub/a.body" to "x")))

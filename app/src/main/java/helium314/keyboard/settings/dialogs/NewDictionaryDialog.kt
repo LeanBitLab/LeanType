@@ -21,6 +21,7 @@ import helium314.keyboard.compat.locale
 import helium314.keyboard.dictionarypack.DictionaryPackConstants
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.dictionary.DictPackInstaller
 import helium314.keyboard.latin.dictionary.ReadOnlyBinaryDictionary
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
@@ -42,7 +43,8 @@ import helium314.keyboard.latin.RichInputMethodManager
 fun NewDictionaryDialog(
     onDismissRequest: () -> Unit,
     cachedFile: File,
-    mainLocale: Locale?
+    mainLocale: Locale?,
+    ngramDir: File? = null, // next-word dictionary that came in the same zip as the main one
 ) {
     val (error, header) = checkDict(cachedFile)
     if (error != null) {
@@ -73,6 +75,9 @@ fun NewDictionaryDialog(
         val dictFile = File(cacheDir, header.mIdString.substringBefore(":") + "_" + DictionaryInfoUtils.USER_DICTIONARY_SUFFIX)
         val type = header.mIdString.substringBefore(":")
         val info = header.info(LocalConfiguration.current.locale())
+        // what stops being used: an imported dictionary of this type, or else a downloaded one of the main dictionary
+        val oldFile = dictFile.takeIf { it.exists() }
+            ?: File(cacheDir, DictionaryInfoUtils.MAIN_DICT_FILE_NAME).takeIf { type == Dictionary.TYPE_MAIN && it.exists() }
         ThreeButtonAlertDialog(
             onDismissRequest = { onDismissRequest(); cachedFile.delete() },
             onConfirmed = {
@@ -84,6 +89,10 @@ fun NewDictionaryDialog(
                     val internalMainDictFile = File(cacheDir, DictionaryInfoUtils.MAIN_DICT_FILE_NAME)
                     internalMainDictFile.delete()
                 }
+                if (ngramDir != null && DictionaryInfoUtils.getDictionaryFileHeaderOrNull(ngramDir) != null) {
+                    val backup = File(ngramDir.parentFile, "old_ngram")
+                    DictPackInstaller.replace(ngramDir, File(cacheDir, DictPackInstaller.NGRAM_DICT), backup)
+                }
                 val prefs = ctx.prefs()
                 val localeTag = locale.toLanguageTag().lowercase().replace("-", "_")
                 prefs.edit()
@@ -94,7 +103,7 @@ fun NewDictionaryDialog(
                 val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
                 ctx.sendBroadcast(newDictBroadcast)
             },
-            confirmButtonText = stringResource(if (dictFile.exists()) R.string.replace_dictionary else R.string.button_import),
+            confirmButtonText = stringResource(if (oldFile != null) R.string.replace_dictionary else R.string.button_import),
             cancelButtonText = stringResource(android.R.string.cancel),
             title = { Text(stringResource(R.string.add_new_dictionary_title)) },
             content = {
@@ -116,8 +125,8 @@ fun NewDictionaryDialog(
                             modifier = Modifier.padding(bottom = 8.dp, top = 4.dp)
                         )
                     }
-                    if (dictFile.exists()) {
-                        val oldInfo = DictionaryInfoUtils.getDictionaryFileHeaderOrNull(dictFile)?.info(LocalConfiguration.current.locale())
+                    if (oldFile != null) {
+                        val oldInfo = DictionaryInfoUtils.getDictionaryFileHeaderOrNull(oldFile)?.info(LocalConfiguration.current.locale())
                         HorizontalDivider()
                         Text(
                             stringResource(R.string.replace_dictionary_message, type, oldInfo ?: "(no info)", info),

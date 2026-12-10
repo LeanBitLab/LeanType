@@ -2,6 +2,7 @@
 package helium314.keyboard.latin.dictionary
 
 import helium314.keyboard.latin.utils.ChecksumCalculator
+import helium314.keyboard.latin.utils.DictionaryInfoUtils
 import helium314.keyboard.latin.utils.Log
 import java.io.File
 import java.util.UUID
@@ -14,6 +15,7 @@ import java.util.zip.ZipInputStream
  */
 object DictPackInstaller {
     private const val TAG = "DictPackInstaller"
+    const val NGRAM_DICT = "ngram.dict"
     private const val MAX_ENTRIES = 16
     private const val MAX_UNPACKED_BYTES = 64L shl 20
 
@@ -26,20 +28,46 @@ object DictPackInstaller {
         val backup = File(stagingRoot, "old_${UUID.randomUUID()}")
         val target = File(localeDir, name)
         try {
-            if (!unzipSafe(zip, staged) || !validate(staged)) return false
-            localeDir.mkdirs()
-            val hadOld = target.exists()
-            if (hadOld && !target.renameTo(backup)) return false
-            if (!staged.renameTo(target)) {
-                if (hadOld) backup.renameTo(target) // put the old pack back
-                return false
-            }
-            return true
+            return unzipSafe(zip, staged) && validate(staged) && replace(staged, target, backup)
         } finally {
             staged.deleteRecursively()
             backup.deleteRecursively()
         }
     }
+
+    /** Moves [staged] to [target]; an existing target is moved to [backup] first and put back if the move fails. */
+    fun replace(staged: File, target: File, backup: File): Boolean {
+        target.parentFile?.mkdirs()
+        val hadOld = target.exists()
+        if (hadOld && !target.renameTo(backup)) return false
+        if (staged.renameTo(target)) return true
+        if (hadOld) backup.renameTo(target) // put the old pack back
+        return false
+    }
+
+    /**
+     * Unpacks a language zip (main.dict, and optionally the next-word files ngram.dict.header + ngram.dict.body) into [dir].
+     * Returns the main dictionary, with the next-word files moved into the directory [NGRAM_DICT] beside it, or null if
+     * this is not such a zip.
+     */
+    fun unpackLanguagePack(zip: File, dir: File): File? {
+        dir.deleteRecursively()
+        dir.mkdirs()
+        val main = File(dir, DictionaryInfoUtils.MAIN_DICT_FILE_NAME)
+        val ok = runCatching { unzipSafe(zip, dir) }.getOrDefault(false) && main.isFile
+        val parts = listOf("header", "body").map { File(dir, "$NGRAM_DICT.$it") }
+        if (!ok || parts.count { it.isFile } == 1) {
+            dir.deleteRecursively()
+            return null
+        }
+        if (parts.all { it.isFile }) {
+            val ngramDir = File(dir, NGRAM_DICT).apply { mkdirs() }
+            parts.forEach { it.renameTo(File(ngramDir, it.name)) }
+        }
+        return main
+    }
+
+    fun isZip(file: File) = file.inputStream().use { it.read() == 'P'.code && it.read() == 'K'.code }
 
     // flat files only: no sub-directories, no path tricks, bounded size and count
     private fun unzipSafe(zip: File, dir: File): Boolean {
