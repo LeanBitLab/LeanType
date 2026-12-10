@@ -2,6 +2,7 @@
 package helium314.keyboard.latin
 
 import helium314.keyboard.keyboard.Keyboard
+import java.text.Normalizer
 import java.util.Locale
 import kotlin.math.abs
 
@@ -9,6 +10,7 @@ import kotlin.math.abs
  * Protects slang and abbreviations like "omg", "idk" or "db" from auto-correction (see [Suggest]): a short word
  * that is in no dictionary is often intended, and some common word is always only one letter away. So it is only
  * corrected if the difference looks like a typing slip:
+ * - missing accents, like "nao" for "não"
  * - two neighboring letters typed in the wrong order, like "teh" for "the"
  * - a neighbor key hit instead of the right one, like "hry" for "hey", if the dictionary is confident enough
  * Two letter words are only corrected if the slip is a digit, like "i5" for "it" (needs auto-correction of numbers).
@@ -23,9 +25,34 @@ object ShortWordGuard {
     // how far apart the centers of neighbor keys may be, relative to the key size (includes gaps and row stagger)
     private const val NEIGHBOR_DISTANCE = 1.3f
 
+    // share of the first candidate's score a swapped-letter candidate needs to be preferred. Measured with the LeanType
+    // English dictionary: 0.5 to 0.7 gives "out" for "uot" and keeps "usb" and "cpu", no minimum turns them into "sub", "cup"
+    private const val MIN_SWAP_SCORE_SHARE = 0.6f
+
+    /**
+     * Index of the candidate that is [typed] with two letters swapped and should come first, or 0 if the order stays.
+     * [words] are the candidates, best first, [score] gives the normalized score of the one at an index.
+     */
+    fun swapToPromote(typed: String, words: List<String>, score: (Int) -> Float): Int {
+        val first = words.firstOrNull() ?: return 0
+        if (isSwapOfNeighbors(typed, first) || isMissingAccent(typed, first)) return 0
+        val index = words.indexOfFirst { isSwapOfNeighbors(typed, it) }
+        return if (index > 0 && score(index) >= MIN_SWAP_SCORE_SHARE * score(0)) index else 0
+    }
+
     fun isTypingSlip(typed: String, word: String, areNeighborKeys: (Char, Char) -> Boolean, score: () -> Float): Boolean =
         isSwapOfNeighbors(typed, word)
+            || isMissingAccent(typed, word)
             || (isNeighborKeySlip(typed, word, areNeighborKeys) && score() >= MIN_NEIGHBOR_KEY_SCORE)
+
+    /** Whether [word] is the three letter [typed] with accents added, like "não" for "nao" */
+    fun isMissingAccent(typed: String, word: String): Boolean {
+        if (typed.length != LENGTH || word.length != LENGTH) return false
+        val bare = Normalizer.normalize(word, Normalizer.Form.NFD).replace(combiningMarks, "")
+        return bare.equals(typed, ignoreCase = true) && !word.equals(typed, ignoreCase = true)
+    }
+
+    private val combiningMarks = Regex("\\p{Mn}+")
 
     /** Whether [word] is [typed] with two neighboring (different) letters swapped, case is ignored */
     fun isSwapOfNeighbors(typed: String, word: String): Boolean {
