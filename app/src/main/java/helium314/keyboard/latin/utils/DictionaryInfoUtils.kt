@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.latin.dictionary.DictPackInstaller
 import android.content.Context
 import android.text.TextUtils
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
@@ -127,7 +128,7 @@ object DictionaryInfoUtils {
         }
         for (dir in matchedDirs) {
             val files = dir.listFiles()
-            if (files?.any { it.name.endsWith(USER_DICTIONARY_SUFFIX) || it.name.startsWith(MAIN_DICT_PREFIX) || it.name == MAIN_DICT_FILE_NAME || it.name.endsWith(".dict") } == true) {
+            if (files?.any { it.name != DictPackInstaller.NGRAM_DICT && (it.name.endsWith(USER_DICTIONARY_SUFFIX) || it.name.startsWith(MAIN_DICT_PREFIX) || it.name.endsWith(".dict")) } == true) {
                 return dir
             }
         }
@@ -137,7 +138,9 @@ object DictionaryInfoUtils {
     private fun hasMainOrUserDict(files: Array<File>?): Boolean =
         files?.any { file ->
             val name = file.name.lowercase()
-            name.startsWith(MAIN_DICT_PREFIX) || name == MAIN_DICT_FILE_NAME || name.endsWith(USER_DICTIONARY_SUFFIX) || (name.endsWith(".dict") && !name.startsWith("emoji"))
+            name.startsWith(MAIN_DICT_PREFIX) || name == MAIN_DICT_FILE_NAME || name.endsWith(USER_DICTIONARY_SUFFIX)
+                    // next-word data alone is no main dictionary, the fallback to another locale must still happen
+                    || (name.endsWith(".dict") && !name.startsWith("emoji") && name != DictPackInstaller.NGRAM_DICT)
         } == true
 
     fun getCachedDictsForLocale(locale: Locale, context: Context): Array<File> {

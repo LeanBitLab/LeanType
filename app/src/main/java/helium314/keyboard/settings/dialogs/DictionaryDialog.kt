@@ -46,6 +46,7 @@ import helium314.keyboard.settings.DeleteButton
 import helium314.keyboard.settings.ExpandButton
 import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.dictionaryFilePicker
+import helium314.keyboard.settings.dictionaryPickerIntent
 import helium314.keyboard.settings.previewDark
 import helium314.keyboard.settings.screens.getUserAndInternalDictionaries
 import java.io.File
@@ -150,9 +151,7 @@ fun DictionaryDialog(
                 }
                 OutlinedButton(
                     onClick = {
-                        picker.launch(Intent(Intent.ACTION_OPEN_DOCUMENT)
-                            .addCategory(Intent.CATEGORY_OPENABLE)
-                            .setType("application/octet-stream"))
+                        picker.launch(dictionaryPickerIntent)
                     },
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 ) { Text(stringResource(R.string.button_import)) }
@@ -171,6 +170,7 @@ private fun DictionaryDetails(dict: File, onDelete: () -> Unit) {
     val title = when (type) {
         DictionaryInfoUtils.DEFAULT_MAIN_DICT -> stringResource(R.string.main_dictionary)
         Dictionary.TYPE_EMOJI -> stringResource(R.string.subtype_emoji)
+        "ngram" -> stringResource(R.string.bigram_prediction)
         else -> type
     }
 
@@ -199,7 +199,7 @@ private fun DictionaryDetails(dict: File, onDelete: () -> Unit) {
                 DeleteButton(
                     tint = MaterialTheme.colorScheme.error
                 ) {
-                    dict.delete()
+                    dict.deleteRecursively() // the next-word dictionary is a directory
                     dict.parentFile?.name?.constructLocale()?.let { dictLocale ->
                         ctx.prefs().edit().remove("pref_dict_download_link_${type}_${dictLocale}").apply()
                     }

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.dictionary.DictPackInstaller
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.common.LocaleUtils
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
@@ -54,6 +55,7 @@ import helium314.keyboard.latin.utils.getDictionaryLocales
 import helium314.keyboard.latin.utils.htmlToAnnotated
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.withHtmlLink
+import helium314.keyboard.settings.dictionaryPickerIntent
 import helium314.keyboard.settings.SearchScreen
 import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.dialogs.DictionaryDialog
@@ -255,7 +257,7 @@ fun DictionaryScreen(
                             val (dicts, hasInternal) = getUserAndInternalDictionaries(ctx, locale)
                             val mainDictLabel = stringResource(R.string.main_dictionary)
                             val internalDictLabel = stringResource(R.string.internal_dictionary_summary)
-                            val types = dicts.mapTo(mutableListOf()) { file ->
+                            val types = dicts.filterNot { it.name == DictPackInstaller.NGRAM_DICT }.mapTo(mutableListOf()) { file ->
                                 if (file.name == DictionaryInfoUtils.MAIN_DICT_FILE_NAME) {
                                     mainDictLabel
                                 } else {
@@ -350,10 +352,7 @@ fun DictionaryScreen(
                     OutlinedButton(
                         onClick = {
                             showAddDictDialog = false
-                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-                                .addCategory(Intent.CATEGORY_OPENABLE)
-                                .setType("application/octet-stream")
-                            dictPicker.launch(intent)
+                            dictPicker.launch(dictionaryPickerIntent)
                         },
                         modifier = Modifier.weight(1f)
                     ) {
