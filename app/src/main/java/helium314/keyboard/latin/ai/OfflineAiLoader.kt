@@ -20,7 +20,7 @@ object OfflineAiLoader {
     private var activeProvider: IOfflineAiProvider? = null
 
     fun getTargetAbi(): String {
-        for (abi in android.os.Build.SUPPORTED_ABIS) {
+        for (abi in helium314.keyboard.latin.utils.processAbis()) {
             when (abi) {
                 "arm64-v8a" -> return "arm64-v8a"
                 "x86_64" -> return "x86_64"
@@ -129,7 +129,7 @@ object OfflineAiLoader {
             apkFile.setReadOnly()
             val nativeLibDir = getNativeLibDir(context, apkFile)
             helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
-            extractNativeLibs(apkFile, nativeLibDir)
+            helium314.keyboard.latin.utils.extractPluginLibs(context, apkFile, nativeLibDir)
             val classLoader = PluginClassLoader(
                 apkFile.absolutePath,
                 context.codeCacheDir.absolutePath,
@@ -150,35 +150,6 @@ object OfflineAiLoader {
         } catch (e: Throwable) {
             Log.e(TAG, "Failed to load offline AI plugin", e)
             null
-        }
-    }
-
-    private fun extractNativeLibs(apkFile: File, destDir: File) {
-        if (!destDir.exists()) destDir.mkdirs()
-        try {
-            java.util.zip.ZipFile(apkFile).use { zip ->
-                val targetAbi = getTargetAbi()
-                val entries = zip.entries()
-                while (entries.hasMoreElements()) {
-                    val entry = entries.nextElement()
-                    if (entry.name.startsWith("lib/$targetAbi/") && entry.name.endsWith(".so")) {
-                        val libName = entry.name.substringAfterLast("/")
-                        val outFile = File(destDir, libName)
-                        if (!outFile.exists() || outFile.length() != entry.size) {
-                            zip.getInputStream(entry).use { input ->
-                                java.io.FileOutputStream(outFile).use { output ->
-                                    input.copyTo(output)
-                                }
-                            }
-                        }
-                        outFile.setReadable(true, false)
-                        outFile.setExecutable(true, false)
-                        outFile.setReadOnly()
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error extracting native libs from plugin APK", e)
         }
     }
 
