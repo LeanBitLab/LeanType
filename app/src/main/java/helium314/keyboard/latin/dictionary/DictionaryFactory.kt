@@ -26,6 +26,9 @@ object DictionaryFactory {
     // todo:
     //  expose the weight so users can adjust dictionary "importance" (useful for addons like emoji dict)
     //  allow users to block certain dictionaries (not sure how this should work exactly)
+    // one at a time: a second thread would take the first one's load guard or half extracted file for a broken dictionary,
+    // and delete it
+    @Synchronized
     fun createMainDictionaryCollection(context: Context, locale: Locale, useEmojiDict: Boolean): DictionaryCollection {
         val dictList = LinkedList<Dictionary>()
         val (extracted, nonExtracted) = getAvailableDictsForLocale(locale, context, useEmojiDict)

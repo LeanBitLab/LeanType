@@ -354,7 +354,10 @@ class LatinIME : InputMethodService(),
     override fun onUpdateMainDictionaryAvailability(isMainDictionaryAvailable: Boolean) {
         keyboardSwitcher.mainKeyboardView?.setMainDictionaryAvailability(isMainDictionaryAvailable)
         handler.post {
-            if (isMainDictionaryAvailable) prepareBuiltInSwipe()
+            if (isMainDictionaryAvailable) {
+                prepareBuiltInSwipe()
+                preloadSwipeWords()
+            }
             if (lastMainDictionaryAvailable != isMainDictionaryAvailable) {
                 inputLogic.suggest.clearNextWordSuggestionsCache()
                 if (isMainDictionaryAvailable && !handler.hasPendingWaitForDictionaryLoad()) {
@@ -1890,6 +1893,14 @@ class LatinIME : InputMethodService(),
             return
         }
         keyboardSwitcher.keyboard?.let { SwipeDecoder.prepare(this, it, dictionaryFacilitator) }
+    }
+
+    // needs no keyboard, so it runs as soon as the service has its dictionaries
+    private fun preloadSwipeWords() {
+        if (SwipeDecoder.libraryDecides() || !settings.current.mGestureInputEnabled) return
+        // the current language first, it is the one waited for
+        val locales = listOf(dictionaryFacilitator.mainLocale) + SubtypeSettings.getEnabledSubtypes(true).map { it.locale() }
+        SwipeDecoder.preload(this, locales.distinct(), settings.current.mSuggestEmojis)
     }
 
     // a supplied library, or the plugin engine, which takes over from it
