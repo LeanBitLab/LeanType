@@ -741,6 +741,9 @@ class LatinIME : InputMethodService(),
     }
 
     fun forceInsetsRefresh() {
+        // Making a hidden window visible leaves a full screen window the system does not know about (#1006).
+        // Not the decor visibility: it is still GONE in onStartInputView when the window is about to show.
+        if (!isInputViewShown) return
         val win = window?.window ?: return
         val attrs = win.attributes ?: return
         val origHeight = attrs.height
@@ -752,7 +755,8 @@ class LatinIME : InputMethodService(),
         decor.post {
             attrs.height = WindowManager.LayoutParams.MATCH_PARENT
             win.attributes = attrs
-            decor.visibility = View.VISIBLE
+            // not if the keyboard was hidden in the meantime
+            if (decor.visibility == View.INVISIBLE) decor.visibility = View.VISIBLE
             requestInsetsUpdate()
             if (FloatingKeyboardManager.isFloatingMode(displayContext ?: this)) {
                 updateNavigationBarFrameVisibility(true)
