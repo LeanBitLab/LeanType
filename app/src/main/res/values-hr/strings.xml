@@ -1015,7 +1015,6 @@ Bez AI u pozadini ili korištenja mreže.</string>
     <string name="emoji_dict_load_failed">Učitavanje rječnika emotikona iz datoteke nije uspjelo</string>
     <string name="emoji_dict_download_failed">Preuzimanje rječnika emotikona nije uspjelo</string>
     <string name="word_learning_category">Učenje riječi</string>
-    <string name="dictionary_installed_on_device">Instalirano na uređaju</string>
     <string name="dictionary_available_in_repo">Dostupno u repozitoriju rječnika</string>
     <string name="dictionary_no_active">Nema aktivnih rječnika</string>
     <string name="downloading_in_browser_import">Preuzimanje u pregledniku… uvezite rječnik kada završi</string>

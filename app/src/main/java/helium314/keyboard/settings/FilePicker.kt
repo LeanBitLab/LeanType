@@ -98,7 +98,7 @@ fun dictionaryFilePicker(mainLocale: Locale?): ManagedActivityResultLauncher<Int
             onDismissRequest = { done = false; packDir.deleteRecursively() },
             dictFile,
             mainLocale,
-            File(packDir, DictPackInstaller.NGRAM_DICT).takeIf { dictFile.parentFile == packDir && it.isDirectory }
+            isLanguagePack = dictFile.parentFile == packDir
         )
 
     return picker

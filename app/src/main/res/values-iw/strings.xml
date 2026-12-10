@@ -1023,7 +1023,6 @@
     <string name="emoji_dict_load_failed">טעינת מילון אימוג\'י מקובץ נכשלה</string>
     <string name="emoji_dict_download_failed">הורדת מילון אימוג\'י נכשלה</string>
     <string name="word_learning_category">לימוד מילים</string>
-    <string name="dictionary_installed_on_device">מותקן במכשיר</string>
     <string name="dictionary_available_in_repo">זמין במאגר המילונים</string>
     <string name="dictionary_no_active">אין מילונים פעילים</string>
     <string name="downloading_in_browser_import">מוריד בדפדפן… ייבא מילון בסיום</string>

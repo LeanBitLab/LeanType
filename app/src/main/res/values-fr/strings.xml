@@ -1089,7 +1089,6 @@ Nouveau dictionnaire:
     <string name="emoji_dict_load_failed">Échec du chargement du dictionnaire d\'emojis depuis le fichier</string>
     <string name="emoji_dict_download_failed">Échec du téléchargement du dictionnaire d\'emojis</string>
     <string name="word_learning_category">Apprentissage des mots</string>
-    <string name="dictionary_installed_on_device">Installé sur l\'appareil</string>
     <string name="dictionary_available_in_repo">Disponible dans le dépôt de dictionnaires</string>
     <string name="dictionary_no_active">Aucun dictionnaire actif</string>
     <string name="downloading_in_browser_import">Téléchargement dans le navigateur… importez le dictionnaire une fois terminé</string>

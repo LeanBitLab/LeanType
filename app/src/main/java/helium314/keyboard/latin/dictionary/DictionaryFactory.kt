@@ -32,8 +32,11 @@ object DictionaryFactory {
     fun createMainDictionaryCollection(context: Context, locale: Locale, useEmojiDict: Boolean): DictionaryCollection {
         val dictList = LinkedList<Dictionary>()
         val (extracted, nonExtracted) = getAvailableDictsForLocale(locale, context, useEmojiDict)
-        extracted.sortedBy { !it.name.endsWith(DictionaryInfoUtils.USER_DICTIONARY_SUFFIX) }.forEach {
-            // we sort to have user dicts first, so they have priority over internal dicts of the same type
+        val main = MainDictChoice.selected(extracted, context.prefs())
+        // the next-word data belongs to the LeanType dictionary, it is not used with another one
+        val usable = extracted.filter { it.name != DictPackInstaller.NGRAM_DICT || main?.name == MainDictChoice.LEANTYPE }
+        usable.sortedBy { if (it == main) 0 else if (it.name.endsWith(DictionaryInfoUtils.USER_DICTIONARY_SUFFIX)) 1 else 2 }.forEach {
+            // the chosen main dictionary comes first, then user dicts, so they have priority over others of the same type
             checkAndAddDictionaryToListIfNewType(it, dictList, locale, context)
         }
         nonExtracted.forEach { filename ->
@@ -75,6 +78,7 @@ object DictionaryFactory {
         if (header != null) {
             val prefs = context.prefs()
             val dictType = header.mIdString.split(":").first()
+            if (dicts.any { it.mDictType == dictType }) return // don't load what would be closed right away
             if (dictType == Dictionary.TYPE_MAIN) {
                 val localeTag = locale.toLanguageTag().lowercase().replace("-", "_")
                 val mainPrefKey = "pref_dict_enabled_main:$localeTag"

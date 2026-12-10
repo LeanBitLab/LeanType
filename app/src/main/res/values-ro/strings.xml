@@ -1052,7 +1052,6 @@ Fără AI în fundal sau utilizare de rețea.</string>
     <string name="emoji_dict_load_failed">Nu s-a putut încărca dicționarul emoji din fișier</string>
     <string name="emoji_dict_download_failed">Descărcarea dicționarului emoji a eșuat</string>
     <string name="word_learning_category">Învățare cuvinte</string>
-    <string name="dictionary_installed_on_device">Instalat pe dispozitiv</string>
     <string name="dictionary_available_in_repo">Disponibil în depozitul de dicționare</string>
     <string name="dictionary_no_active">Niciun dicționar activ</string>
     <string name="downloading_in_browser_import">Se descarcă în browser… importați dicționarul după finalizare</string>

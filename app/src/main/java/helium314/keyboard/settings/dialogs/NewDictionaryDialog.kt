@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.latin.dictionary.LeanTypeDictionaries
+import helium314.keyboard.latin.dictionary.MainDictChoice
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,7 +46,7 @@ fun NewDictionaryDialog(
     onDismissRequest: () -> Unit,
     cachedFile: File,
     mainLocale: Locale?,
-    ngramDir: File? = null, // next-word dictionary that came in the same zip as the main one
+    isLanguagePack: Boolean = false, // a LeanType zip: main dictionary, maybe with next-word data beside it
 ) {
     val (error, header) = checkDict(cachedFile)
     if (error != null) {
@@ -72,26 +74,23 @@ fun NewDictionaryDialog(
                 ?: locales.first())
         }
         val cacheDir = DictionaryInfoUtils.getCacheDirectoryForLocale(locale, ctx)
-        val dictFile = File(cacheDir, header.mIdString.substringBefore(":") + "_" + DictionaryInfoUtils.USER_DICTIONARY_SUFFIX)
         val type = header.mIdString.substringBefore(":")
+        val dictFile = File(cacheDir, if (isLanguagePack) MainDictChoice.LEANTYPE
+            else type + "_" + DictionaryInfoUtils.USER_DICTIONARY_SUFFIX)
         val info = header.info(LocalConfiguration.current.locale())
-        // what stops being used: an imported dictionary of this type, or else a downloaded one of the main dictionary
-        val oldFile = dictFile.takeIf { it.exists() }
-            ?: File(cacheDir, DictionaryInfoUtils.MAIN_DICT_FILE_NAME).takeIf { type == Dictionary.TYPE_MAIN && it.exists() }
         ThreeButtonAlertDialog(
             onDismissRequest = { onDismissRequest(); cachedFile.delete() },
             onConfirmed = {
                 dictFile.parentFile?.mkdirs()
-                dictFile.delete()
-                cachedFile.renameTo(dictFile)
-                if (type == Dictionary.TYPE_MAIN) {
-                    // replaced main dict, remove the one created from internal data
-                    val internalMainDictFile = File(cacheDir, DictionaryInfoUtils.MAIN_DICT_FILE_NAME)
-                    internalMainDictFile.delete()
+                val installed = if (isLanguagePack) {
+                    DictPackInstaller.installLanguagePack(cachedFile, dictFile.parentFile!!) != null
+                } else {
+                    cachedFile.renameTo(dictFile)
                 }
-                if (ngramDir != null && DictionaryInfoUtils.getDictionaryFileHeaderOrNull(ngramDir) != null) {
-                    val backup = File(ngramDir.parentFile, "old_ngram")
-                    DictPackInstaller.replace(ngramDir, File(cacheDir, DictPackInstaller.NGRAM_DICT), backup)
+                if (installed && type == Dictionary.TYPE_MAIN) {
+                    MainDictChoice.select(dictFile, ctx.prefs())
+                    // an imported zip has no known version, so no update is offered for it
+                    if (isLanguagePack) ctx.prefs().edit().remove(LeanTypeDictionaries.versionKey(dictFile.parentFile!!.name)).apply()
                 }
                 val prefs = ctx.prefs()
                 val localeTag = locale.toLanguageTag().lowercase().replace("-", "_")
@@ -103,7 +102,7 @@ fun NewDictionaryDialog(
                 val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
                 ctx.sendBroadcast(newDictBroadcast)
             },
-            confirmButtonText = stringResource(if (oldFile != null) R.string.replace_dictionary else R.string.button_import),
+            confirmButtonText = stringResource(if (dictFile.exists()) R.string.replace_dictionary else R.string.button_import),
             cancelButtonText = stringResource(android.R.string.cancel),
             title = { Text(stringResource(R.string.add_new_dictionary_title)) },
             content = {
@@ -125,8 +124,8 @@ fun NewDictionaryDialog(
                             modifier = Modifier.padding(bottom = 8.dp, top = 4.dp)
                         )
                     }
-                    if (oldFile != null) {
-                        val oldInfo = DictionaryInfoUtils.getDictionaryFileHeaderOrNull(oldFile)?.info(LocalConfiguration.current.locale())
+                    if (dictFile.exists()) {
+                        val oldInfo = DictionaryInfoUtils.getDictionaryFileHeaderOrNull(dictFile)?.info(LocalConfiguration.current.locale())
                         HorizontalDivider()
                         Text(
                             stringResource(R.string.replace_dictionary_message, type, oldInfo ?: "(no info)", info),

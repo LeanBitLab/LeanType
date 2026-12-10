@@ -44,6 +44,7 @@ import androidx.core.content.edit
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.dictionary.DictPackInstaller
+import helium314.keyboard.latin.dictionary.MainDictChoice
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.common.LocaleUtils
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
@@ -258,14 +259,15 @@ fun DictionaryScreen(
                             val mainDictLabel = stringResource(R.string.main_dictionary)
                             val internalDictLabel = stringResource(R.string.internal_dictionary_summary)
                             val types = dicts.filterNot { it.name == DictPackInstaller.NGRAM_DICT }.mapTo(mutableListOf()) { file ->
-                                if (file.name == DictionaryInfoUtils.MAIN_DICT_FILE_NAME) {
+                                if (MainDictChoice.isMain(file)) {
                                     mainDictLabel
                                 } else {
                                     file.name.substringBefore("_${DictionaryInfoUtils.USER_DICTIONARY_SUFFIX}")
                                 }
                             }
-                            if (hasInternal && !types.contains(Dictionary.TYPE_MAIN) && !types.contains(mainDictLabel))
-                                types.add(0, internalDictLabel)
+                            val shown = types.distinct().toMutableList()
+                            if (hasInternal && !shown.contains(Dictionary.TYPE_MAIN) && !shown.contains(mainDictLabel))
+                                shown.add(0, internalDictLabel)
                             
                             // Render active dictionaries as stylized badges
                             androidx.compose.foundation.layout.FlowRow(
@@ -273,14 +275,14 @@ fun DictionaryScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                if (types.isEmpty()) {
+                                if (shown.isEmpty()) {
                                     Text(
                                         text = stringResource(R.string.dictionary_no_active),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                     )
                                 } else {
-                                    types.forEach { type ->
+                                    shown.forEach { type ->
                                         val badgeColor = when (type.lowercase()) {
                                             "main", internalDictLabel.lowercase(), mainDictLabel.lowercase() -> MaterialTheme.colorScheme.primaryContainer
                                             "user" -> MaterialTheme.colorScheme.secondaryContainer

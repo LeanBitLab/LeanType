@@ -1053,7 +1053,6 @@ Jokio foninio AI ar tinklo pėdsako.</string>
     <string name="emoji_dict_load_failed">Nepavyko įkelti jaustukų žodyno iš failo</string>
     <string name="emoji_dict_download_failed">Nepavyko atsisiųsti jaustukų žodyno</string>
     <string name="word_learning_category">Žodžių mokymasis</string>
-    <string name="dictionary_installed_on_device">Įdiegta įrenginyje</string>
     <string name="dictionary_available_in_repo">Prieinama žodynų saugykloje</string>
     <string name="dictionary_no_active">Nėra aktyvių žodynų</string>
     <string name="downloading_in_browser_import">Atsisiunčiama naršyklėje… baigę importuokite žodyną</string>

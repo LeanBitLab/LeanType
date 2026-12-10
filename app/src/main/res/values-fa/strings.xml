@@ -1237,7 +1237,6 @@
     <string name="emoji_dict_load_failed">بارگیری واژهنامه اموجی از فایل ناموفق بود</string>
     <string name="emoji_dict_download_failed">بارگیری واژهنامه اموجی ناموفق بود</string>
     <string name="word_learning_category">یادگیری کلمات</string>
-    <string name="dictionary_installed_on_device">نصبشده در دستگاه</string>
     <string name="dictionary_available_in_repo">موجود در مخزن واژهنامه</string>
     <string name="dictionary_no_active">بدون واژهنامه فعال</string>
     <string name="downloading_in_browser_import">در حال بارگیری در مرورگر… پس از اتمام، واژهنامه را وارد کنید</string>

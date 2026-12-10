@@ -1021,7 +1021,6 @@
     <string name="emoji_dict_load_failed">从文件加载表情符号词典失败</string>
     <string name="emoji_dict_download_failed">下载表情符号词典失败</string>
     <string name="word_learning_category">词汇学习</string>
-    <string name="dictionary_installed_on_device">已在设备上安装</string>
     <string name="dictionary_available_in_repo">词典库中可用</string>
     <string name="dictionary_no_active">无已启用的词典</string>
     <string name="downloading_in_browser_import">正在浏览器中下载… 完成后导入词典</string>

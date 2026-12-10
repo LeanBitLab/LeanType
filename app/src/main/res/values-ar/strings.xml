@@ -1091,7 +1091,6 @@
     <string name="emoji_dict_load_failed">فشل تحميل قاموس الرموز التعبيرية من الملف</string>
     <string name="emoji_dict_download_failed">فشل تنزيل قاموس الرموز التعبيرية</string>
     <string name="word_learning_category">تعلم الكلمات</string>
-    <string name="dictionary_installed_on_device">مثبت على الجهاز</string>
     <string name="dictionary_available_in_repo">متوفر في مستودع القواميس</string>
     <string name="dictionary_no_active">لا توجد قواميس نشطة</string>
     <string name="downloading_in_browser_import">جارٍ التنزيل في المتصفح… قم باستيراد القاموس فور الانتهاء</string>

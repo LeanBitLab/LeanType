@@ -1235,7 +1235,6 @@
     <string name="emoji_dict_load_failed">ファイルから絵文字辞書を読み込めませんでした</string>
     <string name="emoji_dict_download_failed">絵文字辞書をダウンロードできませんでした</string>
     <string name="word_learning_category">単語の学習</string>
-    <string name="dictionary_installed_on_device">デバイスにインストール済み</string>
     <string name="dictionary_available_in_repo">辞書リポジトリで利用可能</string>
     <string name="dictionary_no_active">有効な辞書はありません</string>
     <string name="downloading_in_browser_import">ブラウザでダウンロード中… 完了後に辞書をインポートしてください</string>

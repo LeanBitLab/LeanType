@@ -1092,7 +1092,6 @@ Zero AI in background o utilizzo di rete.</string>
     <string name="emoji_dict_load_failed">Impossibile caricare il dizionario emoji dal file</string>
     <string name="emoji_dict_download_failed">Impossibile scaricare il dizionario emoji</string>
     <string name="word_learning_category">Apprendimento parole</string>
-    <string name="dictionary_installed_on_device">Installato sul dispositivo</string>
     <string name="dictionary_available_in_repo">Disponibile nel repository dei dizionari</string>
     <string name="dictionary_no_active">Nessun dizionario attivo</string>
     <string name="downloading_in_browser_import">Download nel browser… importa il dizionario al termine</string>

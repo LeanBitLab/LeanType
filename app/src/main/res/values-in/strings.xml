@@ -1023,7 +1023,6 @@
     <string name="emoji_dict_load_failed">Gagal memuat kamus emoji dari berkas</string>
     <string name="emoji_dict_download_failed">Gagal mengunduh kamus emoji</string>
     <string name="word_learning_category">Pembelajaran kata</string>
-    <string name="dictionary_installed_on_device">Terpasang di perangkat</string>
     <string name="dictionary_available_in_repo">Tersedia di repositori kamus</string>
     <string name="dictionary_no_active">Tidak ada kamus aktif</string>
     <string name="downloading_in_browser_import">Mengunduh di peramban… impor kamus setelah selesai</string>

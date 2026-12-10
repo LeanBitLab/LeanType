@@ -1233,7 +1233,6 @@
     <string name="emoji_dict_load_failed">파일에서 이모지 사전을 불러오지 못했습니다</string>
     <string name="emoji_dict_download_failed">이모지 사전을 다운로드하지 못했습니다</string>
     <string name="word_learning_category">단어 학습</string>
-    <string name="dictionary_installed_on_device">기기에 설치됨</string>
     <string name="dictionary_available_in_repo">사전 저장소에서 사용 가능</string>
     <string name="dictionary_no_active">사용 중인 사전 없음</string>
     <string name="downloading_in_browser_import">브라우저에서 다운로드 중… 완료되면 사전을 가져오세요</string>

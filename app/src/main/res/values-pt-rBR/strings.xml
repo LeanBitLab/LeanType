@@ -1024,7 +1024,6 @@
     <string name="emoji_dict_load_failed">Falha ao carregar o dicionário de emojis a partir do arquivo</string>
     <string name="emoji_dict_download_failed">Falha ao baixar o dicionário de emojis</string>
     <string name="word_learning_category">Aprendizado de palavras</string>
-    <string name="dictionary_installed_on_device">Instalado no dispositivo</string>
     <string name="dictionary_available_in_repo">Disponível no repositório de dicionários</string>
     <string name="dictionary_no_active">Nenhum dicionário ativo</string>
     <string name="downloading_in_browser_import">Baixando no navegador… importe o dicionário assim que terminar</string>

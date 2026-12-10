@@ -1192,7 +1192,6 @@
     <string name="emoji_dict_load_failed">கோப்பிலிருந்து ஈமோசி அகராதியை ஏற்றுவதில் தோல்வி</string>
     <string name="emoji_dict_download_failed">ஈமோசி அகராதியைப் பதிவிறக்குவதில் தோல்வி</string>
     <string name="word_learning_category">சொல் கற்றல்</string>
-    <string name="dictionary_installed_on_device">சாதனத்தில் நிறுவப்பட்டுள்ளது</string>
     <string name="dictionary_available_in_repo">அகராதிக் களஞ்சியத்தில் கிடைக்கிறது</string>
     <string name="dictionary_no_active">செயலில் உள்ள அகராதிகள் இல்லை</string>
     <string name="downloading_in_browser_import">உலாவியில் பதிவிறக்குகிறது… முடிந்ததும் அகராதியை இறக்குமதி செய்யவும்</string>

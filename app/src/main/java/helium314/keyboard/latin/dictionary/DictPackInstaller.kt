@@ -19,20 +19,20 @@ object DictPackInstaller {
     private const val MAX_ENTRIES = 16
     private const val MAX_UNPACKED_BYTES = 64L shl 20
 
-    fun install(zip: File, sha256: String, localeDir: File, name: String, stagingRoot: File, validate: (File) -> Boolean): Boolean {
-        if (!ChecksumCalculator.checksum(zip).equals(sha256, ignoreCase = true)) {
-            Log.e(TAG, "sha256 mismatch for $name")
-            return false
-        }
-        val staged = File(stagingRoot, "new_${UUID.randomUUID()}").apply { mkdirs() }
-        val backup = File(stagingRoot, "old_${UUID.randomUUID()}")
-        val target = File(localeDir, name)
-        try {
-            return unzipSafe(zip, staged) && validate(staged) && replace(staged, target, backup)
-        } finally {
-            staged.deleteRecursively()
-            backup.deleteRecursively()
-        }
+    /**
+     * Installs a pack unpacked by [unpackLanguagePack] into [localeDir]. Next-word data of an earlier pack is removed
+     * if this one has none. Returns the installed main dictionary, or null if it could not be installed.
+     */
+    fun installLanguagePack(main: File, localeDir: File): File? {
+        val ngram = File(main.parentFile, NGRAM_DICT)
+        val backup = File(main.parentFile, "old")
+        val target = File(localeDir, MainDictChoice.LEANTYPE)
+        if (!replace(main, target, backup)) return null
+        backup.deleteRecursively()
+        val ngramTarget = File(localeDir, NGRAM_DICT)
+        if (ngram.isDirectory) replace(ngram, ngramTarget, backup) else ngramTarget.deleteRecursively()
+        backup.deleteRecursively()
+        return target
     }
 
     /** Moves [staged] to [target]; an existing target is moved to [backup] first and put back if the move fails. */

@@ -1234,7 +1234,6 @@ Kamus baharu:
     <string name="emoji_dict_load_failed">Gagal memuatkan kamus emoji daripada fail</string>
     <string name="emoji_dict_download_failed">Gagal memuat turun kamus emoji</string>
     <string name="word_learning_category">Pembelajaran perkataan</string>
-    <string name="dictionary_installed_on_device">Dipasang pada peranti</string>
     <string name="dictionary_available_in_repo">Tersedia dalam repositori kamus</string>
     <string name="dictionary_no_active">Tiada kamus aktif</string>
     <string name="downloading_in_browser_import">Memuat turun dalam penyemak imbas… import kamus setelah selesai</string>

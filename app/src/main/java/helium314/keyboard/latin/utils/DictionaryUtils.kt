@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import helium314.keyboard.compat.locale
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.dictionary.MainDictChoice
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.common.LocaleUtils
@@ -257,19 +258,8 @@ private fun hasAnythingOtherThanExtractedMainDictionary(context: Context, dir: F
     return false
 }
 
-// ponytail: Dynamic dictionary downloader using HTTP URL connection with User-Agent, redirects, and timeouts.
-fun downloadDictionary(
-    context: Context,
-    locale: Locale,
-    type: String,
-    linkUrl: String,
-    onProgress: ((Float) -> Unit)? = null,
-    onComplete: (Boolean) -> Unit
-) {
-    val cacheDir = DictionaryInfoUtils.getCacheDirectoryForLocale(locale, context) ?: return onComplete(false)
-    val targetFile = File(cacheDir, "${type}.dict")
-    val tempFile = File(cacheDir, "${type}.dict.download")
-    CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch {
+/** Downloads [linkUrl] into [tempFile], blocking. On failure the file is deleted. */
+fun downloadFile(linkUrl: String, tempFile: File, onProgress: ((Float) -> Unit)? = null): Boolean {
         var success = false
         var openConn: java.net.HttpURLConnection? = null
         try {
@@ -330,14 +320,7 @@ fun downloadDictionary(
                     if (lastModified > 0L) {
                         tempFile.setLastModified(lastModified)
                     }
-                    // rename replaces an existing target, so a failed rename keeps the old dictionary
-                    if (tempFile.renameTo(targetFile)) {
-                        success = true
-                        invalidateMissingDictCache()
-                    } else {
-                        Log.e("DictionaryUtils", "Failed to atomically rename temp dictionary to ${targetFile.name}")
-                        tempFile.delete()
-                    }
+                    success = true
                 }
             } else {
                 Log.e("DictionaryUtils", "HTTP error downloading dictionary: $status")
@@ -350,6 +333,25 @@ fun downloadDictionary(
         } finally {
             openConn?.disconnect()
         }
+        return success
+}
+
+// ponytail: Dynamic dictionary downloader using HTTP URL connection with User-Agent, redirects, and timeouts.
+fun downloadDictionary(
+    context: Context,
+    locale: Locale,
+    type: String,
+    linkUrl: String,
+    onProgress: ((Float) -> Unit)? = null,
+    onComplete: (Boolean) -> Unit
+) {
+    val cacheDir = DictionaryInfoUtils.getCacheDirectoryForLocale(locale, context) ?: return onComplete(false)
+    val targetFile = File(cacheDir, "${type}.dict")
+    val tempFile = File(cacheDir, "${type}.dict.download")
+    CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch {
+        val success = downloadFile(linkUrl, tempFile, onProgress) && tempFile.renameTo(targetFile)
+        // rename replaces an existing target, so a failed rename keeps the old dictionary
+        if (success) invalidateMissingDictCache() else tempFile.delete()
         withContext(Dispatchers.Main) {
             onComplete(success)
         }
@@ -368,8 +370,6 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
     }
     val cacheDir = remember(dictLocale) { DictionaryInfoUtils.getCacheDirectoryForLocale(dictLocale, ctx) }
     val file = remember(cacheDir, type) { cacheDir?.let { File(it, "$type.dict") } }
-    val userFile = remember(cacheDir, type) { cacheDir?.let { File(it, "${type}_${DictionaryInfoUtils.USER_DICTIONARY_SUFFIX}") } }
-    var oldDictionary by remember { mutableStateOf<File?>(null) }
     var downloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     val downloadedLink = remember(link, refreshTrigger) { ctx.prefs().getString("pref_dict_download_link_${type}_${dictLocale}", "") ?: "" }
@@ -420,13 +420,14 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
         isInstalled && file != null && onlineLastModified > 0L && onlineLastModified > file.lastModified()
     }
 
-    fun download() {
+    // [use]: switch to what was downloaded, which an upgrade of an unused dictionary should not do
+    fun download(use: Boolean) {
         downloading = true
         downloadProgress = 0f
         downloadDictionary(ctx, dictLocale, type, link, onProgress = { downloadProgress = it }) { success ->
             downloading = false
             if (success) {
-                userFile?.delete() // only now, so a failed download keeps the imported dictionary
+                if (use && type == Dictionary.TYPE_MAIN) file?.let { MainDictChoice.select(it, ctx.prefs()) }
                 ctx.prefs().edit().putString("pref_dict_download_link_${type}_${dictLocale}", link).apply()
                 ctx.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION))
                 onRefresh()
@@ -434,17 +435,6 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
                 android.widget.Toast.makeText(ctx, ctx.getString(R.string.download_failed), android.widget.Toast.LENGTH_SHORT).show()
             }
         }
-    }
-
-    oldDictionary?.let { old ->
-        ConfirmationDialog(
-            onDismissRequest = { oldDictionary = null },
-            onConfirmed = { oldDictionary = null; download() },
-            confirmButtonText = stringResource(R.string.replace_dictionary),
-            cancelButtonText = stringResource(android.R.string.cancel),
-            title = { Text(desc) },
-            content = { Text(DictionaryInfoUtils.getDictionaryFileHeaderOrNull(old)?.info(LocalConfiguration.current.locale()) ?: old.name) },
-        )
     }
 
     Row(
@@ -517,10 +507,8 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
                             }
                             ctx.startActivity(intent)
                             android.widget.Toast.makeText(ctx, ctx.getString(R.string.downloading_in_browser_import), android.widget.Toast.LENGTH_LONG).show()
-                        } else if (userFile?.exists() == true) {
-                            oldDictionary = userFile
                         } else {
-                            download()
+                            download(use = false)
                         }
                     },
                     modifier = Modifier.height(32.dp)
@@ -571,10 +559,7 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
                         ctx.startActivity(intent)
                         android.widget.Toast.makeText(ctx, ctx.getString(R.string.downloading_in_browser_import), android.widget.Toast.LENGTH_LONG).show()
                     } else {
-                        // an imported dictionary wins over a downloaded one, and every variant shares one file: ask first
-                        val replaced = userFile?.takeIf { it.exists() }
-                            ?: file?.takeIf { it.exists() && downloadedLink.isNotEmpty() && downloadedLink != link }
-                        if (replaced != null) oldDictionary = replaced else download()
+                        download(use = true)
                     }
                 },
                 modifier = Modifier.height(32.dp)
