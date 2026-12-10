@@ -498,6 +498,9 @@ class LatinIME : InputMethodService(),
         }
         
         keyboardSwitcher.onConfigurationChanged(conf)
+        // Changing the attributes of a window that is not added can throw (#1127); onStartInputView redoes the rest.
+        // Not isAttachedToWindow: that stays false until the first frame.
+        if (window?.window?.decorView?.parent == null) return
         keyboardSwitcher.updateKeyboardTheme(displayContext ?: this)
         val fkm = floatingKeyboardManager
         if (fkm != null) {
