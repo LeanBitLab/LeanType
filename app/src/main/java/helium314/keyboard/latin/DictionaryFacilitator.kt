@@ -169,7 +169,7 @@ interface DictionaryFacilitator {
      */
     fun getAllMainDictionaryWordsWithFrequency(): Map<String, Int> = emptyMap()
 
-    /** Every word of one dictionary (a Dictionary.TYPE_*) of the main language. */
+    /** Every word of the user or history dictionary (a Dictionary.TYPE_*) of all active languages, not of the main one. */
     fun forEachWord(dictType: String, consumer: WordConsumer) {}
 
     companion object {
