@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,5 +66,26 @@ class ShortWordGuardTest {
         assertFalse(near(1.5f, 1))
         assertFalse(near(0.5f, 2))
     }
-}
 
+    @Test
+    fun missingAccentsAreASlip() {
+        assertTrue(ShortWordGuard.isMissingAccent("nao", "não"))
+        assertTrue(ShortWordGuard.isMissingAccent("Fur", "für"))
+        assertTrue(ShortWordGuard.isTypingSlip("nao", "não", { _, _ -> false }) { 0f })
+        assertFalse(ShortWordGuard.isMissingAccent("nao", "nao"))
+        assertFalse(ShortWordGuard.isMissingAccent("não", "nao")) // accents are never removed
+        assertFalse(ShortWordGuard.isMissingAccent("nap", "não")) // another letter too
+        assertFalse(ShortWordGuard.isMissingAccent("so", "só")) // two letters stay as typed
+    }
+
+    @Test
+    fun closeSwapCandidateComesFirst() {
+        val scores = floatArrayOf(0.26f, 0.25f, 0.18f)
+        assertEquals(1, ShortWordGuard.swapToPromote("uot", listOf("hot", "out", "got"), scores::get))
+        assertEquals(0, ShortWordGuard.swapToPromote("uot", listOf("out", "hot", "got"), scores::get))
+        assertEquals(0, ShortWordGuard.swapToPromote("nao", listOf("não", "ano", "nap"), scores::get))
+        // a swap that scores far below the first candidate stays where it is
+        assertEquals(0, ShortWordGuard.swapToPromote("usb", listOf("USB", "sub"), floatArrayOf(1.6f, 0.2f)::get))
+        assertEquals(0, ShortWordGuard.swapToPromote("uot", emptyList(), scores::get))
+    }
+}

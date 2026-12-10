@@ -129,6 +129,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             typedWordFirstOccurrenceWordInfo, suggestionsContainer)
         promoteLikelySlip(typedWordString.dropLast(trailingSingleQuotesCount),
             typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+        promoteSwappedLetters(typedWordString.dropLast(trailingSingleQuotesCount),
+            typedWordFirstOccurrenceWordInfo, suggestionsContainer)
         promoteExactShortcut(suggestionsContainer)
 
         val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
@@ -751,6 +753,21 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             if (typedWordInfo != null) return
             val contraction = COMMON_CONTRACTIONS[consideredWord.lowercase(Locale.ROOT)] ?: return
             val index = candidates.indexOfFirst { it.mWord.equals(contraction, ignoreCase = true) }
+            if (index > 0) candidates.add(0, candidates.removeAt(index))
+        }
+
+        /** Moves a swapped-letter candidate of an unknown short word to the front, see [ShortWordGuard.swapToPromote] */
+        private fun promoteSwappedLetters(typed: String, typedWordInfo: SuggestedWordInfo?,
+                                          candidates: MutableList<SuggestedWordInfo>) {
+            val first = candidates.firstOrNull() ?: return
+            if (typedWordInfo != null || first.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
+                    || first.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) || first.mWord.contains('\'')) return
+            // the user's own words stay first
+            val dictType = first.mSourceDict.mDictType
+            if (dictType == Dictionary.TYPE_USER || dictType == Dictionary.TYPE_USER_HISTORY) return
+            val index = ShortWordGuard.swapToPromote(typed, candidates.map { it.mWord }) {
+                BinaryDictionaryUtils.calcNormalizedScore(typed, candidates[it].mWord, candidates[it].mScore)
+            }
             if (index > 0) candidates.add(0, candidates.removeAt(index))
         }
 
