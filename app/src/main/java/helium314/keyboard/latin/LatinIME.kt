@@ -118,6 +118,7 @@ import helium314.keyboard.latin.utils.StatsUtilsManager
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.SubtypeState
+import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.mainLayoutName
 import helium314.keyboard.latin.translation.TranslationModelImporter
@@ -1899,7 +1900,8 @@ class LatinIME : InputMethodService(),
     private fun preloadSwipeWords() {
         if (SwipeDecoder.libraryDecides() || !settings.current.mGestureInputEnabled) return
         // the current language first, it is the one waited for
-        val locales = listOf(dictionaryFacilitator.mainLocale) + SubtypeSettings.getEnabledSubtypes(true).map { it.locale() }
+        val locales = listOf(dictionaryFacilitator.mainLocale) + SubtypeSettings.getEnabledSubtypes(true)
+            .flatMap { listOf(it.locale()) + getSecondaryLocales(it.extraValue) }
         SwipeDecoder.preload(this, locales.distinct(), settings.current.mSuggestEmojis)
     }
 
