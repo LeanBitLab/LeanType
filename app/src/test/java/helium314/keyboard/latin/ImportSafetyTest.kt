@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin
+
+import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.sound.SoundPackImporter
+import helium314.keyboard.latin.translation.TranslationModelImporter
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class ImportSafetyTest {
+    private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    private fun zip(name: String, content: ByteArray) = ByteArrayOutputStream().also { out ->
+        ZipOutputStream(out).use { it.putNextEntry(ZipEntry(name)); it.write(content); it.closeEntry() }
+    }.toByteArray()
+
+    private fun importModel(bytes: ByteArray, name: String) =
+        TranslationModelImporter.importForLanguageFromStream(context, bytes.inputStream(), "fr", name)
+
+    @Test fun damagedTranslationZipFailsAndKeepsTheModel() {
+        val model = ByteArray(4000) { it.toByte() }
+        val good = zip("model.bin", model)
+        assertEquals("en_fr", importModel(good, "fr.zip"))
+        assertEquals(null, importModel(good.copyOf(good.size / 3), "fr.zip"))
+        val installed = File(context.noBackupFilesDir, "com.google.mlkit.translate.models/en_fr/0")
+        assertEquals(listOf("model.bin"), installed.list()!!.toList())
+        assertTrue(File(installed, "model.bin").readBytes().contentEquals(model))
+        assertEquals("en_fr", importModel(model, "bare.bin")) // a model file without a zip still works
+    }
+
+    @Test fun soundPackWithDotsAsIdIsRefused() {
+        val other = File(SoundPackImporter.getSoundPacksDir(context), "mine/pack.json").apply { parentFile!!.mkdirs(); writeText("{}") }
+        for (id in listOf(".", "..")) {
+            val manifest = """{"schemaVersion":1,"id":"$id","name":"n","summary":"s","sounds":{"keypress.default":{"files":["a.wav"]}}}"""
+            val file = File(context.cacheDir, "pack.zip").apply { writeBytes(zip("pack.json", manifest.toByteArray())) }
+            assertEquals(null, SoundPackImporter.importFromZipFile(context, file))
+            assertTrue(other.exists())
+        }
+    }
+}

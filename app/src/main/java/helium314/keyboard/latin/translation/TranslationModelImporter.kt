@@ -6,6 +6,7 @@ import android.net.Uri
 import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 
@@ -229,36 +230,14 @@ object TranslationModelImporter {
             val baseDir = context.noBackupFilesDir ?: context.filesDir
             val targetDir = File(baseDir, "com.google.mlkit.translate.models/$modelName")
             val targetDirZero = File(targetDir, "0")
-            targetDir.mkdirs()
-            targetDirZero.mkdirs()
 
-            var extractedAny = false
-            try {
-                ZipInputStream(tempZip.inputStream().buffered()).use { zipIn ->
-                    var entry = zipIn.nextEntry
-                    while (entry != null) {
-                        val entryName = entry.name
-                        val relPath = if (entryName.contains("/")) entryName.substringAfterLast("/") else entryName
-                        if (relPath.isNotEmpty() && !entry.isDirectory) {
-                            val outFileZero = File(targetDirZero, relPath)
-                            outFileZero.parentFile?.mkdirs()
-                            FileOutputStream(outFileZero).use { out ->
-                                zipIn.copyTo(out)
-                            }
-                            extractedAny = true
-                        }
-                        zipIn.closeEntry()
-                        entry = zipIn.nextEntry
-                    }
-                }
-            } catch (_: Throwable) {
-                extractedAny = false
-            }
-
-            if (!extractedAny) {
+            val isZip = tempZip.inputStream().use { it.read() == 'P'.code && it.read() == 'K'.code }
+            if (isZip) {
+                unpackModel(tempZip, baseDir, targetDirZero)
+            } else { // a bare model file
                 val filename = if (filenameHint.isNotBlank()) filenameHint.substringAfterLast("/") else "model"
-                val outFileZero = File(targetDirZero, filename)
-                tempZip.copyTo(outFileZero, overwrite = true)
+                targetDirZero.mkdirs()
+                tempZip.copyTo(File(targetDirZero, filename), overwrite = true)
             }
 
             Log.i(TAG, "Successfully imported translation model $modelName into $targetDir and $targetDirZero")
@@ -316,25 +295,7 @@ object TranslationModelImporter {
             val baseDir = context.noBackupFilesDir ?: context.filesDir
             val targetDir = File(baseDir, "com.google.mlkit.translate.models/$modelName")
             val targetDirZero = File(targetDir, "0")
-            targetDir.mkdirs()
-            targetDirZero.mkdirs()
-
-            ZipInputStream(tempZip.inputStream().buffered()).use { zipIn ->
-                var entry = zipIn.nextEntry
-                while (entry != null) {
-                    val entryName = entry.name
-                    val relPath = if (entryName.contains("/")) entryName.substringAfterLast("/") else entryName
-                    if (relPath.isNotEmpty() && !entry.isDirectory) {
-                        val outFileZero = File(targetDirZero, relPath)
-                        outFileZero.parentFile?.mkdirs()
-                        FileOutputStream(outFileZero).use { out ->
-                            zipIn.copyTo(out)
-                        }
-                    }
-                    zipIn.closeEntry()
-                    entry = zipIn.nextEntry
-                }
-            }
+            unpackModel(tempZip, baseDir, targetDirZero)
 
             Log.i(TAG, "Successfully imported translation model $modelName into $targetDirZero")
             migrateLegacyModels(context)
@@ -345,6 +306,30 @@ object TranslationModelImporter {
             null
         } finally {
             tempZip.delete()
+        }
+    }
+
+    /** Unpacks [zip] next to the models and moves the files in only when all of it could be read, so a damaged zip changes nothing */
+    private fun unpackModel(zip: File, baseDir: File, targetDir: File) {
+        val staging = File(baseDir, "translation_import_${System.nanoTime()}").apply { mkdirs() }
+        try {
+            ZipInputStream(zip.inputStream().buffered()).use { zipIn ->
+                var entry = zipIn.nextEntry
+                while (entry != null) {
+                    val name = entry.name.substringAfterLast("/")
+                    if (name.isNotEmpty() && name != ".." && !entry.isDirectory) {
+                        FileOutputStream(File(staging, name)).use { zipIn.copyTo(it) }
+                    }
+                    zipIn.closeEntry()
+                    entry = zipIn.nextEntry
+                }
+            }
+            val files = staging.listFiles().orEmpty()
+            if (files.isEmpty()) throw IOException("no files in the model zip")
+            targetDir.mkdirs()
+            files.forEach { if (!it.renameTo(File(targetDir, it.name))) throw IOException("could not install ${it.name}") }
+        } finally {
+            staging.deleteRecursively()
         }
     }
 }

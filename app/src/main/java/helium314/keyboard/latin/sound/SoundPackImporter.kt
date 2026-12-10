@@ -289,6 +289,10 @@ object SoundPackImporter {
             if (manifestFile != null && manifestFile.exists()) {
                 try {
                     val parsed = json.decodeFromString<SoundPackManifest>(manifestFile.readText(Charsets.UTF_8))
+                    if (!SoundPackRules.isValidId(parsed.id)) {
+                        Log.e(TAG, "pack.json has an unusable id")
+                        return null // not installed under another id, its pack.json would keep the bad one
+                    }
                     if (parsed.schemaVersion == 1 && SoundPackRules.isValidId(parsed.id) && parsed.sounds.isNotEmpty()) {
                         manifest = parsed
                     }
