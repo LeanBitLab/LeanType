@@ -16,10 +16,17 @@ class LeanTypeDictionariesTest {
     private val manifest = """{"languages":{"en":${entry("en-US", 3)},"he":${entry("he", 1, "beta")}}}"""
 
     @Test fun findsTheLanguageOfAnyRegion() {
-        assertEquals(3, LeanTypeDictionaries.find(manifest, Locale.forLanguageTag("en-GB"))!!.version)
+        assertEquals(null, LeanTypeDictionaries.find(manifest, Locale.forLanguageTag("en-GB")))
+        assertEquals(3, LeanTypeDictionaries.find(manifest, Locale.forLanguageTag("en"))!!.version)
         assertEquals("u/f", LeanTypeDictionaries.find(manifest, Locale.forLanguageTag("en-US"))!!.full.url)
         assertEquals(true, LeanTypeDictionaries.find(manifest, Locale("iw", "IL"))!!.isBeta)
         assertEquals(null, LeanTypeDictionaries.find(manifest, Locale.forLanguageTag("fr")))
+    }
+
+    @Test fun takesTheDictionaryOfTheRegion() {
+        val english = """{"languages":{"en":${entry("en-US", 3)},"en_GB":${entry("en-GB", 4)}}}"""
+        assertEquals(4, LeanTypeDictionaries.find(english, Locale.forLanguageTag("en-GB"))!!.version)
+        assertEquals(null, LeanTypeDictionaries.find(english, Locale.forLanguageTag("en-IN")))
     }
 
     @Test fun backupKeepsTheNextWordFiles() {

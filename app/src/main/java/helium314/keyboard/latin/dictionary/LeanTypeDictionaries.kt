@@ -29,14 +29,16 @@ object LeanTypeDictionaries {
     /** Preference holding "version:tier" of the dictionary installed in the folder [dirName]. */
     fun versionKey(dirName: String) = "pref_dict_leantype_$dirName"
 
-    /** The entry for [locale] in the manifest: the same region if there is one, else the same language. */
+    /** The entry for [locale] in the manifest: the same region if there is one, else the same language.
+     *  Not for English: another region's dictionary has the wrong spellings, only US and no region fall back. */
     fun find(manifest: String, locale: Locale): Language? {
         val languages = JSONObject(manifest).getJSONObject("languages")
         val matches = languages.keys().asSequence().map { languages.getJSONObject(it) }
             .map { Locale.forLanguageTag(it.getString("locale")) to it }
             .filter { it.first.language == Locale(locale.language).language }
             .toList()
-        val entry = (matches.firstOrNull { it.first.country == locale.country } ?: matches.firstOrNull())?.second ?: return null
+        val fallback = matches.firstOrNull().takeIf { locale.language != "en" || locale.country in listOf("US", "") }
+        val entry = (matches.firstOrNull { it.first.country == locale.country } ?: fallback)?.second ?: return null
         fun download(tier: String) = entry.getJSONObject("files").getJSONObject(tier)
             .let { Download(it.getString("url"), it.getString("sha256"), it.getLong("bytes")) }
         return Language(entry.getInt("version"), entry.optString("status") == "beta", download("lite"), download("full"))
