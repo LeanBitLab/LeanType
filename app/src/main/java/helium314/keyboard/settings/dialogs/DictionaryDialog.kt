@@ -141,6 +141,12 @@ fun DictionaryDialog(
                 val knownDicts = remember {
                     helium314.keyboard.latin.utils.getKnownDictionariesForLocale(locale, ctx)
                 }
+                OutlinedButton(
+                    onClick = {
+                        picker.launch(dictionaryPickerIntent)
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                ) { Text(stringResource(R.string.button_import)) }
                 val dictString = if (knownDicts.isEmpty()) createDictionaryTextAnnotated(locale) else null
                 HorizontalDivider()
                 Text(stringResource(R.string.dictionary_available),
@@ -157,12 +163,6 @@ fun DictionaryDialog(
                 }
                 if (!dictString.isNullOrEmpty())
                     Text(dictString, style = LocalTextStyle.current.merge(lineHeight = 1.8.em))
-                OutlinedButton(
-                    onClick = {
-                        picker.launch(dictionaryPickerIntent)
-                    },
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-                ) { Text(stringResource(R.string.button_import)) }
             }
         },
         scrollContent = true

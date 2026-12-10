@@ -42,18 +42,31 @@ object LeanTypeDictionaries {
         return Language(entry.getInt("version"), entry.optString("status") == "beta", download("lite"), download("full"))
     }
 
-    /** Blocking. Null if the manifest can't be read or does not have the language. */
-    fun fetch(locale: Locale): Language? = runCatching {
+    // the last manifest read, shown while the current one is fetched
+    private fun cacheFile(context: Context) = File(context.cacheDir, "leantype_manifest.json")
+
+    fun hasCache(context: Context) = cacheFile(context).isFile
+
+    /** From the last fetch, so it can be shown at once. */
+    fun cached(context: Context, locale: Locale): Language? =
+        runCatching { find(cacheFile(context).readText(), locale) }.getOrNull()
+
+    /** Blocking. Falls back to [cached] if the manifest can't be read. */
+    fun fetch(context: Context, locale: Locale): Language? = runCatching {
         val connection = URL(MANIFEST_URL).openConnection() as HttpURLConnection
         connection.setRequestProperty("User-Agent", Links.USER_AGENT)
         connection.connectTimeout = 10000
         connection.readTimeout = 10000
         try {
-            find(connection.inputStream.use { it.reader().readText() }, locale)
+            val manifest = connection.inputStream.use { it.reader().readText() }
+            find(manifest, locale).also { cacheFile(context).writeText(manifest) } // not saved if it can't be parsed
         } finally {
             connection.disconnect()
         }
-    }.onFailure { Log.w("LeanTypeDictionaries", "could not read the manifest", it) }.getOrNull()
+    }.getOrElse {
+        Log.w("LeanTypeDictionaries", "could not read the manifest", it)
+        cached(context, locale)
+    }
 
     /**
      * Blocking. Downloads, checks and installs the [tier] ("lite" or "full") dictionary for [locale], records its version
