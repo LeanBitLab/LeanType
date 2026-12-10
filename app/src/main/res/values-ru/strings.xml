@@ -1085,7 +1085,6 @@
     <string name="emoji_dict_load_failed">Не удалось загрузить словарь эмодзи из файла</string>
     <string name="emoji_dict_download_failed">Не удалось скачать словарь эмодзи</string>
     <string name="word_learning_category">Изучение слов</string>
-    <string name="dictionary_installed_on_device">Установлено на устройстве</string>
     <string name="dictionary_available_in_repo">Доступно в репозитории словарей</string>
     <string name="dictionary_no_active">Нет активных словарей</string>
     <string name="downloading_in_browser_import">Загрузка в браузере… импортируйте словарь по завершении</string>

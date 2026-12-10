@@ -1123,7 +1123,6 @@
     <string name="emoji_dict_load_failed">Αποτυχία φόρτωσης λεξικού emoji από αρχείο</string>
     <string name="emoji_dict_download_failed">Αποτυχία λήψης λεξικού emoji</string>
     <string name="word_learning_category">Εκμάθηση λέξεων</string>
-    <string name="dictionary_installed_on_device">Εγκατεστημένο στη συσκευή</string>
     <string name="dictionary_available_in_repo">Διαθέσιμο στο αποθετήριο λεξικών</string>
     <string name="dictionary_no_active">Δεν υπάρχουν ενεργά λεξικά</string>
     <string name="downloading_in_browser_import">Λήψη στο πρόγραμμα περιήγησης… εισαγάγετε το λεξικό μόλις ολοκληρωθεί</string>

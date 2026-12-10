@@ -1062,7 +1062,6 @@ Zero AI w tle i zużycia sieci.</string>
     <string name="emoji_dict_load_failed">Nie udało się załadować słownika emoji z pliku</string>
     <string name="emoji_dict_download_failed">Nie udało się pobrać słownika emoji</string>
     <string name="word_learning_category">Uczenie się słów</string>
-    <string name="dictionary_installed_on_device">Zainstalowane na urządzeniu</string>
     <string name="dictionary_available_in_repo">Dostępne w repozytorium słowników</string>
     <string name="dictionary_no_active">Brak aktywnych słowników</string>
     <string name="downloading_in_browser_import">Pobieranie w przeglądarce… zaimportuj słownik po zakończeniu</string>

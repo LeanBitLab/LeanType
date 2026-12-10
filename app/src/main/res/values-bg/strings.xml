@@ -1052,7 +1052,6 @@
     <string name="emoji_dict_load_failed">Неуспешно зареждане на речника с емоджи от файл</string>
     <string name="emoji_dict_download_failed">Неуспешно изтегляне на речника с емоджи</string>
     <string name="word_learning_category">Обучение на думи</string>
-    <string name="dictionary_installed_on_device">Инсталиран на устройството</string>
     <string name="dictionary_available_in_repo">Наличен в хранилището за речници</string>
     <string name="dictionary_no_active">Няма активни речници</string>
     <string name="downloading_in_browser_import">Изтегляне в браузъра… импортирайте речника след приключване</string>

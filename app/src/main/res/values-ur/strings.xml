@@ -1122,7 +1122,6 @@
     <string name="emoji_dict_load_failed">فائل سے ایموجی لغت لوڈ کرنے میں ناکامی</string>
     <string name="emoji_dict_download_failed">ایموجی لغت ڈاؤن لوڈ کرنے میں ناکامی</string>
     <string name="word_learning_category">الفاظ سیکھنا</string>
-    <string name="dictionary_installed_on_device">ڈیوائس پر انسٹال شدہ</string>
     <string name="dictionary_available_in_repo">لغت کے ذخیرے میں دستیاب</string>
     <string name="dictionary_no_active">کوئی فعال لغت نہیں</string>
     <string name="downloading_in_browser_import">براؤزر میں ڈاؤن لوڈ ہو رہا ہے… مکمل ہونے پر لغت امپورٹ کریں</string>

@@ -1052,7 +1052,6 @@ Taustal ei tööta AI ega kasutata võrku.</string>
     <string name="emoji_dict_load_failed">Emoji sõnastiku laadimine failist ebaõnnestus</string>
     <string name="emoji_dict_download_failed">Emoji sõnastiku allalaadimine ebaõnnestus</string>
     <string name="word_learning_category">Sõnade õppimine</string>
-    <string name="dictionary_installed_on_device">Seadmesse installitud</string>
     <string name="dictionary_available_in_repo">Saadaval sõnastike hoidlas</string>
     <string name="dictionary_no_active">Aktiivseid sõnastikke pole</string>
     <string name="downloading_in_browser_import">Allalaadimine brauseris… impordi sõnastik pärast lõpetamist</string>

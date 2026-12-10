@@ -2,6 +2,7 @@
 package helium314.keyboard.settings
 
 import helium314.keyboard.settings.dictionaryPickerIntent
+import helium314.keyboard.latin.dictionary.MainDictChoice
 import helium314.keyboard.latin.utils.getActivity
 import androidx.activity.compose.BackHandler
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
@@ -696,7 +697,7 @@ private fun SetupMainDictionaries(subtypes: List<InputMethodSubtype>) {
         // imported files are separate from the repository ones the rows above track
         subtypes.map { it.locale() }.distinct().forEach { locale ->
             val imported = DictionaryInfoUtils.getCacheDirectoryForLocale(locale, ctx)?.let {
-                File(it, DictionaryInfoUtils.MAIN_DICT_PREFIX + DictionaryInfoUtils.USER_DICTIONARY_SUFFIX).exists()
+                File(it, MainDictChoice.IMPORTED).exists() || File(it, MainDictChoice.LEANTYPE).exists()
             } == true
             if (imported) {
                 Column(Modifier.padding(vertical = 6.dp, horizontal = 4.dp)) {

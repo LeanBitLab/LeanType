@@ -1018,7 +1018,6 @@
     <string name="emoji_dict_load_failed">Не вдалося завантажити словник емодзі з файлу</string>
     <string name="emoji_dict_download_failed">Не вдалося завантажити словник емодзі</string>
     <string name="word_learning_category">Вивчення слів</string>
-    <string name="dictionary_installed_on_device">Встановлено на пристрої</string>
     <string name="dictionary_available_in_repo">Доступно в сховищі словників</string>
     <string name="dictionary_no_active">Немає активних словників</string>
     <string name="downloading_in_browser_import">Завантаження у браузері… імпортуйте словник після завершення</string>

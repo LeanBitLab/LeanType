@@ -1051,7 +1051,6 @@ Arka plan AI veya ağ kullanımı yok.</string>
     <string name="emoji_dict_load_failed">Emoji sözlüğü dosyadan yüklenemedi</string>
     <string name="emoji_dict_download_failed">Emoji sözlüğü indirilemedi</string>
     <string name="word_learning_category">Kelime öğrenme</string>
-    <string name="dictionary_installed_on_device">Cihazda yüklü</string>
     <string name="dictionary_available_in_repo">Sözlük deposunda mevcut</string>
     <string name="dictionary_no_active">Aktif sözlük yok</string>
     <string name="downloading_in_browser_import">Tarayıcıda indiriliyor… bittiğinde sözlüğü içe aktarın</string>

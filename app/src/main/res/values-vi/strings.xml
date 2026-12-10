@@ -1232,7 +1232,6 @@ Từ điển mới:
     <string name="emoji_dict_load_failed">Không thể tải từ điển biểu tượng cảm xúc từ tệp</string>
     <string name="emoji_dict_download_failed">Không thể tải xuống từ điển biểu tượng cảm xúc</string>
     <string name="word_learning_category">Học từ</string>
-    <string name="dictionary_installed_on_device">Đã cài đặt trên thiết bị</string>
     <string name="dictionary_available_in_repo">Có sẵn trong kho từ điển</string>
     <string name="dictionary_no_active">Không có từ điển nào đang hoạt động</string>
     <string name="downloading_in_browser_import">Đang tải xuống trong trình duyệt… nhập từ điển sau khi hoàn tất</string>

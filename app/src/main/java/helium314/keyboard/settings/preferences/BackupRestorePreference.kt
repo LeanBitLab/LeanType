@@ -607,7 +607,8 @@ private const val API_KEYS_FILE_NAME = "api_keys.json"
 private val blacklistsRegex = "blacklists${File.separator}.*\\.txt".toRegex()
 private val textExpanderImagesRegex = "text_expander_images${File.separator}img_.*".toRegex()
 private val layoutsRegex = "layouts${File.separator}.*${LayoutUtilsCustom.CUSTOM_LAYOUT_PREFIX}+\\..{0,4}".toRegex()
-private val dictsRegex = "dicts${File.separator}.*${File.separator}.*\\.dict".toRegex()
+// the next-word dictionary is a directory of .dict.header and .dict.body files
+private val dictsRegex = "dicts${File.separator}.*${File.separator}.*\\.dict(\\.header|\\.body)?".toRegex()
 private val historyDictRegex = "UserHistoryDictionary.*${File.separator}UserHistoryDictionary.*\\.(body|header)".toRegex()
 private val bgImgRegex = "custom_background_image.*".toRegex()
 private val fontRegex = "custom_font".toRegex()

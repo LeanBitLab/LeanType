@@ -1969,7 +1969,6 @@ New dictionary:
 
     <!-- Dictionary Screen &amp; Utils -->
     <string name="word_learning_category">Word learning</string>
-    <string name="dictionary_installed_on_device">Installed on device</string>
     <string name="dictionary_available_in_repo">Available in dictionary repository</string>
     <string name="dictionary_no_active">No active dictionaries</string>
     <string name="downloading_in_browser_import">Downloading in browser… import dictionary once finished</string>

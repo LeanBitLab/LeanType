@@ -1111,7 +1111,6 @@
     <string name="emoji_dict_load_failed">Fehler beim Laden des Emoji-Wörterbuchs aus Datei</string>
     <string name="emoji_dict_download_failed">Fehler beim Herunterladen des Emoji-Wörterbuchs</string>
     <string name="word_learning_category">Wortlernen</string>
-    <string name="dictionary_installed_on_device">Auf dem Gerät installiert</string>
     <string name="dictionary_available_in_repo">Im Wörterbuch-Repository verfügbar</string>
     <string name="dictionary_no_active">Keine aktiven Wörterbücher</string>
     <string name="downloading_in_browser_import">Wird im Browser heruntergeladen… nach Abschluss Wörterbuch importieren</string>

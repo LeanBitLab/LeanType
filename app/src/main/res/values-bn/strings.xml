@@ -1120,7 +1120,6 @@
     <string name="emoji_dict_load_failed">ফাইল থেকে ইমোজি অভিধান লোড করা যায়নি</string>
     <string name="emoji_dict_download_failed">ইমোজি অভিধান ডাউনলোড করা যায়নি</string>
     <string name="word_learning_category">শব্দ শিখন</string>
-    <string name="dictionary_installed_on_device">ডিভাইসে ইনস্টলকৃত</string>
     <string name="dictionary_available_in_repo">অভিধান রিপোজিটরিতে উপলব্ধ</string>
     <string name="dictionary_no_active">কোনো সক্রিয় অভিধান নেই</string>
     <string name="downloading_in_browser_import">ব্রাউজারে ডাউনলোড হচ্ছে… শেষ হলে অভিধান ইমপোর্ট করুন</string>

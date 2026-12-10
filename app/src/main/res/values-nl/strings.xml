@@ -1065,7 +1065,6 @@ Geen AI op de achtergrond of netwerkgebruik.</string>
     <string name="emoji_dict_load_failed">Laden van emoji-woordenboek uit bestand mislukt</string>
     <string name="emoji_dict_download_failed">Downloaden van emoji-woordenboek mislukt</string>
     <string name="word_learning_category">Woorden leren</string>
-    <string name="dictionary_installed_on_device">Geïnstalleerd op apparaat</string>
     <string name="dictionary_available_in_repo">Beschikbaar in woordenboekrepository</string>
     <string name="dictionary_no_active">Geen actieve woordenboeken</string>
     <string name="downloading_in_browser_import">Downloaden in browser… importeer woordenboek na afronding</string>

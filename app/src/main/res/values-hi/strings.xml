@@ -466,7 +466,6 @@
     <string name="emoji_dict_load_failed">फ़ाइल से इमोजी शब्दकोश लोड करने में विफल</string>
     <string name="emoji_dict_download_failed">इमोजी शब्दकोश डाउनलोड करने में विफल</string>
     <string name="word_learning_category">शब्द सीखना</string>
-    <string name="dictionary_installed_on_device">डिवाइस पर स्थापित</string>
     <string name="dictionary_available_in_repo">शब्दकोश रिपॉजिटरी में उपलब्ध</string>
     <string name="dictionary_no_active">कोई सक्रिय शब्दकोश नहीं</string>
     <string name="downloading_in_browser_import">ब्राउज़र में डाउनलोड हो रहा है… पूरा होने पर शब्दकोश आयात करें</string>

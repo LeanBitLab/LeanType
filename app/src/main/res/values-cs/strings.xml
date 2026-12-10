@@ -1017,7 +1017,6 @@
     <string name="emoji_dict_load_failed">Načtení slovníku emotikonů ze souboru se nezdařilo</string>
     <string name="emoji_dict_download_failed">Stažení slovníku emotikonů se nezdařilo</string>
     <string name="word_learning_category">Učení slov</string>
-    <string name="dictionary_installed_on_device">Nainstalováno v zařízení</string>
     <string name="dictionary_available_in_repo">Dostupné v repozitáři slovníků</string>
     <string name="dictionary_no_active">Žádné aktivní slovníky</string>
     <string name="downloading_in_browser_import">Stahování v prohlížeči… po dokončení importujte slovník</string>

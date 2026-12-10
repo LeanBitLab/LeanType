@@ -1015,7 +1015,6 @@ Nincs háttérbeli AI vagy hálózati használat.</string>
     <string name="emoji_dict_load_failed">Nem sikerült betölteni az emoji szótárt a fájlból</string>
     <string name="emoji_dict_download_failed">Az emoji szótár letöltése sikertelen</string>
     <string name="word_learning_category">Szótanulás</string>
-    <string name="dictionary_installed_on_device">Telepítve az eszközre</string>
     <string name="dictionary_available_in_repo">Elérhető a szótártárban</string>
     <string name="dictionary_no_active">Nincsenek aktív szótárak</string>
     <string name="downloading_in_browser_import">Letöltés böngészőben… ha befejeződött, importálja a szótárt</string>
