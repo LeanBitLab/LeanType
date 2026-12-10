@@ -102,8 +102,10 @@ object SwipePluginLoader {
 
     private fun isTrusted(context: Context, apk: File): Boolean {
         if (BuildConfig.DEBUG) return true
-        val info = context.packageManager.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
-        val signers = info?.signingInfo?.apkContentsSigners ?: return false
+        // GET_SIGNING_CERTIFICATES needs Android 9, and several versions ignore it for an APK file that is not installed
+        @Suppress("DEPRECATION")
+        val signers = context.packageManager.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNATURES)
+            ?.signatures ?: return false
         return signers.isNotEmpty() && signers.all {
             MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).joinToString("") { b -> "%02x".format(b) } in TRUSTED_CERTIFICATES
         }
