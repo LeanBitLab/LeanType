@@ -625,9 +625,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     }
 
     override fun forEachWord(dictType: String, consumer: WordConsumer) {
-        val dictGroup = dictionaryGroups.firstOrNull() ?: return
-        val dict = if (dictType == Dictionary.TYPE_MAIN) dictGroup.getDict(dictType) else dictGroup.getSubDict(dictType)
-        dict?.forEachWord(consumer)
+        dictionaryGroups.forEach { it.getSubDict(dictType)?.forEachWord(consumer) }
     }
 
     // TODO: Revise the way to fusion suggestion results.
