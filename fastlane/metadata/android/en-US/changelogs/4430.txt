@@ -1,0 +1,7 @@
+- Added: LeanType dictionaries for 37 languages, in Lite or Full, with next-word suggestions
+- Added: Choose between HeliBoard, LeanType and imported main dictionaries
+- Added: Import a language zip with dictionary and next-word data
+- Added: Swipe typing in all active languages (swipe engine plugin)
+- Changed: Release builds load only official plugins
+- Fixed: Swipe plugin was refused on Android 6 to 10
+- Fixed: Plugins for another CPU type no longer crash the keyboard

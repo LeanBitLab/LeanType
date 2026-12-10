@@ -64,16 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Open-source swipe typing as an optional plugin, one gesture engine dialog",
-    "• Added: Clipboard history limits are stepped sliders (1 minute to 1 year, 5 to 500 items)",
-    "• Added: Offline AI proofreads long texts line by line (up to 30,000 characters)",
-    "• Changed: Same Import, Download and Delete buttons in all plugin and model dialogs",
-    "• Changed: Offline builds open the releases page from Check for updates",
-    "• Changed: Select Word works in any script and follows the layout you switched to",
-    "• Fixed: Pinned clipboard images no longer go blank after cache cleaning",
-    "• Fixed: Floating keyboard no longer goes behind the gesture navigation bar",
-    "• Fixed: Digit-only text expander shortcuts are suggested, OCR plugin crash and Paste",
-    "• Fixed: Restoring a wrong backup file no longer deletes data first"
+    "• Added: LeanType dictionaries to download for 37 languages, Lite or Full",
+    "• Added: Choose between HeliBoard, LeanType and imported main dictionaries",
+    "• Added: Swipe typing in all active languages in multilingual typing (swipe engine plugin)",
+    "• Added: Import a language zip with a main dictionary and next-word data",
+    "• Changed: Release builds load only official plugins and say when one is rejected",
+    "• Changed: Swipe word lists of enabled languages are saved ahead of time",
+    "• Fixed: Swipe plugin was refused on Android 6 to 10",
+    "• Fixed: Plugins for another CPU type are rejected instead of crashing the keyboard",
+    "• Fixed: Hidden keyboard window no longer made visible when insets refresh",
+    "• Fixed: Possible crash on configuration change"
 )
 
 @Composable
