@@ -2,13 +2,11 @@
 package helium314.keyboard.latin.gesture
 
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import dalvik.system.DexClassLoader
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.PluginTrust
 import java.io.File
-import java.security.MessageDigest
 import java.util.zip.ZipFile
 
 /**
@@ -22,9 +20,6 @@ object SwipePluginLoader {
     private const val ENTRY_CLASS = "com.leanbitlab.leantype.swipe.plugin.SwipeEngineImpl"
     private const val INTERFACE_VERSION = 1
     private const val MODEL_ENTRY = "assets/swipe-model.bin"
-
-    // SHA-256 of the certificates the plugin may be signed with. Debug builds accept any, to test local plugin builds.
-    private val TRUSTED_CERTIFICATES = setOf("6479a4c67f065eca12026910f7d48b6b1faf9d6f9ce3351852b97b3570bf51ab")
 
     private var engine: ISwipeEngine? = null
     private var loadedStamp = 0L
@@ -54,7 +49,7 @@ object SwipePluginLoader {
         if (engine != null && loadedStamp == apk.lastModified()) return engine
         engine = null
         return try {
-            check(isTrusted(context, apk)) { "the plugin is not signed with a trusted key" }
+            PluginTrust.require(context, apk)
             val dir = unpack(context, apk)
             val loader = classLoader?.takeIf { classLoaderDir == dir.absolutePath }
                 ?: DexClassLoader(apk.absolutePath, context.codeCacheDir.absolutePath, dir.absolutePath, context.classLoader)
@@ -98,17 +93,6 @@ object SwipePluginLoader {
         apkFile(context).apply { setWritable(true); delete() }
         context.applicationContext.noBackupFilesDir.listFiles { f -> f.name.startsWith("swipe_plugin_") }
             ?.forEach { it.deleteRecursively() }
-    }
-
-    private fun isTrusted(context: Context, apk: File): Boolean {
-        if (BuildConfig.DEBUG) return true
-        // GET_SIGNING_CERTIFICATES needs Android 9, and several versions ignore it for an APK file that is not installed
-        @Suppress("DEPRECATION")
-        val signers = context.packageManager.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNATURES)
-            ?.signatures ?: return false
-        return signers.isNotEmpty() && signers.all {
-            MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).joinToString("") { b -> "%02x".format(b) } in TRUSTED_CERTIFICATES
-        }
     }
 
     /** Unpacks the arm64 library and the model, returns the directory holding them. */

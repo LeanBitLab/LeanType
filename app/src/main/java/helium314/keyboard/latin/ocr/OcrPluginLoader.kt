@@ -210,6 +210,7 @@ object OcrPluginLoader {
             ensureWorkManagerInitialized(context)
             val apkLastModified = apkFile.lastModified()
             val nativeLibDir = getNativeLibDir(context, apkFile)
+            helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
             extractNativeLibs(apkFile, nativeLibDir)
 
             val cachedLoader = cachedClassLoader
