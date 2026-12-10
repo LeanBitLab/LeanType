@@ -3,6 +3,8 @@ package helium314.keyboard.settings
 
 import helium314.keyboard.settings.dictionaryPickerIntent
 import helium314.keyboard.latin.dictionary.MainDictChoice
+import helium314.keyboard.settings.dialogs.LeanTypeDictionarySection
+import helium314.keyboard.settings.dialogs.DictionarySourceName
 import helium314.keyboard.latin.utils.getActivity
 import androidx.activity.compose.BackHandler
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
@@ -682,22 +684,26 @@ private fun SetupMainDictionaries(subtypes: List<InputMethodSubtype>) {
             }
             .distinctBy { it.third }
     }
-    if (dictionaries.isEmpty()) return
     Spacer(Modifier.height(12.dp))
     Column(
         Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp)
     ) {
-        dictionaries.forEach { (locale, description, link) ->
-            key(link) {
-                DownloadableDictionaryRow(locale, description, link, refreshTrigger) { refreshTrigger++ }
+        subtypes.map { it.locale() }.distinct().forEach { locale ->
+            key(locale) {
+                val hasLeanType = LeanTypeDictionarySection(locale, refreshTrigger) { refreshTrigger++ }
+                val rows = dictionaries.filter { it.first == locale }
+                if (hasLeanType && rows.isNotEmpty()) DictionarySourceName("HeliBoard")
+                rows.forEach { (_, description, link) ->
+                    DownloadableDictionaryRow(locale, description, link, refreshTrigger) { refreshTrigger++ }
+                }
             }
         }
         // imported files are separate from the repository ones the rows above track
         subtypes.map { it.locale() }.distinct().forEach { locale ->
             val imported = DictionaryInfoUtils.getCacheDirectoryForLocale(locale, ctx)?.let {
-                File(it, MainDictChoice.IMPORTED).exists() || File(it, MainDictChoice.LEANTYPE).exists()
+                File(it, MainDictChoice.IMPORTED).exists()
             } == true
             if (imported) {
                 Column(Modifier.padding(vertical = 6.dp, horizontal = 4.dp)) {

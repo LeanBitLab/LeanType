@@ -55,12 +55,16 @@ fun LeanTypeDictionarySection(locale: Locale, refreshTrigger: Int, onRefresh: ()
     val ctx = LocalContext.current
     // the offline flavor can't read the manifest, it sends the browser to the release page
     val isOffline = BuildConfig.FLAVOR == "offline"
-    var language by remember { mutableStateOf<LeanTypeDictionaries.Language?>(null) }
+    var language by remember { mutableStateOf(if (isOffline) null else LeanTypeDictionaries.cached(ctx, locale)) }
+    // only without a saved list there is nothing to show yet
+    var loading by remember { mutableStateOf(!isOffline && !LeanTypeDictionaries.hasCache(ctx)) }
     LaunchedEffect(locale) {
-        if (!isOffline) language = withContext(Dispatchers.IO) { LeanTypeDictionaries.fetch(locale) }
+        if (isOffline) return@LaunchedEffect
+        language = withContext(Dispatchers.IO) { LeanTypeDictionaries.fetch(ctx.applicationContext, locale) }
+        loading = false
     }
     val published = language
-    if (published == null && !isOffline) return false
+    if (published == null && !isOffline && !loading) return false
 
     val dir = remember { DictionaryInfoUtils.getCacheDirectoryForLocale(locale, ctx)?.let { File(it) } } ?: return false
     val installed = remember(refreshTrigger) {
@@ -105,6 +109,7 @@ fun LeanTypeDictionarySection(locale: Locale, refreshTrigger: Int, onRefresh: ()
             )
             Text(
                 stringResource(when {
+                    loading -> R.string.voice_badge_loading
                     progress != null -> R.string.downloading
                     hasUpdate -> R.string.dictionary_update_available
                     installed != null -> R.string.installed
@@ -115,7 +120,7 @@ fun LeanTypeDictionarySection(locale: Locale, refreshTrigger: Int, onRefresh: ()
             )
             progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
         }
-        if (progress == null)
+        if (progress == null && !loading)
             Button(
                 modifier = Modifier.height(32.dp),
                 onClick = {
