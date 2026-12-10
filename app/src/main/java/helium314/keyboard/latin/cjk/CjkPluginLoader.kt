@@ -210,6 +210,7 @@ object CjkPluginLoader {
             val userDir = File(context.filesDir, "cjk/user").apply { mkdirs() }
             val nativeLibDir = getNativeLibDir(context, apkFile)
 
+            helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
             extractPluginAssetsAndLibs(apkFile, nativeLibDir, sharedDir)
 
             val libDirPath = nativeLibDir.absolutePath

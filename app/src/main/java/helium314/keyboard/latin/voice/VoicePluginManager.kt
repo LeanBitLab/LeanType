@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import com.leanbitlab.leantype.gif.SigningCerts
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -17,6 +18,7 @@ import com.leanbitlab.leantype.voice.VoiceEngineInfo
 import com.leanbitlab.leantype.voice.VoiceSessionConfig
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.PluginTrust
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -139,6 +141,16 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         if (isConnecting) return false
 
         val component = resolveServiceComponent()
+        // the plugin hears what is dictated: release builds only use the official one
+        if (!BuildConfig.DEBUG) {
+            // empty if the plugin is not installed
+            val certificates = SigningCerts.sha256Digests(context.packageManager, component.packageName)
+            if (VOICE_PLUGIN_CERTIFICATE !in certificates) {
+                if (certificates.isNotEmpty())
+                    PluginTrust.showRejected(context, component.packageName, "voice plugin not signed by LeanBitLab")
+                return false
+            }
+        }
         val intent = Intent().apply { this.component = component }
 
         Log.i(TAG, "Binding to voice plugin service: $component")
@@ -450,6 +462,7 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
     }
 
     companion object {
+        private const val VOICE_PLUGIN_CERTIFICATE = "c537f49420355ff10423355bb7345caf83ca844d6416e364c53ca3db4494f119"
         private const val TAG = "VoicePluginManager"
         private const val IMPORT_UNBIND_DELAY_MS = 30_000L
         private const val UNBIND_RETRY_DELAY_MS = 15_000L
