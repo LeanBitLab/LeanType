@@ -35,7 +35,7 @@ object CjkPluginLoader {
     private var cachedLoaderLibDir: String? = null
 
     fun getTargetAbi(): String {
-        for (abi in Build.SUPPORTED_ABIS) {
+        for (abi in helium314.keyboard.latin.utils.processAbis()) {
             when (abi) {
                 "arm64-v8a" -> return "arm64-v8a"
                 "x86_64" -> return "x86_64"
@@ -211,7 +211,8 @@ object CjkPluginLoader {
             val nativeLibDir = getNativeLibDir(context, apkFile)
 
             helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
-            extractPluginAssetsAndLibs(apkFile, nativeLibDir, sharedDir)
+            helium314.keyboard.latin.utils.extractPluginLibs(context, apkFile, nativeLibDir)
+            extractPluginAssets(apkFile, sharedDir)
 
             val libDirPath = nativeLibDir.absolutePath
             val classLoader = cachedClassLoader?.takeIf { cachedLoaderLibDir == libDirPath }
@@ -259,33 +260,13 @@ object CjkPluginLoader {
         return targetDir
     }
 
-    private fun extractPluginAssetsAndLibs(apkFile: File, destLibDir: File, destSharedDir: File) {
-        if (!destLibDir.exists()) destLibDir.mkdirs()
+    private fun extractPluginAssets(apkFile: File, destSharedDir: File) {
         if (!destSharedDir.exists()) destSharedDir.mkdirs()
         try {
             ZipFile(apkFile).use { zip ->
             val allEntries = zip.entries().asSequence().toList()
-            val targetAbi = helium314.keyboard.latin.utils.processAbis().firstOrNull { abi ->
-                allEntries.any { it.name.startsWith("lib/$abi/") && it.name.endsWith(".so") }
-            } ?: getTargetAbi()
             for (entry in allEntries) {
-                if (entry.name.startsWith("lib/$targetAbi/") && entry.name.endsWith(".so")) {
-                    val libName = entry.name.substringAfterLast("/")
-                    val outFile = File(destLibDir, libName)
-                    if (outFile.exists() && outFile.length() != entry.size) {
-                        outFile.delete()
-                    }
-                    if (!outFile.exists()) {
-                        zip.getInputStream(entry).use { input ->
-                            java.io.FileOutputStream(outFile).use { output ->
-                                input.copyTo(output)
-                            }
-                        }
-                    }
-                    outFile.setReadable(true, false)
-                    outFile.setExecutable(true, false)
-                    outFile.setReadOnly()
-                } else if (entry.name.endsWith(".dat") && entry.name.contains("dict")) {
+                if (entry.name.endsWith(".dat") && entry.name.contains("dict")) {
                     val dictName = entry.name.substringAfterLast("/")
                     val outFile = File(destSharedDir, dictName)
                     if (outFile.exists() && outFile.length() != entry.size) {
