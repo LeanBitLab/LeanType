@@ -159,13 +159,26 @@ class OcrCameraView @JvmOverloads constructor(
         }
     }
 
+    /** Covers the viewfinder with what is missing and a button to the OCR settings */
+    private fun showRequiredPanel(titleRes: Int) {
+        applyPluginPanelColors()
+        findViewById<TextView>(R.id.ocr_plugin_title)?.setText(titleRes)
+        pluginPanel?.visibility = View.VISIBLE
+        findViewById<View>(R.id.ocr_plugin_close)?.visibility = View.VISIBLE
+        controlsBar?.visibility = View.GONE
+        previewView?.visibility = View.GONE
+    }
+
     fun startCamera() {
         if (!OcrPluginLoader.hasPlugin(context)) {
-            applyPluginPanelColors()
-            pluginPanel?.visibility = View.VISIBLE
-            findViewById<View>(R.id.ocr_plugin_close)?.visibility = View.VISIBLE
-            controlsBar?.visibility = View.GONE
-            previewView?.visibility = View.GONE
+            showRequiredPanel(R.string.ocr_plugin_required_title)
+            return
+        }
+        // stay in the keyboard and say why: leaving for the settings right away looked like a crash
+        if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            showRequiredPanel(R.string.ocr_camera_permission_required)
             return
         }
 
@@ -173,15 +186,6 @@ class OcrCameraView @JvmOverloads constructor(
         findViewById<View>(R.id.ocr_plugin_close)?.visibility = View.GONE
         controlsBar?.visibility = View.VISIBLE
         previewView?.visibility = View.VISIBLE
-
-        if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA)
-            != android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            Toast.makeText(context, R.string.ocr_camera_permission_required, Toast.LENGTH_LONG).show()
-            openOcrSettings()
-            listener?.onCloseOcr()
-            return
-        }
 
         if (cameraManager == null) {
             cameraManager = OcrCameraManager(context)
