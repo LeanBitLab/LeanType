@@ -7,6 +7,7 @@ import dalvik.system.DexClassLoader
 import helium314.keyboard.compat.contentLengthLongCompat
 import helium314.keyboard.compat.locale
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.replaceFile
 import helium314.keyboard.latin.utils.prefs
 import java.io.File
 
@@ -243,6 +244,7 @@ object HandwritingLoader {
         val apkModified = apkFile.lastModified()
         cachedClassLoader?.let { if (cachedApkModified == apkModified) return it }
         val nativeLibDir = getNativeLibDir(context, apkFile)
+        helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
         extractNativeLibs(apkFile, nativeLibDir)
         val nativeLoaderDex = getNativeLoaderDex(context)
         val dexPaths = "${apkFile.absolutePath}${File.pathSeparator}${nativeLoaderDex.absolutePath}"
@@ -276,6 +278,10 @@ object HandwritingLoader {
             Log.e("HandwritingLoader", "Failed to log plugin info", e)
         }
 
+        return loadRecognizerInternal(context, apkFile)
+    }
+
+    private fun loadRecognizerInternal(context: Context, apkFile: File): HandwritingRecognizer? {
         try {
             ensureWorkManagerInitialized(context)
             val classLoader = getOrCreateClassLoader(context, apkFile)
@@ -360,55 +366,34 @@ object HandwritingLoader {
 
 
     fun importPlugin(context: Context, uri: Uri): Boolean {
-        try {
+        return try {
             try {
                 context.codeCacheDir.deleteRecursively()
             } catch (_: Exception) {}
 
-            val apkFile = File(context.filesDir, PLUGIN_FILENAME)
-            if (apkFile.exists()) {
-                apkFile.delete()
+            val targetFile = File(context.filesDir, PLUGIN_FILENAME)
+            val success = replaceFile(targetFile, write = {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    it.outputStream().use { output -> input.copyTo(output) }
+                } ?: error("the file can't be opened")
+            }) {
+                targetFile.setReadOnly()
+                activeRecognizer = null
+                cachedClassLoader = null
+                ensureWorkManagerInitialized(context)
+                loadRecognizerInternal(context, targetFile) != null
             }
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                apkFile.outputStream().use { output ->
-                    input.copyTo(output)
-                }
+            if (!success) {
+                // of the rejected file
+                activeRecognizer = null
+                cachedClassLoader = null
             }
-            apkFile.setReadOnly()
-
-            // Verify the plugin loads successfully
-            ensureWorkManagerInitialized(context)
-            val classLoader = getOrCreateClassLoader(context, apkFile)
-            val clazz = classLoader.loadClass(PLUGIN_CLASS_NAME)
-            val recognizer = clazz.getDeclaredConstructor().newInstance() as HandwritingRecognizer
-            val pluginContext = PluginContext(context.applicationContext, apkFile.absolutePath)
-            recognizer.init(pluginContext)
-            
-            context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
-            activeRecognizer = recognizer
-            return true
+            context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
+            success
         } catch (e: Throwable) {
             Log.e("HandwritingLoader", "Failed to import plugin APK", e)
-            // Cleanup on failure
-            try {
-                File(context.filesDir, PLUGIN_FILENAME).delete()
-            } catch (_: Exception) {}
-            try {
-                context.codeCacheDir.deleteRecursively()
-            } catch (_: Exception) {}
-            try {
-                val baseDir = File(context.filesDir, "plugin_libs")
-                baseDir.listFiles()?.forEach { f ->
-                    if (f.isDirectory && (f.name.startsWith("handwriting_") || f.name == "handwriting")) {
-                        f.deleteRecursively()
-                    }
-                }
-            } catch (_: Exception) {}
-            context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, false).apply()
-            activeRecognizer = null
-            cachedClassLoader = null
+            false
         }
-        return false
     }
 
     fun removePlugin(context: Context) {

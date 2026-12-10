@@ -6,6 +6,7 @@ import android.net.Uri
 import dalvik.system.DexClassLoader
 import helium314.keyboard.compat.contentLengthLongCompat
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.replaceFile
 import helium314.keyboard.latin.utils.prefs
 import java.io.File
 import java.lang.ref.WeakReference
@@ -121,11 +122,15 @@ object TranslationLoader {
             return null
         }
         apkFile.setReadOnly()
+        return loadProviderInternal(context, apkFile)
+    }
 
+    private fun loadProviderInternal(context: Context, apkFile: File): ITranslationProvider? {
         return try {
             TranslationModelImporter.migrateLegacyModels(context)
             ensureWorkManagerInitialized(context)
             val nativeLibDir = getNativeLibDir(context, apkFile)
+            helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
             extractNativeLibs(apkFile, nativeLibDir)
             val cachedLoader = cachedClassLoader
             val classLoader = if (cachedLoader != null && cachedApkModified == apkFile.lastModified()) {
@@ -218,71 +223,34 @@ object TranslationLoader {
     }
 
     fun importPlugin(context: Context, uri: Uri): Boolean {
-        try {
+        return try {
             try {
                 context.codeCacheDir.deleteRecursively()
             } catch (_: Exception) {}
 
-            val apkFile = File(context.filesDir, PLUGIN_FILENAME)
-            if (apkFile.exists()) {
-                apkFile.delete()
+            val targetFile = File(context.filesDir, PLUGIN_FILENAME)
+            val success = replaceFile(targetFile, write = {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    it.outputStream().use { output -> input.copyTo(output) }
+                } ?: error("the file can't be opened")
+            }) {
+                targetFile.setReadOnly()
+                activeProvider = null
+                cachedClassLoader = null
+                ensureWorkManagerInitialized(context)
+                loadProviderInternal(context, targetFile) != null
             }
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                apkFile.outputStream().use { output ->
-                    input.copyTo(output)
-                }
+            if (!success) {
+                // of the rejected file
+                activeProvider = null
+                cachedClassLoader = null
             }
-            apkFile.setReadOnly()
-
-            // Verify the plugin loads successfully
-            ensureWorkManagerInitialized(context)
-            val nativeLibDir = getNativeLibDir(context, apkFile)
-            extractNativeLibs(apkFile, nativeLibDir)
-            val classLoader = PluginClassLoader(
-                apkFile.absolutePath,
-                context.codeCacheDir.absolutePath,
-                nativeLibDir.absolutePath,
-                context.classLoader
-            )
-            val clazz = classLoader.loadClass(PLUGIN_CLASS_NAME)
-            val provider = clazz.getDeclaredConstructor().newInstance() as ITranslationProvider
-            
-            if (provider.getInterfaceVersion() > CURRENT_INTERFACE_VERSION) {
-                Log.w(TAG, "Incompatible plugin interface version")
-                return false
-            }
-
-            val mergedContext = createMergedContext(context.applicationContext, apkFile)
-            val pluginRuntime = helium314.keyboard.latin.work.PluginRuntime(
-                classLoader = classLoader,
-                workerContext = mergedContext
-            )
-            helium314.keyboard.latin.App.pluginWorkerFactory.pluginRuntime = pluginRuntime
-
-            provider.init(mergedContext)
-            context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
-            activeProvider = provider
-            return true
+            context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
+            success
         } catch (e: Throwable) {
-            Log.e(TAG, "Failed to import translation plugin APK", e)
-            try {
-                File(context.filesDir, PLUGIN_FILENAME).delete()
-            } catch (_: Exception) {}
-            try {
-                context.codeCacheDir.deleteRecursively()
-            } catch (_: Exception) {}
-            try {
-                val baseDir = File(context.filesDir, "plugin_libs")
-                baseDir.listFiles()?.forEach { f ->
-                    if (f.isDirectory && (f.name.startsWith("translation_") || f.name == "translation")) {
-                        f.deleteRecursively()
-                    }
-                }
-            } catch (_: Exception) {}
-            context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, false).apply()
-            activeProvider = null
+            Log.e("TranslationLoader", "Failed to import plugin APK", e)
+            false
         }
-        return false
     }
 
     private fun ensureWorkManagerInitialized(context: Context) {
