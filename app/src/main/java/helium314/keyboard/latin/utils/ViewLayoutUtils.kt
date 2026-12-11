@@ -37,7 +37,9 @@ object ViewLayoutUtils {
         val params = window.attributes
         if (params != null && params.height != layoutHeight) {
             params.height = layoutHeight
-            window.attributes = params
+            // The system can remove a shown window, setting its attributes then throws (#1127).
+            // The changed params are used when it is added again.
+            if (!window.isRemovedFromWindowManager()) window.attributes = params
         }
     }
 
