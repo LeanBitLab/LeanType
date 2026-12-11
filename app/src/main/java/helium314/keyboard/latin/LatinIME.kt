@@ -95,6 +95,7 @@ import helium314.keyboard.latin.touchinputconsumer.GestureConsumer
 import helium314.keyboard.latin.utils.createInputMethodPickerDialog
 import helium314.keyboard.latin.utils.getDisplayContext
 import helium314.keyboard.latin.utils.isBrightColor
+import helium314.keyboard.latin.utils.isRemovedFromWindowManager
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.updateSoftInputWindowLayoutParameters
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
@@ -2332,6 +2333,7 @@ class LatinIME : InputMethodService(),
     @Suppress("DEPRECATION")
     private fun setNavigationBarColor() {
         val window = window?.window ?: return
+        if (window.isRemovedFromWindowManager()) return // changing it would throw (#1127)
         if (!originalNavBarSaved && window.navigationBarColor != Color.TRANSPARENT) {
             originalNavBarColor = window.navigationBarColor
             originalNavBarFlags = window.decorView.systemUiVisibility
@@ -2375,6 +2377,7 @@ class LatinIME : InputMethodService(),
     private fun clearNavigationBarColor() {
         if (!originalNavBarSaved) return
         val window = window?.window ?: return
+        if (window.isRemovedFromWindowManager()) return // changing it would throw (#1127)
         window.navigationBarColor = originalNavBarColor
         
         val view = window.decorView
@@ -2389,6 +2392,7 @@ class LatinIME : InputMethodService(),
 
     private fun workaroundForHuaweiStatusBarIssue() {
         val window = window?.window ?: return
+        if (window.isRemovedFromWindowManager()) return // changing it would throw (#1127)
         if (FloatingKeyboardManager.isFloatingMode(displayContext ?: this)) {
             window.statusBarColor = Color.TRANSPARENT
             return

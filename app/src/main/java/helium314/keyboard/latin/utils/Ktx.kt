@@ -11,6 +11,7 @@ import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
@@ -117,6 +118,9 @@ fun Context.getDisplayContext(): Context {
     val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
     return createDisplayContext(wm.defaultDisplay)
 }
+
+/** Was added and is not any more. One that was never added has no layout params, its attributes can be set. */
+fun Window.isRemovedFromWindowManager(): Boolean = decorView.layoutParams != null && decorView.parent == null
 
 /** Override layout parameters to expand SoftInputWindow to the entire screen, See setInputView and SoftInputWindow.updateWidthHeight */
 fun InputMethodService.updateSoftInputWindowLayoutParameters(inputView: View?) {
