@@ -1785,4 +1785,19 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="abbreviation_unit_days">%s p</string>
     <string name="abbreviation_unit_months">%s k</string>
     <string name="abbreviation_unit_years">%s a</string>
+    <string name="theme_name_dynamic_vivid">Dünaamilised värvid (eredad)</string>
+    <string name="theme_name_warm_night">Soe öö</string>
+    <string name="theme_name_high_contrast_light">Kõrge kontrast hele</string>
+    <string name="theme_name_high_contrast_dark">Kõrge kontrast tume</string>
+    <string name="theme_name_arctic">Arktiline</string>
+    <string name="theme_name_solar_light">Päikeseline hele</string>
+    <string name="theme_name_solar_dark">Päikeseline tume</string>
+    <string name="theme_name_ocean">Ookean</string>
+    <string name="theme_name_dynamic_subtle">Dünaamilised värvid (vaoshoitud)</string>
+    <string name="theme_name_clean_light">Puhas hele</string>
+    <string name="theme_name_clean_dark">Puhas tume</string>
+    <string name="theme_name_graphite">Grafiit</string>
+    <string name="theme_name_pure_black">Puhas must (tuhmistatud)</string>
+    <string name="theme_name_deep_sea">Sügav meri</string>
+    <string name="theme_name_pastel">Pastell</string>
 </resources>

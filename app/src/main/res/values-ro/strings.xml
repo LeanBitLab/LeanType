@@ -1785,4 +1785,19 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="abbreviation_unit_days">%s z</string>
     <string name="abbreviation_unit_months">%s l</string>
     <string name="abbreviation_unit_years">%s a</string>
+    <string name="theme_name_dynamic_vivid">Culori dinamice (vii)</string>
+    <string name="theme_name_warm_night">Noapte caldă</string>
+    <string name="theme_name_high_contrast_light">Contrast ridicat deschis</string>
+    <string name="theme_name_high_contrast_dark">Contrast ridicat întunecat</string>
+    <string name="theme_name_arctic">Arctic</string>
+    <string name="theme_name_solar_light">Solar deschis</string>
+    <string name="theme_name_solar_dark">Solar întunecat</string>
+    <string name="theme_name_ocean">Ocean</string>
+    <string name="theme_name_dynamic_subtle">Culori dinamice (discret)</string>
+    <string name="theme_name_clean_light">Curat deschis</string>
+    <string name="theme_name_clean_dark">Curat întunecat</string>
+    <string name="theme_name_graphite">Grafit</string>
+    <string name="theme_name_pure_black">Negru pur (estompat)</string>
+    <string name="theme_name_deep_sea">Mare adâncă</string>
+    <string name="theme_name_pastel">Pastel</string>
 </resources>

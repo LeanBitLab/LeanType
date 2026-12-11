@@ -1686,4 +1686,19 @@
     <string name="abbreviation_unit_days">%s일</string>
     <string name="abbreviation_unit_months">%s개월</string>
     <string name="abbreviation_unit_years">%s년</string>
+    <string name="theme_name_dynamic_vivid">동적 색상(선명)</string>
+    <string name="theme_name_warm_night">따뜻한 밤</string>
+    <string name="theme_name_high_contrast_light">고대비 밝음</string>
+    <string name="theme_name_high_contrast_dark">고대비 어둡게</string>
+    <string name="theme_name_arctic">북극</string>
+    <string name="theme_name_solar_light">솔라 라이트</string>
+    <string name="theme_name_solar_dark">솔라 다크</string>
+    <string name="theme_name_ocean">바다</string>
+    <string name="theme_name_dynamic_subtle">동적 색상(차분)</string>
+    <string name="theme_name_clean_light">클린 라이트</string>
+    <string name="theme_name_clean_dark">클린 다크</string>
+    <string name="theme_name_graphite">그라파이트</string>
+    <string name="theme_name_pure_black">순수 검정(어둡게)</string>
+    <string name="theme_name_deep_sea">심해</string>
+    <string name="theme_name_pastel">파스텔</string>
 </resources>

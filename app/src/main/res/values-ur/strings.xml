@@ -1789,4 +1789,19 @@
     <string name="abbreviation_unit_days">%s د</string>
     <string name="abbreviation_unit_months">%s ماہ</string>
     <string name="abbreviation_unit_years">%s س</string>
+    <string name="theme_name_dynamic_vivid">ڈائنامک رنگ (شوخ)</string>
+    <string name="theme_name_warm_night">گرم رات</string>
+    <string name="theme_name_high_contrast_light">ہائی کنٹراسٹ لائٹ</string>
+    <string name="theme_name_high_contrast_dark">ہائی کنٹراسٹ ڈارک</string>
+    <string name="theme_name_arctic">آرکٹک</string>
+    <string name="theme_name_solar_light">سولر لائٹ</string>
+    <string name="theme_name_solar_dark">سولر ڈارک</string>
+    <string name="theme_name_ocean">اوشن</string>
+    <string name="theme_name_dynamic_subtle">ڈائنامک رنگ (ہلکا)</string>
+    <string name="theme_name_clean_light">کلین لائٹ</string>
+    <string name="theme_name_clean_dark">کلین ڈارک</string>
+    <string name="theme_name_graphite">گریفائٹ</string>
+    <string name="theme_name_pure_black">خالص سیاہ (مدھم)</string>
+    <string name="theme_name_deep_sea">گہرا سمندر</string>
+    <string name="theme_name_pastel">پیسٹل</string>
 </resources>

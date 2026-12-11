@@ -1798,4 +1798,19 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="abbreviation_unit_days">%s d</string>
     <string name="abbreviation_unit_months">%s mnd</string>
     <string name="abbreviation_unit_years">%s j</string>
+    <string name="theme_name_dynamic_vivid">Dynamische kleuren (levendig)</string>
+    <string name="theme_name_warm_night">Warme nacht</string>
+    <string name="theme_name_high_contrast_light">Hoog contrast licht</string>
+    <string name="theme_name_high_contrast_dark">Hoog contrast donker</string>
+    <string name="theme_name_arctic">Arctisch</string>
+    <string name="theme_name_solar_light">Zonnig licht</string>
+    <string name="theme_name_solar_dark">Zonnig donker</string>
+    <string name="theme_name_ocean">Oceaan</string>
+    <string name="theme_name_dynamic_subtle">Dynamische kleuren (subtiel)</string>
+    <string name="theme_name_clean_light">Schoon licht</string>
+    <string name="theme_name_clean_dark">Schoon donker</string>
+    <string name="theme_name_graphite">Grafiet</string>
+    <string name="theme_name_pure_black">Puur zwart (gedimd)</string>
+    <string name="theme_name_deep_sea">Diepzee</string>
+    <string name="theme_name_pastel">Pastel</string>
 </resources>

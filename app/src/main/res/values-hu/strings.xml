@@ -1748,4 +1748,19 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="abbreviation_unit_days">%s nap</string>
     <string name="abbreviation_unit_months">%s hó</string>
     <string name="abbreviation_unit_years">%s év</string>
+    <string name="theme_name_dynamic_vivid">Dinamikus színek (élénk)</string>
+    <string name="theme_name_warm_night">Meleg éjszaka</string>
+    <string name="theme_name_high_contrast_light">Nagy kontrasztú világos</string>
+    <string name="theme_name_high_contrast_dark">Nagy kontrasztú sötét</string>
+    <string name="theme_name_arctic">Sarkvidéki</string>
+    <string name="theme_name_solar_light">Napfényes világos</string>
+    <string name="theme_name_solar_dark">Napfényes sötét</string>
+    <string name="theme_name_ocean">Óceán</string>
+    <string name="theme_name_dynamic_subtle">Dinamikus színek (visszafogott)</string>
+    <string name="theme_name_clean_light">Tiszta világos</string>
+    <string name="theme_name_clean_dark">Tiszta sötét</string>
+    <string name="theme_name_graphite">Grafit</string>
+    <string name="theme_name_pure_black">Tiszta fekete (halványított)</string>
+    <string name="theme_name_deep_sea">Mély-tengeri</string>
+    <string name="theme_name_pastel">Pasztell</string>
 </resources>

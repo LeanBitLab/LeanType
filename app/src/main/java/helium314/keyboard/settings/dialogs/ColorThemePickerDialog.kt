@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -67,6 +73,9 @@ import kotlinx.serialization.json.Json
 import java.util.EnumMap
 import androidx.core.content.edit
 
+/** marks a category title in the list, can't be part of a theme name */
+private const val HEADER = "\u0000"
+
 @Composable
 fun ColorThemePickerDialog(
     onDismissRequest: () -> Unit,
@@ -80,8 +89,6 @@ fun ColorThemePickerDialog(
     if ((b?.value ?: 0) < 0)
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
 
-    val defaultColors = KeyboardTheme.getAvailableDefaultColors(prefs, isNight)
-
     // prefs.all is null in preview only
     val userColors = (prefs.all ?: mapOf(Settings.PREF_USER_COLORS_PREFIX + "usercolor" to "") ).keys.mapNotNull {
         when {
@@ -91,11 +98,18 @@ fun ColorThemePickerDialog(
             else -> null
         }
     }.toSortedSet() // we don't want duplicates, and we want a consistent order
+    // a user theme with one of the newer built-in names hides the built-in one, list keys must be unique
+    val defaultColors = KeyboardTheme.getAvailableDefaultColors(prefs, isNight)
+        .filterNot { it in KeyboardTheme.NEWER_THEMES && it in userColors }
     val selectedColor = prefs.getString(setting.key, default) ?: default
     if (selectedColor !in defaultColors)
         userColors.add(selectedColor) // there are cases where we have no settings for a user theme
 
-    val colors = listOf("") + userColors + defaultColors
+    val (leanType, heliBoard) = defaultColors.partition {
+        it in KeyboardTheme.NEWER_THEMES || it == KeyboardTheme.THEME_LEANBITLAB_LIGHT || it == KeyboardTheme.THEME_LEANBITLAB_DARK
+    }
+    // headers are list entries too, so the scroll position below counts them
+    val colors = listOf("") + userColors + (HEADER + "LeanType") + leanType + (HEADER + "HeliBoard") + heliBoard
     val state = rememberLazyListState()
     LaunchedEffect(selectedColor) {
         val index = colors.indexOf(selectedColor)
@@ -117,10 +131,12 @@ fun ColorThemePickerDialog(
             ) {
                 LazyColumn(state = state) {
                     items(colors, key = { it }) { item ->
-                        if (item == "") {
+                        if (item.startsWith(HEADER)) {
+                            DictionarySourceName(item.removePrefix(HEADER))
+                        } else if (item == "") {
                             AddColorRow(onDismissRequest, userColors, targetScreen, setting.key)
                         } else {
-                            ColorItemRow(onDismissRequest, item, item == selectedColor, item in userColors, targetScreen, setting.key)
+                            ColorItemRow(onDismissRequest, item, item == selectedColor, item in userColors, targetScreen, setting.key, isNight)
                         }
                     }
                 }
@@ -188,7 +204,7 @@ private fun AddColorRow(onDismissRequest: () -> Unit, userColors: Collection<Str
             label = label,
             textStyle = contentTextDirectionStyle,
         )
-        EditButton(currentName.isNotBlank() && currentName !in userColors) {
+        EditButton(currentName.isNotBlank() && currentName !in userColors && currentName !in KeyboardTheme.NEWER_THEMES) {
             onDismissRequest()
             prefs.edit { putString(prefKey, currentName) }
             KeyboardTheme.writeUserMoreColors(prefs, currentName, Defaults.PREF_USER_MORE_COLORS) // write sth so theme is stored
@@ -199,7 +215,7 @@ private fun AddColorRow(onDismissRequest: () -> Unit, userColors: Collection<Str
 }
 
 @Composable
-private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected: Boolean, isUser: Boolean, targetScreen: String, prefKey: String) {
+private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected: Boolean, isUser: Boolean, targetScreen: String, prefKey: String, isNight: Boolean) {
     val ctx = LocalContext.current
     val prefs = ctx.prefs()
     Row(
@@ -227,6 +243,7 @@ private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected:
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
+        ThemeSwatch(item, isNight)
         if (isUser) {
             var showDialog by remember { mutableStateOf(false) }
             DeleteButton { showDialog = true }
@@ -250,6 +267,24 @@ private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected:
                         KeyboardSwitcher.getInstance().setThemeNeedsReload()
                     }
                 )
+        }
+    }
+}
+
+/** Small preview of a theme: a key, a functional key and the accent color on the keyboard background */
+@Composable
+private fun ThemeSwatch(themeName: String, isNight: Boolean) {
+    val ctx = LocalContext.current
+    val colors = remember(themeName, isNight) { KeyboardTheme.getThemeColorsForPreview(themeName, ctx, isNight) }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier
+            .background(Color(colors.get(ColorType.MAIN_BACKGROUND)), RoundedCornerShape(4.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(4.dp))
+            .padding(4.dp)
+    ) {
+        listOf(ColorType.KEY_BACKGROUND, ColorType.FUNCTIONAL_KEY_BACKGROUND, ColorType.ACTION_KEY_BACKGROUND).forEach {
+            Box(Modifier.size(width = 10.dp, height = 14.dp).background(Color(colors.get(it)), RoundedCornerShape(2.dp)))
         }
     }
 }

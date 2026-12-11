@@ -1786,4 +1786,19 @@ Ar norite atnaujinti?</string>
     <string name="abbreviation_unit_days">%s d.</string>
     <string name="abbreviation_unit_months">%s mėn.</string>
     <string name="abbreviation_unit_years">%s m.</string>
+    <string name="theme_name_dynamic_vivid">Dinaminės spalvos (ryškios)</string>
+    <string name="theme_name_warm_night">Šilta naktis</string>
+    <string name="theme_name_high_contrast_light">Aukštas kontrastas, šviesi</string>
+    <string name="theme_name_high_contrast_dark">Aukštas kontrastas, tamsi</string>
+    <string name="theme_name_arctic">Arktika</string>
+    <string name="theme_name_solar_light">Saulėta šviesi</string>
+    <string name="theme_name_solar_dark">Saulėta tamsi</string>
+    <string name="theme_name_ocean">Vandenynas</string>
+    <string name="theme_name_dynamic_subtle">Dinaminės spalvos (subtilios)</string>
+    <string name="theme_name_clean_light">Švari šviesi</string>
+    <string name="theme_name_clean_dark">Švari tamsi</string>
+    <string name="theme_name_graphite">Grafitas</string>
+    <string name="theme_name_pure_black">Grynai juoda (prigesinta)</string>
+    <string name="theme_name_deep_sea">Gilioji jūra</string>
+    <string name="theme_name_pastel">Pastelinė</string>
 </resources>

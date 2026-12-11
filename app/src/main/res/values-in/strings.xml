@@ -1748,4 +1748,19 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="abbreviation_unit_days">%s h</string>
     <string name="abbreviation_unit_months">%s bln</string>
     <string name="abbreviation_unit_years">%s th</string>
+    <string name="theme_name_dynamic_vivid">Warna dinamis (cerah)</string>
+    <string name="theme_name_warm_night">Malam Hangat</string>
+    <string name="theme_name_high_contrast_light">Kontras Tinggi Terang</string>
+    <string name="theme_name_high_contrast_dark">Kontras Tinggi Gelap</string>
+    <string name="theme_name_arctic">Arktik</string>
+    <string name="theme_name_solar_light">Solar Terang</string>
+    <string name="theme_name_solar_dark">Solar Gelap</string>
+    <string name="theme_name_ocean">Laut</string>
+    <string name="theme_name_dynamic_subtle">Warna dinamis (halus)</string>
+    <string name="theme_name_clean_light">Bersih Terang</string>
+    <string name="theme_name_clean_dark">Bersih Gelap</string>
+    <string name="theme_name_graphite">Grafit</string>
+    <string name="theme_name_pure_black">Hitam Murni (redup)</string>
+    <string name="theme_name_deep_sea">Laut Dalam</string>
+    <string name="theme_name_pastel">Pastel</string>
 </resources>

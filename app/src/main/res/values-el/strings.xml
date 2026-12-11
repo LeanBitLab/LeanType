@@ -1798,4 +1798,19 @@
     <string name="abbreviation_unit_days">%s η</string>
     <string name="abbreviation_unit_months">%s μην</string>
     <string name="abbreviation_unit_years">%s ετ</string>
+    <string name="theme_name_dynamic_vivid">Δυναμικά χρώματα (έντονα)</string>
+    <string name="theme_name_warm_night">Ζεστή νύχτα</string>
+    <string name="theme_name_high_contrast_light">Υψηλή αντίθεση φωτεινό</string>
+    <string name="theme_name_high_contrast_dark">Υψηλή αντίθεση σκοτεινό</string>
+    <string name="theme_name_arctic">Αρκτική</string>
+    <string name="theme_name_solar_light">Ηλιακό φωτεινό</string>
+    <string name="theme_name_solar_dark">Ηλιακό σκοτεινό</string>
+    <string name="theme_name_ocean">Ωκεανός</string>
+    <string name="theme_name_dynamic_subtle">Δυναμικά χρώματα (διακριτικά)</string>
+    <string name="theme_name_clean_light">Καθαρό φωτεινό</string>
+    <string name="theme_name_clean_dark">Καθαρό σκοτεινό</string>
+    <string name="theme_name_graphite">Γραφίτης</string>
+    <string name="theme_name_pure_black">Καθαρό μαύρο (αμαυρωμένο)</string>
+    <string name="theme_name_deep_sea">Βαθιά θάλασσα</string>
+    <string name="theme_name_pastel">Παστέλ</string>
 </resources>

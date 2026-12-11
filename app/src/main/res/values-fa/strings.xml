@@ -1690,4 +1690,19 @@
     <string name="abbreviation_unit_days">%s ر</string>
     <string name="abbreviation_unit_months">%s ماه</string>
     <string name="abbreviation_unit_years">%s س</string>
+    <string name="theme_name_dynamic_vivid">رنگ‌های پویا (زنده)</string>
+    <string name="theme_name_warm_night">شب گرم</string>
+    <string name="theme_name_high_contrast_light">کنتراست بالا روشن</string>
+    <string name="theme_name_high_contrast_dark">کنتراست بالا تاریک</string>
+    <string name="theme_name_arctic">قطبی</string>
+    <string name="theme_name_solar_light">خورشیدی روشن</string>
+    <string name="theme_name_solar_dark">خورشیدی تاریک</string>
+    <string name="theme_name_ocean">اقیانوس</string>
+    <string name="theme_name_dynamic_subtle">رنگ‌های پویا (ملایم)</string>
+    <string name="theme_name_clean_light">ساده روشن</string>
+    <string name="theme_name_clean_dark">ساده تاریک</string>
+    <string name="theme_name_graphite">گرافیتی</string>
+    <string name="theme_name_pure_black">مشکی خالص (کم‌نور)</string>
+    <string name="theme_name_deep_sea">دریای عمیق</string>
+    <string name="theme_name_pastel">پастель</string>
 </resources>

@@ -1764,4 +1764,19 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="abbreviation_unit_days">%s g</string>
     <string name="abbreviation_unit_months">%s me</string>
     <string name="abbreviation_unit_years">%s a</string>
+    <string name="theme_name_dynamic_vivid">Colori dinamici (vivaci)</string>
+    <string name="theme_name_warm_night">Notte calda</string>
+    <string name="theme_name_high_contrast_light">Alto contrasto chiaro</string>
+    <string name="theme_name_high_contrast_dark">Alto contrasto scuro</string>
+    <string name="theme_name_arctic">Artico</string>
+    <string name="theme_name_solar_light">Solare chiaro</string>
+    <string name="theme_name_solar_dark">Solare scuro</string>
+    <string name="theme_name_ocean">Oceano</string>
+    <string name="theme_name_dynamic_subtle">Colori dinamici (sobri)</string>
+    <string name="theme_name_clean_light">Pulito chiaro</string>
+    <string name="theme_name_clean_dark">Pulito scuro</string>
+    <string name="theme_name_graphite">Grafite</string>
+    <string name="theme_name_pure_black">Nero puro (attenuato)</string>
+    <string name="theme_name_deep_sea">Mare profondo</string>
+    <string name="theme_name_pastel">Pastello</string>
 </resources>

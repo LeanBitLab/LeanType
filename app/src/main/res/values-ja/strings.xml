@@ -1688,4 +1688,19 @@
     <string name="abbreviation_unit_days">%s日</string>
     <string name="abbreviation_unit_months">%sか月</string>
     <string name="abbreviation_unit_years">%s年</string>
+    <string name="theme_name_dynamic_vivid">ダイナミックカラー（鮮やか）</string>
+    <string name="theme_name_warm_night">ウォームナイト</string>
+    <string name="theme_name_high_contrast_light">ハイコントラスト ライト</string>
+    <string name="theme_name_high_contrast_dark">ハイコントラスト ダーク</string>
+    <string name="theme_name_arctic">アークティック</string>
+    <string name="theme_name_solar_light">ソーラーライト</string>
+    <string name="theme_name_solar_dark">ソーラーダーク</string>
+    <string name="theme_name_ocean">オーシャン</string>
+    <string name="theme_name_dynamic_subtle">ダイナミックカラー（控えめ）</string>
+    <string name="theme_name_clean_light">クリーンライト</string>
+    <string name="theme_name_clean_dark">クリーンダーク</string>
+    <string name="theme_name_graphite">グラファイト</string>
+    <string name="theme_name_pure_black">ピュアブラック（減光）</string>
+    <string name="theme_name_deep_sea">ディープシー</string>
+    <string name="theme_name_pastel">パステル</string>
 </resources>

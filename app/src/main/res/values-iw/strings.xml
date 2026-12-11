@@ -1756,4 +1756,19 @@
     <string name="abbreviation_unit_days">%s ימ׳</string>
     <string name="abbreviation_unit_months">%s ח׳</string>
     <string name="abbreviation_unit_years">%s שנ׳</string>
+    <string name="theme_name_dynamic_vivid">צבעים דינמיים (עזים)</string>
+    <string name="theme_name_warm_night">לילה חם</string>
+    <string name="theme_name_high_contrast_light">ניגודיות גבוהה בהיר</string>
+    <string name="theme_name_high_contrast_dark">ניגודיות גבוהה כהה</string>
+    <string name="theme_name_arctic">ארקטי</string>
+    <string name="theme_name_solar_light">שמש בהיר</string>
+    <string name="theme_name_solar_dark">שמש כהה</string>
+    <string name="theme_name_ocean">אוקיינוס</string>
+    <string name="theme_name_dynamic_subtle">צבעים דינמיים (עדינים)</string>
+    <string name="theme_name_clean_light">נקי בהיר</string>
+    <string name="theme_name_clean_dark">נקי כהה</string>
+    <string name="theme_name_graphite">גרפיט</string>
+    <string name="theme_name_pure_black">שחור מוחלט (מעומעם)</string>
+    <string name="theme_name_deep_sea">ים עמוק</string>
+    <string name="theme_name_pastel">פastel</string>
 </resources>

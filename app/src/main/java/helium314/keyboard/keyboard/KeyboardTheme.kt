@@ -67,6 +67,27 @@ private constructor(val themeId: Int, val mStyleId: Int) {
         const val THEME_PINK = "pink"
         const val THEME_SAND = "sand"
         const val THEME_VIOLETTE = "violette"
+        const val THEME_DYNAMIC_VIVID = "dynamic_vivid"
+        const val THEME_WARM_NIGHT = "warm_night"
+        const val THEME_HIGH_CONTRAST_LIGHT = "high_contrast_light"
+        const val THEME_HIGH_CONTRAST_DARK = "high_contrast_dark"
+        const val THEME_ARCTIC = "arctic"
+        const val THEME_SOLAR_LIGHT = "solar_light"
+        const val THEME_SOLAR_DARK = "solar_dark"
+        const val THEME_OCEAN = "ocean"
+        const val THEME_DYNAMIC_SUBTLE = "dynamic_subtle"
+        const val THEME_CLEAN_LIGHT = "clean_light"
+        const val THEME_CLEAN_DARK = "clean_dark"
+        const val THEME_GRAPHITE = "graphite"
+        const val THEME_PURE_BLACK = "pure_black"
+        const val THEME_DEEP_SEA = "deep_sea"
+        const val THEME_PASTEL = "pastel"
+        /** built-in names added after users could already have saved themes under them */
+        val NEWER_THEMES = setOf(
+            THEME_DYNAMIC_VIVID, THEME_WARM_NIGHT, THEME_HIGH_CONTRAST_LIGHT, THEME_HIGH_CONTRAST_DARK,
+            THEME_ARCTIC, THEME_SOLAR_LIGHT, THEME_SOLAR_DARK, THEME_OCEAN, THEME_DYNAMIC_SUBTLE,
+            THEME_CLEAN_LIGHT, THEME_CLEAN_DARK, THEME_GRAPHITE, THEME_PURE_BLACK, THEME_DEEP_SEA, THEME_PASTEL,
+        )
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
             if (!isNight) THEME_LIGHT else null,
             if (!isNight) THEME_LEANBITLAB_LIGHT else null,
@@ -85,7 +106,22 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             if (!isNight) THEME_PINK else null,
             THEME_MINT_AND_PINK,
             if (!isNight) THEME_SAND else null,
-            THEME_VIOLETTE
+            THEME_VIOLETTE,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC_VIVID else null,
+            THEME_WARM_NIGHT,
+            if (!isNight) THEME_HIGH_CONTRAST_LIGHT else null,
+            THEME_HIGH_CONTRAST_DARK,
+            THEME_ARCTIC,
+            if (!isNight) THEME_SOLAR_LIGHT else null,
+            THEME_SOLAR_DARK,
+            if (!isNight) THEME_OCEAN else null,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC_SUBTLE else null,
+            if (!isNight) THEME_CLEAN_LIGHT else null,
+            THEME_CLEAN_DARK,
+            THEME_GRAPHITE,
+            THEME_PURE_BLACK,
+            THEME_DEEP_SEA,
+            if (!isNight) THEME_PASTEL else null,
         )
         val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED)
 
@@ -151,14 +187,48 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             return getThemeColors(safeThemeName, safeThemeStyle, context, prefs, isNight)
         }
 
-        fun getThemeColors(themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNight: Boolean): Colors {
+        fun getThemeColors(
+            themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNight: Boolean,
+            loadBackgroundImage: Boolean = true,
+        ): Colors {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
-            val backgroundImage = Settings.readUserBackgroundImage(context, isNight)
-            return when (themeName) {
-                THEME_DYNAMIC -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DynamicColors(context, themeStyle, hasBorders, backgroundImage)
-                    else getThemeColors(THEME_LIGHT, themeStyle, context, prefs, isNight)
+            val backgroundImage = if (loadBackgroundImage) Settings.readUserBackgroundImage(context, isNight) else null
+            // a user theme saved under one of the newer built-in names keeps its own colors
+            val builtInName = if (themeName in NEWER_THEMES && themeName in getExistingThemeNames(prefs)) null else themeName
+            fun simple(
+                accent: String, background: String, key: String, functionalKey: String, text: String, hint: String,
+                autoCorrect: String, typedWord: String, suggestion: String? = null,
+            ) = DefaultColors(
+                themeStyle, hasBorders, accent.toColorInt(), background.toColorInt(), key.toColorInt(),
+                functionalKey.toColorInt(), key.toColorInt(), text.toColorInt(), hint.toColorInt(),
+                keyboardBackground = backgroundImage, autoCorrectOverride = autoCorrect.toColorInt(),
+                typedWordOverride = typedWord.toColorInt(), suggestionOverride = suggestion?.toColorInt()
+            )
+            return when (builtInName) {
+                THEME_DYNAMIC, THEME_DYNAMIC_VIVID, THEME_DYNAMIC_SUBTLE -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                        DynamicColors(
+                            context, themeStyle, hasBorders, backgroundImage, when (themeName) {
+                                THEME_DYNAMIC_VIVID -> DynamicColors.Variant.VIVID
+                                THEME_DYNAMIC_SUBTLE -> DynamicColors.Variant.SUBTLE
+                                else -> DynamicColors.Variant.DEFAULT
+                            }
+                        )
+                    else getThemeColors(THEME_LIGHT, themeStyle, context, prefs, isNight, loadBackgroundImage)
                 }
+                THEME_WARM_NIGHT -> simple("#E0954A", "#1C1712", "#2A231C", "#352C23", "#F1D9B5", "#A88F70", "#F0A050", "#E39BB0")
+                THEME_HIGH_CONTRAST_LIGHT -> simple("#0040DD", "#C8C8C8", "#FFFFFF", "#A0A0A0", "#000000", "#000000", "#0030B0", "#A0001C")
+                THEME_HIGH_CONTRAST_DARK -> simple("#FFD400", "#000000", "#2A2A2A", "#4A4A4A", "#FFFFFF", "#FFD400", "#FFD400", "#4FC3F7")
+                THEME_ARCTIC -> simple("#88C0D0", "#2E3440", "#3B4252", "#434C5E", "#ECEFF4", "#A5ADBA", "#88C0D0", "#D8A8CE")
+                THEME_SOLAR_LIGHT -> simple("#268BD2", "#EEE8D5", "#FDF6E3", "#E2DBC6", "#073642", "#657B83", "#165E96", "#B02A6C")
+                THEME_SOLAR_DARK -> simple("#2AA198", "#002B36", "#073642", "#0B4552", "#EEE8D5", "#93A1A1", "#2AA198", "#E36BA8")
+                THEME_OCEAN -> simple("#0277BD", "#D7ECF5", "#FFFFFF", "#A9D3E6", "#0B2E40", "#4A6B7C", "#01659F", "#B0184F")
+                THEME_CLEAN_LIGHT -> simple("#3E7BFA", "#EEF0F3", "#FFFFFF", "#D8DCE2", "#1B1B1F", "#6B6F76", "#1F5FD6", "#B8205E")
+                THEME_CLEAN_DARK -> simple("#5A9BFF", "#17181A", "#2A2B2E", "#3A3C40", "#F2F2F4", "#A0A3A8", "#5A9BFF", "#FF6FA5")
+                THEME_GRAPHITE -> simple("#1CB8ED", "#000000", "#575757", "#212121", "#FFFFFF", "#3CC3F2", "#FFFFFF", "#FF4FA0", "#1CB8ED")
+                THEME_PURE_BLACK -> simple("#8AB4F8", "#000000", "#141414", "#222222", "#D6D6D6", "#8A8A8A", "#8AB4F8", "#F28AB8")
+                THEME_DEEP_SEA -> simple("#4FC3F7", "#0A1A26", "#12283A", "#1A3549", "#E1F2FB", "#8BA9BC", "#4FC3F7", "#FF8A80")
+                THEME_PASTEL -> simple("#9E63CC", "#F3ECF7", "#FFFFFF", "#E3D3EE", "#3A2A45", "#7D6A8A", "#7B3BB0", "#C2185B")
                 THEME_LEANBITLAB_LIGHT -> DefaultColors(
                     themeStyle,
                     hasBorders,
@@ -451,8 +521,19 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             return colorMap
         }
 
+        /** Colors of [themeName] for the small preview in the theme list, without reading the background image */
+        fun getThemeColorsForPreview(themeName: String, context: Context, isNight: Boolean): Colors {
+            val prefs = context.prefs()
+            // without day/night switching, dynamic colors follow the system and not [isNight]
+            val night = if (themeName in listOf(THEME_DYNAMIC, THEME_DYNAMIC_VIVID, THEME_DYNAMIC_SUBTLE)
+                && !prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
+            ) ResourceUtils.isNight(context.resources) else isNight
+            val style = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE)!!
+            return getThemeColors(themeName, style, Settings.getDayNightContext(context, night), prefs, isNight, false)
+        }
+
         fun getUnusedThemeName(initialName: String, prefs: SharedPreferences): String {
-            val existingNames = getExistingThemeNames(prefs)
+            val existingNames = getExistingThemeNames(prefs) + NEWER_THEMES
             if (initialName !in existingNames) return initialName
             var i = 1
             while ("$initialName$i" in existingNames)
@@ -475,7 +556,7 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             if (to.isBlank()) return false // don't want that
             if (to == from) return true // nothing to do
             val existingNames = getExistingThemeNames(prefs)
-            if (to in existingNames) return false
+            if (to in existingNames || to in NEWER_THEMES) return false
             // all good, now rename
             prefs.edit {
                 if (prefs.contains(Settings.PREF_USER_COLORS_PREFIX + from)) {

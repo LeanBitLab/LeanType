@@ -108,7 +108,16 @@ interface Colors {
 private val appliedRadii = java.util.WeakHashMap<Drawable, Float>()
 
 @RequiresApi(Build.VERSION_CODES.S)
-class DynamicColors(context: Context, override val themeStyle: String, override val hasKeyBorders: Boolean, private var keyboardBackground: Drawable? = null) : Colors {
+class DynamicColors(
+    context: Context,
+    override val themeStyle: String,
+    override val hasKeyBorders: Boolean,
+    private var keyboardBackground: Drawable? = null,
+    private val variant: Variant = Variant.DEFAULT,
+) : Colors {
+    /** SUBTLE has neutral functional keys, VIVID an accent tinted background and keys */
+    enum class Variant { DEFAULT, SUBTLE, VIVID }
+    private val vivid get() = variant == Variant.VIVID
     override val hasBackgroundImage = keyboardBackground != null
 
     companion object {
@@ -132,6 +141,8 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
     private val keyText = getKeyText(freshContext)
     private val keyHintText = getKeyHintText(freshContext)
     private val spaceBarText = getSpaceBarText(freshContext)
+    private val variantAutoCorrect = getVariantAutoCorrect(freshContext)
+    private val variantTypedWord = getVariantTypedWord(freshContext)
 
     private fun isNight(context: Context) =
         context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -140,12 +151,23 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         else ContextCompat.getColor(context, android.R.color.system_accent1_600)
     private fun getGesture(context: Context) = if (isNight(context)) accent
         else ContextCompat.getColor(context, android.R.color.system_accent1_600)
-    private fun getBackground(context: Context) = if (isNight(context)) ContextCompat.getColor(context, android.R.color.system_neutral1_900)
-        else ContextCompat.getColor(context, android.R.color.system_neutral1_100)
-    private fun getKeyBackground(context: Context) = if (isNight(context)) ContextCompat.getColor(context, android.R.color.system_neutral1_800)
-        else  ContextCompat.getColor(context, android.R.color.system_neutral1_0)
-    private fun getFunctionalKey(context: Context) = if (isNight(context)) ContextCompat.getColor(context, android.R.color.system_accent2_300)
-        else ContextCompat.getColor(context, android.R.color.system_accent2_200)
+    private fun getBackground(context: Context) = ContextCompat.getColor(context, when {
+        isNight(context) -> if (vivid) android.R.color.system_accent1_900 else android.R.color.system_neutral1_900
+        else -> if (vivid) android.R.color.system_accent1_100 else android.R.color.system_neutral1_100
+    })
+    private fun getKeyBackground(context: Context) = ContextCompat.getColor(context, when {
+        isNight(context) -> if (vivid) android.R.color.system_accent1_800 else android.R.color.system_neutral1_800
+        else -> if (vivid) android.R.color.system_accent1_10 else android.R.color.system_neutral1_0
+    })
+    private fun getFunctionalKey(context: Context) = ContextCompat.getColor(context, when (variant) {
+        Variant.DEFAULT -> if (isNight(context)) android.R.color.system_accent2_300 else android.R.color.system_accent2_200
+        Variant.SUBTLE -> if (isNight(context)) android.R.color.system_neutral2_700 else android.R.color.system_neutral2_200
+        Variant.VIVID -> if (isNight(context)) android.R.color.system_accent1_600 else android.R.color.system_accent1_300
+    })
+    private fun getVariantAutoCorrect(context: Context) = ContextCompat.getColor(context,
+        if (isNight(context)) android.R.color.system_accent1_200 else android.R.color.system_accent1_700)
+    private fun getVariantTypedWord(context: Context) = ContextCompat.getColor(context,
+        if (isNight(context)) android.R.color.system_accent3_200 else android.R.color.system_accent3_700)
     private fun getKeyText(context: Context): Int {
         val keyBg = getKeyBackground(context)
         if (isNight(context)) {
@@ -178,6 +200,8 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
                 || keyText != getKeyText(fresh)
                 || keyHintText != getKeyHintText(fresh)
                 || spaceBarText != getSpaceBarText(fresh)
+                || variantAutoCorrect != getVariantAutoCorrect(fresh)
+                || variantTypedWord != getVariantTypedWord(fresh)
     }
 
     private val navBar: Int
@@ -275,9 +299,11 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
                 if (!isNight) pressedStateList(adjustedBackground, keyBackground)
                 else pressedStateList(adjustedKeyBackground, keyBackground)
 
-            functionalKeyStateList =
-                if (!isNight) pressedStateList(doubleAdjustedFunctionalKey, functionalKey)
-                else pressedStateList(functionalKey, doubleAdjustedKeyBackground)
+            functionalKeyStateList = when {
+                !isNight -> pressedStateList(doubleAdjustedFunctionalKey, functionalKey)
+                variant != Variant.DEFAULT -> pressedStateList(brighten(functionalKey), functionalKey)
+                else -> pressedStateList(functionalKey, doubleAdjustedKeyBackground)
+            }
 
             actionKeyStateList =
                 if (!isNight) pressedStateList(brightenOrDarken(accent, true), accent)
@@ -327,7 +353,9 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         AUTOFILL_BACKGROUND_CHIP, GESTURE_PREVIEW, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND, KEY_PREVIEW_BACKGROUND -> adjustedBackground
         TOOL_BAR_EXPAND_KEY_BACKGROUND -> doubleAdjustedBackground
         GESTURE_TRAIL -> gesture
-        KEY_TEXT, SUGGESTION_AUTO_CORRECT, REMOVE_SUGGESTION_ICON, EMOJI_KEY_TEXT, KEY_PREVIEW_TEXT,
+        SUGGESTION_AUTO_CORRECT -> if (variant == Variant.DEFAULT) keyText else variantAutoCorrect
+        SUGGESTION_TYPED_WORD -> if (variant == Variant.DEFAULT) adjustedKeyText else variantTypedWord
+        KEY_TEXT, REMOVE_SUGGESTION_ICON, EMOJI_KEY_TEXT, KEY_PREVIEW_TEXT,
             KEY_ICON, ONE_HANDED_MODE_BUTTON, EMOJI_CATEGORY, TOOL_BAR_KEY, FUNCTIONAL_KEY_TEXT,
             POPUP_KEY_TEXT, POPUP_KEY_ICON -> keyText
         KEY_HINT_TEXT -> keyHintText
@@ -340,7 +368,7 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         STRIP_BACKGROUND -> background
         CLIPBOARD_SUGGESTION_BACKGROUND -> doubleAdjustedBackground
         NAVIGATION_BAR -> navBar
-        MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> adjustedKeyText
+        MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_VALID_WORD -> adjustedKeyText
         TOOL_BAR_EXPAND_KEY -> Color.WHITE
         ACTION_KEY_ICON -> if (isLightAccent(accent, background)) Color.DKGRAY else Color.WHITE
         EDIT_MODE_DELETE_BACKGROUND -> androidx.core.graphics.ColorUtils.blendARGB(accent, functionalKey, 0.4f)
@@ -425,7 +453,11 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         }
         if (color == ColorType.FUNCTIONAL_KEY_BACKGROUND) {
             return if (!hasKeyBorders) (if (!isNight) adjustedFunctionalKey else functionalKey)
-            else (if (!isNight) doubleAdjustedFunctionalKey else doubleAdjustedKeyBackground)
+            else when {
+                !isNight -> doubleAdjustedFunctionalKey
+                variant != Variant.DEFAULT -> functionalKey
+                else -> doubleAdjustedKeyBackground
+            }
         }
         if (color == ColorType.SPACE_BAR_BACKGROUND) {
             return if (themeStyle == STYLE_HOLO) spaceBar
@@ -461,6 +493,10 @@ class DefaultColors (
     private var keyboardBackground: Drawable? = null,
     private val stripBackgroundOverride: Int? = null,
     private val toolbarKeyOverride: Int? = null,
+    /** own colors for the auto-correction, the typed word and the other suggestions */
+    private val autoCorrectOverride: Int? = null,
+    private val typedWordOverride: Int? = null,
+    private val suggestionOverride: Int? = null,
 ) : Colors {
     override val hasBackgroundImage = keyboardBackground != null
     private val navBar: Int
@@ -570,9 +606,12 @@ class DefaultColors (
         ACTION_KEY_POPUP_KEYS_BACKGROUND -> if (themeStyle == STYLE_HOLO) adjustedBackground else accent
         STRIP_BACKGROUND -> stripBackgroundOverride ?: background
         NAVIGATION_BAR -> navBar
-        SUGGESTION_AUTO_CORRECT, EMOJI_CATEGORY, TOOL_BAR_EXPAND_KEY, ONE_HANDED_MODE_BUTTON -> suggestionText
+        SUGGESTION_AUTO_CORRECT -> autoCorrectOverride ?: suggestionText
+        EMOJI_CATEGORY, TOOL_BAR_EXPAND_KEY, ONE_HANDED_MODE_BUTTON -> suggestionText
         TOOL_BAR_KEY -> toolbarKeyOverride ?: suggestionText
-        MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> adjustedSuggestionText
+        SUGGESTION_TYPED_WORD -> typedWordOverride ?: adjustedSuggestionText
+        SUGGESTED_WORD, SUGGESTION_VALID_WORD -> suggestionOverride ?: adjustedSuggestionText
+        MORE_SUGGESTIONS_HINT -> adjustedSuggestionText
         ACTION_KEY_ICON -> if (isLightAccent(accent, background)) Color.DKGRAY else Color.WHITE
         EDIT_MODE_DELETE_BACKGROUND -> androidx.core.graphics.ColorUtils.blendARGB(accent, functionalKey, 0.4f)
         EDIT_MODE_FUNC_BACKGROUND -> androidx.core.graphics.ColorUtils.blendARGB(accent, functionalKey, 0.2f)
