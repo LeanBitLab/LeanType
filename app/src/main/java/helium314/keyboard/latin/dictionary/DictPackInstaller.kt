@@ -16,6 +16,9 @@ import java.util.zip.ZipInputStream
 object DictPackInstaller {
     private const val TAG = "DictPackInstaller"
     const val NGRAM_DICT = "ngram.dict"
+    private const val PACK_EMOJI_DICT = "emoji.dict"
+    // the type of a dictionary file is its name up to the first "_"
+    const val EMOJI_DICT = "emoji_leantype.dict"
     private const val MAX_ENTRIES = 16
     private const val MAX_UNPACKED_BYTES = 64L shl 20
 
@@ -32,6 +35,12 @@ object DictPackInstaller {
         val ngramTarget = File(localeDir, NGRAM_DICT)
         if (ngram.isDirectory) replace(ngram, ngramTarget, backup) else ngramTarget.deleteRecursively()
         backup.deleteRecursively()
+        // an emoji dictionary the user added stays the one in use
+        val emoji = File(main.parentFile, PACK_EMOJI_DICT)
+        val emojiTarget = File(localeDir, EMOJI_DICT)
+        val userEmoji = localeDir.listFiles().orEmpty().any { it.name.startsWith("emoji_") && it.name != EMOJI_DICT }
+        if (emoji.isFile && !userEmoji) replace(emoji, emojiTarget, backup) else emojiTarget.delete()
+        backup.deleteRecursively()
         return target
     }
 
@@ -46,7 +55,7 @@ object DictPackInstaller {
     }
 
     /**
-     * Unpacks a language zip (main.dict, and optionally the next-word files ngram.dict.header + ngram.dict.body) into [dir].
+     * Unpacks a language zip (main.dict, and optionally emoji.dict and the next-word files ngram.dict.header + ngram.dict.body) into [dir].
      * Returns the main dictionary, with the next-word files moved into the directory [NGRAM_DICT] beside it, or null if
      * this is not such a zip.
      */
