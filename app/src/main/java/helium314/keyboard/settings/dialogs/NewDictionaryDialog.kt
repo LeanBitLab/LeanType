@@ -87,6 +87,9 @@ fun NewDictionaryDialog(
                 } else {
                     cachedFile.renameTo(dictFile)
                 }
+                // the user's own emoji dictionary replaces the one of a language pack, only one can be used
+                if (installed && type == Dictionary.TYPE_EMOJI)
+                    File(dictFile.parentFile, DictPackInstaller.EMOJI_DICT).delete()
                 if (installed && type == Dictionary.TYPE_MAIN) {
                     MainDictChoice.select(dictFile, ctx.prefs())
                     // an imported zip has no known version, so no update is offered for it
