@@ -591,7 +591,7 @@ private fun auxiliaryPrefsToBackUp(ctx: android.content.Context): Map<String, Sh
 private fun hasTraversalSegment(entryName: String) =
     entryName.split(File.separatorChar, '/').any { it == ".." }
 
-private fun restoreEntryToDir(zip: ZipInputStream, baseDir: File, entryName: String): Boolean {
+internal fun restoreEntryToDir(zip: ZipInputStream, baseDir: File, entryName: String): Boolean {
     // reject traversal: the entry name is attacker-controlled and its raw form is used for
     // pattern matching and categorization before reaching here, so e.g.
     // "custom_background_image/../cjk_plugin.apk" matches the background image pattern
@@ -619,7 +619,8 @@ private val layoutsRegex = "layouts${File.separator}.*${LayoutUtilsCustom.CUSTOM
 // the next-word dictionary is a directory of .dict.header and .dict.body files
 private val dictsRegex = "dicts${File.separator}.*${File.separator}.*\\.dict(\\.header|\\.body)?".toRegex()
 private val historyDictRegex = "UserHistoryDictionary.*${File.separator}UserHistoryDictionary.*\\.(body|header)".toRegex()
-private val bgImgRegex = "custom_background_image.*".toRegex()
+// files only: a sub-folder there would sit where the picture itself has to be written
+private val bgImgRegex = "custom_background_image[^${File.separator}]*".toRegex()
 private val fontRegex = "custom_font".toRegex()
 private val emojiFontRegex = "custom_emoji_font".toRegex()
 
