@@ -1462,9 +1462,9 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="voice_performance_advanced_category">Leistung und Fortschritt</string>
     <string name="voice_cpu_threads_title">CPU-Inferenzthreads</string>
     <string name="voice_cpu_threads_2">2 Threads (Batteriesparmodus)</string>
-    <string name="voice_cpu_threads_4">4 Threads (empfohlen)</string>
-    <string name="voice_cpu_threads_6">6 Threads (Hohe Leistung)</string>
-    <string name="voice_cpu_threads_8">8 Threads (maximale Geschwindigkeit)</string>
+    <string name="voice_cpu_threads_4">4 Threads (empfohlen: die schnellen Kerne)</string>
+    <string name="voice_cpu_threads_6">6 Threads</string>
+    <string name="voice_cpu_threads_8">8 Threads (alle Kerne, meist langsamer)</string>
     <string name="voice_custom_prompt_title">Wortschatz- und Kontext-Eingabeaufforderung</string>
     <string name="voice_custom_prompt_desc">Guide Whisper mit Fachbegriffen, Namen, Slang oder Fachjargon</string>
     <string name="voice_whisper_keep_loaded_title">Halten Sie Whisper geladen</string>
@@ -1475,6 +1475,14 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="voice_keep_loaded_never">Entladen Sie sich sofort nach der Sitzung</string>
     <string name="voice_ai_provider_model_title">KI-Anbieter und Sprachmodell</string>
     <string name="voice_whisper_import_dispatched">Whisper-Modellimport versandt</string>
+    <string name="voice_model_importing">Modell wird importiert …</string>
+    <string name="voice_model_import_ready">Modell bereit: %s</string>
+    <string name="voice_model_import_failed_reason">Import fehlgeschlagen: %s. Das bisherige Modell bleibt.</string>
+    <string name="voice_model_import_reason_not_whisper">keine Whisper-Modelldatei</string>
+    <string name="voice_model_import_reason_load">das Modell ließ sich nicht laden</string>
+    <string name="voice_model_import_reason_copy">Kopieren der Datei fehlgeschlagen</string>
+    <string name="voice_model_import_plugin_stopped">Das Sprach-Plugin wurde beim Import beendet (Absturz oder zu wenig Speicher)</string>
+    <string name="voice_model_import_timeout">Der Import dauert sehr lange. Den Modellstatus später noch einmal prüfen</string>
     <string name="voice_model_import_failed_format">Modellimport fehlgeschlagen:%s</string>
     <string name="voice_model_multilingual">Mehrsprachig</string>
     <string name="app_quirks_hide_suggestion_strip">Vorschlagsleiste ausblenden</string>
@@ -1701,8 +1709,19 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="text_expander_prefix_autocomplete_summary">Schlagen Sie Teilübereinstimmungen für Text- und Bildverknüpfungen ohne Präfix vor, nachdem Sie mehr als zwei Zeichen eingegeben haben (Verknüpfungen mit Präfix werden auch automatisch vervollständigt).</string>
     <string name="unfolded_side_padding_scale">Aufgeklappte Seitenpolsterung</string>
     <string name="voice_futo_models_title">FUTO-Sprachmodelle (ACFT)</string>
+    <string name="voice_futo_models_recommended">Empfohlen: in unseren Tests am schnellsten (Deutsch, ein Handy), z. B. Multilingual-244: Text 1,5 s nach dem letzten Wort</string>
     <string name="button_browse">Durchsuchen</string>
     <string name="voice_transcribe_while_speaking_title">Schon beim Sprechen erkennen</string>
+    <string name="voice_show_stats_title">Leistungsanzeige</string>
+    <string name="voice_show_stats_summary">Nach jedem Diktat: Aufnahmezeit, Warten auf Stille nach dem letzten Wort, Erkennungszeit</string>
+    <string name="voice_stats_model">Modell %s</string>
+    <string name="voice_stats_recording">Aufnahme %s s</string>
+    <string name="voice_stats_threads">%d Threads</string>
+    <string name="voice_model_imported_unnamed">Eigenes Modell (einmal neu importieren, dann steht hier der Name)</string>
+    <string name="voice_stats_silence">Stille abgewartet nach dem letzten Wort %s s</string>
+    <string name="voice_stats_recognition">Erkennung nach der Aufnahme %s s</string>
+    <string name="voice_stats_total">Text da %s s nach dem letzten Wort</string>
+    <string name="voice_stats_pieces">%d Teile schon beim Sprechen erkannt</string>
     <string name="voice_piecewise_field_changed">Diktat beendet: Das Textfeld hat gewechselt, der Rest wurde nicht eingefügt</string>
     <!-- Long press on a search result in the settings (accessibility action) -->
     <string name="settings_search_show_in_screen">Auf seiner Seite zeigen</string>
