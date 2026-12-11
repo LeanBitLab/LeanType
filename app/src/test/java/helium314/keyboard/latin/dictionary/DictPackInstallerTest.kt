@@ -36,6 +36,21 @@ class DictPackInstallerTest {
         assertEquals(setOf("main.dict", MainDictChoice.LEANTYPE), localeDir.list()!!.toSet())
     }
 
+    @Test fun emojiDictOfPackKeepsTheUsersOwn() {
+        val localeDir = File(root, "emojiLocale")
+        fun install(vararg entries: Pair<String, String>) = DictPackInstaller.installLanguagePack(
+            DictPackInstaller.unpackLanguagePack(zip(*entries), File(root, "pack"))!!, localeDir)
+        val ours = File(localeDir, DictPackInstaller.EMOJI_DICT)
+        install("main.dict" to "m", "emoji.dict" to "e")
+        assertEquals("e", ours.readText())
+        install("main.dict" to "m") // a pack without emoji removes the old one
+        assertFalse(ours.exists())
+        File(localeDir, "emoji_en.dict").writeText("user")
+        install("main.dict" to "m", "emoji.dict" to "e")
+        assertFalse(ours.exists())
+        assertEquals("user", File(localeDir, "emoji_en.dict").readText())
+    }
+
     @Test fun unpacksLanguageZip() {
         val dir = File(root, "pack")
         val main = DictPackInstaller.unpackLanguagePack(zip("main.dict" to "m", "ngram.dict.header" to "h", "ngram.dict.body" to "b"), dir)!!
