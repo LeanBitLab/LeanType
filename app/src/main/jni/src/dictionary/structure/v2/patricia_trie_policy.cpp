@@ -96,6 +96,14 @@ int PatriciaTriePolicy::getCodePointsAndProbabilityAndReturnCodePointCount(
     // looping in case there is a bug. Since we know there is an upper bound to the depth we are
     // supposed to traverse, it does not hurt to count iterations.
     for (int loopCount = maxCodePointCount; loopCount > 0; --loopCount) {
+        if (wordPos >= maxCodePointCount) {
+            // The code points read so far already fill outCodePoints, so the word is longer
+            // than the caller's buffer. Report it as not found instead of writing past the
+            // end of the buffer.
+            AKLOGE("The word does not fit in outCodePoints. wordPos: %d, maxCodePointCount: %d",
+                    wordPos, maxCodePointCount);
+            return 0;
+        }
         int lastCandidatePtNodePos = 0;
         // Let's loop through PtNodes in this PtNode array searching for either the terminal
         // or one of its ascendants.
@@ -127,8 +135,9 @@ int PatriciaTriePolicy::getCodePointsAndProbabilityAndReturnCodePointCount(
                     int nextChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
                             mBuffer.data(), codePointTable, &pos);
                     // We count code points in order to avoid infinite loops if the file is broken
-                    // or if there is some other bug
-                    int charCount = maxCodePointCount;
+                    // or if there is some other bug. charCount is the capacity left in
+                    // outCodePoints so that we never write past its end.
+                    int charCount = maxCodePointCount - wordPos;
                     while (NOT_A_CODE_POINT != nextChar && --charCount > 0) {
                         outCodePoints[++wordPos] = nextChar;
                         nextChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
@@ -203,7 +212,9 @@ int PatriciaTriePolicy::getCodePointsAndProbabilityAndReturnCodePointCount(
                     if (PatriciaTrieReadingUtils::hasMultipleChars(lastFlags)) {
                         int nextChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
                                 mBuffer.data(), codePointTable, &lastCandidatePtNodePos);
-                        int charCount = maxCodePointCount;
+                        // charCount is the capacity left in outCodePoints so that we never
+                        // write past its end.
+                        int charCount = maxCodePointCount - wordPos;
                         while (-1 != nextChar && --charCount > 0) {
                             outCodePoints[++wordPos] = nextChar;
                             nextChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
