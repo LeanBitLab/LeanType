@@ -187,6 +187,12 @@ void LanguageModelDictContent::exportAllNgramEntriesRelatedToWordInner(
                     wordAttributes, probabilityEntry);
         }
         if (entry.hasNextLevelMap()) {
+            if (prevWordIds->size() >= MAX_PREV_WORD_COUNT_FOR_N_GRAM) {
+                // Deeper chains only occur in crafted or corrupted dictionaries and
+                // must not reach the fixed MAX_PREV_WORD_COUNT_FOR_N_GRAM consumer arrays.
+                AKLOGE("Prev word chain is deeper than %d.", MAX_PREV_WORD_COUNT_FOR_N_GRAM);
+                continue;
+            }
             prevWordIds->push_back(wordId);
             exportAllNgramEntriesRelatedToWordInner(headerPolicy,
                     entry.getNextLevelBitmapEntryIndex(), prevWordIds, outBummpedFullEntryInfo);
