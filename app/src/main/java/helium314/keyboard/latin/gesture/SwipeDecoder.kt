@@ -99,9 +99,10 @@ object SwipeDecoder {
     private val loader by lazy { Executors.newSingleThreadExecutor { Thread(it, "swipe-load") } }
     // reading a dictionary takes seconds and gets its own thread, so it never delays a build from a saved list
     private val reader by lazy { Executors.newSingleThreadExecutor { Thread(it, "swipe-words") } }
-    private var handle = 0L
-    private var handleEngine: ISwipeEngine? = null // the engine that made [handle]
-    private var loadedId: String? = null
+    private class Engine(val handle: Long, val backend: ISwipeEngine) // [backend] made [handle]
+    // two, so switching back and forth between two keyboards never has to wait for a build
+    private val engines = RecentEngines<Engine>(2) { it.backend.destroy(it.handle) }
+    private var loadedId: String? = null // built since it became the wanted one, no need to build it again
     private var wantedId: String? = null // what the last request asked for, older loads are dropped
     private var pendingId: String? = null
     private var failedId: String? = null // not retried, a retry on every swipe would only burn battery
@@ -114,6 +115,8 @@ object SwipeDecoder {
         val area = Area(keyboard)
         if (area.keys.isEmpty() || area.width <= 0 || area.height <= 0) return
         wantedId = area.id
+        // a kept engine works right away, it is still built again for the words learned meanwhile
+        engines.use(area.id)
         if (area.id == loadedId || area.id == pendingId || area.id == failedId) return
         pendingId = area.id
         val appContext = context.applicationContext
@@ -134,9 +137,7 @@ object SwipeDecoder {
     /** Frees the engine, the next [prepare] loads it again. */
     @Synchronized
     fun release() {
-        if (handle != 0L) handleEngine?.destroy(handle)
-        handle = 0L
-        handleEngine = null
+        engines.clear()
         loadedId = null
         wantedId = null
         pendingId = null
@@ -257,21 +258,17 @@ object SwipeDecoder {
             } else if (area.id != wantedId) {
                 backend.destroy(engine) // released or another keyboard meanwhile
             } else {
-                if (handle != 0L) handleEngine?.destroy(handle)
-                handle = engine
-                handleEngine = backend
+                engines.put(area.id, Engine(engine, backend))
                 loadedId = area.id
             }
         }
     }
 
-    /** Words for a finished swipe, best first. Empty while the engine is still loading. */
+    /** Words for a finished swipe, best first. Empty while the first engine of this keyboard is still loading. */
     @Synchronized
     fun decode(pointers: InputPointers, keyboard: Keyboard, count: Int): List<Pair<String, Float>> {
         val area = Area(keyboard)
-        if (handle == 0L || area.id != loadedId) {
-            return emptyList()
-        }
+        val engine = engines[area.id] ?: return emptyList()
         val x = pointers.xCoordinates
         val y = pointers.yCoordinates
         val times = pointers.times
@@ -284,7 +281,7 @@ object SwipeDecoder {
             }
         }
         val start = System.nanoTime()
-        val result = String(handleEngine!!.decode(handle, points, area.height.toFloat() / area.width, count))
+        val result = String(engine.backend.decode(engine.handle, points, area.height.toFloat() / area.width, count))
         Log.i(TAG, "decoded ${pointers.pointerSize} points with plugin in ${(System.nanoTime() - start) / 1_000_000} ms")
         return result.split('\n').filter { it.isNotEmpty() }
             .map { it.substringBefore('\t') to it.substringAfter('\t').toFloat() }
