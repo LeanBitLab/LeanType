@@ -23,7 +23,8 @@ class LastComposedWord(
     val mCommittedWord: CharSequence,
     val mSeparatorString: String,
     val mNgramContext: NgramContext?,
-    val mCapitalizedMode: Int
+    val mCapitalizedMode: Int,
+    val mCommitType: Int = COMMIT_TYPE_USER_TYPED_WORD
 ) {
     val mEvents: ArrayList<Event> = ArrayList(events)
     val mInputPointers: InputPointers = InputPointers(DecoderSpecificConstants.DICTIONARY_MAX_WORD_LENGTH)
@@ -44,6 +45,9 @@ class LastComposedWord(
     fun canRevertCommit(): Boolean {
         return mActive && !TextUtils.isEmpty(mCommittedWord) && !didCommitTypedWord()
     }
+
+    /** The user typed a start of the word and then chose the suggestion: backspace should edit it, not take it back. */
+    fun isPickedOverTypedWord(): Boolean = mCommitType == COMMIT_TYPE_MANUAL_PICK && mTypedWord.isNotEmpty()
 
     private fun didCommitTypedWord(): Boolean {
         return TextUtils.equals(mTypedWord, mCommittedWord)

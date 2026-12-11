@@ -439,7 +439,8 @@ class WordComposer {
             committedWord,
             separatorString,
             ngramContext,
-            mCapitalizedMode
+            mCapitalizedMode,
+            type
         )
 
         mInputPointers.reset()
