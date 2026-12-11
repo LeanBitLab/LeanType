@@ -64,16 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: LeanType dictionaries to download for 37 languages, Lite or Full",
-    "• Added: Choose between HeliBoard, LeanType and imported main dictionaries",
-    "• Added: Swipe typing in all active languages in multilingual typing (swipe engine plugin)",
-    "• Added: Import a language zip with a main dictionary and next-word data",
-    "• Changed: Release builds load only official plugins and say when one is rejected",
-    "• Changed: Swipe word lists of enabled languages are saved ahead of time",
-    "• Fixed: Swipe plugin was refused on Android 6 to 10",
-    "• Fixed: Plugins for another CPU type are rejected instead of crashing the keyboard",
-    "• Fixed: Hidden keyboard window no longer made visible when insets refresh",
-    "• Fixed: Possible crash on configuration change"
+    "• Added: Color themes with previews",
+    "• Added: Dictionaries for 71 languages, with the emoji dictionary installed with each pack",
+    "• Changed: Every settings category opens on its own page, no more fold-outs",
+    "• Changed: Backspace edits a suggestion tapped over a typed prefix",
+    "• Changed: Swipe keeps the engines of the last two keyboards",
+    "• Changed: Dictionary list shown at once",
+    "• Fixed: Accents and swapped letters in three-letter words",
+    "• Fixed: Unknown words are learned the second time they are typed",
+    "• Fixed: OCR keeps the keyboard open without camera permission",
+    "• Fixed: Backup restore and dictionary reader security hardening"
 )
 
 @Composable
