@@ -216,6 +216,7 @@ private fun DictionaryDetails(
                     val dirName = dict.parentFile?.name ?: ""
                     if (dict.name == MainDictChoice.LEANTYPE) {
                         File(dict.parentFile, DictPackInstaller.NGRAM_DICT).deleteRecursively()
+                        File(dict.parentFile, DictPackInstaller.EMOJI_DICT).delete()
                         ctx.prefs().edit().remove(LeanTypeDictionaries.versionKey(dirName)).apply()
                     } else if (dict.name != MainDictChoice.IMPORTED) {
                         ctx.prefs().edit().remove("pref_dict_download_link_${type}_${dirName.constructLocale()}").apply()
