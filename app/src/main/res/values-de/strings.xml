@@ -1777,4 +1777,19 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="abbreviation_unit_days">%s T.</string>
     <string name="abbreviation_unit_months">%s Mon.</string>
     <string name="abbreviation_unit_years">%s J.</string>
+    <string name="theme_name_dynamic_vivid">Dynamische Farben (lebhaft)</string>
+    <string name="theme_name_warm_night">Warme Nacht</string>
+    <string name="theme_name_high_contrast_light">Hoher Kontrast Hell</string>
+    <string name="theme_name_high_contrast_dark">Hoher Kontrast Dunkel</string>
+    <string name="theme_name_arctic">Arktis</string>
+    <string name="theme_name_solar_light">Solar Hell</string>
+    <string name="theme_name_solar_dark">Solar Dunkel</string>
+    <string name="theme_name_ocean">Ozean</string>
+    <string name="theme_name_dynamic_subtle">Dynamische Farben (dezent)</string>
+    <string name="theme_name_clean_light">Klar Hell</string>
+    <string name="theme_name_clean_dark">Klar Dunkel</string>
+    <string name="theme_name_graphite">Graphit</string>
+    <string name="theme_name_pure_black">Reines Schwarz (abgedunkelt)</string>
+    <string name="theme_name_deep_sea">Tiefsee</string>
+    <string name="theme_name_pastel">Pastell</string>
 </resources>

@@ -1785,4 +1785,19 @@
     <string name="abbreviation_unit_days">%s д</string>
     <string name="abbreviation_unit_months">%s мес</string>
     <string name="abbreviation_unit_years">%s г</string>
+    <string name="theme_name_dynamic_vivid">Дынамічныя колеры (яркія)</string>
+    <string name="theme_name_warm_night">Цёплая ноч</string>
+    <string name="theme_name_high_contrast_light">Высокі кантраст, светлы</string>
+    <string name="theme_name_high_contrast_dark">Высокі кантраст, цёмны</string>
+    <string name="theme_name_arctic">Арктыка</string>
+    <string name="theme_name_solar_light">Сонечны светлы</string>
+    <string name="theme_name_solar_dark">Сонечны цёмны</string>
+    <string name="theme_name_ocean">Акіян</string>
+    <string name="theme_name_dynamic_subtle">Дынамічныя колеры (стрыманыя)</string>
+    <string name="theme_name_clean_light">Чысты светлы</string>
+    <string name="theme_name_clean_dark">Чысты цёмны</string>
+    <string name="theme_name_graphite">Графіт</string>
+    <string name="theme_name_pure_black">Чысты чорны (прыцемнены)</string>
+    <string name="theme_name_deep_sea">Глыбокае мора</string>
+    <string name="theme_name_pastel">Пастэль</string>
 </resources>

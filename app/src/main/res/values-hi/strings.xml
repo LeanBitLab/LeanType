@@ -1788,4 +1788,19 @@
     <string name="abbreviation_unit_days">%s दि</string>
     <string name="abbreviation_unit_months">%s मा</string>
     <string name="abbreviation_unit_years">%s वर्ष</string>
+    <string name="theme_name_dynamic_vivid">डायनामिक रंग (जीवंत)</string>
+    <string name="theme_name_warm_night">गर्म रात</string>
+    <string name="theme_name_high_contrast_light">उच्च कंट्रास्ट हल्का</string>
+    <string name="theme_name_high_contrast_dark">उच्च कंट्रास्ट गहरा</string>
+    <string name="theme_name_arctic">आर्कटिक</string>
+    <string name="theme_name_solar_light">सोलर लाइट</string>
+    <string name="theme_name_solar_dark">सोलर डार्क</string>
+    <string name="theme_name_ocean">महासागर</string>
+    <string name="theme_name_dynamic_subtle">डायनामिक रंग (हल्का)</string>
+    <string name="theme_name_clean_light">क्लीन लाइट</string>
+    <string name="theme_name_clean_dark">क्लीन डार्क</string>
+    <string name="theme_name_graphite">ग्रेफ़ाइट</string>
+    <string name="theme_name_pure_black">शुद्ध काला (मंद)</string>
+    <string name="theme_name_deep_sea">गहरा समुद्र</string>
+    <string name="theme_name_pastel">पेस्टल</string>
 </resources>

@@ -1724,4 +1724,19 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="abbreviation_unit_days">%s g</string>
     <string name="abbreviation_unit_months">%s ay</string>
     <string name="abbreviation_unit_years">%s yıl</string>
+    <string name="theme_name_dynamic_vivid">Dinamik renkler (canlı)</string>
+    <string name="theme_name_warm_night">Sıcak Gece</string>
+    <string name="theme_name_high_contrast_light">Yüksek Kontrast Açık</string>
+    <string name="theme_name_high_contrast_dark">Yüksek Kontrast Koyu</string>
+    <string name="theme_name_arctic">Arktik</string>
+    <string name="theme_name_solar_light">Güneş Açık</string>
+    <string name="theme_name_solar_dark">Güneş Koyu</string>
+    <string name="theme_name_ocean">Okyanus</string>
+    <string name="theme_name_dynamic_subtle">Dinamik renkler (soluk)</string>
+    <string name="theme_name_clean_light">Temiz Açık</string>
+    <string name="theme_name_clean_dark">Temiz Koyu</string>
+    <string name="theme_name_graphite">Grafit</string>
+    <string name="theme_name_pure_black">Saf Siyah (karartılmış)</string>
+    <string name="theme_name_deep_sea">Derin Deniz</string>
+    <string name="theme_name_pastel">Pastel</string>
 </resources>

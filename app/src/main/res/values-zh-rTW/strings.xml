@@ -1712,4 +1712,19 @@
     <string name="abbreviation_unit_days">%s 天</string>
     <string name="abbreviation_unit_months">%s 個月</string>
     <string name="abbreviation_unit_years">%s 年</string>
+    <string name="theme_name_dynamic_vivid">動態色彩（鮮豔）</string>
+    <string name="theme_name_warm_night">暖夜</string>
+    <string name="theme_name_high_contrast_light">高對比淺色</string>
+    <string name="theme_name_high_contrast_dark">高對比深色</string>
+    <string name="theme_name_arctic">極地</string>
+    <string name="theme_name_solar_light">太陽淺色</string>
+    <string name="theme_name_solar_dark">太陽深色</string>
+    <string name="theme_name_ocean">海洋</string>
+    <string name="theme_name_dynamic_subtle">動態色彩（柔和）</string>
+    <string name="theme_name_clean_light">簡潔淺色</string>
+    <string name="theme_name_clean_dark">簡潔深色</string>
+    <string name="theme_name_graphite">石墨</string>
+    <string name="theme_name_pure_black">純黑（調暗）</string>
+    <string name="theme_name_deep_sea">深海</string>
+    <string name="theme_name_pastel">粉彩</string>
 </resources>

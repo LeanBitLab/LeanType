@@ -1687,4 +1687,19 @@ Kamus baharu:
     <string name="abbreviation_unit_days">%s h</string>
     <string name="abbreviation_unit_months">%s bln</string>
     <string name="abbreviation_unit_years">%s th</string>
+    <string name="theme_name_dynamic_vivid">Warna dinamik (terang)</string>
+    <string name="theme_name_warm_night">Malam Hangat</string>
+    <string name="theme_name_high_contrast_light">Kontras Tinggi Cerah</string>
+    <string name="theme_name_high_contrast_dark">Kontras Tinggi Gelap</string>
+    <string name="theme_name_arctic">Artik</string>
+    <string name="theme_name_solar_light">Solar Cerah</string>
+    <string name="theme_name_solar_dark">Solar Gelap</string>
+    <string name="theme_name_ocean">Lautan</string>
+    <string name="theme_name_dynamic_subtle">Warna dinamik (lembut)</string>
+    <string name="theme_name_clean_light">Bersih Cerah</string>
+    <string name="theme_name_clean_dark">Bersih Gelap</string>
+    <string name="theme_name_graphite">Grafit</string>
+    <string name="theme_name_pure_black">Hitam Tulen (malap)</string>
+    <string name="theme_name_deep_sea">Laut Dalam</string>
+    <string name="theme_name_pastel">Pastel</string>
 </resources>

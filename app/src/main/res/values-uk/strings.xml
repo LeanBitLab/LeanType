@@ -1751,4 +1751,19 @@
     <string name="abbreviation_unit_days">%s дн</string>
     <string name="abbreviation_unit_months">%s міс</string>
     <string name="abbreviation_unit_years">%s р</string>
+    <string name="theme_name_dynamic_vivid">Динамічні кольори (яскраві)</string>
+    <string name="theme_name_warm_night">Тепла ніч</string>
+    <string name="theme_name_high_contrast_light">Високий контраст (світла)</string>
+    <string name="theme_name_high_contrast_dark">Високий контраст (темна)</string>
+    <string name="theme_name_arctic">Арктична</string>
+    <string name="theme_name_solar_light">Сонячна світла</string>
+    <string name="theme_name_solar_dark">Сонячна темна</string>
+    <string name="theme_name_ocean">Океан</string>
+    <string name="theme_name_dynamic_subtle">Динамічні кольори (стримані)</string>
+    <string name="theme_name_clean_light">Чиста світла</string>
+    <string name="theme_name_clean_dark">Чиста темна</string>
+    <string name="theme_name_graphite">Графіт</string>
+    <string name="theme_name_pure_black">Чорна (приглушена)</string>
+    <string name="theme_name_deep_sea">Глибоке море</string>
+    <string name="theme_name_pastel">Пастельна</string>
 </resources>

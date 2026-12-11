@@ -1750,4 +1750,19 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="abbreviation_unit_days">%sd</string>
     <string name="abbreviation_unit_months">%směs</string>
     <string name="abbreviation_unit_years">%sr</string>
+    <string name="theme_name_dynamic_vivid">Dynamické barvy (živé)</string>
+    <string name="theme_name_warm_night">Teplá noc</string>
+    <string name="theme_name_high_contrast_light">Vysoký kontrast – světlý</string>
+    <string name="theme_name_high_contrast_dark">Vysoký kontrast – tmavý</string>
+    <string name="theme_name_arctic">Arktický</string>
+    <string name="theme_name_solar_light">Solární světlý</string>
+    <string name="theme_name_solar_dark">Solární tmavý</string>
+    <string name="theme_name_ocean">Oceán</string>
+    <string name="theme_name_dynamic_subtle">Dynamické barvy (jemné)</string>
+    <string name="theme_name_clean_light">Čistý světlý</string>
+    <string name="theme_name_clean_dark">Čistý tmavý</string>
+    <string name="theme_name_graphite">Grafitový</string>
+    <string name="theme_name_pure_black">Čistě černý (ztlumený)</string>
+    <string name="theme_name_deep_sea">Hluboké moře</string>
+    <string name="theme_name_pastel">Pastelový</string>
 </resources>

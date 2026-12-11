@@ -1748,4 +1748,19 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="abbreviation_unit_days">%s d</string>
     <string name="abbreviation_unit_months">%s mo</string>
     <string name="abbreviation_unit_years">%s g</string>
+    <string name="theme_name_dynamic_vivid">Dinamičke boje (živopisno)</string>
+    <string name="theme_name_warm_night">Topla noć</string>
+    <string name="theme_name_high_contrast_light">Visoki kontrast, svijetla</string>
+    <string name="theme_name_high_contrast_dark">Visoki kontrast, tamna</string>
+    <string name="theme_name_arctic">Arktička</string>
+    <string name="theme_name_solar_light">Solarna svijetla</string>
+    <string name="theme_name_solar_dark">Solarna tamna</string>
+    <string name="theme_name_ocean">Ocean</string>
+    <string name="theme_name_dynamic_subtle">Dinamičke boje (suptilno)</string>
+    <string name="theme_name_clean_light">Čista svijetla</string>
+    <string name="theme_name_clean_dark">Čista tamna</string>
+    <string name="theme_name_graphite">Grafit</string>
+    <string name="theme_name_pure_black">Čista crna (zatamnjena)</string>
+    <string name="theme_name_deep_sea">Duboko more</string>
+    <string name="theme_name_pastel">Pastelna</string>
 </resources>

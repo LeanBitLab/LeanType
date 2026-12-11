@@ -1685,4 +1685,19 @@ Từ điển mới:
     <string name="abbreviation_unit_days">%s ngày</string>
     <string name="abbreviation_unit_months">%s th</string>
     <string name="abbreviation_unit_years">%s năm</string>
+    <string name="theme_name_dynamic_vivid">Màu động (rực rỡ)</string>
+    <string name="theme_name_warm_night">Đêm ấm</string>
+    <string name="theme_name_high_contrast_light">Tương phản cao sáng</string>
+    <string name="theme_name_high_contrast_dark">Tương phản cao tối</string>
+    <string name="theme_name_arctic">Bắc Cực</string>
+    <string name="theme_name_solar_light">Nắng sáng</string>
+    <string name="theme_name_solar_dark">Nắng tối</string>
+    <string name="theme_name_ocean">Đại dương</string>
+    <string name="theme_name_dynamic_subtle">Màu động (nhẹ nhàng)</string>
+    <string name="theme_name_clean_light">Sáng gọn</string>
+    <string name="theme_name_clean_dark">Tối gọn</string>
+    <string name="theme_name_graphite">Than chì</string>
+    <string name="theme_name_pure_black">Đen thuần (làm tối)</string>
+    <string name="theme_name_deep_sea">Biển sâu</string>
+    <string name="theme_name_pastel">Pastel</string>
 </resources>

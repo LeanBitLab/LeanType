@@ -1753,4 +1753,19 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="abbreviation_unit_days">%s j</string>
     <string name="abbreviation_unit_months">%s mois</string>
     <string name="abbreviation_unit_years">%s a</string>
+    <string name="theme_name_dynamic_vivid">Couleurs dynamiques (vives)</string>
+    <string name="theme_name_warm_night">Nuit chaude</string>
+    <string name="theme_name_high_contrast_light">Contraste élevé clair</string>
+    <string name="theme_name_high_contrast_dark">Contraste élevé sombre</string>
+    <string name="theme_name_arctic">Arctique</string>
+    <string name="theme_name_solar_light">Solaire clair</string>
+    <string name="theme_name_solar_dark">Solaire sombre</string>
+    <string name="theme_name_ocean">Océan</string>
+    <string name="theme_name_dynamic_subtle">Couleurs dynamiques (discrètes)</string>
+    <string name="theme_name_clean_light">Épuré clair</string>
+    <string name="theme_name_clean_dark">Épuré sombre</string>
+    <string name="theme_name_graphite">Graphite</string>
+    <string name="theme_name_pure_black">Noir pur (atténué)</string>
+    <string name="theme_name_deep_sea">Mer profonde</string>
+    <string name="theme_name_pastel">Pastel</string>
 </resources>

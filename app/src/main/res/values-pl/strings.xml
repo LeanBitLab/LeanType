@@ -1795,4 +1795,19 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="abbreviation_unit_days">%s d</string>
     <string name="abbreviation_unit_months">%s mies</string>
     <string name="abbreviation_unit_years">%s l</string>
+    <string name="theme_name_dynamic_vivid">Dynamiczne kolory (intensywne)</string>
+    <string name="theme_name_warm_night">Ciepła noc</string>
+    <string name="theme_name_high_contrast_light">Wysoki kontrast jasny</string>
+    <string name="theme_name_high_contrast_dark">Wysoki kontrast ciemny</string>
+    <string name="theme_name_arctic">Arktyczny</string>
+    <string name="theme_name_solar_light">Słoneczny jasny</string>
+    <string name="theme_name_solar_dark">Słoneczny ciemny</string>
+    <string name="theme_name_ocean">Ocean</string>
+    <string name="theme_name_dynamic_subtle">Dynamiczne kolory (subtelne)</string>
+    <string name="theme_name_clean_light">Czysty jasny</string>
+    <string name="theme_name_clean_dark">Czysty ciemny</string>
+    <string name="theme_name_graphite">Grafitowy</string>
+    <string name="theme_name_pure_black">Czysta czerń (przyciemniona)</string>
+    <string name="theme_name_deep_sea">Głęboki ocean</string>
+    <string name="theme_name_pastel">Pastelowy</string>
 </resources>

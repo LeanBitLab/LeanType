@@ -1756,4 +1756,19 @@
     <string name="abbreviation_unit_days">%s ي</string>
     <string name="abbreviation_unit_months">%s ش</string>
     <string name="abbreviation_unit_years">%s س</string>
+    <string name="theme_name_dynamic_vivid">ألوان ديناميكية (زاهية)</string>
+    <string name="theme_name_warm_night">ليل دافئ</string>
+    <string name="theme_name_high_contrast_light">تباين عالٍ فاتح</string>
+    <string name="theme_name_high_contrast_dark">تباين عالٍ داكن</string>
+    <string name="theme_name_arctic">القطب المتجمد</string>
+    <string name="theme_name_solar_light">شمسي فاتح</string>
+    <string name="theme_name_solar_dark">شمسي داكن</string>
+    <string name="theme_name_ocean">المحيط</string>
+    <string name="theme_name_dynamic_subtle">ألوان ديناميكية (هادئة)</string>
+    <string name="theme_name_clean_light">نظيف فاتح</string>
+    <string name="theme_name_clean_dark">نظيف داكن</string>
+    <string name="theme_name_graphite">غرافيت</string>
+    <string name="theme_name_pure_black">أسود خالص (معتم)</string>
+    <string name="theme_name_deep_sea">أعماق البحر</string>
+    <string name="theme_name_pastel">باستيل</string>
 </resources>

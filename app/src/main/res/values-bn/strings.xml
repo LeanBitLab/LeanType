@@ -1646,4 +1646,19 @@
     <string name="abbreviation_unit_days">%s দি</string>
     <string name="abbreviation_unit_months">%s মা</string>
     <string name="abbreviation_unit_years">%sব</string>
+    <string name="theme_name_dynamic_vivid">ডাইনামিক রঙ (উজ্জ্বল)</string>
+    <string name="theme_name_warm_night">উষ্ণ রাত</string>
+    <string name="theme_name_high_contrast_light">হাই কনট্রাস্ট লাইট</string>
+    <string name="theme_name_high_contrast_dark">হাই কনট্রাস্ট ডার্ক</string>
+    <string name="theme_name_arctic">আর্কটিক</string>
+    <string name="theme_name_solar_light">সোলার লাইট</string>
+    <string name="theme_name_solar_dark">সোলার ডার্ক</string>
+    <string name="theme_name_ocean">ওশান</string>
+    <string name="theme_name_dynamic_subtle">ডাইনামিক রঙ (মৃদু)</string>
+    <string name="theme_name_clean_light">ক্লিন লাইট</string>
+    <string name="theme_name_clean_dark">ক্লিন ডার্ক</string>
+    <string name="theme_name_graphite">গ্রাফাইট</string>
+    <string name="theme_name_pure_black">বিশুদ্ধ কালো (ম্লান)</string>
+    <string name="theme_name_deep_sea">গভীর সাগর</string>
+    <string name="theme_name_pastel">প্যাস্টেল</string>
 </resources>

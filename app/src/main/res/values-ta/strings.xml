@@ -1645,4 +1645,19 @@
     <string name="abbreviation_unit_days">%s நா</string>
     <string name="abbreviation_unit_months">%s மா</string>
     <string name="abbreviation_unit_years">%s ஆ</string>
+    <string name="theme_name_dynamic_vivid">டைனமிக் வண்ணங்கள் (தெளிவான)</string>
+    <string name="theme_name_warm_night">சூடான இரவு</string>
+    <string name="theme_name_high_contrast_light">அதிக மாறுபாடு ஒளி</string>
+    <string name="theme_name_high_contrast_dark">அதிக மாறுபாடு இருள்</string>
+    <string name="theme_name_arctic">ஆர்க்டிக்</string>
+    <string name="theme_name_solar_light">சோலார் ஒளி</string>
+    <string name="theme_name_solar_dark">சோலார் இருள்</string>
+    <string name="theme_name_ocean">கடல்</string>
+    <string name="theme_name_dynamic_subtle">டைனமிக் வண்ணங்கள் (மென்மையான)</string>
+    <string name="theme_name_clean_light">தெளிவான ஒளி</string>
+    <string name="theme_name_clean_dark">தெளிவான இருள்</string>
+    <string name="theme_name_graphite">கிராஃபைட்</string>
+    <string name="theme_name_pure_black">முழு கருப்பு (மங்கலான)</string>
+    <string name="theme_name_deep_sea">ஆழ்கடல்</string>
+    <string name="theme_name_pastel">பாஸ்டல்</string>
 </resources>
