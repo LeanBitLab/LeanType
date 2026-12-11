@@ -118,11 +118,10 @@ fun SearchSettingsScreen(
                     val rows = remember(groups) { settingRows(groups) }
 
                     // jump from a long press in the search results (see SettingsJump): show the setting
-                    // here, opening its fine-tune section if needed, scroll to it and highlight it
+                    // here, scroll to it and highlight it
                     val listState = rememberLazyListState()
                     var highlightKey by remember { mutableStateOf<String?>(null) }
                     val jumpTarget = jumpTarget()
-                    val jumpOpened = jumpOpenedSections()
                     val jump = jumpState()
                     // the setting to scroll to once the list shows it; separate from the jump state, so that
                     // ending the jump does not cancel the scrolling
@@ -130,17 +129,8 @@ fun SearchSettingsScreen(
                     LaunchedEffect(groups, jumpTarget) {
                         val target = jumpTarget ?: return@LaunchedEffect
                         val shown = groups.flatMap { it.second }
-                        val prefs = context.prefs()
-                        when (val step = nextJumpStep(target, settings, shown, jumpOpened) { prefs.getBoolean(it, false) }) {
-                            // the screen shows more settings then, and this runs again
-                            is JumpStep.OpenSections -> jump.setOpenedSections(step.sections)
-                            JumpStep.GiveUp -> { jump.setOpenedSections(emptySet()); jump.done() }
-                            is JumpStep.Show -> {
-                                // closing the other sections changes the list, this runs again after that
-                                if (step.keepOpen != jumpOpened) jump.setOpenedSections(step.keepOpen)
-                                else { scrollKey = target; jump.done() }
-                            }
-                        }
+                        if (target in shown) scrollKey = target
+                        jump.done()
                     }
                     LaunchedEffect(scrollKey) {
                         val target = scrollKey ?: return@LaunchedEffect
@@ -176,11 +166,7 @@ fun SearchSettingsScreen(
                                     .fillMaxWidth()
                                     .padding(start = 16.dp, end = 16.dp, top = if (row.first) 8.dp else 0.dp, bottom = if (row.last) 8.dp else 0.dp)
                                     .clip(shape)
-                                    // an open fine-tune section (its header and the settings inside) is shaded apart from the card
-                                    .background(
-                                        if (row.inOpenSection) MaterialTheme.colorScheme.surfaceContainerHigh
-                                        else MaterialTheme.colorScheme.surfaceContainer
-                                    )
+                                    .background(MaterialTheme.colorScheme.surfaceContainer)
                             ) {
                                 if (row.key == null) {
                                     PreferenceCategory(stringResource(row.titleRes!!))
@@ -213,8 +199,6 @@ fun SearchSettingsScreen(
                     if (index > customCount) return@filter false
                 }
                 if (key == "add_custom_layout") return@filter false
-                // fine-tune section headers do nothing in the results (the settings inside are listed themselves)
-                if (key.startsWith(FINE_TUNE_SECTION_PREFIX)) return@filter false
                 when (helium314.keyboard.latin.BuildConfig.FLAVOR) {
                     "offline" -> {
                         val isOldAndroid = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O
@@ -233,31 +217,18 @@ fun SearchSettingsScreen(
     )
 }
 
-/**
- * A row of a settings screen: the title of a category ([key] is null) or a setting; first and last row of a card.
- * [nested]: the setting is inside an open fine-tune section, i.e. after a fine-tune header in the same card.
- * [inOpenSection]: the row is nested or the header of a fine-tune section with settings shown inside.
- */
+/** A row of a settings screen: the title of a category ([key] is null) or a setting; first and last row of a card */
 private data class SettingRow(
-    val id: String, val titleRes: Int?, val key: String?, val first: Boolean = false, val last: Boolean = false,
-    val nested: Boolean = false, val inOpenSection: Boolean = false
+    val id: String, val titleRes: Int?, val key: String?, val first: Boolean = false, val last: Boolean = false
 )
 
 private fun settingRows(groups: List<Pair<Int?, List<String>>>): List<SettingRow> = buildList {
     groups.forEachIndexed { index, (titleRes, keys) ->
         val group = buildList {
             if (titleRes != null) add(SettingRow("title_${index}_$titleRes", titleRes, null))
-            var inFineTune = false
-            keys.forEach {
-                val isFineTuneHeader = it.startsWith(FINE_TUNE_SECTION_PREFIX)
-                add(SettingRow("${index}_$it", null, it, nested = inFineTune && !isFineTuneHeader))
-                if (isFineTuneHeader) inFineTune = true
-            }
+            keys.forEach { add(SettingRow("${index}_$it", null, it)) }
         }
-        group.forEachIndexed { i, row ->
-            val inOpenSection = row.nested || group.getOrNull(i + 1)?.nested == true
-            add(row.copy(first = i == 0, last = i == group.lastIndex, inOpenSection = inOpenSection))
-        }
+        group.forEachIndexed { i, row -> add(row.copy(first = i == 0, last = i == group.lastIndex)) }
     }
 }
 

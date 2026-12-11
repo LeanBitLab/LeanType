@@ -31,7 +31,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.CategorizedSettingsScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.Theme
@@ -54,14 +54,12 @@ fun SecondaryLayoutScreen(
 
     val settingsList = remember(customCount, b?.value) {
         val list = mutableListOf<Any?>()
-        // Add non-main and non-custom layouts
-        LayoutType.entries.filter { it != LayoutType.MAIN && !it.name.startsWith("CUSTOM") }.forEach {
-            list.add(Settings.PREF_LAYOUT_PREFIX + it.name)
-            if (it == LayoutType.SYMBOLS) {
-                list.add(Settings.PREF_LAYOUT_PREFIX + "SYMBOLS_ARABIC")
-                list.add(Settings.PREF_LAYOUT_PREFIX + "SYMBOLS_CJK")
-            }
-        }
+        val symbols = listOf(LayoutType.SYMBOLS, LayoutType.MORE_SYMBOLS)
+        val numbers = listOf(LayoutType.NUMBER, LayoutType.NUMBER_ROW, LayoutType.NUMPAD,
+            LayoutType.NUMPAD_LANDSCAPE, LayoutType.PHONE, LayoutType.PHONE_SYMBOLS)
+        // rows before the first title are shown directly, the groups come after them
+        LayoutType.entries.filter { it != LayoutType.MAIN && !it.name.startsWith("CUSTOM") && it !in symbols + numbers }
+            .forEach { list.add(Settings.PREF_LAYOUT_PREFIX + it.name) }
         // Add configured custom layouts
         for (i in 1..customCount) {
             list.add(Settings.PREF_LAYOUT_PREFIX + "CUSTOM$i")
@@ -70,10 +68,17 @@ fun SecondaryLayoutScreen(
             list.add("add_custom_layout")
         }
         list.add("keycodes_reference")
+        list.add(R.string.layout_symbols)
+        list.add(Settings.PREF_LAYOUT_PREFIX + LayoutType.SYMBOLS.name)
+        list.add(Settings.PREF_LAYOUT_PREFIX + "SYMBOLS_ARABIC")
+        list.add(Settings.PREF_LAYOUT_PREFIX + "SYMBOLS_CJK")
+        list.add(Settings.PREF_LAYOUT_PREFIX + LayoutType.MORE_SYMBOLS.name)
+        list.add(R.string.layout_number)
+        numbers.forEach { list.add(Settings.PREF_LAYOUT_PREFIX + it.name) }
         list
     }
 
-    SearchSettingsScreen(
+    CategorizedSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_secondary_layouts),
         settings = settingsList

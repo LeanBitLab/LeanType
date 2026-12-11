@@ -49,7 +49,7 @@ LeanType combines a lightweight, privacy-focused keyboard foundation with cuttin
 | 🔐 **[Granular Backup & API Key Export](#39-granular-backup--api-key-export)** | Separated wordlists vs history and optional API key export (unencrypted) |
 | ⌫ **[Exact Visual Line Delete Swipe (Android 14+)](#40-exact-visual-line-delete-swipe-android-14)** | Platform-native text bounds info for visual line wrap tracking |
 | 📱 **[Foldable & Large Display Ergonomics](#41-foldable--large-display-ergonomics)** | Auto screen profile detection, unfolded height and padding, and split gap |
-| ⚙️ **[Settings Progressive Disclosure](#42-settings-progressive-disclosure)** | Expandable fine-tuning sections across settings categories |
+| ⚙️ **[Categorized Settings](#42-categorized-settings)** | Each settings screen opens into short category pages |
 | 🈲 **[Chinese Punctuation & CJK Symbols](#43-chinese-punctuation--cjk-symbols)** | Full-width punctuation, dedicated CJK symbols, and preedit sync |
 | 🚫 **[Blocked Words Standalone Import & Export](#44-standalone-blocked-words-import--export)** | Standalone word list import/export with duplicate filtering |
 | 🔤 **[Custom Text Styles](#45-custom-text-styles)** | Add your own Unicode font styles to the Font Style strip by pasting a styled alphabet |
@@ -70,39 +70,39 @@ LeanType combines a lightweight, privacy-focused keyboard foundation with cuttin
 | **Whisper Voice Typing** | On-device speech-to-text with quantized multilingual Whisper models and audio visualizer. | `Plugins > Voice Input > Manage & Download Models` |
 | **Handwriting Recognition** | Draw characters on a dedicated canvas with in-app model manager (supported across all flavors via plugin). | `Plugins > Handwriting Input Plugin` |
 | **Offline Camera & Screenshot OCR** | Live in-keyboard camera scanner and screenshot suggestion pill with rich text cleaners (casing, join styles, dehyphenation). | `Plugins > Text Recognition (OCR)` |
-| **Inline Math Calculation** | Instant arithmetic calculation suggestions on typing `=` with 1-tap expression replacement. | `Suggestions > Inline math calculation` |
-| **Custom Sound Packs** | Zero-latency key audio engine with downloadable packs from an online catalog, and `.zip` import. | `Preferences > Keypress Audio` |
+| **Inline Math Calculation** | Instant arithmetic calculation suggestions on typing `=` with 1-tap expression replacement. | `Suggestions > Smart suggestions & tools > Inline math calculation` |
+| **Custom Sound Packs** | Zero-latency key audio engine with downloadable packs from an online catalog, and `.zip` import. | `Preferences > Input, sound & vibration > Keypress Audio` |
 | **GIF Search & Media Picker** | Search GIFs and stickers via GIPHY/KLIPY with live preview and WhatsApp sticker insertion. | `Plugins > GIF Search` / `Toolbar > Select toolbar keys` |
 | **CJK Plugin Engine** | Chinese Pinyin, Japanese Romaji/Kana, and Korean Hangul with dedicated candidate strip UI. | `Plugins > CJK Input` |
 | **Hexagonal Honeycomb Layouts** | Typewise-style hexagonal layout with hexagon-shaped hit testing and landscape ergonomic thumb split. | `Languages & Layouts` (`hex_typewise`) |
-| **Full Keyboard Swipe Gestures** | Horizontal swipe across entire keyboard to switch languages, move cursor, or toggle numpad. | `Gestures & swipes > Full keyboard swipe gesture` |
-| **2D Backspace Swipe Gesture** | Diagonal and vertical line/word selection adjustments from the Backspace key. | `Gestures & swipes > Delete swipe` |
-| **Auto Floating in Landscape** | Automatically switch to floating keyboard when rotated to landscape orientation. | `Preferences > Floating mode in landscape` |
+| **Full Keyboard Swipe Gestures** | Horizontal swipe across entire keyboard to switch languages, move cursor, or toggle numpad. | `Gestures & swipes > Advanced Gestures > Full keyboard swipe gesture` |
+| **2D Backspace Swipe Gesture** | Diagonal and vertical line/word selection adjustments from the Backspace key. | `Gestures & swipes > Advanced Gestures > Delete swipe` |
+| **Auto Floating in Landscape** | Automatically switch to floating keyboard when rotated to landscape orientation. | `Preferences > Window & floating modes > Floating mode in landscape` |
 | **Storage & Cache Management** | Categorized storage breakdowns (plugins, models, dictionaries, language packs, cache) with 1-tap purging. | `Plugins > Storage & Cache` |
 | **System Wallpaper Background** | Blurred device wallpaper background with FastBlurEngine blur slider. | `Appearance > Theme > Use system wallpaper` |
 | **Clipboard Action Pill & Multi-Select** | Gboard-style compact floating action pill on long press and multi-item batch deletion/pinning. | `Clipboard Toolbar > Long-press clip` |
 | **Granular Backup & API Key Export** | Selectable custom wordlists vs typing history with optional API keys export (stored unencrypted in the backup). | `Advanced > Backup and restore` |
 | **Text Editing Panel** | Precision DPAD arrow navigation, Shift selection mode, and clipboard shortcuts. | Toolbar > Text Editing Icon |
-| **Auto-Spanning Toolbar** | Dynamically expands and balances toolbar keys symmetrically across device widths. | `Toolbar > Auto-span toolbar keys` |
-| **Touchpad Mode** | Swipe up on Spacebar to activate full cursor control and laptop-style touchpad gestures. | `Gestures & swipes > Vertical up spacebar swipe gesture` |
-| **Native IME Floating Window** | Moveable floating keyboard window with touch-passthrough, bottom dock bar, resize handle, zero dead space, and persistent memory. | Toolbar > Floating Keyboard / `Preferences > Remember floating mode` |
+| **Auto-Spanning Toolbar** | Dynamically expands and balances toolbar keys symmetrically across device widths. | `Toolbar > Auto-span toolbar keys` (Toolbar behavior) |
+| **Touchpad Mode** | Swipe up on Spacebar to activate full cursor control and laptop-style touchpad gestures. | `Gestures & swipes > Vertical up spacebar swipe gesture` (Swipe gestures and touchpad) |
+| **Native IME Floating Window** | Moveable floating keyboard window with touch-passthrough, bottom dock bar, resize handle, zero dead space, and persistent memory. | Toolbar > Floating Keyboard / `Preferences > Window & floating modes > Remember floating mode` |
 | **Per-App Profiles & Quirks** | Fine-tune composing behavior per app (Tasker symbol composing, web editor compatibility, auto-incognito, and Enter action overrides). | `Advanced > App Profiles` |
-| **Hardware Keyboard Support** | Full predictive suggestions, auto-correction, candidate shortcuts (`Alt` + number by default), and D-PAD emoji navigation for external keyboards. | `Advanced` (physical keyboard options) / Auto-detected |
+| **Hardware Keyboard Support** | Full predictive suggestions, auto-correction, candidate shortcuts (`Alt` + number by default), and D-PAD emoji navigation for external keyboards. | `Advanced` (Physical keyboards and experimental) / Auto-detected |
 | **Appearance & Key Ergonomics** | Independent key corner radius sliders, adjustable key gaps, customizable padding scales, and distinct Shift/Caps visual indicators. | `Appearance > Key borders` / `Theme` |
-| **Split Toolbar & Suggestions** | Separates suggestions from the toolbar into a dual-row view. | `Toolbar > Split toolbar` |
+| **Split Toolbar & Suggestions** | Separates suggestions from the toolbar into a dual-row view. | `Toolbar > Configuration > Split toolbar` |
 | **Versatile Text Expander** | Expand shortcuts with dynamic variables, citation stripper (`%clipboard:clean%`), bulk plain-text editor, and modifiers. | `Text Expander` |
 | **Clipboard History & Inline Edit** | Search history, swipe-right to edit inline, swipe-left to delete with undo, and fold pinned clips. | Clipboard Toolbar > Search / Swipe items |
-| **Screenshot Suggestions** | Instant 1-tap sharing of recently taken screenshots via the suggestion strip. | `Suggestions > Suggest recent screenshots` |
+| **Screenshot Suggestions** | Instant 1-tap sharing of recently taken screenshots via the suggestion strip. | `Suggestions > Smart suggestions & tools > Suggest recent screenshots` |
 | **Emoji Search** | Search emojis by name/keyword directly from the emoji palette. | `Emoji Key > Search Icon` |
 | **Blocked Words Blacklist** | Prevent unwanted words from being suggested with regex pattern matching. | `Languages & Layouts > Dictionaries > Blocked words` |
 | **Smart Learning & Boost** | Adjustable personal dictionary learning threshold (3-10 times) and temporary session word boost. | `Languages & Layouts > Dictionaries > Learning threshold` |
-| **Gesture Typing** | Swipe typing needs a separately loaded gesture typing library. | `Gestures & swipes > Enable gesture typing` |
-| **Direct Switch Target IME** | Fast 1-tap switching to another configured IME using custom keycode `-10076`. | `Preferences > Direct Switch Target IME` |
+| **Gesture Typing** | Swipe typing needs a separately loaded gesture typing library. | `Gestures & swipes > Configuration > Enable gesture typing` |
+| **Direct Switch Target IME** | Fast 1-tap switching to another configured IME using custom keycode `-10076`. | `Preferences > Additional keys > Direct Switch Target IME` |
 | **Custom Layout Profiles** | Up to 5 custom secondary layouts, opened with their own keycodes. | `Languages & Layouts > Secondary layouts` |
 | **In-App Update Checker** | Checks GitHub releases with changelogs and 1-tap release viewing (`standard` flavor). | `Settings > Updates` |
-| **Exact Visual Line Delete Swipe** | Uses platform-native `requestTextBoundsInfo` (API 34+) to detect visual line wrap boundaries. | `Gestures & swipes > Delete swipe` |
+| **Exact Visual Line Delete Swipe** | Uses platform-native `requestTextBoundsInfo` (API 34+) to detect visual line wrap boundaries. | `Gestures & swipes > Advanced Gestures > Delete swipe` |
 | **Foldable & Tablet Controls** | Fine-tune unfolded keyboard height, padding and split gap with automatic screen profile detection. | `Appearance > Foldable & large display` |
-| **Settings Progressive Disclosure** | Expandable fine-tune sections keep primary views minimal and intuitive. | Settings screens |
+| **Categorized Settings** | Settings screens open into short category pages with icons. | Settings screens |
 | **Chinese Punctuation & Symbols** | Full-width punctuation marks, dedicated CJK symbols, and live preedit sync. | CJK layouts / `Plugins > CJK Input` |
 | **Blocked Words Import & Export** | Standalone word list import and export with duplicate filtering. | `Languages & Layouts > Dictionaries > Blocked words` |
 | **Custom Text Styles** | Define your own Unicode font styles (one line each) and use them from the Font Style strip with live typing and undo. | `Toolbar > Custom text styles` |
@@ -345,7 +345,7 @@ An editing layout is defined as a 2D JSON array representing rows of keys:
 The **Auto-Spanning Toolbar** dynamically measures available screen width and proportionately balances toolbar keys symmetrically.
 - Eliminates awkward blank space on large screens, tablets, and landscape orientation.
 - Unifies alignment between standard toolbar keys and clipboard action rows.
-- Configure via **Settings → Toolbar → Auto-span toolbar keys**.
+- Configure via **Settings → Toolbar → Auto-span toolbar keys** (under Toolbar behavior).
 
 ---
 
@@ -379,7 +379,7 @@ LeanType features an advanced **Native IME Floating Window** architecture that r
   - **`[⤢]` Corner Resize Handle**: Proportional live resizing (0.4×–2.5× scale) with instantaneous key scaling and zero layout jumps.
 - **Zero Dead-Space Layout (v4.2.6)**: Insets interception, deferred layout recalculation, and dynamic padding clamping completely eliminate docked-mode vertical dead space in apps like Telegram, ensuring the keyboard frame tightly wraps keys and controls across all display densities.
 - **Keyboard Wallpaper**: The floating keyboard has the same background as the docked one, including your own background image, with rounded corners.
-- **Persistent Floating Memory**: Optionally preserve floating mode and window coordinates across keyboard dismissals and app switches (**Settings → Preferences → Remember floating mode**).
+- **Persistent Floating Memory**: Optionally preserve floating mode and window coordinates across keyboard dismissals and app switches (**Settings → Preferences → Window & floating modes → Remember floating mode**).
 - **Instant Activation**: Tap the **Floating Keyboard** icon on the toolbar or trigger it via custom shortcuts.
 
 ---
@@ -387,7 +387,7 @@ LeanType features an advanced **Native IME Floating Window** architecture that r
 ## 11. Dual Toolbar & Split Suggestions
 
 Split your toolbar and suggestion strip into two independent rows for fast, unhindered access to both word predictions and quick actions.
-- Configure via **Settings → Toolbar → Split toolbar**.
+- Configure via **Settings → Toolbar → Configuration → Split toolbar**.
 
 ---
 
@@ -459,7 +459,7 @@ Manage your entire shortcut collection simultaneously as plain text:
 - **Enable Text Expander**: Master switch to turn auto-expansion on or off.
 - **Expand Immediately**: Expand shortcuts the moment their characters are typed without requiring Space or punctuation.
 - **Backspace Undoes Expansion**: Pressing Backspace right after an expansion immediately reverts the text back to the original shortcut trigger. It then stays unexpanded until you delete part of it or move the cursor.
-- **Show in Suggestions**: Shows expandable shortcuts in the keyboard suggestion strip while typing for quick 1-tap insertion. The number of matches follows **Settings → Suggestions → Number of suggestions**, with at least 3.
+- **Show in Suggestions**: Shows expandable shortcuts in the keyboard suggestion strip while typing for quick 1-tap insertion. The number of matches follows **Settings → Suggestions → Suggestions strip → Number of suggestions**, with at least 3.
 - **Suggestion Only Mode**: Disables automatic insertion so expansions only trigger when explicitly tapped in the suggestion strip.
 - **Custom Prefixes**: Add custom characters (e.g. `;`, `//`, `.` or blank) to prevent accidental expansions during everyday typing.
 
@@ -481,7 +481,7 @@ LeanType features a comprehensive, privacy-first clipboard manager with rich ges
 - **🗑️ Swipe-Left to Delete with Undo**: Swipe left on any clip to remove it, backed by a 5-second timed undo bar to restore accidental deletions.
 - **📌 Pin / Unpin & Folding**: Long-press a clip and tap **Pin** in the action pill. Enable **Fold pinned items by default** to keep pinned clips collapsed under an expandable `▶ Pinned (N)` header.
 - **🖼️ Image & Screenshot History**: Captures and displays copied images and screenshots with rich visual thumbnails.
-- **⏳ History Retention**: **Settings → Preferences → History retention** sets how long unpinned clips are kept (1-120 minutes or no limit) and how many (10-500, no limit by default). Pinned clips are kept and don't count toward the number. The oldest clips above it are removed, but not while the clipboard is shown.
+- **⏳ History Retention**: **Settings → Preferences → Clipboard history → History retention** sets how long unpinned clips are kept (1-120 minutes or no limit) and how many (10-500, no limit by default). Pinned clips are kept and don't count toward the number. The oldest clips above it are removed, but not while the clipboard is shown.
 
 ---
 
@@ -489,7 +489,7 @@ LeanType features a comprehensive, privacy-first clipboard manager with rich ges
 
 - **Instant Suggestion**: Automatically detects newly captured screenshots (within 5 minutes) and presents a thumbnail preview in the suggestion strip for 1-tap insertion.
 - **Clipboard Sync**: Automatically saves captured screenshots into your clipboard image history.
-- Enable via **Settings → Suggestions → Suggest recent screenshots**.
+- Enable via **Settings → Suggestions → Smart suggestions & tools → Suggest recent screenshots**.
 
 ---
 
@@ -514,11 +514,11 @@ Prevent offensive, sensitive, or unwanted words from ever appearing in the sugge
 LeanType learns your vocabulary organically as you type while providing deep granular control over the suggestion scoring pipeline:
 - **Adjustable Learning Threshold**: Choose how many times a new word must be typed (3 to 10 times) before it is automatically added to your personal dictionary.
 - **Session Word Boost**: Temporarily boosts recently typed, verified words for immediate next-word ranking during active typing sessions.
-- **Suggestion Balance**: Adjust the balance between dictionary accuracy and your personal typing history (**Settings → Suggestions → Suggestion balance**).
-- **Personal Dictionary Shortcuts**: With **Settings → Text correction → Auto-correct shortcuts** on, typing an exact personal dictionary shortcut auto-corrects it, even when the shortcut is a valid word.
+- **Suggestion Balance**: Adjust the balance between dictionary accuracy and your personal typing history (**Settings → Suggestions → Prediction & learning → Suggestion balance**).
+- **Personal Dictionary Shortcuts**: With **Settings → Text correction → Corrections → Auto-correct shortcuts** on, typing an exact personal dictionary shortcut auto-corrects it, even when the shortcut is a valid word.
 - **Google Dictionary Import**: Import existing user dictionaries exported from Gboard.
-- **Learned Words**: **Settings → Languages & Layouts → Dictionaries → Learned words** lists the words learned from typing for the keyboard's current languages, most used first. Search them and delete single words. The menu in its top bar has **Clear All**, which removes all learned words in all languages after a confirmation, and sorting alphabetically or by last added (most used first returns the next time you open the screen). The same screen opens from **Settings → Suggestions → Learned words**.
-- **Learned words are kept** when you turn off **Settings → Suggestions → Personalized suggestions**: the dialog shown then opens the Learned words screen, where you can delete them.
+- **Learned Words**: **Settings → Languages & Layouts → Dictionaries → Learned words** lists the words learned from typing for the keyboard's current languages, most used first. Search them and delete single words. The menu in its top bar has **Clear All**, which removes all learned words in all languages after a confirmation, and sorting alphabetically or by last added (most used first returns the next time you open the screen). The same screen opens from **Settings → Suggestions → Prediction & learning → Learned words**.
+- **Learned words are kept** when you turn off **Settings → Suggestions → Prediction & learning → Personalized suggestions**: the dialog shown then opens the Learned words screen, where you can delete them.
 - Configure via **Settings → Suggestions** and **Settings → Languages & Layouts → Dictionaries → Learning threshold**.
 
 ---
@@ -527,9 +527,9 @@ LeanType learns your vocabulary organically as you type while providing deep gra
 
 - Swipe typing needs a separate gesture typing library, which is not included in the app. Without it, swiping does not produce words.
 - Supports floating preview text, customizable trail colors, and space-aware gesture input.
-- Learns from corrections: when you replace a swiped word with another suggestion, or delete it with backspace and type one of the swipe's other candidates in its place, that word gets a small boost in later swipes where the choice is close. This also works with suggestions hidden. Nothing new is learned in incognito mode or with **Settings → Suggestions → Personalized suggestions** off.
-- Add the Google library (legacy engine) or the open-source swipe plugin (default engine) under **Settings → Gestures & swipes → Load gesture typing library**: `standard` builds can download it there, for `offline` builds download the file yourself and load it (one Load button for both: it detects which engine the file is).
-- **Settings → Gestures & swipes → Cursor swipe distance** sets how far the finger moves for each character when swiping on the space bar or delete key (default 10 dp; higher is slower).
+- Learns from corrections: when you replace a swiped word with another suggestion, or delete it with backspace and type one of the swipe's other candidates in its place, that word gets a small boost in later swipes where the choice is close. This also works with suggestions hidden. Nothing new is learned in incognito mode or with **Settings → Suggestions → Prediction & learning → Personalized suggestions** off.
+- Add the Google library (legacy engine) or the open-source swipe plugin (default engine) under **Settings → Gestures & swipes → Configuration → Load gesture typing library**: `standard` builds can download it there, for `offline` builds download the file yourself and load it (one Load button for both: it detects which engine the file is).
+- **Settings → Gestures & swipes → Cursor swipe distance** (under Swipe gestures and touchpad) sets how far the finger moves for each character when swiping on the space bar or delete key (default 10 dp; higher is slower).
 
 ---
 
@@ -537,7 +537,7 @@ LeanType learns your vocabulary organically as you type while providing deep gra
 
 Map the custom keycode `-10076` (`SWITCH_TO_USER_IME`) to any toolbar key:
 - Switches directly to a designated secondary input method (e.g. Japanese, Korean, or Voice IME) without opening the system IME selection dialog.
-- Configure via **Settings → Preferences → Direct Switch Target IME**.
+- Configure via **Settings → Preferences → Additional keys → Direct Switch Target IME**.
 
 ---
 
@@ -633,7 +633,7 @@ Perform calculations instantly while typing in any app without switching to an e
 - **High Precision**: Built with a pure Kotlin `BigDecimal` parsing engine with robust scientific formatting and division-by-zero protection.
 
 ### ⚙️ Settings
-- Enable or disable via **Settings → Suggestions → Inline math calculation**.
+- Enable or disable via **Settings → Suggestions → Smart suggestions & tools → Inline math calculation**.
 
 ---
 
@@ -649,7 +649,7 @@ Apart from the system default sound, packs are downloaded from the online catalo
 - **Unbundled Light Footprint**: Sound packs are unbundled from the core APK to keep the core keyboard download footprint compact.
 - **Custom `.zip` Pack Import**: Import custom sound packs packaged as a `.zip` containing a `pack.json` manifest and keypress audio files (`.wav` or `.ogg`).
 - **Live Audition & Volume**: Audition sounds with live sample playback (▶️) and fine-tune keypress audio volume independently from system media volume.
-- **Dedicated Settings Screen**: Access via **Settings → Preferences → Keypress Audio**.
+- **Dedicated Settings Screen**: Access via **Settings → Preferences → Input, sound & vibration → Keypress Audio**.
 
 ---
 
@@ -689,7 +689,7 @@ LeanType provides a premium, fully-integrated experience for external Bluetooth 
 
 ### ⌨️ Key Hardware Keyboard Features
 - **Persistent Suggestion Pipeline**: Full predictive text, auto-correction, and next-word suggestions remain active and visible on the candidate strip.
-- **Candidate Shortcuts**: Select predictions with `Alt` + `1`, `2` or `3`. In **Settings → Advanced** you can switch to `Ctrl` + number or the number keys alone, or turn the shortcuts off.
+- **Candidate Shortcuts**: Select predictions with `Alt` + `1`, `2` or `3`. In **Settings → Advanced**, under Physical keyboards and experimental, you can switch to `Ctrl` + number or the number keys alone, or turn the shortcuts off.
 - **D-PAD Emoji Navigation**: Navigate and select emojis with physical arrow keys and Enter.
 - **Smart Toolbar Elevation**: The smart toolbar automatically elevates above the system navigation bar and IME switcher buttons when a physical keyboard is detected.
 - **Advanced Keycode Resolution**: Native support for physical numpad keycodes, NumLock modifier composing, and dead-key combining for complex international layouts.
@@ -709,7 +709,7 @@ Go beyond simple color themes with granular, user-level control over the keyboar
   - **Outline Arrow**: Inactive / lowercase.
   - **Filled Arrow**: Single Shift active.
   - **Underlined Arrow**: Caps Lock locked.
-- **Auto-Spanning Key Balance**: Proportionately expands toolbar keys symmetrically across wider displays and landscape orientations (**Settings → Toolbar → Auto-span toolbar keys**).
+- **Auto-Spanning Key Balance**: Proportionately expands toolbar keys symmetrically across wider displays and landscape orientations (**Settings → Toolbar → Auto-span toolbar keys**, under Toolbar behavior).
 
 ---
 
@@ -718,7 +718,7 @@ Go beyond simple color themes with granular, user-level control over the keyboar
 LeanType provides an extensible keycode architecture that allows customizing keys in:
 - **Custom JSON Layouts**: Map keys via `"code": <value>` (e.g. `{"code": -9, "label": "Del"}`).
 - **Simple Text Layouts**: Defined directly in custom layout `.txt` files.
-- **Toolbar Customization**: Custom primary and long-press codes via **Settings → Toolbar → Customize toolbar key codes**.
+- **Toolbar Customization**: Custom primary and long-press codes via **Settings → Toolbar → Customize toolbar key codes** (under Toolbar behavior).
 - **Popup Keys**: Extended keys revealed on long-pressing any primary keyboard key.
 
 > [!TIP]
@@ -986,7 +986,7 @@ For users seeking ergonomic thumb typing efficiency on mobile devices, LeanType 
 LeanType enhances gesture controls with full-surface keyboard swiping and multi-dimensional backspace selection.
 
 ### 👆 Full Keyboard Horizontal Swiping
-Configure full-keyboard horizontal edge-to-edge swipes under **Settings → Gestures & swipes → Full keyboard swipe gesture**:
+Configure full-keyboard horizontal edge-to-edge swipes under **Settings → Gestures & swipes → Advanced Gestures → Full keyboard swipe gesture**:
 - **Switch Subtype / Language**: Quickly swipe across the keyboard to toggle between active languages and input scripts.
 - **Cursor Navigation**: Slide horizontally across keys to glide the cursor through text lines with high precision.
 - **Toggle Views**: Toggle the numpad. The swipe can also hide the keyboard or delete.
@@ -1005,7 +1005,7 @@ Take complete control over text deletion with multidirectional backspace gesture
 Using a full-width virtual keyboard in landscape orientation on modern wide smartphones often obscures up to 75% of the screen. LeanType solves this with intelligent **Auto Floating in Landscape**.
 
 ### 🪟 Key Features
-- **Automatic Orientation Adaptation**: Enable **Settings → Preferences → Floating mode in landscape**. LeanType automatically detaches into a compact floating window when your device rotates to landscape mode, and docks back to full-width when returning to portrait.
+- **Automatic Orientation Adaptation**: Enable **Settings → Preferences → Window & floating modes → Floating mode in landscape**. LeanType automatically detaches into a compact floating window when your device rotates to landscape mode, and docks back to full-width when returning to portrait.
 - **Persistent Geometry Memory**: Position, width and scale preferences for the floating window are remembered independently for landscape mode.
 - **Zero Dead Space & Touch Passthrough**: Move the floating window anywhere on screen with the drag handle. Unused screen areas remain fully interactive and touch-transparent.
 
@@ -1100,16 +1100,14 @@ LeanType features intelligent, automatic screen profile detection tailored for f
 
 ---
 
-## 42. Settings Progressive Disclosure
+## 42. Categorized Settings
 
-LeanType modernizes settings navigation using progressive disclosure across major preference screens:
+Settings screens open into short category pages instead of one long list:
 
-### ⚙️ Clean Navigation Architecture
-- **Expandable Fine-Tuning Drawers**: Advanced and secondary controls are neatly organized into expandable sections with animated rotating chevron indicators.
-- **Reduced Visual Clutter**: Keeps top-level screens (Preferences, Toolbar, Gestures & swipes, Advanced) clean and approachable for everyday users.
-- **Full Discoverability**: All nested preferences remain instantly discoverable and accessible via the global in-settings search bar.
+### ⚙️ Navigation
+- **Category Pages**: Appearance, Preferences, Text correction, Suggestions, Gestures & swipes and Toolbar list their categories, each with its own page. Advanced keeps its main rows and puts physical keyboards and experimental options on their own page.
+- **Full Discoverability**: Every setting is found by the search bar, and a long press on a result opens its category page.
 - **Wider Search Matches**: Terms of 3 or more letters also match parts of words in titles and descriptions, and some settings are found by extra related words in English and German.
-- **Tidy Start**: Fine-tuning sections are closed again when you open a settings page from the main page.
 
 ---
 
@@ -1188,10 +1186,10 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 - **Back to the main keyboard on reopen**: **Settings → Text correction → Switch to main keyboard after…** now has a **Reopening the keyboard** option, so the keyboard always opens on the letters layout instead of the symbols or numpad layout you left it on.
 - **What's New dialog**: After an update, LeanType shows what changed in the new version once. The same list is in **Settings → Updates**.
 - **Setup wizard**: First-time setup enables and selects the keyboard, then has pages for languages (their main dictionaries can be downloaded there, and offline builds can also import the files), libraries (emoji dictionary, gesture typing), appearance, text correction and AI. Run it again from **Settings → About → Setup wizard**.
-- **Auto-correction with numbers**: **Settings → Text correction** has "Auto-correction: Numbers" (off by default, shown while auto-correction is on), so typed words containing a digit can be corrected, for example when a number row key was hit by accident. Ordinals and plain numbers are never corrected. It can also change codes and usernames, and does not apply to gesture typing.
+- **Auto-correction with numbers**: **Settings → Text correction → Corrections** has "Auto-correction: Numbers" (off by default, shown while auto-correction is on), so typed words containing a digit can be corrected, for example when a number row key was hit by accident. Ordinals and plain numbers are never corrected. It can also change codes and usernames, and does not apply to gesture typing.
 - **Proofreading punctuation**: Semicolons and long dashes that AI proofreading adds are turned into commas. Ones already in your text are kept, and custom prompts are not changed.
 - **Restart keyboard**: **Settings → About → Restart keyboard** restarts the keyboard process and reloads all models, plugins and background services.
-- **Language switch on space long press**: **Settings → Preferences → Change input method with space key** offers Choose input method (default), Switch language (follows **Language switch key behavior**) or None. It applies when the space key has no popup keys of its own.
+- **Language switch on space long press**: **Settings → Preferences → Additional keys → Change input method with space key** offers Choose input method (default), Switch language (follows **Language switch key behavior**) or None. It applies when the space key has no popup keys of its own.
 
 ---
 
@@ -1306,12 +1304,12 @@ graph LR
 - Popup on keypress, Key popup width, Key popup height, Key popup corner radius, Long-press popup position, Animation scale
 
 </details>
-<details><summary><b>Settings → Preferences</b> (36)</summary>
+<details><summary><b>Settings → Preferences</b> (33)</summary>
 
-- **Input, sound & vibration**: Key long press delay, Default emoji skin tone, Emoji key, Keypress Audio, Vibrate on keypress, Keypress vibration duration, Haptics and vibration, Haptic feedback engine, Keypress vibration strength, Vibrate in do not disturb mode
-- **Additional keys**: Number row, Language switch key, Change input method with space key, Secondary and layout keys, Localize number row, Localized numbers in popups, Show hints on number row, Show number row in symbols view, Compact symbols number row, Long press symbols key for numpad, Language switch key behavior, Direct Switch Target IME, Remove redundant popups, Show more letters with diacritics in popup, Customize currencies, Format for timestamp key
+- **Input, sound & vibration**: Key long press delay, Default emoji skin tone, Emoji key, Keypress Audio, Vibrate on keypress, Keypress vibration duration, Haptic feedback engine, Keypress vibration strength, Vibrate in do not disturb mode
+- **Additional keys**: Number row, Language switch key, Change input method with space key, Localize number row, Localized numbers in popups, Show hints on number row, Show number row in symbols view, Compact symbols number row, Long press symbols key for numpad, Language switch key behavior, Direct Switch Target IME, Remove redundant popups, Show more letters with diacritics in popup, Customize currencies, Format for timestamp key
 - **Window & floating modes**: Remember floating mode, Floating mode in landscape, Persist text editing mode
-- **Clipboard history**: Enable clipboard history, History retention, Don't keep passwords and codes, Clipboard behavior, Show pinned items on top, Fold pinned items by default, Clipboard history font scale
+- **Clipboard history**: Enable clipboard history, History retention, Don't keep passwords and codes, Show pinned items on top, Fold pinned items by default, Clipboard history font scale
 
 </details>
 <details><summary><b>Settings → Preferences → Keypress Audio</b> (19)</summary>
@@ -1319,28 +1317,32 @@ graph LR
 - Sound on keypress, Keypress sound volume, Sound Pack, Keypress sound style, Active Pack Info, Acoustics & Playback, Pitch Shift, Random pitch variation, Spatial stereo panning, Dynamic typing velocity, Key Sound Balance, Spacebar volume, Backspace volume, Enter key volume, Modifiers volume (Shift & Symbols), System & Profiles, Mute in silent/vibrate mode, Mute in Do Not Disturb, Play custom sounds over Bluetooth
 
 </details>
-<details><summary><b>Settings → Toolbar</b> (22)</summary>
+<details><summary><b>Settings → Toolbar</b> (21)</summary>
 
-- Toolbar mode, Split toolbar, Select toolbar keys, Select pinned toolbar keys, Select clipboard toolbar keys, Custom text styles, Show download button in toolbar, Toolbar behavior, Auto-span toolbar keys, Toolbar keys alignment, Pin toolbar key on long press, Auto show toolbar on open, Auto show toolbar on select, Auto hide toolbar, Auto show toolbar when no suggestions, Auto hide pinned keys, Remember toolbar state, Show long-press hint pills, Customize toolbar key codes, Show only toolbar with physical keyboard, Variable toolbar direction, Hide clipboard and emoji toolbars too
+- **Configuration**: Toolbar mode, Split toolbar, Select toolbar keys, Select pinned toolbar keys, Select clipboard toolbar keys, Custom text styles, Show download button in toolbar, Customize toolbar key codes, Auto-span toolbar keys, Toolbar keys alignment, Variable toolbar direction
+- **Toolbar behavior**: Pin toolbar key on long press, Auto show toolbar on open, Auto show toolbar on select, Auto hide toolbar, Auto show toolbar when no suggestions, Auto hide pinned keys, Remember toolbar state, Show long-press hint pills, Show only toolbar with physical keyboard, Hide clipboard and emoji toolbars too
 
 </details>
-<details><summary><b>Settings → Gestures & swipes</b> (25)</summary>
+<details><summary><b>Settings → Gestures & swipes</b> (23)</summary>
 
 - **Configuration**: Enable gesture typing, Load gesture typing library
-- **Visuals & Preview**: Show gesture trail, Floating preview, Gesture typing, Dynamic floating preview, Gesture trail lifespan, Phrase gesture, Rapid typing cooldown, Autospace before gesture typing a word, Autospace after gesture typing a word
-- **Advanced Gestures**: Horizontal spacebar swipe gesture, Delete swipe, Delete word by word, Full keyboard swipe gesture, Full-screen touchpad, Swipe gestures and touchpad, Horizontal swipe threshold, Cursor swipe distance, Vertical swipe threshold, Vertical up spacebar swipe gesture, Vertical down spacebar swipe gesture, Toolbar swipe up gesture, Toolbar swipe down gesture, Touchpad sensitivity
+- **Visuals & Preview**: Show gesture trail, Floating preview, Dynamic floating preview, Gesture trail lifespan, Phrase gesture, Rapid typing cooldown, Autospace before gesture typing a word, Autospace after gesture typing a word
+- **Advanced Gestures**: Horizontal spacebar swipe gesture, Delete swipe, Delete word by word, Full keyboard swipe gesture, Full-screen touchpad
+- **Swipe gestures and touchpad**: Horizontal swipe threshold, Cursor swipe distance, Vertical swipe threshold, Vertical up spacebar swipe gesture, Vertical down spacebar swipe gesture, Toolbar swipe up gesture, Toolbar swipe down gesture, Touchpad sensitivity
 
 </details>
 <details><summary><b>Settings → Text correction</b> (23)</summary>
 
-- **Corrections**: Block offensive words, Auto-correction, Auto-correction aggressiveness, Auto-correct on, Auto-correction: Numbers, Backspace reverts autocorrect, Auto-correct indicator underline, Holding delete removes whole words, Auto-correction confidence, More auto-correction, Auto-correct shortcuts, Auto-capitalization, Force auto-capitalization, Shift changes capitalization of typed word
-- **Space**: Double-space period, Auto-pair symbols, Autospace after punctuation, Autospace after emoji, Autospace after picking a suggestion, Immediate auto-space, No autospace when pressing shift, Preserve space before punctuation, Switch to main keyboard after…
+- **Corrections**: Block offensive words, Auto-correction, Auto-correction aggressiveness, Auto-correct on, Auto-correction: Numbers, Backspace reverts autocorrect, Auto-correct indicator underline, Holding delete removes whole words, Auto-correction confidence, More auto-correction, Auto-correct shortcuts
+- **Auto-capitalization**: Auto-capitalization, Force auto-capitalization, Shift changes capitalization of typed word
+- **Space**: Double-space period, Auto-pair symbols, Autospace after punctuation, Autospace after emoji, Autospace after picking a suggestion, Immediate auto-space, No autospace when pressing shift, Preserve space before punctuation
+- **Switch to main keyboard after…**: Switch to main keyboard after…
 
 </details>
-<details><summary><b>Settings → Suggestions</b> (22)</summary>
+<details><summary><b>Settings → Suggestions</b> (21)</summary>
 
 - **Suggestions strip**: Show correction suggestions, Always show suggestions, Don’t always show suggestions for web edit fields, Number of suggestions, Always use middle suggestion, Always show typed word in the middle, Punctuation suggestions
-- **Prediction & learning**: Next-word suggestions, Suggestion balance, Personalized suggestions, Learned words, Prediction details, Prioritize personal & learned words, Require context match for learned words, Disable multi-word suggestions
+- **Prediction & learning**: Next-word suggestions, Suggestion balance, Personalized suggestions, Learned words, Prioritize personal & learned words, Require context match for learned words, Disable multi-word suggestions
 - **Smart suggestions & tools**: Suggest emojis, Inline emoji search, Suggest clipboard content, Suggest recent screenshots, Compress screenshot suggestions, Inline math calculation, Look up app names
 
 </details>
@@ -1391,10 +1393,10 @@ graph LR
 
 </details>
 - **Settings → Plugins → Storage & Cache**
-<details><summary><b>Settings → Advanced</b> (23)</summary>
+<details><summary><b>Settings → Advanced</b> (22)</summary>
 
-- Force incognito mode, App Profiles, Background Services, Backup and restore, Enable debug settings, Debug settings, Physical keyboards and experimental, Physical keyboard layout, Hold physical keys for popup characters, Emoji for physical keyboard, Physical keyboard suggestion shortcuts
-- **Experimental**: Override Emoji version, URL detection
+- Force incognito mode, App Profiles, Background Services, Backup and restore, Enable debug settings, Debug settings
+- **Physical keyboards and experimental**: Physical keyboard layout, Hold physical keys for popup characters, Emoji for physical keyboard, Physical keyboard suggestion shortcuts, Override Emoji version, URL detection
 - Downloading…, Translation source language, Translation target language, Offline AI Plugin, System Instruction, Translate System Instruction, Temperature, Top-P (Nucleus Sampling), Top-K, Min-P
 
 </details>

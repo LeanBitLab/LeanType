@@ -209,10 +209,6 @@
 تصحیح خودکار را به برنامه‌های بیشتر و فیلدهای متنی بدون پشتیبانی گسترش می‌دهد.</string>
     <string name="auto_correct_aggressiveness_desc_4">بسیار تهاجمی
 تصحیح بی‌قیدوشرط برای هر تطابق نزدیک در همه فیلدها.</string>
-    <string name="fine_tune_autocorrect_title">تصحیح خودکار</string>
-    <string name="fine_tune_autocorrect_summary">تنظیم محرک‌ها، موقعیت‌های اضافی و گسترش میان‌برها</string>
-    <string name="fine_tune_prediction_title">جزئیات پیش‌بینی</string>
-    <string name="fine_tune_prediction_summary">تنظیم دستی اولویت کلمات شخصی، تطابق بافت و شروع جمله‌ها</string>
     <string name="fine_tune_key_previews_title">پنجره‌های کلید و پیش‌نمایش‌ها</string>
     <string name="fine_tune_foldable_title">تاشو و نمایشگر بزرگ</string>
     <string name="unfolded_keyboard_height_scale">ارتفاع صفحه‌کلید هنگام باز بودن</string>
@@ -220,20 +216,10 @@
     <string name="unfolded_side_padding_scale">فاصله کناری هنگام باز بودن</string>
     <string name="unfolded_split_keyboard">تقسیم صفحه‌کلید هنگام باز بودن</string>
     <string name="unfolded_split_spacer_scale">مقیاس فاصله‌گذار تقسیم هنگام باز بودن</string>
-    <string name="fine_tune_haptics_title">بازخورد لمسی و لرزش</string>
-    <string name="fine_tune_haptics_summary">تنظیم انتخاب موتور لمسی، دامنه لرزش و لغو حالت مزاحم نشوید</string>
-    <string name="fine_tune_additional_keys_title">کلیدهای ثانویه و چیدمان</string>
-    <string name="fine_tune_additional_keys_summary">تنظیم ارقام محلی، ردیف‌های نماد و عدد، کلیدهای تغییر و رفتار پنجره‌ها</string>
-    <string name="fine_tune_clipboard_title">رفتار کلیپ‌بورد</string>
-    <string name="fine_tune_clipboard_summary">تنظیم ترتیب موارد سنجاق‌شده، تاکردن و اندازه فونت کلیپ‌بورد</string>
     <string name="fine_tune_toolbar_title">رفتار نوار ابزار</string>
-    <string name="fine_tune_toolbar_summary">تنظیم گسترش خودکار، پنهان شدن خودکار هنگام تایپ، تراز کلیدها و حالت‌های صفحه‌کلید سخت‌افزاری</string>
     <string name="fine_tune_gesture_title">تایپ با حرکت اشاره‌ای</string>
-    <string name="fine_tune_gesture_summary">تنظیم موقعیت پیش‌نمایش شناور، سرعت محو شدن ردپا و تایپ با حرکت اشاره‌ای آگاه از فاصله</string>
     <string name="fine_tune_swipes_title">حرکات کشیدن و صفحه لمسی</string>
-    <string name="fine_tune_swipes_summary">تنظیم کنش‌های کشیدن عمودی، فاصله کشیدن، حساسیت و تنظیمات صفحه لمسی</string>
     <string name="fine_tune_advanced_title">صفحه‌کلید فیزیکی و آزمایشی</string>
-    <string name="fine_tune_advanced_summary">تنظیم چیدمان صفحه‌کلید سخت‌افزاری، تشخیص نشانی وب و پرچم‌های آزمایشی</string>
     <string name="center_suggestion_text_to_enter">همیشه از پیشنهاد میانی استفاده کن</string>
     <string name="center_suggestion_text_to_enter_summary">با فشردن فاصله یا علامت سجاوندی، پیشنهاد میانی وارد می‌شود</string>
     <string name="center_typed_word">همیشه کلمه تایپ‌شده را در میانه نشان بده</string>
