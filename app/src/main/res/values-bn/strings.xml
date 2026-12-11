@@ -475,14 +475,8 @@
     <string name="fine_tune_autocorrect_summary">ট্রিগার, অতিরিক্ত পরিস্থিতি ও শর্টকাট সম্প্রসারণ কনফিগার করুন</string>
     <string name="fine_tune_prediction_title">পূর্বাভাসের বিবরণ</string>
     <string name="fine_tune_prediction_summary">ব্যক্তিগত শব্দের অগ্রাধিকার, প্রসঙ্গ মিল এবং বাক্যের শুরু ম্যানুয়ালি সমন্বয় করুন</string>
-    <string name="fine_tune_theme_title">থিম ও বর্ডার</string>
-    <string name="fine_tune_theme_summary">কোণের ব্যাসার্ধ, নেভবারের রং, পটভূমির ব্লার এবং কাস্টম আইকন সমন্বয় করুন</string>
     <string name="fine_tune_key_previews_title">কী পপআপ ও প্রিভিউ</string>
-    <string name="fine_tune_key_previews_summary">পপআপ প্রিভিউয়ের আকার, ব্যাসার্ধ, উল্লম্ব অফসেট এবং অ্যানিমেশনের গতি কনফিগার করুন</string>
-    <string name="fine_tune_keyboard_layout_title">কিবোর্ডের আকার ও ফন্ট</string>
-    <string name="fine_tune_keyboard_layout_summary">পাশের ও নিচের প্যাডিং, সরু কী-ফাঁক, বিভক্ত ব্যবধান এবং ফন্ট স্কেল সমন্বয় করুন</string>
     <string name="fine_tune_foldable_title">ফোল্ডেবল ও বড় ডিসপ্লে</string>
-    <string name="fine_tune_foldable_summary">খোলা অবস্থায় কিবোর্ডের উচ্চতা, বিভক্ত লেআউট এবং প্যাডিং কনফিগার করুন</string>
     <string name="unfolded_keyboard_height_scale">খোলা অবস্থায় কিবোর্ডের উচ্চতা</string>
     <string name="unfolded_bottom_padding_scale">খোলা অবস্থায় নিচের প্যাডিং</string>
     <string name="unfolded_side_padding_scale">খোলা অবস্থায় পাশের প্যাডিং</string>

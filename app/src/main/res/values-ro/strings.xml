@@ -1563,9 +1563,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="message_keycodes_reference">Referință coduri cheie și acțiuni:%s</string>
     <string name="updates_plugins_title">Pluginuri însoțitoare</string>
     <string name="updates_plugin_update_available">Noua versiune%sdisponibilă</string>
-    <string name="fine_tune_theme_summary">Ajustați raza colțului, culoarea barei de navigare, estomparea fundalului și pictogramele personalizate</string>
-    <string name="fine_tune_key_previews_summary">Configurați dimensiunea previzualizării pop-up, raza, decalajul vertical și viteza animației</string>
-    <string name="fine_tune_keyboard_layout_summary">Reglați umplutura laterală și inferioară, spațiile înguste ale tastelor, spațierea divizată și scara fontului</string>
     <string name="fine_tune_haptics_summary">Configurați selecția motorului haptic, amplitudinea vibrațiilor și anularea Nu deranjați</string>
     <string name="fine_tune_additional_keys_summary">Configurați cifrele localizate, rândurile de numere de simbol, tastele comutatoare și comportamentul pop-upului</string>
     <string name="fine_tune_clipboard_summary">Ajustați ordinea articolelor fixate, plierea și dimensiunea fontului din clipboard</string>
@@ -1574,16 +1571,13 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="fine_tune_swipes_summary">Configurați acțiunile de glisare verticală, distanțele de glisare, sensibilitatea și setările touchpadului</string>
     <string name="fine_tune_advanced_summary">Configurați aspectul tastaturii hardware, detectarea URL-urilor și semnalizatoarele experimentale</string>
     <string name="fine_tune_foldable_title">Display pliabil și mare</string>
-    <string name="fine_tune_foldable_summary">Configurați înălțimea tastaturii, aspectul împărțit și umplutura atunci când este desfășurată</string>
     <string name="unfolded_keyboard_height_scale">Înălțimea tastaturii deschise</string>
     <string name="unfolded_bottom_padding_scale">Captuseala inferioara desfasurata</string>
     <string name="unfolded_split_keyboard">Împărțiți tastatura când este desfășurată</string>
     <string name="unfolded_split_spacer_scale">Scală distanțier desfăcută</string>
     <string name="fine_tune_autocorrect_title">Auto-corecție</string>
     <string name="fine_tune_prediction_title">Detalii de predicție</string>
-    <string name="fine_tune_theme_title">Tema și marginile</string>
     <string name="fine_tune_key_previews_title">Ferestre pop-up și previzualizări cheie</string>
-    <string name="fine_tune_keyboard_layout_title">Dimensiunea tastaturii și fonturile</string>
     <string name="fine_tune_haptics_title">Haptică și vibrație</string>
     <string name="fine_tune_additional_keys_title">Taste secundare și de aspect</string>
     <string name="fine_tune_clipboard_title">Comportament clipboard</string>

@@ -290,14 +290,8 @@
     <string name="fine_tune_autocorrect_summary">Cấu hình các điều kiện kích hoạt, tình huống bổ sung và mở rộng phím tắt</string>
     <string name="fine_tune_prediction_title">Chi tiết dự đoán</string>
     <string name="fine_tune_prediction_summary">Điều chỉnh thủ công mức ưu tiên từ cá nhân, khớp ngữ cảnh và đầu câu</string>
-    <string name="fine_tune_theme_title">Giao diện và viền</string>
-    <string name="fine_tune_theme_summary">Điều chỉnh bo góc, màu thanh điều hướng, làm mờ nền và biểu tượng tùy chỉnh</string>
     <string name="fine_tune_key_previews_title">Phím phụ và xem trước</string>
-    <string name="fine_tune_key_previews_summary">Cấu hình kích thước, bo góc, độ lệch dọc và tốc độ hoạt ảnh của xem trước phím phụ</string>
-    <string name="fine_tune_keyboard_layout_title">Kích thước bàn phím và phông chữ</string>
-    <string name="fine_tune_keyboard_layout_summary">Điều chỉnh khoảng đệm hai bên và dưới, khoảng cách phím hẹp, khoảng chia tách và tỷ lệ phông chữ</string>
     <string name="fine_tune_foldable_title">Màn hình gập &amp; màn hình lớn</string>
-    <string name="fine_tune_foldable_summary">Cấu hình chiều cao bàn phím, bố cục tách và khoảng đệm khi màn hình được mở ra</string>
     <string name="unfolded_keyboard_height_scale">Chiều cao bàn phím khi mở ra</string>
     <string name="unfolded_bottom_padding_scale">Khoảng đệm dưới khi mở ra</string>
     <string name="unfolded_side_padding_scale">Khoảng đệm hai bên khi mở ra</string>

@@ -1555,9 +1555,6 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="message_keycodes_reference">Anahtar kodlar ve işlemler referansı:%s</string>
     <string name="updates_plugins_title">Tamamlayıcı eklentiler</string>
     <string name="updates_plugin_update_available">Yeni sürüm%smevcut</string>
-    <string name="fine_tune_theme_summary">Köşe yarıçapını, gezinme çubuğu rengini, arka plan bulanıklığını ve özel simgeleri ayarlayın</string>
-    <string name="fine_tune_key_previews_summary">Açılır pencere önizleme boyutunu, yarıçapını, dikey uzaklığını ve animasyon hızını yapılandırın</string>
-    <string name="fine_tune_keyboard_layout_summary">Yan ve alt dolguyu ayarlayın, tuş boşluklarını daraltın, aralığı bölün ve yazı tipi ölçeğini ayarlayın</string>
     <string name="fine_tune_haptics_summary">Dokunsal motor seçimini, titreşim genliğini ve Rahatsız Etmeyin seçeneğini geçersiz kılmayı yapılandırın</string>
     <string name="fine_tune_additional_keys_summary">Yerelleştirilmiş rakamları, sembol numarası satırlarını, anahtar tuşlarını ve açılır pencere davranışını yapılandırın</string>
     <string name="fine_tune_clipboard_summary">Sabitlenmiş öğe sırasını, katlamayı ve pano yazı tipi boyutunu ayarlayın</string>
@@ -1566,16 +1563,13 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="fine_tune_swipes_summary">Dikey kaydırma eylemlerini, kaydırma mesafelerini, hassasiyeti ve dokunmatik yüzey ayarlarını yapılandırın</string>
     <string name="fine_tune_advanced_summary">Donanım klavye düzenlerini, URL algılamayı ve deneysel bayrakları yapılandırma</string>
     <string name="fine_tune_foldable_title">Katlanabilir ve geniş ekran</string>
-    <string name="fine_tune_foldable_summary">Açıldığında klavye yüksekliğini, bölünmüş düzeni ve dolguyu yapılandırın</string>
     <string name="unfolded_keyboard_height_scale">Açılmış klavye yüksekliği</string>
     <string name="unfolded_bottom_padding_scale">Açılmış alt dolgu</string>
     <string name="unfolded_split_keyboard">Açıldığında klavyeyi bölme</string>
     <string name="unfolded_split_spacer_scale">Açılmış bölünmüş aralayıcı ölçeği</string>
     <string name="fine_tune_autocorrect_title">Otomatik düzeltme</string>
     <string name="fine_tune_prediction_title">Tahmin ayrıntıları</string>
-    <string name="fine_tune_theme_title">Tema ve sınırlar</string>
     <string name="fine_tune_key_previews_title">Önemli açılır pencereler ve önizlemeler</string>
-    <string name="fine_tune_keyboard_layout_title">Klavye boyutlandırması ve yazı tipleri</string>
     <string name="fine_tune_haptics_title">Dokunma ve titreşim</string>
     <string name="fine_tune_additional_keys_title">İkincil ve düzen tuşları</string>
     <string name="fine_tune_clipboard_title">Pano davranışı</string>

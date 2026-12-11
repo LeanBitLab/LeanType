@@ -235,14 +235,8 @@
     <string name="fine_tune_autocorrect_summary">設定觸發時機、額外情境與快速鍵展開</string>
     <string name="fine_tune_prediction_title">預測詳細設定</string>
     <string name="fine_tune_prediction_summary">手動調整個人字詞優先順序、上下文比對與句首字詞</string>
-    <string name="fine_tune_theme_title">主題與邊框</string>
-    <string name="fine_tune_theme_summary">調整圓角半徑、導覽列顏色、背景模糊與自訂圖示</string>
     <string name="fine_tune_key_previews_title">按鍵彈出與預覽</string>
-    <string name="fine_tune_key_previews_summary">設定彈出預覽的大小、圓角半徑、垂直位移與動畫速度</string>
-    <string name="fine_tune_keyboard_layout_title">鍵盤尺寸與字型</string>
-    <string name="fine_tune_keyboard_layout_summary">調整左右與底部邊距、窄按鍵間距、分割間距與字型縮放</string>
     <string name="fine_tune_foldable_title">可摺疊與大螢幕</string>
-    <string name="fine_tune_foldable_summary">設定展開時的鍵盤高度、分割配置與邊距</string>
     <string name="unfolded_keyboard_height_scale">展開後鍵盤高度</string>
     <string name="unfolded_bottom_padding_scale">展開後底部邊距</string>
     <string name="unfolded_side_padding_scale">展開後左右邊距</string>

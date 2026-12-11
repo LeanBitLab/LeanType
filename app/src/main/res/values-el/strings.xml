@@ -1627,9 +1627,6 @@
     <string name="message_keycodes_reference">Αναφορά κωδικών κλειδιών και ενεργειών:%s</string>
     <string name="updates_plugins_title">Συνοδευτικά πρόσθετα</string>
     <string name="updates_plugin_update_available">Νέα έκδοση%sδιαθέσιμη</string>
-    <string name="fine_tune_theme_summary">Προσαρμόστε την ακτίνα γωνίας, το χρώμα της γραμμής πλοήγησης, το θάμπωμα φόντου και τα προσαρμοσμένα εικονίδια</string>
-    <string name="fine_tune_key_previews_summary">Διαμορφώστε το μέγεθος προεπισκόπησης αναδυόμενου παραθύρου, την ακτίνα, την κατακόρυφη μετατόπιση και την ταχύτητα κίνησης</string>
-    <string name="fine_tune_keyboard_layout_summary">Προσαρμόστε την πλαϊνή και την κάτω επένδυση, τα στενά κενά πλήκτρων, το διαχωρισμό του διαστήματος και την κλίμακα γραμματοσειράς</string>
     <string name="fine_tune_haptics_summary">Διαμορφώστε την επιλογή απτικής μηχανής, το πλάτος κραδασμών και την παράκαμψη «Μην ενοχλείτε».</string>
     <string name="fine_tune_additional_keys_summary">Διαμορφώστε τοπικά ψηφία, σειρές αριθμών συμβόλων, πλήκτρα εναλλαγής και συμπεριφορά αναδυόμενων παραθύρων</string>
     <string name="fine_tune_clipboard_summary">Προσαρμόστε τη σειρά των καρφιτσωμένων στοιχείων, την αναδίπλωση και το μέγεθος γραμματοσειράς του προχείρου</string>
@@ -1638,16 +1635,13 @@
     <string name="fine_tune_swipes_summary">Διαμορφώστε τις ενέργειες κατακόρυφης ολίσθησης, τις αποστάσεις ολίσθησης, την ευαισθησία και τις ρυθμίσεις επιφάνειας αφής</string>
     <string name="fine_tune_advanced_summary">Διαμορφώστε τις διατάξεις πληκτρολογίου υλικού, τον εντοπισμό URL και τις πειραματικές σημαίες</string>
     <string name="fine_tune_foldable_title">Αναδιπλούμενη και μεγάλη οθόνη</string>
-    <string name="fine_tune_foldable_summary">Διαμορφώστε το ύψος του πληκτρολογίου, τη χωριστή διάταξη και το padding όταν ξεδιπλωθεί</string>
     <string name="unfolded_keyboard_height_scale">Ξεδιπλωμένο ύψος πληκτρολογίου</string>
     <string name="unfolded_bottom_padding_scale">Ξεδιπλωμένη κάτω επένδυση</string>
     <string name="unfolded_split_keyboard">Διαχωρίστε το πληκτρολόγιο όταν ξεδιπλώνεται</string>
     <string name="unfolded_split_spacer_scale">Ξεδιπλωμένη κλίμακα διαχωρισμού</string>
     <string name="fine_tune_autocorrect_title">Αυτόματη διόρθωση</string>
     <string name="fine_tune_prediction_title">Λεπτομέρειες πρόβλεψης</string>
-    <string name="fine_tune_theme_title">Θέμα και σύνορα</string>
     <string name="fine_tune_key_previews_title">Βασικά αναδυόμενα παράθυρα και προεπισκοπήσεις</string>
-    <string name="fine_tune_keyboard_layout_title">Μέγεθος πληκτρολογίου και γραμματοσειρές</string>
     <string name="fine_tune_haptics_title">Απτικά και δόνηση</string>
     <string name="fine_tune_additional_keys_title">Δευτερεύοντα πλήκτρα και πλήκτρα διάταξης</string>
     <string name="fine_tune_clipboard_title">Συμπεριφορά στο πρόχειρο</string>

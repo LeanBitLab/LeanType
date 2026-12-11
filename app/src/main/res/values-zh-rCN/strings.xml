@@ -1532,9 +1532,6 @@
     <string name="message_keycodes_reference">键码和操作参考：%s</string>
     <string name="updates_plugins_title">配套插件</string>
     <string name="updates_plugin_update_available">新版本%s可用</string>
-    <string name="fine_tune_theme_summary">调整角半径、导航栏颜色、背景模糊和自定义图标</string>
-    <string name="fine_tune_key_previews_summary">配置弹出预览大小、半径、垂直偏移和动画速度</string>
-    <string name="fine_tune_keyboard_layout_summary">调整侧面和底部填充、缩小按键间隙、分割间距和字体比例</string>
     <string name="fine_tune_haptics_summary">配置触觉引擎选择、振动幅度和请勿打扰覆盖</string>
     <string name="fine_tune_additional_keys_summary">配置本地化数字、符号编号行、切换键和弹出行为</string>
     <string name="fine_tune_clipboard_summary">调整固定项目顺序、折叠和剪贴板字体大小</string>
@@ -1543,16 +1540,13 @@
     <string name="fine_tune_swipes_summary">配置垂直滑动操作、滑动距离、灵敏度和触摸板设置</string>
     <string name="fine_tune_advanced_summary">配置硬件键盘布局、URL 检测和实验标志</string>
     <string name="fine_tune_foldable_title">可折叠大显示屏</string>
-    <string name="fine_tune_foldable_summary">配置键盘高度、分割布局和展开时的填充</string>
     <string name="unfolded_keyboard_height_scale">展开键盘高度</string>
     <string name="unfolded_bottom_padding_scale">展开底部衬垫</string>
     <string name="unfolded_split_keyboard">展开时拆分键盘</string>
     <string name="unfolded_split_spacer_scale">展开的分离式间隔标尺</string>
     <string name="fine_tune_autocorrect_title">自动更正</string>
     <string name="fine_tune_prediction_title">预测详情</string>
-    <string name="fine_tune_theme_title">主题和边框</string>
     <string name="fine_tune_key_previews_title">关键弹出窗口和预览</string>
-    <string name="fine_tune_keyboard_layout_title">键盘大小和字体</string>
     <string name="fine_tune_haptics_title">触觉和振动</string>
     <string name="fine_tune_additional_keys_title">辅助键和布局键</string>
     <string name="fine_tune_clipboard_title">剪贴板行为</string>

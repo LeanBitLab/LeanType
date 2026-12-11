@@ -1528,9 +1528,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="message_keycodes_reference">Referenční kódy a akce:%s</string>
     <string name="updates_plugins_title">Doprovodné pluginy</string>
     <string name="updates_plugin_update_available">K dispozici je nová verze%s</string>
-    <string name="fine_tune_theme_summary">Upravte poloměr rohů, barvu navigačního panelu, rozostření pozadí a vlastní ikony</string>
-    <string name="fine_tune_key_previews_summary">Nakonfigurujte velikost náhledu, poloměr, vertikální odsazení a rychlost animace</string>
-    <string name="fine_tune_keyboard_layout_summary">Upravte boční a spodní výplň, zužte mezery mezi klávesami, dělené mezery a měřítko písma</string>
     <string name="fine_tune_haptics_summary">Nakonfigurujte výběr haptického motoru, amplitudu vibrací a potlačení funkce Nerušit</string>
     <string name="fine_tune_additional_keys_summary">Nakonfigurujte lokalizované číslice, řádky čísel symbolů, přepínací klávesy a chování vyskakovacích oken</string>
     <string name="fine_tune_clipboard_summary">Upravte pořadí připnutých položek, skládání a velikost písma schránky</string>
@@ -1539,16 +1536,13 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="fine_tune_swipes_summary">Nakonfigurujte akce svislého přejetí, vzdálenosti přejetí, citlivost a nastavení touchpadu</string>
     <string name="fine_tune_advanced_summary">Konfigurace rozložení hardwarové klávesnice, detekce URL a experimentální příznaky</string>
     <string name="fine_tune_foldable_title">Skládací a velký displej</string>
-    <string name="fine_tune_foldable_summary">Nakonfigurujte výšku klávesnice, rozdělení rozložení a odsazení při rozloženém stavu</string>
     <string name="unfolded_keyboard_height_scale">Výška rozložené klávesnice</string>
     <string name="unfolded_bottom_padding_scale">Rozložené spodní polstrování</string>
     <string name="unfolded_split_keyboard">Rozdělená klávesnice při rozložení</string>
     <string name="unfolded_split_spacer_scale">Rozložená dělená distanční stupnice</string>
     <string name="fine_tune_autocorrect_title">Automatická korekce</string>
     <string name="fine_tune_prediction_title">Podrobnosti předpovědi</string>
-    <string name="fine_tune_theme_title">Téma a hranice</string>
     <string name="fine_tune_key_previews_title">Klíčová vyskakovací okna a náhledy</string>
-    <string name="fine_tune_keyboard_layout_title">Velikost klávesnice a písma</string>
     <string name="fine_tune_haptics_title">Haptika a vibrace</string>
     <string name="fine_tune_additional_keys_title">Sekundární a rozložení kláves</string>
     <string name="fine_tune_clipboard_title">Chování schránky</string>

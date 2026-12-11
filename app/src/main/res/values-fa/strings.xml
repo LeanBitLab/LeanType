@@ -213,14 +213,8 @@
     <string name="fine_tune_autocorrect_summary">تنظیم محرک‌ها، موقعیت‌های اضافی و گسترش میان‌برها</string>
     <string name="fine_tune_prediction_title">جزئیات پیش‌بینی</string>
     <string name="fine_tune_prediction_summary">تنظیم دستی اولویت کلمات شخصی، تطابق بافت و شروع جمله‌ها</string>
-    <string name="fine_tune_theme_title">طرح‌زمینه و حاشیه‌ها</string>
-    <string name="fine_tune_theme_summary">تنظیم شعاع گوشه، رنگ نوار ناوبری، محو پس‌زمینه و نمادهای سفارشی</string>
     <string name="fine_tune_key_previews_title">پنجره‌های کلید و پیش‌نمایش‌ها</string>
-    <string name="fine_tune_key_previews_summary">تنظیم اندازه، شعاع، جابجایی عمودی و سرعت انیمیشن پیش‌نمایش پنجره</string>
-    <string name="fine_tune_keyboard_layout_title">اندازه و فونت صفحه‌کلید</string>
-    <string name="fine_tune_keyboard_layout_summary">تنظیم فاصله کناری و پایینی، فاصله باریک کلیدها، فاصله تقسیم و مقیاس فونت</string>
     <string name="fine_tune_foldable_title">تاشو و نمایشگر بزرگ</string>
-    <string name="fine_tune_foldable_summary">تنظیم ارتفاع صفحه‌کلید، چیدمان تقسیم‌شده و فاصله هنگام باز بودن</string>
     <string name="unfolded_keyboard_height_scale">ارتفاع صفحه‌کلید هنگام باز بودن</string>
     <string name="unfolded_bottom_padding_scale">فاصله پایینی هنگام باز بودن</string>
     <string name="unfolded_side_padding_scale">فاصله کناری هنگام باز بودن</string>

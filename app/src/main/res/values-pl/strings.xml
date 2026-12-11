@@ -1573,9 +1573,6 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="message_keycodes_reference">Odniesienie do kodów klawiszy i działań:%s</string>
     <string name="updates_plugins_title">Wtyczki towarzyszące</string>
     <string name="updates_plugin_update_available">Dostępna nowa wersja%s</string>
-    <string name="fine_tune_theme_summary">Dostosuj promień narożnika, kolor paska nawigacyjnego, rozmycie tła i niestandardowe ikony</string>
-    <string name="fine_tune_key_previews_summary">Skonfiguruj rozmiar podglądu wyskakującego okienka, promień, przesunięcie pionowe i szybkość animacji</string>
-    <string name="fine_tune_keyboard_layout_summary">Dostosuj dopełnienie boczne i dolne, wąskie odstępy między klawiszami, odstępy podziału i skalę czcionki</string>
     <string name="fine_tune_haptics_summary">Skonfiguruj wybór silnika dotykowego, amplitudę wibracji i obejście trybu Nie przeszkadzać</string>
     <string name="fine_tune_additional_keys_summary">Skonfiguruj zlokalizowane cyfry, rzędy numerów symboli, klawisze przełączników i zachowanie wyskakujących okienek</string>
     <string name="fine_tune_clipboard_summary">Dostosuj kolejność przypiętych elementów, składanie i rozmiar czcionki schowka</string>
@@ -1584,16 +1581,13 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="fine_tune_swipes_summary">Skonfiguruj czynności przesuwania w pionie, odległości przesuwania, czułość i ustawienia touchpada</string>
     <string name="fine_tune_advanced_summary">Skonfiguruj układy klawiatury sprzętowej, wykrywanie adresów URL i flagi eksperymentalne</string>
     <string name="fine_tune_foldable_title">Składany i duży wyświetlacz</string>
-    <string name="fine_tune_foldable_summary">Skonfiguruj wysokość klawiatury, układ podziału i wyściółkę po rozłożeniu</string>
     <string name="unfolded_keyboard_height_scale">Wysokość klawiatury po rozłożeniu</string>
     <string name="unfolded_bottom_padding_scale">Rozłożona dolna wyściółka</string>
     <string name="unfolded_split_keyboard">Dzielona klawiatura po rozłożeniu</string>
     <string name="unfolded_split_spacer_scale">Rozłożona, dzielona skala dystansowa</string>
     <string name="fine_tune_autocorrect_title">Autokorekta</string>
     <string name="fine_tune_prediction_title">Szczegóły prognozy</string>
-    <string name="fine_tune_theme_title">Motyw i obramowania</string>
     <string name="fine_tune_key_previews_title">Kluczowe wyskakujące okienka i podglądy</string>
-    <string name="fine_tune_keyboard_layout_title">Rozmiar klawiatury i czcionki</string>
     <string name="fine_tune_haptics_title">Haptyka i wibracje</string>
     <string name="fine_tune_additional_keys_title">Klawisze dodatkowe i układowe</string>
     <string name="fine_tune_clipboard_title">Zachowanie schowka</string>

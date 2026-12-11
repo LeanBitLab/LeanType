@@ -1601,9 +1601,6 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="message_keycodes_reference">Referenz zu Schlüsselcodes und Aktionen:%s</string>
     <string name="updates_plugins_title">Begleit-Plugins</string>
     <string name="updates_plugin_update_available">Neue Version%sverfügbar</string>
-    <string name="fine_tune_theme_summary">Passen Sie den Eckenradius, die Farbe der Navigationsleiste, die Hintergrundunschärfe und benutzerdefinierte Symbole an</string>
-    <string name="fine_tune_key_previews_summary">Konfigurieren Sie Popup-Vorschaugröße, Radius, vertikalen Versatz und Animationsgeschwindigkeit</string>
-    <string name="fine_tune_keyboard_layout_summary">Passen Sie den seitlichen und unteren Abstand an, verkleinern Sie die Tastenabstände, den Teilungsabstand und die Schriftskalierung</string>
     <string name="fine_tune_haptics_summary">Konfigurieren Sie die Auswahl des haptischen Motors, die Vibrationsamplitude und die Überschreibung „Bitte nicht stören“.</string>
     <string name="fine_tune_additional_keys_summary">Konfigurieren Sie lokalisierte Ziffern, Symbolnummernzeilen, Umschalttasten und Popup-Verhalten</string>
     <string name="fine_tune_clipboard_summary">Passen Sie die Reihenfolge, Faltung und Schriftgröße der angehefteten Elemente an</string>
@@ -1612,16 +1609,13 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="fine_tune_swipes_summary">Konfigurieren Sie vertikale Wischaktionen, Wischabstände, Empfindlichkeit und Touchpad-Einstellungen</string>
     <string name="fine_tune_advanced_summary">Konfigurieren Sie Hardware-Tastaturlayouts, URL-Erkennung und experimentelle Flags</string>
     <string name="fine_tune_foldable_title">Zusammenklappbares und großes Display</string>
-    <string name="fine_tune_foldable_summary">Konfigurieren Sie die Tastaturhöhe, das geteilte Layout und die Polsterung im aufgeklappten Zustand</string>
     <string name="unfolded_keyboard_height_scale">Höhe der ausgeklappten Tastatur</string>
     <string name="unfolded_bottom_padding_scale">Aufgeklappte Bodenpolsterung</string>
     <string name="unfolded_split_keyboard">Geteilte Tastatur im aufgeklappten Zustand</string>
     <string name="unfolded_split_spacer_scale">Aufgeklappte, geteilte Distanzskala</string>
     <string name="fine_tune_autocorrect_title">Autokorrektur</string>
     <string name="fine_tune_prediction_title">Vorhersagedetails</string>
-    <string name="fine_tune_theme_title">Thema und Grenzen</string>
     <string name="fine_tune_key_previews_title">Wichtige Popups und Vorschauen</string>
-    <string name="fine_tune_keyboard_layout_title">Tastaturgröße und Schriftarten</string>
     <string name="fine_tune_haptics_title">Haptik und Vibration</string>
     <string name="fine_tune_additional_keys_title">Sekundär- und Layouttasten</string>
     <string name="fine_tune_clipboard_title">Verhalten in der Zwischenablage</string>

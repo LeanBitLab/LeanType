@@ -1526,9 +1526,6 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="message_keycodes_reference">Kulcskódok és műveletek hivatkozása:%s</string>
     <string name="updates_plugins_title">Kísérő bővítmények</string>
     <string name="updates_plugin_update_available">Új verzió%selérhető</string>
-    <string name="fine_tune_theme_summary">Állítsa be a sarok sugarát, a navigációs sáv színét, a háttér elmosódását és az egyéni ikonokat</string>
-    <string name="fine_tune_key_previews_summary">Konfigurálja a felugró előnézet méretét, sugarát, függőleges eltolását és az animáció sebességét</string>
-    <string name="fine_tune_keyboard_layout_summary">Állítsa be az oldalsó és alsó párnázást, szűkítse a billentyűközöket, a felosztási távolságot és a betűméretarányt</string>
     <string name="fine_tune_haptics_summary">Konfigurálja a haptikus motor kiválasztását, a rezgés amplitúdóját és a Ne zavarjanak felülírást</string>
     <string name="fine_tune_additional_keys_summary">Konfigurálja a lokalizált számjegyeket, a szimbólumok sorait, a kapcsológombokat és a felugró ablakok viselkedését</string>
     <string name="fine_tune_clipboard_summary">Állítsa be a rögzített tételek sorrendjét, a hajtogatást és a vágólap betűméretét</string>
@@ -1537,16 +1534,13 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="fine_tune_swipes_summary">Konfigurálja a függőleges csúsztatási műveleteket, a csúsztatási távolságokat, az érzékenységet és az érintőpad beállításait</string>
     <string name="fine_tune_advanced_summary">Konfigurálja a hardveres billentyűzetkiosztásokat, az URL-észlelést és a kísérleti jelzőket</string>
     <string name="fine_tune_foldable_title">Összecsukható és nagy kijelző</string>
-    <string name="fine_tune_foldable_summary">Konfigurálja a billentyűzet magasságát, az osztott elrendezést és a párnázást, amikor ki van hajtva</string>
     <string name="unfolded_keyboard_height_scale">Kihajtott billentyűzet magasság</string>
     <string name="unfolded_bottom_padding_scale">Kibontott alsó párnázás</string>
     <string name="unfolded_split_keyboard">Osztott billentyűzet kibontott állapotban</string>
     <string name="unfolded_split_spacer_scale">Kibontott osztott távtartó skála</string>
     <string name="fine_tune_autocorrect_title">Automatikus javítás</string>
     <string name="fine_tune_prediction_title">Előrejelzés részletei</string>
-    <string name="fine_tune_theme_title">Téma és határok</string>
     <string name="fine_tune_key_previews_title">Legfontosabb előugró ablakok és előnézetek</string>
-    <string name="fine_tune_keyboard_layout_title">A billentyűzet mérete és betűtípusai</string>
     <string name="fine_tune_haptics_title">Haptika és vibráció</string>
     <string name="fine_tune_additional_keys_title">Másodlagos és elrendezési kulcsok</string>
     <string name="fine_tune_clipboard_title">A vágólap viselkedése</string>

@@ -1563,9 +1563,6 @@
     <string name="message_keycodes_reference">Ключови кодове и справка за действия:%s</string>
     <string name="updates_plugins_title">Придружаващи добавки</string>
     <string name="updates_plugin_update_available">Налична е нова версия%s</string>
-    <string name="fine_tune_theme_summary">Коригирайте радиуса на ъгъла, цвета на навигационната лента, замъгляването на фона и персонализираните икони</string>
-    <string name="fine_tune_key_previews_summary">Конфигурирайте размера на изскачащия преглед, радиуса, вертикалното отместване и скоростта на анимацията</string>
-    <string name="fine_tune_keyboard_layout_summary">Коригирайте страничните и долните подложки, стеснявайте празнините между клавишите, разделяйте разстоянието и мащаба на шрифта</string>
     <string name="fine_tune_haptics_summary">Конфигурирайте избор на хаптичен двигател, амплитуда на вибрациите и отмяна на режима „Не безпокойте“.</string>
     <string name="fine_tune_additional_keys_summary">Конфигурирайте локализирани цифри, редове с номера на символи, клавиши за превключване и поведение на изскачащи прозорци</string>
     <string name="fine_tune_clipboard_summary">Коригирайте реда на фиксираните елементи, сгъването и размера на шрифта в клипборда</string>
@@ -1574,16 +1571,13 @@
     <string name="fine_tune_swipes_summary">Конфигурирайте действия с вертикално плъзгане, разстояния на плъзгане, чувствителност и настройки на тъчпада</string>
     <string name="fine_tune_advanced_summary">Конфигурирайте хардуерни клавиатурни подредби, разпознаване на URL адреси и експериментални флагове</string>
     <string name="fine_tune_foldable_title">Сгъваем и голям дисплей</string>
-    <string name="fine_tune_foldable_summary">Конфигурирайте височината на клавиатурата, разделеното оформление и подложката, когато е разгъната</string>
     <string name="unfolded_keyboard_height_scale">Височина на разгъната клавиатура</string>
     <string name="unfolded_bottom_padding_scale">Разгъната долна подплата</string>
     <string name="unfolded_split_keyboard">Разделена клавиатура при разгъване</string>
     <string name="unfolded_split_spacer_scale">Разгъната разделена дистанционна скала</string>
     <string name="fine_tune_autocorrect_title">Автоматична корекция</string>
     <string name="fine_tune_prediction_title">Подробности за прогнозата</string>
-    <string name="fine_tune_theme_title">Тема и граници</string>
     <string name="fine_tune_key_previews_title">Ключови изскачащи прозорци и визуализации</string>
-    <string name="fine_tune_keyboard_layout_title">Оразмеряване на клавиатурата и шрифтове</string>
     <string name="fine_tune_haptics_title">Хаптика и вибрация</string>
     <string name="fine_tune_additional_keys_title">Вторични и клавиши за оформление</string>
     <string name="fine_tune_clipboard_title">Поведение на клипборда</string>

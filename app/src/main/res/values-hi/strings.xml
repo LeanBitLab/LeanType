@@ -1566,9 +1566,6 @@
     <string name="message_keycodes_reference">कुंजीकोड और क्रियाएँ संदर्भ:%s</string>
     <string name="updates_plugins_title">सहयोगी प्लगइन्स</string>
     <string name="updates_plugin_update_available">नया संस्करण%sउपलब्ध है</string>
-    <string name="fine_tune_theme_summary">कोने की त्रिज्या, नेवबार रंग, पृष्ठभूमि धुंधलापन और कस्टम आइकन समायोजित करें</string>
-    <string name="fine_tune_key_previews_summary">पॉपअप पूर्वावलोकन आकार, त्रिज्या, लंबवत ऑफसेट और एनीमेशन गति कॉन्फ़िगर करें</string>
-    <string name="fine_tune_keyboard_layout_summary">साइड और बॉटम पैडिंग, संकीर्ण कुंजी अंतराल, स्प्लिट स्पेसिंग और फ़ॉन्ट स्केल को समायोजित करें</string>
     <string name="fine_tune_haptics_summary">हैप्टिक इंजन चयन, कंपन आयाम और डू नॉट डिस्टर्ब ओवरराइड को कॉन्फ़िगर करें</string>
     <string name="fine_tune_additional_keys_summary">स्थानीयकृत अंक, प्रतीक संख्या पंक्तियाँ, स्विच कुंजियाँ और पॉपअप व्यवहार कॉन्फ़िगर करें</string>
     <string name="fine_tune_clipboard_summary">पिन किए गए आइटम ऑर्डर, फ़ोल्डिंग और क्लिपबोर्ड फ़ॉन्ट आकार को समायोजित करें</string>
@@ -1577,16 +1574,13 @@
     <string name="fine_tune_swipes_summary">लंबवत स्वाइप क्रियाएं, स्वाइप दूरी, संवेदनशीलता और टचपैड सेटिंग्स कॉन्फ़िगर करें</string>
     <string name="fine_tune_advanced_summary">हार्डवेयर कीबोर्ड लेआउट, यूआरएल पहचान और प्रयोगात्मक झंडे कॉन्फ़िगर करें</string>
     <string name="fine_tune_foldable_title">फ़ोल्ड करने योग्य और बड़ा डिस्प्ले</string>
-    <string name="fine_tune_foldable_summary">सामने आने पर कीबोर्ड की ऊंचाई, स्प्लिट लेआउट और पैडिंग कॉन्फ़िगर करें</string>
     <string name="unfolded_keyboard_height_scale">खुला हुआ कीबोर्ड ऊंचाई</string>
     <string name="unfolded_bottom_padding_scale">नीचे की गद्दी खोल दी गई</string>
     <string name="unfolded_split_keyboard">सामने आने पर कीबोर्ड को विभाजित करें</string>
     <string name="unfolded_split_spacer_scale">खुला स्प्लिट स्पेसर स्केल</string>
     <string name="fine_tune_autocorrect_title">स्वतः सुधार</string>
     <string name="fine_tune_prediction_title">भविष्यवाणी विवरण</string>
-    <string name="fine_tune_theme_title">थीम और सीमाएँ</string>
     <string name="fine_tune_key_previews_title">मुख्य पॉपअप और पूर्वावलोकन</string>
-    <string name="fine_tune_keyboard_layout_title">कीबोर्ड का आकार और फ़ॉन्ट</string>
     <string name="fine_tune_haptics_title">हाप्टिक्स और कंपन</string>
     <string name="fine_tune_additional_keys_title">माध्यमिक और लेआउट कुंजियाँ</string>
     <string name="fine_tune_clipboard_title">क्लिपबोर्ड व्यवहार</string>
