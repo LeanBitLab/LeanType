@@ -587,7 +587,16 @@ private fun auxiliaryPrefsToBackUp(ctx: android.content.Context): Map<String, Sh
             to DeviceProtectedUtils.getSharedPreferences(ctx, "floating_keyboard_prefs"),
     )
 
+/** Whether [entryName] contains a `..` segment. Such a name can match a backup pattern and still resolve elsewhere. */
+private fun hasTraversalSegment(entryName: String) =
+    entryName.split(File.separatorChar, '/').any { it == ".." }
+
 private fun restoreEntryToDir(zip: ZipInputStream, baseDir: File, entryName: String): Boolean {
+    // reject traversal: the entry name is attacker-controlled and its raw form is used for
+    // pattern matching and categorization before reaching here, so e.g.
+    // "custom_background_image/../cjk_plugin.apk" matches the background image pattern
+    // and still canonicalizes to a file inside baseDir
+    if (hasTraversalSegment(entryName)) return false
     val file = File(baseDir, entryName)
     val canonicalBase = baseDir.canonicalFile
     val canonicalTarget = file.canonicalFile
@@ -689,7 +698,9 @@ internal fun categoriesInBackup(input: InputStream): Set<BackupCategory> {
         val buffer = ByteArray(8192)
         var entry = zip.nextEntry
         while (entry != null) {
-            names.add(entry.name.removePrefix("unprotected/"))
+            // a name with ".." matches a pattern but is never restored, so it must not pick a category either
+            val name = entry.name.removePrefix("unprotected/")
+            if (!hasTraversalSegment(name)) names.add(name)
             while (zip.read(buffer) >= 0) { /* checks the content */ }
             entry = zip.nextEntry
         }
