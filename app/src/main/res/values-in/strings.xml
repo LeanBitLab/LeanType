@@ -1526,9 +1526,6 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="message_keycodes_reference">Referensi kode kunci &amp; tindakan:%s</string>
     <string name="updates_plugins_title">Plugin pendamping</string>
     <string name="updates_plugin_update_available">Versi baru%stersedia</string>
-    <string name="fine_tune_theme_summary">Sesuaikan radius sudut, warna bilah navigasi, keburaman latar belakang, dan ikon khusus</string>
-    <string name="fine_tune_key_previews_summary">Konfigurasikan ukuran pratinjau popup, radius, offset vertikal, dan kecepatan animasi</string>
-    <string name="fine_tune_keyboard_layout_summary">Menyesuaikan padding samping dan bawah, mempersempit celah tombol, spasi terpisah, dan skala font</string>
     <string name="fine_tune_haptics_summary">Konfigurasikan pemilihan mesin haptik, amplitudo getaran, dan pengesampingan Jangan Ganggu</string>
     <string name="fine_tune_additional_keys_summary">Konfigurasikan digit yang dilokalkan, baris nomor simbol, tombol sakelar, dan perilaku popup</string>
     <string name="fine_tune_clipboard_summary">Sesuaikan urutan item yang disematkan, pelipatan, dan ukuran font papan klip</string>
@@ -1537,16 +1534,13 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="fine_tune_swipes_summary">Konfigurasikan tindakan gesek vertikal, jarak gesek, sensitivitas, dan pengaturan panel sentuh</string>
     <string name="fine_tune_advanced_summary">Konfigurasikan tata letak keyboard perangkat keras, deteksi URL, dan tanda eksperimental</string>
     <string name="fine_tune_foldable_title">Layar lipat &amp; besar</string>
-    <string name="fine_tune_foldable_summary">Konfigurasikan tinggi keyboard, tata letak terpisah, dan bantalan saat dibuka</string>
     <string name="unfolded_keyboard_height_scale">Ketinggian keyboard terbuka</string>
     <string name="unfolded_bottom_padding_scale">Bantalan bawah terbuka</string>
     <string name="unfolded_split_keyboard">Pisahkan keyboard saat dibuka</string>
     <string name="unfolded_split_spacer_scale">Skala pengatur jarak terpisah yang terbuka</string>
     <string name="fine_tune_autocorrect_title">Koreksi otomatis</string>
     <string name="fine_tune_prediction_title">Detail prediksi</string>
-    <string name="fine_tune_theme_title">Tema dan batasan</string>
     <string name="fine_tune_key_previews_title">Popup dan pratinjau utama</string>
-    <string name="fine_tune_keyboard_layout_title">Ukuran dan font keyboard</string>
     <string name="fine_tune_haptics_title">Haptik dan getaran</string>
     <string name="fine_tune_additional_keys_title">Kunci sekunder dan tata letak</string>
     <string name="fine_tune_clipboard_title">Perilaku papan klip</string>

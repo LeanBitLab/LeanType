@@ -1529,9 +1529,6 @@
     <string name="message_keycodes_reference">Коди клавіш і посилання на дії:%s</string>
     <string name="updates_plugins_title">Додаткові модулі</string>
     <string name="updates_plugin_update_available">Доступна нова версія%s</string>
-    <string name="fine_tune_theme_summary">Налаштуйте радіус кута, колір навігаційної панелі, розмиття фону та спеціальні значки</string>
-    <string name="fine_tune_key_previews_summary">Налаштуйте розмір попереднього перегляду спливаючого вікна, радіус, вертикальне зміщення та швидкість анімації</string>
-    <string name="fine_tune_keyboard_layout_summary">Налаштуйте відступи збоку та знизу, звузьте проміжки між клавішами, розділіть інтервали та масштаб шрифту</string>
     <string name="fine_tune_haptics_summary">Налаштуйте вибір тактильного двигуна, амплітуду вібрації та перевизначення режиму \"Не турбувати\".</string>
     <string name="fine_tune_additional_keys_summary">Налаштуйте локалізовані цифри, рядки номерів символів, клавіші перемикання та поведінку спливаючих вікон</string>
     <string name="fine_tune_clipboard_summary">Налаштуйте порядок закріплених елементів, згортання та розмір шрифту буфера обміну</string>
@@ -1540,16 +1537,13 @@
     <string name="fine_tune_swipes_summary">Налаштуйте дії вертикального гортання, відстані, чутливість і параметри сенсорної панелі</string>
     <string name="fine_tune_advanced_summary">Налаштуйте апаратну розкладку клавіатури, виявлення URL-адреси та експериментальні позначки</string>
     <string name="fine_tune_foldable_title">Складний і великий дисплей</string>
-    <string name="fine_tune_foldable_summary">Налаштуйте висоту клавіатури, розділену розкладку та відступ у розгорнутому стані</string>
     <string name="unfolded_keyboard_height_scale">Висота клавіатури в розкладеному вигляді</string>
     <string name="unfolded_bottom_padding_scale">Набивка знизу в розгорнутому вигляді</string>
     <string name="unfolded_split_keyboard">Розділена клавіатура в розкладеному вигляді</string>
     <string name="unfolded_split_spacer_scale">Розкладена роздільна шкала</string>
     <string name="fine_tune_autocorrect_title">Автовиправлення</string>
     <string name="fine_tune_prediction_title">Деталі прогнозу</string>
-    <string name="fine_tune_theme_title">Тема і межі</string>
     <string name="fine_tune_key_previews_title">Ключові спливаючі вікна та попередній перегляд</string>
-    <string name="fine_tune_keyboard_layout_title">Розмір клавіатури та шрифти</string>
     <string name="fine_tune_haptics_title">Тактильні відчуття та вібрація</string>
     <string name="fine_tune_additional_keys_title">Вторинні та розкладні клавіші</string>
     <string name="fine_tune_clipboard_title">Поведінка буфера обміну</string>

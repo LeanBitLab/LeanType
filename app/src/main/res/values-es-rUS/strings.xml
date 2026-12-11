@@ -1595,9 +1595,6 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="message_keycodes_reference">Referencia de códigos clave y acciones:%s</string>
     <string name="updates_plugins_title">Complementos complementarios</string>
     <string name="updates_plugin_update_available">Nueva versión%sdisponible</string>
-    <string name="fine_tune_theme_summary">Ajuste el radio de las esquinas, el color de la barra de navegación, el desenfoque del fondo y los íconos personalizados</string>
-    <string name="fine_tune_key_previews_summary">Configure el tamaño de la vista previa emergente, el radio, el desplazamiento vertical y la velocidad de la animación</string>
-    <string name="fine_tune_keyboard_layout_summary">Ajuste el relleno lateral e inferior, reduzca los espacios entre teclas, el espaciado dividido y la escala de fuente</string>
     <string name="fine_tune_haptics_summary">Configure la selección del motor háptico, la amplitud de la vibración y la anulación de No molestar</string>
     <string name="fine_tune_additional_keys_summary">Configure dígitos localizados, filas de números de símbolos, teclas de cambio y comportamiento de ventanas emergentes</string>
     <string name="fine_tune_clipboard_summary">Ajustar el orden de los elementos fijados, el plegado y el tamaño de fuente del portapapeles</string>
@@ -1606,16 +1603,13 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="fine_tune_swipes_summary">Configure acciones de deslizamiento vertical, distancias de deslizamiento, sensibilidad y ajustes del panel táctil</string>
     <string name="fine_tune_advanced_summary">Configure diseños de teclado de hardware, detección de URL e indicadores experimentales</string>
     <string name="fine_tune_foldable_title">Pantalla plegable y grande</string>
-    <string name="fine_tune_foldable_summary">Configure la altura del teclado, el diseño dividido y el relleno cuando esté desplegado</string>
     <string name="unfolded_keyboard_height_scale">Altura del teclado desplegado</string>
     <string name="unfolded_bottom_padding_scale">Acolchado inferior desplegado</string>
     <string name="unfolded_split_keyboard">Teclado dividido cuando está desplegado</string>
     <string name="unfolded_split_spacer_scale">Escala espaciadora dividida desplegada</string>
     <string name="fine_tune_autocorrect_title">Corrección automática</string>
     <string name="fine_tune_prediction_title">Detalles de la predicción</string>
-    <string name="fine_tune_theme_title">Tema y fronteras</string>
     <string name="fine_tune_key_previews_title">Ventanas emergentes clave y vistas previas</string>
-    <string name="fine_tune_keyboard_layout_title">Tamaño del teclado y fuentes</string>
     <string name="fine_tune_haptics_title">Háptica y vibración</string>
     <string name="fine_tune_additional_keys_title">Teclas secundarias y de diseño.</string>
     <string name="fine_tune_clipboard_title">Comportamiento del portapapeles</string>

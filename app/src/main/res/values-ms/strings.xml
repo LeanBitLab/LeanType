@@ -252,14 +252,8 @@
     <string name="fine_tune_autocorrect_summary">Konfigurasi pencetus, situasi tambahan dan kembangan pintasan</string>
     <string name="fine_tune_prediction_title">Butiran ramalan</string>
     <string name="fine_tune_prediction_summary">Laraskan secara manual keutamaan perkataan peribadi, padanan konteks dan permulaan ayat</string>
-    <string name="fine_tune_theme_title">Tema dan sempadan</string>
-    <string name="fine_tune_theme_summary">Laraskan jejari bucu, warna bar navigasi, kaburan latar belakang dan ikon tersuai</string>
     <string name="fine_tune_key_previews_title">Popup dan pratonton kekunci</string>
-    <string name="fine_tune_key_previews_summary">Konfigurasi saiz pratonton popup, jejari, offset menegak dan kelajuan animasi</string>
-    <string name="fine_tune_keyboard_layout_title">Saiz papan kekunci dan fon</string>
-    <string name="fine_tune_keyboard_layout_summary">Laraskan ruang sisi dan bawah, jurang kekunci sempit, jarak pisah dan skala fon</string>
     <string name="fine_tune_foldable_title">Boleh lipat dan skrin besar</string>
-    <string name="fine_tune_foldable_summary">Konfigurasi ketinggian papan kekunci, susun atur pisah dan ruang apabila dibuka</string>
     <string name="unfolded_keyboard_height_scale">Ketinggian papan kekunci apabila dibuka</string>
     <string name="unfolded_bottom_padding_scale">Ruang bawah apabila dibuka</string>
     <string name="unfolded_side_padding_scale">Ruang sisi apabila dibuka</string>

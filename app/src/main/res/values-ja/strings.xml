@@ -215,14 +215,8 @@
     <string name="fine_tune_autocorrect_summary">トリガー、追加の条件、ショートカット展開を設定します</string>
     <string name="fine_tune_prediction_title">予測の詳細</string>
     <string name="fine_tune_prediction_summary">個人用単語の優先度、文脈の一致、文頭を手動で調整します</string>
-    <string name="fine_tune_theme_title">テーマと枠線</string>
-    <string name="fine_tune_theme_summary">角の丸み、ナビゲーションバーの色、背景のぼかし、カスタムアイコンを調整します</string>
     <string name="fine_tune_key_previews_title">キーのポップアップとプレビュー</string>
-    <string name="fine_tune_key_previews_summary">ポップアッププレビューのサイズ、角の丸み、縦方向のオフセット、アニメーション速度を設定します</string>
-    <string name="fine_tune_keyboard_layout_title">キーボードのサイズとフォント</string>
-    <string name="fine_tune_keyboard_layout_summary">左右と下部の余白、キー間隔の縮小、分割時の間隔、フォントの倍率を調整します</string>
     <string name="fine_tune_foldable_title">折りたたみ端末と大型ディスプレイ</string>
-    <string name="fine_tune_foldable_summary">展開時のキーボードの高さ、分割レイアウト、余白を設定します</string>
     <string name="unfolded_keyboard_height_scale">展開時のキーボードの高さ</string>
     <string name="unfolded_bottom_padding_scale">展開時の下部の余白</string>
     <string name="unfolded_side_padding_scale">展開時の左右の余白</string>

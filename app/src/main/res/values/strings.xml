@@ -236,14 +236,8 @@
     <string name="fine_tune_autocorrect_summary">Configure triggers, extra situations, and shortcut expansions</string>
     <string name="fine_tune_prediction_title">Prediction details</string>
     <string name="fine_tune_prediction_summary">Manually adjust personal word priority, context matches, and sentence starts</string>
-    <string name="fine_tune_theme_title">Theme and borders</string>
-    <string name="fine_tune_theme_summary">Adjust corner radius, navbar color, background blur, and custom icons</string>
     <string name="fine_tune_key_previews_title">Key popups and previews</string>
-    <string name="fine_tune_key_previews_summary">Configure popup preview size, radius, vertical offset, and animation speed</string>
-    <string name="fine_tune_keyboard_layout_title">Keyboard sizing and fonts</string>
-    <string name="fine_tune_keyboard_layout_summary">Adjust side and bottom padding, narrow key gaps, split spacing, and font scale</string>
     <string name="fine_tune_foldable_title">Foldable &amp; large display</string>
-    <string name="fine_tune_foldable_summary">Configure keyboard height, split layout, and padding when unfolded</string>
     <string name="unfolded_keyboard_height_scale">Unfolded keyboard height</string>
     <string name="unfolded_bottom_padding_scale">Unfolded bottom padding</string>
     <string name="unfolded_side_padding_scale">Unfolded side padding</string>

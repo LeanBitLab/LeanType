@@ -1618,9 +1618,6 @@
     <string name="message_keycodes_reference">کلیدی کوڈز اور اعمال کا حوالہ:%s</string>
     <string name="updates_plugins_title">ساتھی پلگ انز</string>
     <string name="updates_plugin_update_available">نیا ورژن%sدستیاب ہے۔</string>
-    <string name="fine_tune_theme_summary">کونے کا رداس، نوبار رنگ، پس منظر کا دھندلاپن، اور حسب ضرورت آئیکنز کو ایڈجسٹ کریں۔</string>
-    <string name="fine_tune_key_previews_summary">پاپ اپ پیش نظارہ سائز، رداس، عمودی آفسیٹ، اور حرکت پذیری کی رفتار کو ترتیب دیں۔</string>
-    <string name="fine_tune_keyboard_layout_summary">سائیڈ اور نچلی پیڈنگ، تنگ کلیدی خلا، سپلٹ اسپیسنگ، اور فونٹ اسکیل کو ایڈجسٹ کریں۔</string>
     <string name="fine_tune_haptics_summary">ہیپٹک انجن سلیکشن، وائبریشن ایمپلیٹیوڈ اور ڈو ڈسٹرب اوور رائڈ کو ترتیب دیں</string>
     <string name="fine_tune_additional_keys_summary">مقامی ہندسوں، علامت نمبر کی قطاریں، سوئچ کیز، اور پاپ اپ رویے کو ترتیب دیں</string>
     <string name="fine_tune_clipboard_summary">پن کیے ہوئے آئٹم آرڈر، فولڈنگ اور کلپ بورڈ فونٹ سائز کو ایڈجسٹ کریں۔</string>
@@ -1629,16 +1626,13 @@
     <string name="fine_tune_swipes_summary">عمودی سوائپ ایکشنز، سوائپ فاصلے، حساسیت، اور ٹچ پیڈ کی ترتیبات کو ترتیب دیں</string>
     <string name="fine_tune_advanced_summary">ہارڈ ویئر کی بورڈ لے آؤٹ، یو آر ایل کا پتہ لگانے، اور تجرباتی جھنڈوں کو ترتیب دیں۔</string>
     <string name="fine_tune_foldable_title">فولڈ ایبل اور بڑا ڈسپلے</string>
-    <string name="fine_tune_foldable_summary">کھولے جانے پر کی بورڈ کی اونچائی، اسپلٹ لے آؤٹ، اور پیڈنگ کو ترتیب دیں۔</string>
     <string name="unfolded_keyboard_height_scale">کھولی ہوئی کی بورڈ کی اونچائی</string>
     <string name="unfolded_bottom_padding_scale">کھولی ہوئی نیچے کی پیڈنگ</string>
     <string name="unfolded_split_keyboard">کھولنے پر کی بورڈ کو تقسیم کریں۔</string>
     <string name="unfolded_split_spacer_scale">کھولا ہوا اسپلٹ اسپیسر اسکیل</string>
     <string name="fine_tune_autocorrect_title">خودکار تصحیح</string>
     <string name="fine_tune_prediction_title">پیشن گوئی کی تفصیلات</string>
-    <string name="fine_tune_theme_title">تھیم اور بارڈرز</string>
     <string name="fine_tune_key_previews_title">کلیدی پاپ اپ اور پیش نظارہ</string>
-    <string name="fine_tune_keyboard_layout_title">کی بورڈ کا سائز اور فونٹ</string>
     <string name="fine_tune_haptics_title">ہیپٹکس اور کمپن</string>
     <string name="fine_tune_additional_keys_title">سیکنڈری اور لے آؤٹ کیز</string>
     <string name="fine_tune_clipboard_title">کلپ بورڈ سلوک</string>

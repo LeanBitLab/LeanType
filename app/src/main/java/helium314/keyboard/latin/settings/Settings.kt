@@ -343,10 +343,6 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val AUTO_CORRECT_LEVEL_VERY_AGGRESSIVE = 4
         const val PREF_EXPAND_FINE_TUNE_AUTOCORRECT = "expand_fine_tune_autocorrect"
         const val PREF_EXPAND_FINE_TUNE_PREDICTION = "expand_fine_tune_prediction"
-        const val PREF_EXPAND_FINE_TUNE_THEME = "expand_fine_tune_theme"
-        const val PREF_EXPAND_FINE_TUNE_KEY_PREVIEWS = "expand_fine_tune_key_previews"
-        const val PREF_EXPAND_FINE_TUNE_KEYBOARD_LAYOUT = "expand_fine_tune_keyboard_layout"
-        const val PREF_EXPAND_FINE_TUNE_FOLDABLE = "expand_fine_tune_foldable"
         const val PREF_EXPAND_FINE_TUNE_HAPTICS = "expand_fine_tune_haptics"
         const val PREF_EXPAND_FINE_TUNE_ADDITIONAL_KEYS = "expand_fine_tune_additional_keys"
         const val PREF_EXPAND_FINE_TUNE_CLIPBOARD = "expand_fine_tune_clipboard"

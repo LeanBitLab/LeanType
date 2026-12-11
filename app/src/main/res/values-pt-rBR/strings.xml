@@ -1535,9 +1535,6 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="message_keycodes_reference">Referência de códigos-chave e ações:%s</string>
     <string name="updates_plugins_title">Plug-ins complementares</string>
     <string name="updates_plugin_update_available">Nova versão%sdisponível</string>
-    <string name="fine_tune_theme_summary">Ajuste o raio do canto, a cor da barra de navegação, o desfoque do fundo e os ícones personalizados</string>
-    <string name="fine_tune_key_previews_summary">Configure o tamanho da visualização do pop-up, raio, deslocamento vertical e velocidade da animação</string>
-    <string name="fine_tune_keyboard_layout_summary">Ajustar o preenchimento lateral e inferior, estreitar espaços entre teclas, espaçamento dividido e escala de fonte</string>
     <string name="fine_tune_haptics_summary">Configure a seleção do mecanismo háptico, a amplitude de vibração e a substituição de Não perturbe</string>
     <string name="fine_tune_additional_keys_summary">Configure dígitos localizados, linhas de números de símbolos, teclas de alternância e comportamento de pop-up</string>
     <string name="fine_tune_clipboard_summary">Ajustar a ordem dos itens fixados, a dobra e o tamanho da fonte da área de transferência</string>
@@ -1546,16 +1543,13 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="fine_tune_swipes_summary">Configure ações de deslizamento vertical, distâncias de deslizamento, sensibilidade e configurações do touchpad</string>
     <string name="fine_tune_advanced_summary">Configurar layouts de teclado de hardware, detecção de URL e sinalizadores experimentais</string>
     <string name="fine_tune_foldable_title">Tela dobrável e grande</string>
-    <string name="fine_tune_foldable_summary">Configure a altura do teclado, o layout dividido e o preenchimento quando desdobrado</string>
     <string name="unfolded_keyboard_height_scale">Altura do teclado desdobrado</string>
     <string name="unfolded_bottom_padding_scale">Preenchimento inferior desdobrado</string>
     <string name="unfolded_split_keyboard">Teclado dividido quando desdobrado</string>
     <string name="unfolded_split_spacer_scale">Escala espaçadora dividida desdobrada</string>
     <string name="fine_tune_autocorrect_title">Correção automática</string>
     <string name="fine_tune_prediction_title">Detalhes da previsão</string>
-    <string name="fine_tune_theme_title">Tema e fronteiras</string>
     <string name="fine_tune_key_previews_title">Principais pop-ups e visualizações</string>
-    <string name="fine_tune_keyboard_layout_title">Dimensionamento e fontes do teclado</string>
     <string name="fine_tune_haptics_title">Háptica e vibração</string>
     <string name="fine_tune_additional_keys_title">Chaves secundárias e de layout</string>
     <string name="fine_tune_clipboard_title">Comportamento da área de transferência</string>

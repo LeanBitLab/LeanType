@@ -79,7 +79,7 @@ LeanType combines a lightweight, privacy-focused keyboard foundation with cuttin
 | **2D Backspace Swipe Gesture** | Diagonal and vertical line/word selection adjustments from the Backspace key. | `Gestures & swipes > Delete swipe` |
 | **Auto Floating in Landscape** | Automatically switch to floating keyboard when rotated to landscape orientation. | `Preferences > Floating mode in landscape` |
 | **Storage & Cache Management** | Categorized storage breakdowns (plugins, models, dictionaries, language packs, cache) with 1-tap purging. | `Plugins > Storage & Cache` |
-| **System Wallpaper Background** | Blurred device wallpaper background with FastBlurEngine blur slider. | `Appearance > Use system wallpaper` |
+| **System Wallpaper Background** | Blurred device wallpaper background with FastBlurEngine blur slider. | `Appearance > Theme > Use system wallpaper` |
 | **Clipboard Action Pill & Multi-Select** | Gboard-style compact floating action pill on long press and multi-item batch deletion/pinning. | `Clipboard Toolbar > Long-press clip` |
 | **Granular Backup & API Key Export** | Selectable custom wordlists vs typing history with optional API keys export (stored unencrypted in the backup). | `Advanced > Backup and restore` |
 | **Text Editing Panel** | Precision DPAD arrow navigation, Shift selection mode, and clipboard shortcuts. | Toolbar > Text Editing Icon |
@@ -101,7 +101,7 @@ LeanType combines a lightweight, privacy-focused keyboard foundation with cuttin
 | **Custom Layout Profiles** | Up to 5 custom secondary layouts, opened with their own keycodes. | `Languages & Layouts > Secondary layouts` |
 | **In-App Update Checker** | Checks GitHub releases with changelogs and 1-tap release viewing (`standard` flavor). | `Settings > Updates` |
 | **Exact Visual Line Delete Swipe** | Uses platform-native `requestTextBoundsInfo` (API 34+) to detect visual line wrap boundaries. | `Gestures & swipes > Delete swipe` |
-| **Foldable & Tablet Controls** | Fine-tune unfolded keyboard height, padding and split gap with automatic screen profile detection. | `Appearance > Foldable & Large Display` |
+| **Foldable & Tablet Controls** | Fine-tune unfolded keyboard height, padding and split gap with automatic screen profile detection. | `Appearance > Foldable & large display` |
 | **Settings Progressive Disclosure** | Expandable fine-tune sections keep primary views minimal and intuitive. | Settings screens |
 | **Chinese Punctuation & Symbols** | Full-width punctuation marks, dedicated CJK symbols, and live preedit sync. | CJK layouts / `Plugins > CJK Input` |
 | **Blocked Words Import & Export** | Standalone word list import and export with duplicate filtering. | `Languages & Layouts > Dictionaries > Blocked words` |
@@ -1033,10 +1033,10 @@ Keep your keyboard installation clean and inspect on-device storage consumption 
 Create a keyboard theme that seamlessly blends with your Android desktop aesthetic using your system wallpaper as the background.
 
 ### 🖼️ Visual Personalization
-- **Wallpaper Background**: Enable via **Settings → Appearance → Use system wallpaper**. The keyboard renders a blurred representation of your current home screen wallpaper (a still image) beneath the keys.
+- **Wallpaper Background**: Enable via **Settings → Appearance → Theme → Use system wallpaper**. The keyboard renders a blurred representation of your current home screen wallpaper (a still image) beneath the keys.
 - **FastBlurEngine**: Blurs the wallpaper in the app with downscaling and a box blur, and reuses the blurred image.
 - **Adjustable Blur Intensity**: Fine-tune background diffusion using the blur radius slider, ranging from subtle frosted glass effects to deep, opaque tinting.
-- **Navigation Bar (Android 15+)**: Setting a background image or the system wallpaper switches **Settings → Appearance → Color navigation bar** off, so the wallpaper shows behind the navigation bar. You can switch it on again. Removing the last wallpaper restores it, unless you changed it in the meantime.
+- **Navigation Bar (Android 15+)**: Setting a background image or the system wallpaper switches **Settings → Appearance → Theme → Color navigation bar** off, so the wallpaper shows behind the navigation bar. You can switch it on again. Removing the last wallpaper restores it, unless you changed it in the meantime.
 
 ---
 
@@ -1094,7 +1094,7 @@ LeanType features intelligent, automatic screen profile detection tailored for f
 - **Automatic Screen Profile Detection**: Evaluates display dimensions and smallest screen width dynamically:
   - Foldable devices when unfolded or tablets with dimensions >= 600dp are assigned the **`LARGE`** profile.
   - Foldables when folded in portrait or landscape maintain the **`COMPACT`** profile based on smallest screen width, preventing accidental tablet-style expansion on narrow outer screens.
-- **Granular Display Fine-Tuning**: Customize display parameters under **Settings → Appearance → Foldable & Large Display**:
+- **Granular Display Fine-Tuning**: Customize display parameters under **Settings → Appearance → Foldable & large display**:
   - **Unfolded Height and Padding**: Adjust keyboard height, bottom padding and side padding for the unfolded screen.
   - **Split Keyboard Center Gap**: Customize the center gap separation for split keyboard layouts.
 
@@ -1106,7 +1106,7 @@ LeanType modernizes settings navigation using progressive disclosure across majo
 
 ### ⚙️ Clean Navigation Architecture
 - **Expandable Fine-Tuning Drawers**: Advanced and secondary controls are neatly organized into expandable sections with animated rotating chevron indicators.
-- **Reduced Visual Clutter**: Keeps top-level screens (Appearance, Preferences, Toolbar, Gestures & swipes, Advanced) clean and approachable for everyday users.
+- **Reduced Visual Clutter**: Keeps top-level screens (Preferences, Toolbar, Gestures & swipes, Advanced) clean and approachable for everyday users.
 - **Full Discoverability**: All nested preferences remain instantly discoverable and accessible via the global in-settings search bar.
 - **Wider Search Matches**: Terms of 3 or more letters also match parts of words in titles and descriptions, and some settings are found by extra related words in English and German.
 - **Tidy Start**: Fine-tuning sections are closed again when you open a settings page from the main page.
@@ -1212,6 +1212,13 @@ graph LR
   n_Dictionaries --> n_BlockedWords["Blocked words"]
   n_Dictionaries --> n_LearnedWords["LearnedWords"]
   g0 --> n_Appearance["Appearance"]
+  n_Appearance --> n_AppearanceTheme["Theme"]
+  n_Appearance --> n_AppearanceBorders["Key borders"]
+  n_Appearance --> n_AppearanceSize["Size, layout & fonts"]
+  n_Appearance --> n_AppearanceEmoji["Emoji"]
+  n_Appearance --> n_AppearanceFoldable["Foldable & large display"]
+  n_Appearance --> n_AppearanceKeys["Key appearance & hints"]
+  n_Appearance --> n_AppearancePopups["Key popups and previews"]
   g0 --> n_Preferences["Preferences"]
   n_Preferences --> n_Sound["Keypress Audio"]
   g0 --> n_Toolbar["Toolbar"]
@@ -1259,11 +1266,44 @@ graph LR
 - **Settings → Languages & Layouts → Dictionaries → Personal dictionary**
 - **Settings → Languages & Layouts → Dictionaries → Blocked words**
 - **Settings → Languages & Layouts → Dictionaries → LearnedWords**
-<details><summary><b>Settings → Appearance</b> (53)</summary>
+<details><summary><b>Settings → Appearance</b> (7)</summary>
 
-- Style, Colors, Key borders, Auto day/night mode, Colors (night), Set background image, Use system wallpaper, Theme and borders, Key corner radius, Functional key corner radius, Action key corner radius, Color navigation bar, Set background image (landscape), Background blur, Icon style, Customize icons, Clear clipboard icon
-- **Size, layout & fonts**: Keyboard height scale, Enable split keyboard, Set custom font from file, Set custom emoji font from file, Custom text on space bar, Foldable & large display, Unfolded keyboard height, Split keyboard when unfolded, Unfolded split spacer scale, Unfolded bottom padding, Unfolded side padding, Keyboard sizing and fonts, Bottom padding scale, Side padding scale, Narrow key gaps, Narrowness level, Enable split keyboard (landscape), Split distance, Keyboard font scale, Secondary character font scale, Emoji view font scale, Use system emoji font, Show emoji description on long press, Scale emoji key size with font size
-- **Key appearance & hints**: Show key hints, Select popup key order, Popup on keypress, Key popups and previews, Key popup width, Key popup height, Key popup corner radius, Long-press popup position, Animation scale, Select hint source, Show functional hints, Show TLD popup keys
+- Theme, Key borders, Size, layout & fonts, Emoji, Foldable & large display, Key appearance & hints, Key popups and previews
+
+</details>
+<details><summary><b>Settings → Appearance → Theme</b> (12)</summary>
+
+- Style, Colors, Auto day/night mode, Colors (night), Set background image, Set background image (landscape), Background blur, Use system wallpaper, Color navigation bar, Icon style, Customize icons, Clear clipboard icon
+
+</details>
+<details><summary><b>Settings → Appearance → Key borders</b> (4)</summary>
+
+- Key borders, Key corner radius, Functional key corner radius, Action key corner radius
+
+</details>
+<details><summary><b>Settings → Appearance → Size, layout & fonts</b> (12)</summary>
+
+- Keyboard height scale, Bottom padding scale, Side padding scale, Narrow key gaps, Narrowness level, Enable split keyboard, Enable split keyboard (landscape), Split distance, Set custom font from file, Keyboard font scale, Secondary character font scale, Custom text on space bar
+
+</details>
+<details><summary><b>Settings → Appearance → Emoji</b> (5)</summary>
+
+- Set custom emoji font from file, Use system emoji font, Emoji view font scale, Scale emoji key size with font size, Show emoji description on long press
+
+</details>
+<details><summary><b>Settings → Appearance → Foldable & large display</b> (5)</summary>
+
+- Unfolded keyboard height, Split keyboard when unfolded, Unfolded split spacer scale, Unfolded bottom padding, Unfolded side padding
+
+</details>
+<details><summary><b>Settings → Appearance → Key appearance & hints</b> (5)</summary>
+
+- Show key hints, Select hint source, Select popup key order, Show functional hints, Show TLD popup keys
+
+</details>
+<details><summary><b>Settings → Appearance → Key popups and previews</b> (6)</summary>
+
+- Popup on keypress, Key popup width, Key popup height, Key popup corner radius, Long-press popup position, Animation scale
 
 </details>
 <details><summary><b>Settings → Preferences</b> (36)</summary>

@@ -474,14 +474,8 @@
     <string name="fine_tune_autocorrect_summary">தூண்டுதல்கள், கூடுதல் சூழ்நிலைகள் மற்றும் குறுக்குவழி விரிவாக்கங்களை உள்ளமைக்கவும்</string>
     <string name="fine_tune_prediction_title">கணிப்பு விவரங்கள்</string>
     <string name="fine_tune_prediction_summary">தனிப்பயன் வார்த்தை முன்னுரிமை, சூழல் பொருத்தங்கள் மற்றும் வாக்கியத் தொடக்கங்களை கைமுறையாகச் சரிசெய்யவும்</string>
-    <string name="fine_tune_theme_title">தீம் மற்றும் பார்டர்கள்</string>
-    <string name="fine_tune_theme_summary">மூலை ஆரம், வழிசெலுத்தல் பட்டி நிறம், பின்னணி மங்கலாக்கம் மற்றும் தனிப்பயன் படவுருக்களைச் சரிசெய்யவும்</string>
     <string name="fine_tune_key_previews_title">விசை பாப்-அப்கள் மற்றும் முன்னோட்டங்கள்</string>
-    <string name="fine_tune_key_previews_summary">பாப்-அப் முன்னோட்ட அளவு, ஆரம், செங்குத்து ஆஃப்செட் மற்றும் அனிமேஷன் வேகத்தை உள்ளமைக்கவும்</string>
-    <string name="fine_tune_keyboard_layout_title">விசைப்பலகை அளவு மற்றும் எழுத்துருக்கள்</string>
-    <string name="fine_tune_keyboard_layout_summary">பக்கவாட்டு மற்றும் கீழ் திணிப்பு, குறுகிய விசை இடைவெளிகள், பிளவு இடைவெளி மற்றும் எழுத்துரு அளவைச் சரிசெய்யவும்</string>
     <string name="fine_tune_foldable_title">மடிக்கக்கூடிய மற்றும் பெரிய திரை</string>
-    <string name="fine_tune_foldable_summary">மடிக்கப்படாத போது விசைப்பலகை உயரம், பிளவு தளவமைப்பு மற்றும் திணிப்பை உள்ளமைக்கவும்</string>
     <string name="unfolded_keyboard_height_scale">மடிக்கப்படாத விசைப்பலகை உயரம்</string>
     <string name="unfolded_bottom_padding_scale">மடிக்கப்படாத கீழ் திணிப்பு</string>
     <string name="unfolded_side_padding_scale">மடிக்கப்படாத பக்கவாட்டு திணிப்பு</string>

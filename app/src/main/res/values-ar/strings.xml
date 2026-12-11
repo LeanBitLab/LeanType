@@ -1587,9 +1587,6 @@
     <string name="message_keycodes_reference">مرجع الرموز الأساسية والإجراءات:%s</string>
     <string name="updates_plugins_title">الإضافات المصاحبة</string>
     <string name="updates_plugin_update_available">الإصدار الجديد%sمتاح</string>
-    <string name="fine_tune_theme_summary">اضبط نصف قطر الزاوية ولون شريط التنقل وطمس الخلفية والأيقونات المخصصة</string>
-    <string name="fine_tune_key_previews_summary">قم بتكوين حجم معاينة النافذة المنبثقة ونصف القطر والإزاحة الرأسية وسرعة الرسوم المتحركة</string>
-    <string name="fine_tune_keyboard_layout_summary">اضبط الحشو الجانبي والسفلي، والفجوات الرئيسية الضيقة، والتباعد المقسم، وحجم الخط</string>
     <string name="fine_tune_haptics_summary">قم بتكوين اختيار المحرك اللمسي، وسعة الاهتزاز، وتجاوز عدم الإزعاج</string>
     <string name="fine_tune_additional_keys_summary">قم بتكوين الأرقام المحلية وصفوف أرقام الرموز ومفاتيح التبديل والسلوك المنبثق</string>
     <string name="fine_tune_clipboard_summary">ضبط ترتيب العناصر المثبتة، والطي، وحجم الخط في الحافظة</string>
@@ -1598,16 +1595,13 @@
     <string name="fine_tune_swipes_summary">قم بتكوين إجراءات السحب العمودي، ومسافات السحب، والحساسية، وإعدادات لوحة اللمس</string>
     <string name="fine_tune_advanced_summary">قم بتكوين تخطيطات لوحة مفاتيح الأجهزة واكتشاف عنوان URL والعلامات التجريبية</string>
     <string name="fine_tune_foldable_title">شاشة قابلة للطي وكبيرة</string>
-    <string name="fine_tune_foldable_summary">قم بتكوين ارتفاع لوحة المفاتيح والتخطيط المقسم والمساحة المتروكة عند فتحها</string>
     <string name="unfolded_keyboard_height_scale">ارتفاع لوحة المفاتيح المكشوفة</string>
     <string name="unfolded_bottom_padding_scale">حشوة سفلية غير مطوية</string>
     <string name="unfolded_split_keyboard">تقسيم لوحة المفاتيح عند فتحها</string>
     <string name="unfolded_split_spacer_scale">تكشفت مقياس فاصل الانقسام</string>
     <string name="fine_tune_autocorrect_title">التصحيح التلقائي</string>
     <string name="fine_tune_prediction_title">تفاصيل التنبؤ</string>
-    <string name="fine_tune_theme_title">الموضوع والحدود</string>
     <string name="fine_tune_key_previews_title">النوافذ المنبثقة الرئيسية والمعاينات</string>
-    <string name="fine_tune_keyboard_layout_title">حجم لوحة المفاتيح والخطوط</string>
     <string name="fine_tune_haptics_title">اللمس والاهتزاز</string>
     <string name="fine_tune_additional_keys_title">المفاتيح الثانوية والتخطيطية</string>
     <string name="fine_tune_clipboard_title">سلوك الحافظة</string>

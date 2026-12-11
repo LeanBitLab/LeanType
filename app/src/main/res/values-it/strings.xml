@@ -1596,9 +1596,6 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="message_keycodes_reference">Riferimento a codici chiave e azioni:%s</string>
     <string name="updates_plugins_title">Plugin complementari</string>
     <string name="updates_plugin_update_available">Nuova versione%sdisponibile</string>
-    <string name="fine_tune_theme_summary">Regola il raggio dell\'angolo, il colore della barra di navigazione, la sfocatura dello sfondo e le icone personalizzate</string>
-    <string name="fine_tune_key_previews_summary">Configura le dimensioni dell\'anteprima popup, il raggio, l\'offset verticale e la velocità dell\'animazione</string>
-    <string name="fine_tune_keyboard_layout_summary">Regola l\'imbottitura laterale e inferiore, riduci gli spazi tra i tasti, la spaziatura divisa e la scala dei caratteri</string>
     <string name="fine_tune_haptics_summary">Configura la selezione del motore tattile, l\'ampiezza della vibrazione e l\'esclusione della funzione Non disturbare</string>
     <string name="fine_tune_additional_keys_summary">Configura cifre localizzate, righe di numeri di simboli, tasti di commutazione e comportamento dei popup</string>
     <string name="fine_tune_clipboard_summary">Regola l\'ordine degli elementi appuntati, la piegatura e la dimensione del carattere degli appunti</string>
@@ -1607,16 +1604,13 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="fine_tune_swipes_summary">Configura le azioni di scorrimento verticale, le distanze di scorrimento, la sensibilità e le impostazioni del touchpad</string>
     <string name="fine_tune_advanced_summary">Configura layout di tastiera hardware, rilevamento URL e flag sperimentali</string>
     <string name="fine_tune_foldable_title">Display pieghevole e ampio</string>
-    <string name="fine_tune_foldable_summary">Configura l\'altezza della tastiera, il layout diviso e l\'imbottitura quando è aperta</string>
     <string name="unfolded_keyboard_height_scale">Altezza della tastiera aperta</string>
     <string name="unfolded_bottom_padding_scale">Imbottitura inferiore spiegata</string>
     <string name="unfolded_split_keyboard">Tastiera divisa quando aperta</string>
     <string name="unfolded_split_spacer_scale">Scala del distanziatore divisa aperta</string>
     <string name="fine_tune_autocorrect_title">Correzione automatica</string>
     <string name="fine_tune_prediction_title">Dettagli della previsione</string>
-    <string name="fine_tune_theme_title">Tema e confini</string>
     <string name="fine_tune_key_previews_title">Popup e anteprime principali</string>
-    <string name="fine_tune_keyboard_layout_title">Dimensioni e caratteri della tastiera</string>
     <string name="fine_tune_haptics_title">Aptica e vibrazione</string>
     <string name="fine_tune_additional_keys_title">Tasti secondari e layout</string>
     <string name="fine_tune_clipboard_title">Comportamento degli appunti</string>

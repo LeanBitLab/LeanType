@@ -30,6 +30,13 @@ import helium314.keyboard.settings.screens.AIIntegrationScreen
 import helium314.keyboard.settings.screens.AboutScreen
 import helium314.keyboard.settings.screens.AdvancedSettingsScreen
 import helium314.keyboard.settings.screens.AppearanceScreen
+import helium314.keyboard.settings.screens.ThemeScreen
+import helium314.keyboard.settings.screens.KeyBordersScreen
+import helium314.keyboard.settings.screens.SizeLayoutScreen
+import helium314.keyboard.settings.screens.EmojiSettingsScreen
+import helium314.keyboard.settings.screens.FoldableScreen
+import helium314.keyboard.settings.screens.KeyAppearanceScreen
+import helium314.keyboard.settings.screens.KeyPopupsScreen
 import helium314.keyboard.settings.screens.ColorsScreen
 import helium314.keyboard.settings.screens.DebugScreen
 import helium314.keyboard.settings.screens.CustomAIKeysScreen
@@ -187,6 +194,27 @@ fun SettingsNavHost(
         composable(SettingsDestination.Appearance) {
             AppearanceScreen(onClickBack = ::goBack)
         }
+        composable(SettingsDestination.AppearanceTheme) {
+            ThemeScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.AppearanceBorders) {
+            KeyBordersScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.AppearanceSize) {
+            SizeLayoutScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.AppearanceEmoji) {
+            EmojiSettingsScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.AppearanceFoldable) {
+            FoldableScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.AppearanceKeys) {
+            KeyAppearanceScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.AppearancePopups) {
+            KeyPopupsScreen(onClickBack = ::goBack)
+        }
         composable(SettingsDestination.PersonalDictionary + "{locale}") {
             val locale = it.arguments?.getString("locale")?.takeIf { loc -> loc.isNotBlank() }?.constructLocale()
             PersonalDictionaryScreen(
@@ -274,6 +302,13 @@ object SettingsDestination {
     const val AIIntegration = "ai_integration"
     const val Debug = "debug"
     const val Appearance = "appearance"
+    const val AppearanceTheme = "appearance_theme"
+    const val AppearanceBorders = "appearance_borders"
+    const val AppearanceSize = "appearance_size"
+    const val AppearanceEmoji = "appearance_emoji"
+    const val AppearanceFoldable = "appearance_foldable"
+    const val AppearanceKeys = "appearance_keys"
+    const val AppearancePopups = "appearance_popups"
     const val Colors = "colors/"
     const val ColorsNight = "colors_night/"
     const val PersonalDictionaries = "personal_dictionaries"

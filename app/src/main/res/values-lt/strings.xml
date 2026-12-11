@@ -1564,9 +1564,6 @@ Ar norite atnaujinti?</string>
     <string name="message_keycodes_reference">Klavišų kodų ir veiksmų nuoroda:%s</string>
     <string name="updates_plugins_title">Papildomi papildiniai</string>
     <string name="updates_plugin_update_available">Yra nauja versija%s</string>
-    <string name="fine_tune_theme_summary">Sureguliuokite kampo spindulį, naršymo juostos spalvą, fono suliejimą ir pasirinktines piktogramas</string>
-    <string name="fine_tune_key_previews_summary">Konfigūruokite iššokančiojo lango peržiūros dydį, spindulį, vertikalųjį poslinkį ir animacijos greitį</string>
-    <string name="fine_tune_keyboard_layout_summary">Sureguliuokite šoninį ir apatinį užpildymą, siaurus klavišų tarpus, padalijimo tarpus ir šrifto skalę</string>
     <string name="fine_tune_haptics_summary">Konfigūruokite haptinio variklio pasirinkimą, vibracijos amplitudę ir režimo „Netrukdyti“ nepaisymą</string>
     <string name="fine_tune_additional_keys_summary">Konfigūruokite lokalizuotus skaitmenis, simbolių skaičių eilutes, perjungimo klavišus ir iššokančiųjų langų veikimą</string>
     <string name="fine_tune_clipboard_summary">Koreguokite prisegtų elementų tvarką, sulankstymą ir iškarpinės šrifto dydį</string>
@@ -1575,16 +1572,13 @@ Ar norite atnaujinti?</string>
     <string name="fine_tune_swipes_summary">Konfigūruokite vertikalaus braukimo veiksmus, braukimo atstumus, jautrumą ir jutiklinės dalies nustatymus</string>
     <string name="fine_tune_advanced_summary">Konfigūruokite aparatinės įrangos klaviatūros išdėstymus, URL aptikimą ir eksperimentines vėliavėles</string>
     <string name="fine_tune_foldable_title">Sulankstomas ir didelis ekranas</string>
-    <string name="fine_tune_foldable_summary">Konfigūruokite klaviatūros aukštį, padalintą išdėstymą ir užpildymą išskleidus</string>
     <string name="unfolded_keyboard_height_scale">Išskleistos klaviatūros aukštis</string>
     <string name="unfolded_bottom_padding_scale">Išskleistas apatinis paminkštinimas</string>
     <string name="unfolded_split_keyboard">Išskleista klaviatūra padalinta</string>
     <string name="unfolded_split_spacer_scale">Išskleista padalinta tarpinė skalė</string>
     <string name="fine_tune_autocorrect_title">Automatinis taisymas</string>
     <string name="fine_tune_prediction_title">Numatymo detalės</string>
-    <string name="fine_tune_theme_title">Tema ir kraštinės</string>
     <string name="fine_tune_key_previews_title">Pagrindiniai iššokantys langai ir peržiūros</string>
-    <string name="fine_tune_keyboard_layout_title">Klaviatūros dydis ir šriftai</string>
     <string name="fine_tune_haptics_title">Haptika ir vibracija</string>
     <string name="fine_tune_additional_keys_title">Antriniai ir išdėstymo klavišai</string>
     <string name="fine_tune_clipboard_title">Iškarpinės elgesys</string>
