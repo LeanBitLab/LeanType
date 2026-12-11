@@ -1768,6 +1768,34 @@ class InputLogicTest {
         assertEquals("hello", text)
     }
 
+    @Test fun `backspace edits a suggestion picked over a typed prefix instead of reverting it`() {
+        reset()
+        chainInput("compa")
+        pickSuggestion("company")
+        assertEquals("company", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("compan", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("compa", text)
+    }
+
+    @Test fun `backspace still takes back a suggestion picked without typing`() {
+        reset()
+        chainInput("hello how are ")
+        pickSuggestion("you")
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hello how are ", text)
+    }
+
+    @Test fun `backspace after a manual pick deletes one letter when the setting is off`() {
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT, false) }
+        chainInput("compa")
+        pickSuggestion("company")
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("compan", text)
+    }
+
     @Test fun `remove glide typing word on delete`() {
         reset()
         glideTypingInput("hello")

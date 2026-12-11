@@ -2002,6 +2002,7 @@ class InputLogic(
             }
             if (mLastComposedWord.canRevertCommit()
                 && inputTransaction.settingsValues.mBackspaceRevertsAutocorrect
+                && !mLastComposedWord.isPickedOverTypedWord()
                 && !TextUtils.isDigitsOnly(mLastComposedWord.mCommittedWord)
             ) {
                 val lastComposedWord = mLastComposedWord.mTypedWord
