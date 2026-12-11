@@ -385,10 +385,6 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         timeStampInSeconds: Long, blockPotentiallyOffensive: Boolean
     ) {
         if (isBlacklisted(suggestion)) return
-        // Update the spelling cache before learning. Words that are not yet added to user history
-        // and appear in no other language model are not considered valid.
-        putWordIntoValidSpellingWordCache("addToUserHistory", suggestion)
-
         val preferredGroup = currentlyPreferredDictionaryGroup
         val lowerCasedSuggestion = suggestion.lowercase(preferredGroup.locale)
         val isMainDictWord = preferredGroup.getDict(Dictionary.TYPE_MAIN)?.isValidWord(lowerCasedSuggestion) == true
@@ -404,8 +400,19 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         if (words.size == 1) // ignore if more than a single word, which only happens with (badly working) spaceAwareGesture
             adjustConfidences(suggestion, wasAutoCapitalized)
 
+        // A word no dictionary knows is learned the second time, so one typo is not remembered (#1061).
+        // The count above is stored, so the second time may be after a restart.
+        val isNewUnknownWord = words.size == 1 && suggestion.count { it.isLetter() } > 1 // not emoji or symbols
+            && (sessionWordBoost?.getCount(suggestion) ?: 2) < 2
+            && dictionaryGroups.none { group -> listOf(suggestion, lowerCasedSuggestion)
+                .any { isValidWord(it, DictionaryFacilitator.ALL_DICTIONARY_TYPES, group) } }
+        // Update the spelling cache before learning. Words that are not yet added to user history
+        // and appear in no other language model are not considered valid.
+        if (!isNewUnknownWord) putWordIntoValidSpellingWordCache("addToUserHistory", suggestion)
+
         var ngramContextForCurrentWord = ngramContext
         for (i in words.indices) {
+            if (isNewUnknownWord) break
             val currentWord = words[i]
             val wasCurrentWordAutoCapitalized = (i == 0) && wasAutoCapitalized
             val targetGroup = groupForLearning(currentWord)
