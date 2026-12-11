@@ -26,13 +26,11 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.fineTuneExpanded
-import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.CategorizedSettingsScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.initPreview
-import helium314.keyboard.settings.preferences.ExpandablePreference
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.SliderPreference
@@ -50,9 +48,8 @@ fun TextCorrectionScreen(
     val prefChanged = (activity?.prefChanged ?: MutableStateFlow(0)).collectAsState()
 
     val autocorrectEnabled = prefs.getBoolean(Settings.PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION)
-    val fineTuneAutocorrectExpanded = fineTuneExpanded(prefs, Settings.PREF_EXPAND_FINE_TUNE_AUTOCORRECT, Defaults.PREF_EXPAND_FINE_TUNE_AUTOCORRECT)
 
-    val items = remember(autocorrectEnabled, fineTuneAutocorrectExpanded, prefChanged.value) {
+    val items = remember(autocorrectEnabled, prefChanged.value) {
         listOf(
             // Corrections
             R.string.settings_category_correction,
@@ -64,10 +61,9 @@ fun TextCorrectionScreen(
             if (autocorrectEnabled) Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT else null,
             if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_INDICATOR_UNDERLINE else null,
             Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS,
-            if (autocorrectEnabled) Settings.PREF_EXPAND_FINE_TUNE_AUTOCORRECT else null,
-            if (autocorrectEnabled && fineTuneAutocorrectExpanded) Settings.PREF_AUTO_CORRECT_THRESHOLD else null,
-            if (autocorrectEnabled && fineTuneAutocorrectExpanded) Settings.PREF_MORE_AUTO_CORRECTION else null,
-            if (autocorrectEnabled && fineTuneAutocorrectExpanded) Settings.PREF_AUTOCORRECT_SHORTCUTS else null,
+            if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_THRESHOLD else null,
+            if (autocorrectEnabled) Settings.PREF_MORE_AUTO_CORRECTION else null,
+            if (autocorrectEnabled) Settings.PREF_AUTOCORRECT_SHORTCUTS else null,
 
             // Capitalization
             R.string.auto_cap,
@@ -96,7 +92,7 @@ fun TextCorrectionScreen(
         )
     }
 
-    SearchSettingsScreen(
+    CategorizedSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_correction),
         settings = items
@@ -138,11 +134,6 @@ fun createCorrectionSettings(context: Context) = listOf(
                 }
             }
         )
-    },
-    Setting(context, Settings.PREF_EXPAND_FINE_TUNE_AUTOCORRECT,
-        R.string.fine_tune_autocorrect_title, R.string.fine_tune_autocorrect_summary
-    ) {
-        ExpandablePreference(it, Defaults.PREF_EXPAND_FINE_TUNE_AUTOCORRECT)
     },
     Setting(context, Settings.PREF_AUTO_CORRECT_TRIGGER, R.string.auto_correction_trigger) {
         val items = listOf(

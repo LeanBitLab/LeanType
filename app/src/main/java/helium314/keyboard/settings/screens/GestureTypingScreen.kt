@@ -19,11 +19,9 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.fineTuneExpanded
+import helium314.keyboard.settings.CategorizedSettingsScreen
 import helium314.keyboard.settings.Setting
-import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsActivity
-import helium314.keyboard.settings.preferences.ExpandablePreference
 import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
 import helium314.keyboard.settings.Theme
@@ -75,12 +73,10 @@ fun GestureTypingScreen(
     val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
     val missingDict = enabledSubtypes.any { isMainDictionaryMissing(ctx, it.locale()) }
 
-    val fineTuneGestureExpanded = fineTuneExpanded(prefs, Settings.PREF_EXPAND_FINE_TUNE_GESTURE, Defaults.PREF_EXPAND_FINE_TUNE_GESTURE)
-    val fineTuneSwipesExpanded = fineTuneExpanded(prefs, Settings.PREF_EXPAND_FINE_TUNE_SWIPES, Defaults.PREF_EXPAND_FINE_TUNE_SWIPES)
 
     val items = remember(
         hasGestureLib, gestureEnabled, gestureFloatingPreviewEnabled, previewTrailEnabled,
-        fineTuneGestureExpanded, fineTuneSwipesExpanded, prefChanged.value
+        prefChanged.value
     ) {
         buildList {
             add(R.string.settings_category_configuration)
@@ -93,19 +89,16 @@ fun GestureTypingScreen(
                 add(R.string.settings_category_visuals)
                 add(Settings.PREF_GESTURE_PREVIEW_TRAIL)
                 add(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
-                add(Settings.PREF_EXPAND_FINE_TUNE_GESTURE)
-                if (fineTuneGestureExpanded && gestureFloatingPreviewEnabled) {
+                if (gestureFloatingPreviewEnabled) {
                     add(Settings.PREF_GESTURE_FLOATING_PREVIEW_DYNAMIC)
                 }
-                if (fineTuneGestureExpanded && (previewTrailEnabled || gestureFloatingPreviewEnabled)) {
+                if ((previewTrailEnabled || gestureFloatingPreviewEnabled)) {
                     add(Settings.PREF_GESTURE_TRAIL_FADEOUT_DURATION)
                 }
-                if (fineTuneGestureExpanded) {
-                    add(Settings.PREF_GESTURE_SPACE_AWARE)
-                    add(Settings.PREF_GESTURE_FAST_TYPING_COOLDOWN)
-                    add(Settings.PREF_AUTOSPACE_BEFORE_GESTURE_TYPING)
-                    add(Settings.PREF_AUTOSPACE_AFTER_GESTURE_TYPING)
-                }
+                add(Settings.PREF_GESTURE_SPACE_AWARE)
+                add(Settings.PREF_GESTURE_FAST_TYPING_COOLDOWN)
+                add(Settings.PREF_AUTOSPACE_BEFORE_GESTURE_TYPING)
+                add(Settings.PREF_AUTOSPACE_AFTER_GESTURE_TYPING)
             }
 
             add(R.string.settings_category_gestures_advanced)
@@ -114,23 +107,21 @@ fun GestureTypingScreen(
             add(Settings.PREF_DELETE_SWIPE_WORD_BY_WORD)
             add(Settings.PREF_FULL_KEYBOARD_SWIPE)
             add(Settings.PREF_TOUCHPAD_FULLSCREEN)
-            add(Settings.PREF_EXPAND_FINE_TUNE_SWIPES)
-            if (fineTuneSwipesExpanded) {
-                if (Settings.readFullKeyboardSwipe(prefs) != KeyboardActionListener.SWIPE_NO_ACTION
-                    || Settings.readHorizontalSpaceSwipe(prefs) == KeyboardActionListener.SWIPE_SWITCH_LANGUAGE) {
-                    add(Settings.PREF_LANGUAGE_SWIPE_DISTANCE)
-                }
-                add(Settings.PREF_CURSOR_SWIPE_STEP)
-                add(Settings.PREF_VERTICAL_SWIPE_THRESHOLD)
-                add(Settings.PREF_SPACE_VERTICAL_SWIPE)
-                add(Settings.PREF_SPACE_VERTICAL_DOWN_SWIPE)
-                add(Settings.PREF_TOOLBAR_SWIPE_UP_GESTURE)
-                add(Settings.PREF_TOOLBAR_SWIPE_DOWN_GESTURE)
-                add(Settings.PREF_TOUCHPAD_SENSITIVITY)
+            add(R.string.fine_tune_swipes_title)
+            if (Settings.readFullKeyboardSwipe(prefs) != KeyboardActionListener.SWIPE_NO_ACTION
+                || Settings.readHorizontalSpaceSwipe(prefs) == KeyboardActionListener.SWIPE_SWITCH_LANGUAGE) {
+                add(Settings.PREF_LANGUAGE_SWIPE_DISTANCE)
             }
+            add(Settings.PREF_CURSOR_SWIPE_STEP)
+            add(Settings.PREF_VERTICAL_SWIPE_THRESHOLD)
+            add(Settings.PREF_SPACE_VERTICAL_SWIPE)
+            add(Settings.PREF_SPACE_VERTICAL_DOWN_SWIPE)
+            add(Settings.PREF_TOOLBAR_SWIPE_UP_GESTURE)
+            add(Settings.PREF_TOOLBAR_SWIPE_DOWN_GESTURE)
+            add(Settings.PREF_TOUCHPAD_SENSITIVITY)
         }
     }
-    SearchSettingsScreen(
+    CategorizedSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_gestures_swipes),
         settings = items,
@@ -395,16 +386,6 @@ fun createGestureTypingSettings(context: Context) = listOf(
             Defaults.PREF_DELETE_SWIPE_WORD_BY_WORD,
             enabled = prefs.getBoolean(Settings.PREF_DELETE_SWIPE, Defaults.PREF_DELETE_SWIPE)
         )
-    },
-    Setting(context, Settings.PREF_EXPAND_FINE_TUNE_GESTURE,
-        R.string.fine_tune_gesture_title, R.string.fine_tune_gesture_summary
-    ) {
-        ExpandablePreference(it, Defaults.PREF_EXPAND_FINE_TUNE_GESTURE)
-    },
-    Setting(context, Settings.PREF_EXPAND_FINE_TUNE_SWIPES,
-        R.string.fine_tune_swipes_title, R.string.fine_tune_swipes_summary
-    ) {
-        ExpandablePreference(it, Defaults.PREF_EXPAND_FINE_TUNE_SWIPES)
     },
 )
 

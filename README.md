@@ -104,7 +104,7 @@ Also available: [sound packs](https://github.com/LeanBitLab/LeanType-SoundPacks)
 - **On-device AI** (Offline flavor): load the Offline AI plugin, then pick a GGUF model file (for example `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf`) under **Settings → Plugins → Offline AI Plugin**, in **Offline Model**.
 - **First run**: the setup wizard covers languages and their dictionaries, libraries, appearance, text correction and AI. Run it again from **Settings → About → Setup wizard**.
 - **Dictionaries**: **Settings → Languages & Layouts → Dictionaries**, or tap the dictionary icon in the toolbar when one is missing.
-- **Gesture typing**: Standard downloads the library in **Settings → Gestures & swipes**. Offline: [download the library](https://github.com/erkserkserks/openboard/tree/46fdf2b550035ca69299ce312fa158e7ade36967/app/src/main/jniLibs) and load it on the same screen.
+- **Gesture typing**: Standard downloads the library in **Settings → Gestures & swipes → Configuration**. Offline: [download the library](https://github.com/erkserkserks/openboard/tree/46fdf2b550035ca69299ce312fa158e7ade36967/app/src/main/jniLibs) and load it on the same screen.
 
 </details>
 

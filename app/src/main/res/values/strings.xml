@@ -232,10 +232,6 @@
     <string name="auto_correct_aggressiveness_desc_3">Aggressive\nExtends auto-correction across more apps and unassisted text fields.</string>
     <string name="auto_correct_aggressiveness_desc_4">Very aggressive\nUnconditional correction for any close match across all fields.</string>
     <!-- Expandable fine-tuning drawer titles and summaries -->
-    <string name="fine_tune_autocorrect_title">Auto-correction</string>
-    <string name="fine_tune_autocorrect_summary">Configure triggers, extra situations, and shortcut expansions</string>
-    <string name="fine_tune_prediction_title">Prediction details</string>
-    <string name="fine_tune_prediction_summary">Manually adjust personal word priority, context matches, and sentence starts</string>
     <string name="fine_tune_key_previews_title">Key popups and previews</string>
     <string name="fine_tune_foldable_title">Foldable &amp; large display</string>
     <string name="unfolded_keyboard_height_scale">Unfolded keyboard height</string>
@@ -243,20 +239,10 @@
     <string name="unfolded_side_padding_scale">Unfolded side padding</string>
     <string name="unfolded_split_keyboard">Split keyboard when unfolded</string>
     <string name="unfolded_split_spacer_scale">Unfolded split spacer scale</string>
-    <string name="fine_tune_haptics_title">Haptics and vibration</string>
-    <string name="fine_tune_haptics_summary">Configure haptic engine selection, vibration amplitude, and Do Not Disturb override</string>
-    <string name="fine_tune_additional_keys_title">Secondary and layout keys</string>
-    <string name="fine_tune_additional_keys_summary">Configure localized digits, symbol number rows, switch keys, and popup behavior</string>
-    <string name="fine_tune_clipboard_title">Clipboard behavior</string>
-    <string name="fine_tune_clipboard_summary">Adjust pinned item order, folding, and clipboard font size</string>
     <string name="fine_tune_toolbar_title">Toolbar behavior</string>
-    <string name="fine_tune_toolbar_summary">Configure auto-expansion, typing auto-hide, key alignment, and hardware keyboard modes</string>
     <string name="fine_tune_gesture_title">Gesture typing</string>
-    <string name="fine_tune_gesture_summary">Configure floating preview position, trail fadeout speed, and space-aware gesture typing</string>
     <string name="fine_tune_swipes_title">Swipe gestures and touchpad</string>
-    <string name="fine_tune_swipes_summary">Configure vertical swipe actions, swipe distances, sensitivity, and touchpad settings</string>
     <string name="fine_tune_advanced_title">Physical keyboards and experimental</string>
-    <string name="fine_tune_advanced_summary">Configure hardware keyboard layouts, URL detection, and experimental flags</string>
     <!-- Option to show the text to be entered as the middle middle suggestion -->
     <string name="center_suggestion_text_to_enter">Always use middle suggestion</string>
     <!-- Description for the center text to enter setting -->

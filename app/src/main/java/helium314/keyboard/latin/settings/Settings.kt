@@ -341,15 +341,6 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val AUTO_CORRECT_LEVEL_BALANCED = 2
         const val AUTO_CORRECT_LEVEL_AGGRESSIVE = 3
         const val AUTO_CORRECT_LEVEL_VERY_AGGRESSIVE = 4
-        const val PREF_EXPAND_FINE_TUNE_AUTOCORRECT = "expand_fine_tune_autocorrect"
-        const val PREF_EXPAND_FINE_TUNE_PREDICTION = "expand_fine_tune_prediction"
-        const val PREF_EXPAND_FINE_TUNE_HAPTICS = "expand_fine_tune_haptics"
-        const val PREF_EXPAND_FINE_TUNE_ADDITIONAL_KEYS = "expand_fine_tune_additional_keys"
-        const val PREF_EXPAND_FINE_TUNE_CLIPBOARD = "expand_fine_tune_clipboard"
-        const val PREF_EXPAND_FINE_TUNE_TOOLBAR = "expand_fine_tune_toolbar"
-        const val PREF_EXPAND_FINE_TUNE_GESTURE = "expand_fine_tune_gesture"
-        const val PREF_EXPAND_FINE_TUNE_SWIPES = "expand_fine_tune_swipes"
-        const val PREF_EXPAND_FINE_TUNE_ADVANCED = "expand_fine_tune_advanced"
         const val PREF_AUTO_CORRECT_TRIGGER = "auto_correction_trigger"
         const val PREF_MORE_AUTO_CORRECTION = "more_auto_correction"
         const val PREF_AUTO_CORRECT_THRESHOLD = "auto_correct_threshold"

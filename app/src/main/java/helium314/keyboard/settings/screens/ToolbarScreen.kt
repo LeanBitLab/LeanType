@@ -38,6 +38,7 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.style.UnicodeStyleEngine
+import helium314.keyboard.settings.CategorizedSettingsScreen
 import helium314.keyboard.settings.preferences.TextInputPreference
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ToolbarMode
@@ -47,14 +48,11 @@ import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.isCustomAiKeyConfigured
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
-import helium314.keyboard.settings.fineTuneExpanded
-import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.dialogs.ToolbarKeysCustomizer
 import helium314.keyboard.settings.initPreview
-import helium314.keyboard.settings.preferences.ExpandablePreference
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.ReorderSwitchPreference
@@ -77,11 +75,10 @@ fun ToolbarScreen(
 
     val toolbarMode = Settings.readToolbarMode(prefs)
     val isSplitToolbar = prefs.getBoolean(Settings.PREF_SPLIT_TOOLBAR, Defaults.PREF_SPLIT_TOOLBAR)
-    val fineTuneToolbarExpanded = fineTuneExpanded(prefs, Settings.PREF_EXPAND_FINE_TUNE_TOOLBAR, Defaults.PREF_EXPAND_FINE_TUNE_TOOLBAR)
 
-    val items = remember(toolbarMode, isSplitToolbar, fineTuneToolbarExpanded, prefChanged.value) {
+    val items = remember(toolbarMode, isSplitToolbar, prefChanged.value) {
         listOf(
-            // Primary
+            R.string.settings_category_configuration,
             if (!isSplitToolbar) Settings.PREF_TOOLBAR_MODE else null,
             Settings.PREF_SPLIT_TOOLBAR,
             Settings.PREF_TOOLBAR_KEYS,
@@ -90,36 +87,35 @@ fun ToolbarScreen(
             Settings.PREF_CUSTOM_TEXT_STYLES,
             if (BuildConfig.FLAVOR == "standard" || BuildConfig.FLAVOR == "standardfull")
                 Settings.PREF_SHOW_DOWNLOAD_BUTTON_IN_TOOLBAR else null,
-            Settings.PREF_EXPAND_FINE_TUNE_TOOLBAR,
-
-            // Fine-tune toolbar behavior
-            if (fineTuneToolbarExpanded) Settings.PREF_AUTO_SPAN_TOOLBAR_KEYS else null,
-            if (fineTuneToolbarExpanded) Settings.PREF_TOOLBAR_KEYS_ALIGNMENT else null,
-            if (fineTuneToolbarExpanded && toolbarMode == ToolbarMode.EXPANDABLE)
-                Settings.PREF_QUICK_PIN_TOOLBAR_KEYS else null,
-            if (fineTuneToolbarExpanded && toolbarMode == ToolbarMode.EXPANDABLE)
-                Settings.PREF_AUTO_SHOW_TOOLBAR else null,
-            if (fineTuneToolbarExpanded && toolbarMode == ToolbarMode.EXPANDABLE)
-                Settings.PREF_AUTO_SHOW_TOOLBAR_ON_SELECT else null,
-            if (fineTuneToolbarExpanded && toolbarMode == ToolbarMode.EXPANDABLE)
-                Settings.PREF_AUTO_HIDE_TOOLBAR else null,
-            if (fineTuneToolbarExpanded && toolbarMode == ToolbarMode.EXPANDABLE)
-                Settings.PREF_AUTO_SHOW_TOOLBAR_NO_SUGGESTIONS else null,
-            if (fineTuneToolbarExpanded && toolbarMode == ToolbarMode.EXPANDABLE)
-                Settings.PREF_AUTO_HIDE_PINNED_KEYS else null,
-            if (fineTuneToolbarExpanded && toolbarMode == ToolbarMode.EXPANDABLE)
-                Settings.PREF_REMEMBER_TOOLBAR_STATE else null,
-            if (fineTuneToolbarExpanded) Settings.PREF_TOOLBAR_LONG_PRESS_HINT else null,
-            if (fineTuneToolbarExpanded) Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES else null,
-            if (fineTuneToolbarExpanded && toolbarMode != ToolbarMode.HIDDEN)
-                Settings.PREF_SHOW_ONLY_TOOLBAR_WITH_HARDWARE_KEYBOARD else null,
-            if (fineTuneToolbarExpanded && toolbarMode != ToolbarMode.HIDDEN)
+            Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES,
+            R.string.keyboard_layout_set,
+            Settings.PREF_AUTO_SPAN_TOOLBAR_KEYS,
+            Settings.PREF_TOOLBAR_KEYS_ALIGNMENT,
+            if (toolbarMode != ToolbarMode.HIDDEN)
                 Settings.PREF_VARIABLE_TOOLBAR_DIRECTION else null,
-            if (fineTuneToolbarExpanded && toolbarMode == ToolbarMode.HIDDEN)
+            R.string.fine_tune_toolbar_title,
+            if (toolbarMode == ToolbarMode.EXPANDABLE)
+                Settings.PREF_QUICK_PIN_TOOLBAR_KEYS else null,
+            if (toolbarMode == ToolbarMode.EXPANDABLE)
+                Settings.PREF_AUTO_SHOW_TOOLBAR else null,
+            if (toolbarMode == ToolbarMode.EXPANDABLE)
+                Settings.PREF_AUTO_SHOW_TOOLBAR_ON_SELECT else null,
+            if (toolbarMode == ToolbarMode.EXPANDABLE)
+                Settings.PREF_AUTO_HIDE_TOOLBAR else null,
+            if (toolbarMode == ToolbarMode.EXPANDABLE)
+                Settings.PREF_AUTO_SHOW_TOOLBAR_NO_SUGGESTIONS else null,
+            if (toolbarMode == ToolbarMode.EXPANDABLE)
+                Settings.PREF_AUTO_HIDE_PINNED_KEYS else null,
+            if (toolbarMode == ToolbarMode.EXPANDABLE)
+                Settings.PREF_REMEMBER_TOOLBAR_STATE else null,
+            Settings.PREF_TOOLBAR_LONG_PRESS_HINT,
+            if (toolbarMode != ToolbarMode.HIDDEN)
+                Settings.PREF_SHOW_ONLY_TOOLBAR_WITH_HARDWARE_KEYBOARD else null,
+            if (toolbarMode == ToolbarMode.HIDDEN)
                 Settings.PREF_TOOLBAR_HIDING_GLOBAL else null,
         )
     }
-    SearchSettingsScreen(
+    CategorizedSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_toolbar),
         settings = items
@@ -301,14 +297,6 @@ fun createToolbarSettings(context: Context): List<Setting> {
                 }
             }
         } else null,
-        Setting(
-            context,
-            Settings.PREF_EXPAND_FINE_TUNE_TOOLBAR,
-            R.string.fine_tune_toolbar_title,
-            R.string.fine_tune_toolbar_summary
-        ) {
-            ExpandablePreference(it, Defaults.PREF_EXPAND_FINE_TUNE_TOOLBAR)
-        }
     )
 }
 

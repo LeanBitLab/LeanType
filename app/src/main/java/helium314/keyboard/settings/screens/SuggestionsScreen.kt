@@ -37,8 +37,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.fineTuneExpanded
-import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.CategorizedSettingsScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.Theme
@@ -46,7 +45,6 @@ import helium314.keyboard.settings.NextScreenIcon
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 import helium314.keyboard.settings.initPreview
-import helium314.keyboard.settings.preferences.ExpandablePreference
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.SliderPreference
@@ -67,9 +65,8 @@ fun SuggestionsScreen(
     val suggestionsVisible = Settings.readToolbarMode(prefs) in setOf(ToolbarMode.SUGGESTION_STRIP, ToolbarMode.EXPANDABLE)
     val suggestionsEnabled = suggestionsVisible && prefs.getBoolean(Settings.PREF_SHOW_SUGGESTIONS, Defaults.PREF_SHOW_SUGGESTIONS)
     val bigramPredictionsEnabled = prefs.getBoolean(Settings.PREF_BIGRAM_PREDICTIONS, Defaults.PREF_BIGRAM_PREDICTIONS)
-    val fineTunePredictionExpanded = fineTuneExpanded(prefs, Settings.PREF_EXPAND_FINE_TUNE_PREDICTION, Defaults.PREF_EXPAND_FINE_TUNE_PREDICTION)
 
-    val items = remember(suggestionsVisible, suggestionsEnabled, bigramPredictionsEnabled, fineTunePredictionExpanded, prefChanged.value) {
+    val items = remember(suggestionsVisible, suggestionsEnabled, bigramPredictionsEnabled, prefChanged.value) {
         listOf(
             // Suggestions strip
             R.string.settings_category_suggestions,
@@ -88,10 +85,9 @@ fun SuggestionsScreen(
             if (bigramPredictionsEnabled) Settings.PREF_SUGGESTION_BALANCE else null,
             Settings.PREF_KEY_USE_PERSONALIZED_DICTS,
             Settings.PREF_LEARNED_WORDS,
-            if (bigramPredictionsEnabled) Settings.PREF_EXPAND_FINE_TUNE_PREDICTION else null,
-            if (bigramPredictionsEnabled && fineTunePredictionExpanded) Settings.PREF_PRIORITIZE_PERSONAL_SUGGESTIONS else null,
-            if (bigramPredictionsEnabled && fineTunePredictionExpanded) Settings.PREF_NEXT_WORD_STRICT_NGRAM else null,
-            if (suggestionsEnabled && bigramPredictionsEnabled && fineTunePredictionExpanded) Settings.PREF_DISABLE_MULTI_WORD_SUGGESTIONS else null,
+            if (bigramPredictionsEnabled) Settings.PREF_PRIORITIZE_PERSONAL_SUGGESTIONS else null,
+            if (bigramPredictionsEnabled) Settings.PREF_NEXT_WORD_STRICT_NGRAM else null,
+            if (suggestionsEnabled && bigramPredictionsEnabled) Settings.PREF_DISABLE_MULTI_WORD_SUGGESTIONS else null,
 
             // Smart suggestions & tools
             R.string.settings_category_smart_suggestions,
@@ -106,7 +102,7 @@ fun SuggestionsScreen(
         )
     }
 
-    SearchSettingsScreen(
+    CategorizedSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_suggestions),
         settings = items
@@ -216,11 +212,6 @@ fun createSuggestionsSettings(context: Context) = listOf(
                 }
             }
         )
-    },
-    Setting(context, Settings.PREF_EXPAND_FINE_TUNE_PREDICTION,
-        R.string.fine_tune_prediction_title, R.string.fine_tune_prediction_summary
-    ) {
-        ExpandablePreference(it, Defaults.PREF_EXPAND_FINE_TUNE_PREDICTION)
     },
     Setting(context, Settings.PREF_NEXT_WORD_STRICT_NGRAM,
         R.string.next_word_strict_ngram, R.string.next_word_strict_ngram_summary

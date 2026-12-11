@@ -165,7 +165,7 @@ def build():
         for body in bodies:
             for m in re.finditer(r"\b(?:val items|settings)\s*=\s*", body):
                 blk = expression_after(body, m.end())
-                toks = re.findall(r"R\.string\.(settings_category_\w+)|(?:Settings|SettingsWithoutKey)\.(\w+)", blk)
+                toks = re.findall(r"R\.string\.(settings_category_\w+|fine_tune_\w+_title|auto_cap(?=[,)\s])|switch_keyboard_after)|(?:Settings|SettingsWithoutKey)\.(\w+)", blk)
                 cur = ["", []]
                 for cat, key in toks:
                     if cat:

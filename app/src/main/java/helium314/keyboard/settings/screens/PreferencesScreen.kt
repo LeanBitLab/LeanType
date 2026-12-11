@@ -35,16 +35,14 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_MAIN
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_MORE
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_NORMAL
 import helium314.keyboard.keyboard.internal.keyboard_parser.morePopupKeysResId
-import helium314.keyboard.settings.fineTuneExpanded
+import helium314.keyboard.settings.CategorizedSettingsScreen
 import helium314.keyboard.settings.NextScreenIcon
-import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.initPreview
-import helium314.keyboard.settings.preferences.ExpandablePreference
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.SliderPreference
@@ -78,13 +76,10 @@ fun PreferencesScreen(
     val showHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)
     val clipboardHistoryEnabled = prefs.getBoolean(Settings.PREF_ENABLE_CLIPBOARD_HISTORY, Defaults.PREF_ENABLE_CLIPBOARD_HISTORY)
 
-    val fineTuneHapticsExpanded = fineTuneExpanded(prefs, Settings.PREF_EXPAND_FINE_TUNE_HAPTICS, Defaults.PREF_EXPAND_FINE_TUNE_HAPTICS)
-    val fineTuneAdditionalKeysExpanded = fineTuneExpanded(prefs, Settings.PREF_EXPAND_FINE_TUNE_ADDITIONAL_KEYS, Defaults.PREF_EXPAND_FINE_TUNE_ADDITIONAL_KEYS)
-    val fineTuneClipboardExpanded = fineTuneExpanded(prefs, Settings.PREF_EXPAND_FINE_TUNE_CLIPBOARD, Defaults.PREF_EXPAND_FINE_TUNE_CLIPBOARD)
 
     val items = remember(
         hasVibrator, vibrateOn, hasAmplitude, showNumberRow, showNumberRowInSymbols, showHints, clipboardHistoryEnabled,
-        fineTuneHapticsExpanded, fineTuneAdditionalKeysExpanded, fineTuneClipboardExpanded, prefChanged.value
+        prefChanged.value
     ) {
         listOf(
             // Input & Haptics
@@ -95,35 +90,33 @@ fun PreferencesScreen(
             SettingsWithoutKey.KEYPRESS_AUDIO,
             if (hasVibrator) Settings.PREF_VIBRATE_ON else null,
             if (vibrateOn) Settings.PREF_VIBRATION_DURATION_SETTINGS else null,
-            if (vibrateOn) Settings.PREF_EXPAND_FINE_TUNE_HAPTICS else null,
-            if (vibrateOn && fineTuneHapticsExpanded) Settings.PREF_HAPTIC_ENGINE else null,
-            if (vibrateOn && fineTuneHapticsExpanded && hasAmplitude)
+            if (vibrateOn) Settings.PREF_HAPTIC_ENGINE else null,
+            if (vibrateOn && hasAmplitude)
                 Settings.PREF_VIBRATION_AMPLITUDE_SETTINGS else null,
-            if (vibrateOn && fineTuneHapticsExpanded) Settings.PREF_VIBRATE_IN_DND_MODE else null,
+            if (vibrateOn) Settings.PREF_VIBRATE_IN_DND_MODE else null,
 
             // Additional keys
             R.string.settings_category_additional_keys,
             Settings.PREF_SHOW_NUMBER_ROW,
             Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY,
             Settings.PREF_SPACE_LONG_PRESS,
-            Settings.PREF_EXPAND_FINE_TUNE_ADDITIONAL_KEYS,
-            if (fineTuneAdditionalKeysExpanded && SubtypeSettings.getEnabledSubtypes(true).any { it.locale().language in localesWithLocalizedNumberRow })
+            if (SubtypeSettings.getEnabledSubtypes(true).any { it.locale().language in localesWithLocalizedNumberRow })
                 Settings.PREF_LOCALIZED_NUMBER_ROW else null,
-            if (fineTuneAdditionalKeysExpanded && SubtypeSettings.getEnabledSubtypes(true).any { it.locale().language in localesWithLocalizedNumberRow })
+            if (SubtypeSettings.getEnabledSubtypes(true).any { it.locale().language in localesWithLocalizedNumberRow })
                 Settings.PREF_LOCALIZED_NUMBERS_IN_POPUPS else null,
-            if (fineTuneAdditionalKeysExpanded && showHints && showNumberRow)
+            if (showHints && showNumberRow)
                 Settings.PREF_SHOW_NUMBER_ROW_HINTS else null,
-            if (fineTuneAdditionalKeysExpanded && !showNumberRow)
+            if (!showNumberRow)
                 Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS else null,
-            if (fineTuneAdditionalKeysExpanded && !showNumberRow && showNumberRowInSymbols)
+            if (!showNumberRow && showNumberRowInSymbols)
                 Settings.PREF_COMPACT_NUMBER_ROW_IN_SYMBOLS else null,
-            if (fineTuneAdditionalKeysExpanded) Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD else null,
-            if (fineTuneAdditionalKeysExpanded) Settings.PREF_LANGUAGE_SWITCH_KEY else null,
-            if (fineTuneAdditionalKeysExpanded) Settings.PREF_DIRECT_IME_SWITCH_TARGET else null,
-            if (fineTuneAdditionalKeysExpanded) Settings.PREF_REMOVE_REDUNDANT_POPUPS else null,
-            if (fineTuneAdditionalKeysExpanded) Settings.PREF_MORE_POPUP_KEYS else null,
-            if (fineTuneAdditionalKeysExpanded) Settings.PREF_CUSTOM_CURRENCY_KEY else null,
-            if (fineTuneAdditionalKeysExpanded) Settings.PREF_TIMESTAMP_FORMAT else null,
+            Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD,
+            Settings.PREF_LANGUAGE_SWITCH_KEY,
+            Settings.PREF_DIRECT_IME_SWITCH_TARGET,
+            Settings.PREF_REMOVE_REDUNDANT_POPUPS,
+            Settings.PREF_MORE_POPUP_KEYS,
+            Settings.PREF_CUSTOM_CURRENCY_KEY,
+            Settings.PREF_TIMESTAMP_FORMAT,
 
             // Window modes
             R.string.settings_category_window_modes,
@@ -136,16 +129,15 @@ fun PreferencesScreen(
             Settings.PREF_ENABLE_CLIPBOARD_HISTORY,
             if (clipboardHistoryEnabled) Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME else null,
             if (clipboardHistoryEnabled) Settings.PREF_CLIPBOARD_SKIP_SENSITIVE else null,
-            if (clipboardHistoryEnabled) Settings.PREF_EXPAND_FINE_TUNE_CLIPBOARD else null,
-            if (clipboardHistoryEnabled && fineTuneClipboardExpanded)
+            if (clipboardHistoryEnabled)
                 Settings.PREF_CLIPBOARD_HISTORY_PINNED_FIRST else null,
-            if (clipboardHistoryEnabled && fineTuneClipboardExpanded)
+            if (clipboardHistoryEnabled)
                 Settings.PREF_CLIPBOARD_FOLD_PINNED else null,
-            if (clipboardHistoryEnabled && fineTuneClipboardExpanded)
+            if (clipboardHistoryEnabled)
                 Settings.PREF_CLIPBOARD_FONT_SCALE else null,
         )
     }
-    SearchSettingsScreen(
+    CategorizedSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_preferences),
         settings = items
@@ -380,21 +372,6 @@ fun createPreferencesSettings(context: Context) = listOf(
                 AudioAndHapticFeedbackManager.getInstance().vibrate(safeDuration.toLong(), it.toInt())
             } }
         )
-    },
-    Setting(context, Settings.PREF_EXPAND_FINE_TUNE_HAPTICS,
-        R.string.fine_tune_haptics_title, R.string.fine_tune_haptics_summary
-    ) {
-        ExpandablePreference(it, Defaults.PREF_EXPAND_FINE_TUNE_HAPTICS)
-    },
-    Setting(context, Settings.PREF_EXPAND_FINE_TUNE_ADDITIONAL_KEYS,
-        R.string.fine_tune_additional_keys_title, R.string.fine_tune_additional_keys_summary
-    ) {
-        ExpandablePreference(it, Defaults.PREF_EXPAND_FINE_TUNE_ADDITIONAL_KEYS)
-    },
-    Setting(context, Settings.PREF_EXPAND_FINE_TUNE_CLIPBOARD,
-        R.string.fine_tune_clipboard_title, R.string.fine_tune_clipboard_summary
-    ) {
-        ExpandablePreference(it, Defaults.PREF_EXPAND_FINE_TUNE_CLIPBOARD)
     },
 )
 
