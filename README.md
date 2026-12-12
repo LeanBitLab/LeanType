@@ -38,7 +38,7 @@ Built on [HeliBoard](https://github.com/Helium314/HeliBoard). No tracking, and a
 - **Voice, handwriting and camera text**: on-device Whisper voice typing, handwriting recognition and OCR from the camera or screenshots, all offline.
 - **Fast typing**: gesture typing, clipboard history, a text expander, inline math (`25*4=`) and full physical keyboard support.
 - **Make it yours**: themes, wallpaper blur, downloadable key sound packs, hexagonal layouts, a floating keyboard and per-app profiles.
-- **Many languages**: downloadable dictionaries for many languages, built-in Korean Hangul, and Chinese and Japanese input through the CJK plugin.
+- **Many languages**: LeanType dictionaries for 71 languages, 22 of them beta (autocorrect and next-word suggestions in one download) next to the HeliBoard ones, built-in Korean Hangul, and Chinese and Japanese input through the CJK plugin.
 
 ## Download
 
@@ -69,11 +69,11 @@ All builds, Lite included, run on Android 6.0+.
 | **Translation** | Translate in the keyboard with the Translation plugin (offline ML Kit) or your AI provider |
 | **Voice & handwriting** | On-device Whisper voice typing with a live waveform; handwriting canvas with offline models |
 | **Camera & screenshots** | Scan text with an in-keyboard camera; a pill offers 1-tap text from new screenshots, with cleanup options |
-| **Typing** | Gesture typing (needs a separately loaded library), full-keyboard and backspace swipe gestures, touchpad mode, text editing panel, inline math, smart learning with a learned words list; hold a physical key for its popup characters (opt-in) |
+| **Typing** | Gesture typing (open-source Swipe plugin or the Google library, loaded separately; words from all active languages), full-keyboard and backspace swipe gestures, touchpad mode, text editing panel, inline math, smart learning with a learned words list; hold a physical key for its popup characters (opt-in) |
 | **Clipboard & shortcuts** | Searchable clipboard history with pinning, OTP filtering and limits by time and number of clips; sortable text expander with `%date%`, `%clipboard%` and more; emoji search; GIF and sticker search (GIF plugin) |
-| **Look & feel** | Themes, wallpaper blur, key shape and spacing controls, sound packs, hexagonal layouts, floating keyboard (automatic in landscape), split suggestions |
-| **Languages** | Keyboard layouts for 90+ languages and app UI in 30+ languages, downloadable dictionaries, built-in Korean Hangul, Chinese Pinyin and Japanese input from romaji or a 12-key kana layout (CJK plugin; kanji from the 12-key layout needs v1.0.3+), optional language switch on space long press, Gboard dictionary import |
-| **Control** | Per-app profiles (**Settings → Advanced → App Profiles**), selective backup with optional (unencrypted) API key export, storage and cache cleanup, word blacklist with regex, settings search |
+| **Look & feel** | Color themes with previews, wallpaper blur, key shape and spacing controls, sound packs, hexagonal layouts, floating keyboard (automatic in landscape), split suggestions |
+| **Languages** | Keyboard layouts for 90+ languages and app UI in 30+ languages, LeanType and HeliBoard dictionaries with a choice of main dictionary and language zip import, built-in Korean Hangul, Chinese Pinyin and Japanese input from romaji or a 12-key kana layout (CJK plugin; kanji from the 12-key layout needs v1.0.3+), optional language switch on space long press, Gboard dictionary import |
+| **Control** | Each settings category on its own page, release builds load only official plugins, per-app profiles (**Settings → Advanced → App Profiles**), selective backup with optional (unencrypted) API key export, storage and cache cleanup, word blacklist with regex, settings search |
 
 Every feature and setting is described in the [full feature guide](docs/FEATURES.md).
 
