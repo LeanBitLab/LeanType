@@ -18,6 +18,7 @@ object ScriptUtils {
     const val SCRIPT_BENGALI = "Beng"
     const val SCRIPT_CYRILLIC = "Cyrl"
     const val SCRIPT_DEVANAGARI = "Deva"
+    const val SCRIPT_ETHIOPIC = "Ethi"
     const val SCRIPT_GEORGIAN = "Geor"
     const val SCRIPT_GREEK = "Grek"
     const val SCRIPT_HEBREW = "Hebr"
@@ -81,6 +82,9 @@ object ScriptUtils {
             SCRIPT_DEVANAGARI ->
                 // Devanagari unicode block is +0900..U+097F
                 codePoint in 0x900..0x97F
+            SCRIPT_ETHIOPIC ->
+                // Ethiopic, Ethiopic Supplement and Ethiopic Extended blocks
+                codePoint in 0x1200..0x139F || codePoint in 0x2D80..0x2DDF
             SCRIPT_GEORGIAN ->
                 // Georgian letters are in the Georgian unicode block, U+10A0..U+10FF,
                 // or Georgian supplement block, U+2D00..U+2D2F
@@ -163,6 +167,7 @@ object ScriptUtils {
             "hy" -> SCRIPT_ARMENIAN
             "bn" -> SCRIPT_BENGALI
             "sr", "mk", "ru", "uk", "mn", "be", "kk", "ky", "bg", "xdq", "cv", "mhr", "mns", "dru" -> SCRIPT_CYRILLIC
+            "am", "ti" -> SCRIPT_ETHIOPIC
             "ka" -> SCRIPT_GEORGIAN
             "el" -> SCRIPT_GREEK
             "iw", "he" -> SCRIPT_HEBREW
