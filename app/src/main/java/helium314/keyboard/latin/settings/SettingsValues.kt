@@ -224,6 +224,7 @@ open class SettingsValues(
     val mAutoCorrectTrigger: String
     val mAutoCorrectEnabled: Boolean
     val mAutoCorrectionThreshold: Float
+    val mThumbkeyTrainingMode: Boolean
     val mAutoCorrectShortcuts: Boolean
     val mAutoCorrectWordsWithNumbers: Boolean
     val mRememberFloatingKeyboard: Boolean
@@ -363,6 +364,7 @@ open class SettingsValues(
         mCenterSuggestionTextToEnter = prefs.getBoolean(Settings.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER, Defaults.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER)
         mCenterTypedWord = prefs.getBoolean(Settings.PREF_CENTER_TYPED_WORD, Defaults.PREF_CENTER_TYPED_WORD)
         mAutoCorrectionThreshold = if (mAutoCorrectEnabled) prefs.getFloat(Settings.PREF_AUTO_CORRECT_THRESHOLD, Defaults.PREF_AUTO_CORRECT_THRESHOLD) else Float.MAX_VALUE
+        mThumbkeyTrainingMode = prefs.getBoolean(Settings.PREF_THUMBKEY_TRAINING_MODE, Defaults.PREF_THUMBKEY_TRAINING_MODE)
         mScoreLimitForAutocorrect = if (mAutoCorrectionThreshold < 0) 600000 else (if (mAutoCorrectionThreshold < 0.07f) 800000 else 950000)
         mAutoCorrectShortcuts = prefs.getBoolean(Settings.PREF_AUTOCORRECT_SHORTCUTS, Defaults.PREF_AUTOCORRECT_SHORTCUTS)
         mAutoCorrectWordsWithNumbers = prefs.getBoolean(Settings.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS,

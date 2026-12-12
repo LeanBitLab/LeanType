@@ -72,6 +72,7 @@ open class KeyboardView @JvmOverloads constructor(
     private var mIconScaleFactor = 1f
     private val mOffscreenCanvas = Canvas()
     private val mPaint = Paint()
+    private val trainingFlashPaint = Paint().apply { color = 0x99FF3B30.toInt() }
     private val swipeHintIcons = HashMap<String, Drawable?>()
     private val swipeHintColors = android.util.SparseArray<android.graphics.PorterDuffColorFilter>()
     private var hasSwipeHints = false
@@ -311,12 +312,13 @@ open class KeyboardView @JvmOverloads constructor(
         val drawAllKeys = mInvalidateAllKeys || mInvalidatedKeys.isEmpty()
         val isHardwareAccelerated = canvas.isHardwareAccelerated
 
+        val trainingKeyboard = kb.takeIf { this is MainKeyboardView && TrainingModeHandler.isActive(it) }
         if (drawAllKeys || isHardwareAccelerated) {
             if (!isHardwareAccelerated && background != null) {
                 canvas.drawColor(Color.BLACK, PorterDuff.Mode.CLEAR)
                 background.draw(canvas)
             }
-            for (key in kb.sortedKeys) onDrawKey(key, canvas, paint)
+            for (key in kb.sortedKeys) onDrawKey(key, canvas, paint, trainingKeyboard)
         } else {
             for (key in mInvalidatedKeys) {
                 if (!kb.hasKey(key)) continue
@@ -330,14 +332,14 @@ open class KeyboardView @JvmOverloads constructor(
                     background.draw(canvas)
                     canvas.restore()
                 }
-                onDrawKey(key, canvas, paint)
+                onDrawKey(key, canvas, paint, trainingKeyboard)
             }
         }
         mInvalidatedKeys.clear()
         mInvalidateAllKeys = false
     }
 
-    private fun onDrawKey(key: Key, canvas: Canvas, paint: Paint) {
+    private fun onDrawKey(key: Key, canvas: Canvas, paint: Paint, trainingKeyboard: Keyboard?) {
         val keyDrawX = key.drawX + paddingLeft
         val keyDrawY = key.y + paddingTop
         canvas.translate(keyDrawX.toFloat(), keyDrawY.toFloat())
@@ -346,11 +348,17 @@ open class KeyboardView @JvmOverloads constructor(
         val params = keyDrawParams.mayCloneAndUpdateParams((key.height * mKeyScaleForText).toInt(), attr)
         params.mAnimAlpha = Constants.Color.ALPHA_OPAQUE
 
+        val dim = trainingKeyboard != null && TrainingModeHandler.isDisabled(key, trainingKeyboard)
+        if (dim) canvas.saveLayerAlpha(0f, 0f, key.drawWidth.toFloat(), key.height.toFloat(), 225)
         if (!key.isSpacer) {
             val background = key.selectBackgroundDrawable(mKeyBackground, mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground)
             onDrawKeyBackground(key, canvas, background)
         }
         onDrawKeyTopVisuals(key, canvas, paint, params)
+        if (dim) canvas.restore()
+        if (trainingKeyboard != null && TrainingModeHandler.isFlashing(key)) {
+            canvas.drawRect(0f, 0f, key.drawWidth.toFloat(), key.height.toFloat(), trainingFlashPaint)
+        }
         canvas.translate(-keyDrawX.toFloat(), -keyDrawY.toFloat())
     }
 

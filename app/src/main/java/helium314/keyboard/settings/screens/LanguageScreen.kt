@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import helium314.keyboard.keyboard.TrainingModeHandler
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue
@@ -76,10 +77,12 @@ fun LanguageScreen(
         SubtypeSettings.getEnabledSubtypes()
     }
 
+    val hasTwoHandsKeyboard = enabledSubtypes.any { TrainingModeHandler.supportsLayout(it.mainLayoutNameOrQwerty()) }
+
     SearchSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.language_and_layouts_title),
-        settings = listOf(Settings.PREF_SAVE_SUBTYPE_PER_APP, Settings.PREF_APP_LANGUAGE)
+        settings = listOf(Settings.PREF_SAVE_SUBTYPE_PER_APP, Settings.PREF_APP_LANGUAGE, Settings.PREF_THUMBKEY_TRAINING_MODE)
     ) {
         Column(
             Modifier
@@ -123,6 +126,9 @@ fun LanguageScreen(
                         icon = R.drawable.ic_plus,
                         onClick = { SettingsDestination.navigateTo(SettingsDestination.LanguagesList) }
                     ) { NextScreenIcon() }
+                    if (hasTwoHandsKeyboard) {
+                        SettingsActivity.settingsContainer[Settings.PREF_THUMBKEY_TRAINING_MODE]?.Preference()
+                    }
                 }
             }
 
@@ -158,6 +164,9 @@ fun LanguageScreen(
 }
 
 fun createLanguageSettings(context: Context) = listOf(
+    Setting(context, Settings.PREF_THUMBKEY_TRAINING_MODE, R.string.thumbkey_training_mode, R.string.thumbkey_training_mode_summary) {
+        SwitchPreference(it, Defaults.PREF_THUMBKEY_TRAINING_MODE)
+    },
     Setting(context, Settings.PREF_SAVE_SUBTYPE_PER_APP, R.string.save_subtype_per_app) {
         SwitchPreference(it, Defaults.PREF_SAVE_SUBTYPE_PER_APP, icon = R.drawable.ic_ime_switcher)
     },

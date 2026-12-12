@@ -200,17 +200,30 @@ class PointerTracker private constructor(
             return
         }
         if (key.isEnabled || altersCode) {
-            sTypingTimeRecorder?.onCodeInput(code, eventTime)
-            if (code == KeyCode.MULTIPLE_CODE_POINTS) {
-                sListener.onTextInput(key.outputText)
-            } else if (code != KeyCode.NOT_SPECIFIED) {
-                if (mKeyboard?.hasProximityCharsCorrection(code) == true) {
-                    sListener.onCodeInput(code, x, y, isKeyRepeat)
-                } else {
-                    sListener.onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, isKeyRepeat)
+            dispatchWithTraining(key, code) {
+                sTypingTimeRecorder?.onCodeInput(code, eventTime)
+                if (code == KeyCode.MULTIPLE_CODE_POINTS) {
+                    sListener.onTextInput(key.outputText)
+                } else if (code != KeyCode.NOT_SPECIFIED) {
+                    if (mKeyboard?.hasProximityCharsCorrection(code) == true) {
+                        sListener.onCodeInput(code, x, y, isKeyRepeat)
+                    } else {
+                        sListener.onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, isKeyRepeat)
+                    }
                 }
             }
         }
+    }
+
+    private inline fun dispatchWithTraining(key: Key, code: Int, dispatch: () -> Unit) {
+        val keyboard = mKeyboard
+        if (sDrawingProxy !is MainKeyboardView || !TrainingModeHandler.isActive(keyboard)) {
+            dispatch()
+            return
+        }
+        val session = TrainingModeHandler.session
+        dispatch()
+        TrainingModeHandler.onOutput(key, code, keyboard, session)
     }
 
     // Note that we need primaryCode argument because the keyboard may be in shifted state and the
@@ -400,7 +413,11 @@ class PointerTracker private constructor(
         return mKeyDetector.detectHitKey(x, y)
     }
 
-    private fun onMoveKey(x: Int, y: Int): Key? = onMoveKeyInternal(x, y)
+    private fun onMoveKey(x: Int, y: Int): Key? {
+        val key = onMoveKeyInternal(x, y) ?: return null
+        return key.takeIf { sDrawingProxy !is MainKeyboardView || isShowingPopupKeysPanel() ||
+            TrainingModeHandler.accepts(it, mKeyboard) }
+    }
 
     private fun onMoveToNewKey(newKey: Key?, x: Int, y: Int): Key? {
         mCurrentKey = newKey
@@ -533,6 +550,10 @@ class PointerTracker private constructor(
         }
 
         val key = getKeyOn(x, y)
+        if (key != null && sDrawingProxy is MainKeyboardView && !TrainingModeHandler.accepts(key, mKeyboard)) {
+            cancelTrackingForAction()
+            return
+        }
         mBogusMoveEventDetector.onActualDownEvent(x, y)
         if (key != null && key.isModifier()) {
             if (sInGesture) {
@@ -1221,18 +1242,20 @@ class PointerTracker private constructor(
         if (direction != null && currentKey != null) {
             val action = currentKey.swipeKeys?.get(direction)
             if (action != null && currentKey.isEnabled && action.code != KeyCode.NOT_SPECIFIED) {
-                sTypingTimeRecorder?.onCodeInput(action.code, eventTime)
-                if (action.code == KeyCode.MULTIPLE_CODE_POINTS) {
-                    sListener.onTextInput(action.outputText)
-                } else {
-                    val useCoordinates = mKeyboard?.mId?.isAlphabetKeyboard == true &&
-                        SwipeTypingProximity.isWordOutput(action.code)
-                    sListener.onCodeInput(
-                        action.code,
-                        if (useCoordinates) mKeyX else Constants.NOT_A_COORDINATE,
-                        if (useCoordinates) mKeyY else Constants.NOT_A_COORDINATE,
-                        false
-                    )
+                dispatchWithTraining(currentKey, action.code) {
+                    sTypingTimeRecorder?.onCodeInput(action.code, eventTime)
+                    if (action.code == KeyCode.MULTIPLE_CODE_POINTS) {
+                        sListener.onTextInput(action.outputText)
+                    } else {
+                        val useCoordinates = mKeyboard?.mId?.isAlphabetKeyboard == true &&
+                            SwipeTypingProximity.isWordOutput(action.code)
+                        sListener.onCodeInput(
+                            action.code,
+                            if (useCoordinates) mKeyX else Constants.NOT_A_COORDINATE,
+                            if (useCoordinates) mKeyY else Constants.NOT_A_COORDINATE,
+                            false
+                        )
+                    }
                 }
             }
             if (!deferred) callListenerOnRelease(currentKey, currentKey.code, false)
@@ -1269,9 +1292,11 @@ class PointerTracker private constructor(
         if (autoPopup != null) {
             cancelKeyTracking()
             val popupKeyCode = autoPopup.mCode
-            sListener.onPressKey(popupKeyCode, 0, true, HapticEvent.NO_HAPTICS)
-            sListener.onCodeInput(popupKeyCode, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
-            sListener.onReleaseKey(popupKeyCode, false)
+            dispatchWithTraining(key, popupKeyCode) {
+                sListener.onPressKey(popupKeyCode, 0, true, HapticEvent.NO_HAPTICS)
+                sListener.onCodeInput(popupKeyCode, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+                sListener.onReleaseKey(popupKeyCode, false)
+            }
             return
         }
         val code = key.code

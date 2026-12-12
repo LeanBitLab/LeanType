@@ -583,6 +583,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_VERSION_CODE = "version_code"
         const val PREF_LIBRARY_CHECKSUM = "lib_checksum"
         const val PREF_SAVE_SUBTYPE_PER_APP = "save_subtype_per_app"
+        const val PREF_THUMBKEY_TRAINING_MODE = "thumbkey_training_mode"
         const val PREF_SAVED_APP_SUBTYPE_PREFIX = "saved_app_subtype_"
         const val PREF_DONT_SHOW_SPONSOR_DIALOG = "dont_show_sponsor_dialog"
         const val PREF_LAST_SPONSOR_DIALOG_SHOWN = "last_sponsor_dialog_shown"

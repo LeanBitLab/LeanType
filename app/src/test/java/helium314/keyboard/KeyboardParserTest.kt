@@ -10,6 +10,7 @@ import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.TrainingModeHandler
 import helium314.keyboard.keyboard.SwipeDirection
 import helium314.keyboard.keyboard.internal.KeySpecParser.KeySpecParserError
 import helium314.keyboard.keyboard.internal.KeyboardBottomRowGeometry
@@ -976,6 +977,46 @@ f""", // no newline at the end
         val stock = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
         assertFalse(buildKeyboard(EditorInfo(), stock, KeyboardId.ELEMENT_ALPHABET)
             .first.proximityInfo.areSwipeTypingNeighbors('f', '\''))
+    }
+
+    @Test fun trainingAlternatesAndIgnoresOutputFromPreviousEditor() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        latinIME.prefs().edit { putBoolean(Settings.PREF_THUMBKEY_TRAINING_MODE, true) }
+        Settings.getInstance().loadSettings(latinIME)
+        for (split in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split).first
+            val pair = keyboard.sortedKeys.filter { it.code == 'h'.code }.sortedBy { it.x }
+            assertEquals(2, pair.size)
+            val (left, right) = pair
+            TrainingModeHandler.reset()
+            val session = TrainingModeHandler.session
+            TrainingModeHandler.onOutput(left, left.code, keyboard, session)
+            assertTrue(TrainingModeHandler.isDisabled(left, keyboard))
+            assertFalse(TrainingModeHandler.isDisabled(right, keyboard))
+            TrainingModeHandler.onSuggestion(keyboard)
+            assertTrue(TrainingModeHandler.isDisabled(right, keyboard))
+            TrainingModeHandler.reset()
+            TrainingModeHandler.onOutput(left, left.code, keyboard, session)
+            assertFalse(TrainingModeHandler.isDisabled(left, keyboard))
+            assertFalse(TrainingModeHandler.isDisabled(right, keyboard))
+        }
+    }
+
+    @Test fun twoHandsTrainingPausesInBothCompactModes() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        latinIME.prefs().edit { putBoolean(Settings.PREF_THUMBKEY_TRAINING_MODE, true) }
+        Settings.getInstance().loadSettings(latinIME)
+        for (floating in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET,
+                oneHanded = !floating, floating = floating).first
+            assertFalse(TrainingModeHandler.isActive(keyboard))
+        }
+        assertTrue(TrainingModeHandler.isActive(buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first))
+        assertTrue(latinIME.prefs().getBoolean(Settings.PREF_THUMBKEY_TRAINING_MODE, false))
     }
 
     @Test fun twoHandsAutocorrectDefaultRespectsExplicitChoice() {

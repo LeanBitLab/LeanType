@@ -1018,6 +1018,8 @@ language, hence "No language". -->
     <string name="edit_layout">Tap to edit raw layout</string>
     <!-- Settings screen title for secondary layouts (functional keys, symbols, numpad, ...) -->
     <string name="settings_screen_secondary_layouts">Secondary layouts</string>
+    <string name="thumbkey_training_mode">Two-Hands Swipe training</string>
+    <string name="thumbkey_training_mode_summary">Require alternating thumbs while typing on Two-Hands Swipe. Paused in floating and one-handed modes.</string>
     <string name="layout_custom1">Custom layout 1</string>
     <string name="layout_custom2">Custom layout 2</string>
     <string name="layout_custom3">Custom layout 3</string>

@@ -250,15 +250,18 @@ open class PopupKeysKeyboardView @JvmOverloads constructor(
         }
     }
 
-    /**
-     * Performs the specific action for this panel when the user presses a key on the panel.
-     */
+    internal var trainingOutput: ((Int) -> Unit)? = null
+
+    /** Performs the specific action for this panel when the user presses a key on the panel. */
     protected open fun onKeyInput(key: Key, x: Int, y: Int) {
         val listener = mListener
         if (listener != null) {
             val code = key.code
+            val training = trainingOutput
+            trainingOutput = null
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 listener.onTextInput(key.outputText)
+                training?.invoke(code)
             } else if (code != KeyCode.NOT_SPECIFIED) {
                 CjkInputManager.sendPopupKey((keyboard as? PopupKeysKeyboard)?.parentCode, code) {
                     if (keyboard?.hasProximityCharsCorrection(code) == true) {
@@ -271,6 +274,7 @@ open class PopupKeysKeyboardView @JvmOverloads constructor(
                             false /* isKeyRepeat */
                         )
                     }
+                    training?.invoke(code)
                 }
             }
         } else {
@@ -307,6 +311,7 @@ open class PopupKeysKeyboardView @JvmOverloads constructor(
     }
 
     override fun dismissPopupKeysPanel() {
+        trainingOutput = null
         if (isShowingInParent) {
             val accessibilityDelegate = mAccessibilityDelegate
             if (accessibilityDelegate != null && AccessibilityUtils.instance.isAccessibilityEnabled) {

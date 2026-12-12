@@ -3,6 +3,7 @@ package helium314.keyboard.settings
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.settings.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -47,6 +48,19 @@ class SettingsContainerTest {
             helium314.keyboard.latin.settings.Settings.PREF_LANGUAGE_SWIPE_DISTANCE to SettingsDestination.GestureTyping,
             helium314.keyboard.latin.settings.Settings.PREF_CUSTOM_CURRENCY_KEY to SettingsDestination.Preferences,
             helium314.keyboard.latin.settings.Settings.PREF_TIMESTAMP_FORMAT to SettingsDestination.Preferences,
+        )
+        expected.forEach { (key, destination) -> assertEquals(key, destination, container.screenOf(key)) }
+    }
+
+    @Test
+    fun swipeLayoutSettingsJumpToTheirControls() {
+        val expected = mapOf(
+            Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS to SettingsDestination.Preferences,
+            Settings.PREF_SELECT_ALL_ON_COPY to SettingsDestination.Preferences,
+            Settings.PREF_SELECT_ALL_ON_CUT to SettingsDestination.Preferences,
+            Settings.PREF_SPACE_VERTICAL_SWIPE to SettingsDestination.GestureTyping,
+            Settings.PREF_AUTO_CORRECTION to SettingsDestination.TextCorrection,
+            Settings.PREF_THUMBKEY_TRAINING_MODE to SettingsDestination.Languages,
         )
         expected.forEach { (key, destination) -> assertEquals(key, destination, container.screenOf(key)) }
     }
