@@ -286,9 +286,10 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 return
             }
             KeyCode.ALPHA -> {
-                sPersistentTextEditModeActive = false
+                val returnToTextEdit = keyboardSwitcher.takeReturnToTextEdit()
+                sPersistentTextEditModeActive = returnToTextEdit
                 sPersistentSelectionModeActive = false
-                keyboardSwitcher.hideTextEditView()
+                if (returnToTextEdit) keyboardSwitcher.showTextEditView() else keyboardSwitcher.hideTextEditView()
                 keyboardSwitcher.suggestionStripView?.updateToolbarButtonsActivatedState()
             }
             KeyCode.HANDWRITING -> {
