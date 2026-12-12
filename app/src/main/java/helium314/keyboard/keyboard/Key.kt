@@ -752,7 +752,8 @@ open class Key : Comparable<Key> {
             val needsToUpcase = needsToUpcase(mLabelFlags, params.mId.mElementId)
             val localeForUpcasing = params.mId.locale
             var actionFlags = 0
-            if (params.mId.isNumberLayout) {
+            // no press preview in number layouts and the text editing panel
+            if (params.mId.isNumberLayout || params.mId.mElementId == KeyboardId.ELEMENT_TEXT_EDIT) {
                 actionFlags = ACTION_FLAGS_NO_KEY_PREVIEW
             }
 

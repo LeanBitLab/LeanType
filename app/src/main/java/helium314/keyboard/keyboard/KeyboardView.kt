@@ -11,6 +11,7 @@ import android.view.WindowInsets
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
 import helium314.keyboard.keyboard.emoji.EmojiPageKeyboardView
+import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.KeyDrawParams
 import helium314.keyboard.keyboard.internal.KeyVisualAttributes
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -21,6 +22,7 @@ import helium314.keyboard.latin.common.isEmoji
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.suggestions.MoreSuggestions
 import helium314.keyboard.latin.suggestions.MoreSuggestionsView
@@ -461,7 +463,8 @@ open class KeyboardView @JvmOverloads constructor(
         drawBackground.setBounds(0, 0, bgWidth, bgHeight)
         canvas.translate(bgX.toFloat(), bgY.toFloat())
         
-        val isSelected = (key.code == KeyCode.SHIFT && key.isLocked) || (key.code == KeyCode.TOGGLE_SELECTION_MODE && KeyboardActionListenerImpl.sPersistentSelectionModeActive)
+        val isSelected = (key.code == KeyCode.SHIFT && key.isLocked) || (key.code == KeyCode.TOGGLE_SELECTION_MODE && KeyboardActionListenerImpl.sPersistentSelectionModeActive
+                && key.iconName != KeyboardIconsSet.NAME_SHIFT_KEY) // a shift icon shows it like the main keyboard does
         var hasCustomTint = false
         
         if (customColor != 0) {
@@ -500,7 +503,12 @@ open class KeyboardView @JvmOverloads constructor(
         val centerY = keyHeight * 0.5f
 
         val kb = keyboard
-        val icon = kb?.let { key.getIcon(it.mIconsSet, params.mAnimAlpha) }
+        val showShifted = key.code == KeyCode.TOGGLE_SELECTION_MODE && key.iconName == KeyboardIconsSet.NAME_SHIFT_KEY
+                && KeyboardActionListenerImpl.sPersistentSelectionModeActive
+        val icon = kb?.let {
+            if (showShifted) it.mIconsSet.getIconDrawable(KeyboardIconsSet.NAME_SHIFT_KEY_SHIFTED)?.apply { alpha = params.mAnimAlpha }
+            else key.getIcon(it.mIconsSet, params.mAnimAlpha)
+        }
         var labelX = centerX
         var labelBaseline = centerY
         val isHexSpace = keyboard?.isHexagonal == true && (key.code == Constants.CODE_SPACE || key.backgroundType == Key.BACKGROUND_TYPE_SPACEBAR) && key.drawWidth <= key.height * 1.4f
@@ -669,6 +677,22 @@ open class KeyboardView @JvmOverloads constructor(
         }
 
         if (key.hasPopupHint() && key.popupKeys != null) drawKeyPopupHint(key, canvas, paint, params)
+        if (kb?.mId?.mElementId == KeyboardId.ELEMENT_TEXT_EDIT && key.popupKeys != null && this !is PopupKeysKeyboardView
+            && context.prefs().getBoolean(Settings.PREF_TOOLBAR_LONG_PRESS_HINT, Defaults.PREF_TOOLBAR_LONG_PRESS_HINT))
+            drawLongPressBar(key, canvas, paint)
+    }
+
+    /** The long-press bar of the toolbar keys, at the bottom of the key */
+    private fun drawLongPressBar(key: Key, canvas: Canvas, paint: Paint) {
+        val density = resources.displayMetrics.density
+        val width = 14 * density
+        val height = 2.5f * density
+        val left = (key.drawWidth - width) / 2
+        val bottom = key.height - 6 * density
+        // the toolbar's accent color does not show on a functional key, which may have that color
+        val color = mColors.get(if (key.hasFunctionalBackground()) ColorType.KEY_BACKGROUND else ColorType.CLIPBOARD_PIN)
+        paint.color = (color and 0x00FFFFFF) or ((Color.alpha(color) / 3) shl 24)
+        canvas.drawRoundRect(left, bottom - height, left + width, bottom, height / 2, height / 2, paint)
     }
 
     protected open fun drawKeyPopupHint(key: Key, canvas: Canvas, paint: Paint, params: KeyDrawParams) {

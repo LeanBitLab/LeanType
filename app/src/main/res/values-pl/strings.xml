@@ -1790,4 +1790,5 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="theme_name_pure_black">Czysta czerń (przyciemniona)</string>
     <string name="theme_name_deep_sea">Głęboki ocean</string>
     <string name="theme_name_pastel">Pastelowy</string>
+    <string name="layout_editing_heliboard">Edycja tekstu (HeliBoard)</string>
 </resources>

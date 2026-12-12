@@ -1685,4 +1685,5 @@
     <string name="theme_name_pure_black">مشکی خالص (کم‌نور)</string>
     <string name="theme_name_deep_sea">دریای عمیق</string>
     <string name="theme_name_pastel">پастель</string>
+    <string name="layout_editing_heliboard">ویرایش متن (HeliBoard)</string>
 </resources>

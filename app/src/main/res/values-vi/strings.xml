@@ -1680,4 +1680,5 @@ Từ điển mới:
     <string name="theme_name_pure_black">Đen thuần (làm tối)</string>
     <string name="theme_name_deep_sea">Biển sâu</string>
     <string name="theme_name_pastel">Pastel</string>
+    <string name="layout_editing_heliboard">Chỉnh sửa văn bản (HeliBoard)</string>
 </resources>
