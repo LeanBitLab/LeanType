@@ -1772,5 +1772,4 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="theme_name_pure_black">Reines Schwarz (abgedunkelt)</string>
     <string name="theme_name_deep_sea">Tiefsee</string>
     <string name="theme_name_pastel">Pastell</string>
-    <string name="layout_editing_heliboard">Textbearbeitung (HeliBoard)</string>
 </resources>

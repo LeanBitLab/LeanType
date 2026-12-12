@@ -35,6 +35,8 @@ inline fun <T> Iterable<T>.sumOf(selector: (T) -> Float): Float {
 
 @SuppressLint("DiscouragedApi")
 fun CharSequence.getStringResourceOrName(prefix: String, context: Context): String {
+    // "HeliBoard" is a name, so this needs no translated string of its own
+    if (prefix + this == "layout_editing_heliboard") return context.getString(helium314.keyboard.latin.R.string.text_edit) + " (HeliBoard)"
     val resId = context.resources.getIdentifier(prefix + this, "string", context.packageName)
     return if (resId == 0) this.toString() else context.getString(resId)
 }

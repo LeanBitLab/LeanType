@@ -1780,5 +1780,4 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="theme_name_pure_black">Puhas must (tuhmistatud)</string>
     <string name="theme_name_deep_sea">Sügav meri</string>
     <string name="theme_name_pastel">Pastell</string>
-    <string name="layout_editing_heliboard">Teksti redigeerimine (HeliBoard)</string>
 </resources>

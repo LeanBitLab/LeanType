@@ -1698,5 +1698,4 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="theme_name_pure_black">Preto puro (escurecido)</string>
     <string name="theme_name_deep_sea">Mar profundo</string>
     <string name="theme_name_pastel">Pastel</string>
-    <string name="layout_editing_heliboard">Edição de texto (HeliBoard)</string>
 </resources>
