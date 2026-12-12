@@ -440,6 +440,15 @@ class InputLogicTest {
         assertEquals("hello ", text)
     }
 
+    @Test fun `shift leaves a typed password alone`() {
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_SHIFT_RECAPITALIZES_WORD, true) }
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        chainInput("abc")
+        shiftTap()
+        assertEquals("abc", text)
+    }
+
     @Test fun `shift on a typed word keeps it a typed word`() {
         reset()
         latinIME.prefs().edit { putBoolean(Settings.PREF_SHIFT_RECAPITALIZES_WORD, true) }

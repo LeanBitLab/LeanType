@@ -2353,7 +2353,8 @@ class InputLogic(
         }
         val typedWordOnShiftPress = mTypedWordOnShiftPress
         mTypedWordOnShiftPress = null
-        if (!settingsValues.mShiftRecapitalizesWord) return false
+        // in a password the change is not visible, and shift is needed for the next letter
+        if (!settingsValues.mShiftRecapitalizesWord || settingsValues.mInputAttributes.mIsPasswordField) return false
         if (mConnection.hasSelection()) return false
 
         val isComposing = mWordComposer.isComposingWord()
