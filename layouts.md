@@ -147,3 +147,9 @@ Customizing functional keys mostly works like other layouts, with some specific 
   * more symbols will fall back to symbols, then normal
   * symbols will fall back to normal, then default (if you only customized more symbols functional layout)
   * normal will fall back to default (if you only customized symbols and/or more symbols functional layout)
+
+### Directional key swipes
+
+In a popup list, prefix a key spec with `!swipe_<dir>!` to bind it to a flick from the parent key. Directions are `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, and `nw`. For example, `!swipe_ne!é` types é and `!swipe_s!_|!code/key_clipboard_paste` pastes. These entries do not appear in the long-press popup.
+
+A direction without an entry resolves to the nearest defined direction. A marker with an empty key spec, such as `!swipe_e!`, reserves that direction without an action or hint.
