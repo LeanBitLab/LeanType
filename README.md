@@ -77,6 +77,17 @@ All builds, Lite included, run on Android 6.0+.
 
 Every feature and setting is described in the [full feature guide](docs/FEATURES.md).
 
+<details>
+<summary><b>More features</b></summary>
+
+- **Typing**: swapped-letter autocorrect (`teh` to `the`), Shift cycles the capitalization of the typed word, and an option keeps the typed word in the middle of the suggestion strip.
+- **Layouts and symbols**: Tamil V4 layout, input subtypes for Irish, Bosnian, Norwegian Nynorsk, Cebuano, Malagasy, Sardinian and Toki Pona, emoticon categories and a Unicode symbol palette next to the emoji.
+- **Physical keyboards**: choose a layout mapping (QWERTY, QWERTZ, AZERTY, Dvorak, Colemak, Workman) under **Settings → Advanced**.
+- **Passwords and AI keys**: inline autofill chips show above password fields, and custom AI keys stay hidden until you set them up.
+- **Updates**: the swipe plugin is listed in **Settings → Updates**.
+
+</details>
+
 ## Plugins
 
 Optional features come as separate plugins, so the keyboard stays small.
