@@ -83,6 +83,7 @@ Optional features come as separate plugins, so the keyboard stays small.
 
 - **Translation, Handwriting, OCR, CJK**: open the plugin's screen under **Settings → Plugins**. Standard can download the plugin there; for Offline, download the APK from its releases page and load it on the same screen.
 - **Voice and GIF**: these are separate apps. Download the APK from their releases page (the plugin screen links there) and install it.
+- **Swipe**: open the gesture setting under **Settings → Gestures & swipes → Configuration** and load the plugin APK from its releases page.
 - **Offline AI** (Offline flavor only): download the APK from its releases page and load it on its plugin screen.
 
 | Plugin | Adds | Settings screen |
@@ -94,8 +95,9 @@ Optional features come as separate plugins, so the keyboard stays small.
 | [Offline AI](https://github.com/LeanBitLab/LeanType-Offline-AI-Plugin) | On-device GGUF models (Offline flavor) | **Settings → Plugins → Offline AI Plugin** |
 | [GIF](https://github.com/LeanBitLab/LeanType-Gif-Plugin) | GIF and sticker search (GIPHY, KLIPY) | **Settings → Plugins → GIF Search** |
 | [CJK](https://github.com/LeanBitLab/LeanType-CJK-Plugin) | Chinese, Japanese and Korean input | **Settings → Plugins → CJK Input** |
+| [Swipe](https://github.com/LeanBitLab/LeanType-Swipe-Plugin) | Open-source swipe typing (arm64), with a neural model for English, French, German and Spanish | **Settings → Gestures & swipes → Configuration** |
 
-Also available: [sound packs](https://github.com/LeanBitLab/LeanType-SoundPacks), [language packs](https://github.com/LeanBitLab/LeanType-Language-Packs) and [community themes](https://github.com/topics/leantype-theme) (tag your theme repo `leantype-theme`).
+Also available: [LeanType dictionaries](https://github.com/LeanBitLab/LeanType-Dictionaries) (71 languages, under **Settings → Languages & Layouts → Dictionaries**), [sound packs](https://github.com/LeanBitLab/LeanType-SoundPacks), [language packs](https://github.com/LeanBitLab/LeanType-Language-Packs) and [community themes](https://github.com/topics/leantype-theme) (tag your theme repo `leantype-theme`).
 
 <details>
 <summary><b>Quick setup: AI, dictionaries, gesture typing</b></summary>
