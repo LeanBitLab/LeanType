@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin.suggestions
 
+import helium314.keyboard.latin.databinding.InlineSuggestionBinding
 import helium314.keyboard.latin.utils.applyKeyboardStyle
 import helium314.keyboard.latin.utils.keyboardCornerRadiusPx
 import android.animation.ValueAnimator
@@ -633,21 +634,16 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         SuggestionChip.apply(view, getEffectiveKeyDimension())
 
         val targetView = if (addCloseButton) {
-            val wrapper = LinearLayout(context)
-            val stripWidth = if (suggestionsStrip.width > 0) suggestionsStrip.width else resources.displayMetrics.widthPixels
-            val availableWidth = (stripWidth - 36.dpToPx(resources)).coerceAtLeast(100.dpToPx(resources))
-            wrapper.layoutParams = LinearLayout.LayoutParams(availableWidth, LayoutParams.MATCH_PARENT)
-            wrapper.addView(view)
-            suggestionsStrip.addView(wrapper)
-
-            val closeButton = createToolbarKey(context, ToolbarKey.CLOSE_HISTORY)
-            closeButton.layoutParams = toolbarKeyLayoutParams
-            setupKey(closeButton, Settings.getValues().mColors)
-            closeButton.setOnClickListener {
-                listener.removeExternalSuggestions()
-            }
-            suggestionsStrip.addView(closeButton)
-            wrapper
+            // autofill: one pill around the password manager's suggestions and the close button, like the clipboard suggestion
+            val chip = InlineSuggestionBinding.inflate(LayoutInflater.from(context), suggestionsStrip, false)
+            chip.root.removeView(chip.inlineSuggestionText)
+            chip.root.addView(view, 0, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, 1f))
+            val icons = KeyboardSwitcher.getInstance().keyboard?.mIconsSet
+            chip.inlineSuggestionClose.setImageDrawable(icons?.getIconDrawable(ToolbarKey.CLOSE_HISTORY.name.lowercase()))
+            chip.inlineSuggestionClose.setOnClickListener { listener.removeExternalSuggestions() }
+            SuggestionChip.apply(chip.root, getEffectiveKeyDimension())
+            suggestionsStrip.addView(chip.root)
+            chip.root
         } else {
             suggestionsStrip.addView(view)
             view
