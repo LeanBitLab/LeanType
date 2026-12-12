@@ -134,6 +134,17 @@ object SwipeDecoder {
         }
     }
 
+    /**
+     * For a service that ends while the process stays, as when switching to another keyboard: the engines are kept and
+     * serve right away in the next service, where [prepare] builds them again with the words learned meanwhile.
+     */
+    @Synchronized
+    fun markStale() {
+        loadedId = null
+        wantedId = null
+        pendingId = null
+    }
+
     /** Frees the engine, the next [prepare] loads it again. */
     @Synchronized
     fun release() {
