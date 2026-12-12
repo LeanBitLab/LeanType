@@ -268,7 +268,7 @@ fun UpdatesScreen(
                         )
                     ) {
                         Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                            val currentVersionText = stringResource(R.string.updates_installed_version, BuildConfig.VERSION_NAME, BuildConfig.FLAVOR)
+                            val currentVersionText = stringResource(R.string.updates_installed_version, BuildConfig.VERSION_NAME, buildName)
                             val status = updateCheckStatus
                             val checkDescription = when {
                                 isCheckingUpdates -> stringResource(R.string.updates_checking)
@@ -426,7 +426,7 @@ fun UpdatesScreen(
                         // no internet permission here: open the releases page instead of checking
                         Preference(
                             name = stringResource(R.string.updates_check_title),
-                            description = stringResource(R.string.updates_installed_version, BuildConfig.VERSION_NAME, BuildConfig.FLAVOR),
+                            description = stringResource(R.string.updates_installed_version, BuildConfig.VERSION_NAME, buildName),
                             icon = R.drawable.ic_settings_updates,
                             onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Links.GITHUB_RELEASES_PAGE.toUri())) }
                         )

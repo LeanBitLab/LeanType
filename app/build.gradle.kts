@@ -21,6 +21,8 @@ android {
 
     defaultConfig {
         applicationId = "com.leanbitlab.leantype"
+        // the lite release APKs are the ones built with -PenglishOnly
+        buildConfigField("boolean", "LITE", providers.gradleProperty("englishOnly").isPresent.toString())
         minSdk = 23
         targetSdk = 35
         // ponytail: release version 4.3.3

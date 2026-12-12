@@ -116,7 +116,7 @@ fun createAboutSettings(context: Context) = listOf(
         var count by rememberSaveable { mutableIntStateOf(0) }
         val ctx = LocalContext.current
         val prefs = ctx.prefs()
-        val versionDescription = stringResource(R.string.version_text, BuildConfig.VERSION_NAME)
+        val versionDescription = stringResource(R.string.version_text, BuildConfig.VERSION_NAME) + " ($buildName)"
         Preference(
             name = it.title,
             description = versionDescription,
@@ -402,3 +402,6 @@ private fun Preview() {
         }
     }
 }
+
+/** Which of the release APKs this is, e.g. "Standard" or "Offline Lite" */
+internal val buildName = BuildConfig.FLAVOR.replaceFirstChar { it.uppercase() } + if (BuildConfig.LITE) " Lite" else ""
