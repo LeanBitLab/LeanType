@@ -2911,6 +2911,24 @@ class InputLogicTest {
         assertEquals(0, delayedMessages.size)
     }
 
+    @Test fun cutWaitsForACompleteSelectionInTheSameField() {
+        for (change in listOf("none", "partial", "caret", "new field")) {
+            reset()
+            setText("first second")
+            cutRequests = 0
+            connection.selectAllThen(android.R.id.cut)
+            val end = if (change == "partial") 5 else text.length
+            connection.setSelection(0, end)
+            connection.onEditorReportedSelection(0, end)
+            when (change) {
+                "caret" -> connection.onEditorReportedSelection(2, 2)
+                "new field" -> connection.onStartInput()
+            }
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            assertEquals(if (change == "none") 1 else 0, cutRequests, change)
+        }
+    }
+
     @Test
     fun testReplaceEntireText() {
         reset()
@@ -3043,6 +3061,7 @@ private var text = ""
 private var selectionStart = 0
 private var selectionEnd = 0
 private var arrowKeysSent = 0
+private var cutRequests = 0
 private var delKeysSent = 0
 private var ignoreSetSelection = false
 private var composingStart = -1
@@ -3214,6 +3233,7 @@ private val ic = object : InputConnection {
     override fun commitCompletion(p0: CompletionInfo?): Boolean = TODO("Not yet implemented")
     override fun performEditorAction(p0: Int): Boolean = true
     override fun performContextMenuAction(p0: Int): Boolean {
+        if (p0 == android.R.id.cut) cutRequests++
         if (p0 == android.R.id.selectAll) {
             selectionStart = 0
             selectionEnd = text.length

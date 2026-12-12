@@ -113,7 +113,51 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
         return (SystemClock.uptimeMillis() - mLastLargeCommitTime) <= LARGE_COMMIT_GUARD_DURATION_MS
     }
 
+    private var pendingSelectionAction: SelectAllAction? = null
+
+    private inner class SelectAllAction(
+        val editor: InputConnection,
+        val actionId: Int,
+        val deadline: Long,
+    ) : Runnable {
+        var selectionEnd = INVALID_CURSOR_POSITION
+
+        override fun run() {
+            if (pendingSelectionAction !== this) return
+            cancelPendingSelectionAction()
+            if (selectionEnd <= 0 || SystemClock.uptimeMillis() > deadline) return
+            if (refreshInputConnection() !== editor) return
+            if (minOf(expectedSelectionStart, expectedSelectionEnd) != 0 ||
+                maxOf(expectedSelectionStart, expectedSelectionEnd) != selectionEnd
+            ) return
+            // A range starting at zero could still be a partial selection.
+            if (getTextBeforeCursorFromEditor(1)?.isEmpty() == true && getTextAfterCursor(1, 0)?.isEmpty() == true) {
+                performContextMenuAction(actionId)
+            }
+        }
+    }
+
+    fun cancelPendingSelectionAction() {
+        val action = pendingSelectionAction ?: return
+        pendingSelectionAction = null
+        (mParent as? LatinIME)?.mHandler?.removeCallbacks(action)
+    }
+
+    fun selectAllThen(actionId: Int) {
+        cancelPendingSelectionAction()
+        val handler = (mParent as? LatinIME)?.mHandler ?: return
+        val editor = refreshInputConnection() ?: return
+        val action = SelectAllAction(editor, actionId, SystemClock.uptimeMillis() + SELECT_ALL_TIMEOUT_MS)
+        pendingSelectionAction = action
+        if (performContextMenuAction(android.R.id.selectAll)) {
+            handler.postAtTime(action, action.deadline)
+        } else {
+            cancelPendingSelectionAction()
+        }
+    }
+
     fun onStartInput() {
+        cancelPendingSelectionAction()
         mLastSlowInputConnectionTime = -SLOW_INPUTCONNECTION_PERSIST_MS
         mLastLargeCommitTime = -LARGE_COMMIT_GUARD_DURATION_MS
         mNestLevel = 0
@@ -124,8 +168,21 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
     }
 
     /** Called for every selection update from the editor, before it is compared with the expected one. */
-    fun onEditorReportedSelection(selStart: Int) {
+    fun onEditorReportedSelection(selStart: Int, selEnd: Int = selStart) {
         mReportedSelStart = selStart
+        val action = pendingSelectionAction ?: return
+        val end = maxOf(selStart, selEnd)
+        val startsAtZero = minOf(selStart, selEnd) == 0
+        if (action.selectionEnd != INVALID_CURSOR_POSITION) {
+            if (!startsAtZero || end != action.selectionEnd) cancelPendingSelectionAction()
+        } else if (startsAtZero && end > 0) {
+            action.selectionEnd = end
+            // Dispatch after the editor callback has updated the expected range.
+            (mParent as? LatinIME)?.mHandler?.let {
+                it.removeCallbacks(action)
+                it.postAtTime(action, SystemClock.uptimeMillis())
+            }
+        }
     }
 
     /**
@@ -138,6 +195,7 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
     }
 
     fun onFinishInput() {
+        cancelPendingSelectionAction()
         // Close any active batch edit on the underlying InputConnection before releasing
         // the reference - prevents leaving the IC in a dangling open-batch state if a
         // lifecycle interruption occurred mid-keystroke. A host app that violates the
@@ -1758,6 +1816,7 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
     }
 
     companion object {
+        private const val SELECT_ALL_TIMEOUT_MS = 1_000L
         private const val TAG = "RichInputConnection"
         private const val DBG = false
         private const val DEBUG_PREVIOUS_TEXT = false

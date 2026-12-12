@@ -231,6 +231,8 @@ open class SettingsValues(
     val mPersistTextEditMode: Boolean
     val mBackspaceRevertsAutocorrect: Boolean
     val mAutoCorrectIndicatorUnderline: Boolean
+    val mSelectAllOnCopy: Boolean
+    val mSelectAllOnCut: Boolean
     val mBackspaceRepeatDeletesWords: Boolean
     val mDisableMultiWordSuggestions: Boolean
     val mPrioritizePersonalSuggestions: Boolean
@@ -372,6 +374,8 @@ open class SettingsValues(
         mPersistTextEditMode = prefs.getBoolean(Settings.PREF_PERSIST_TEXT_EDIT_MODE, Defaults.PREF_PERSIST_TEXT_EDIT_MODE)
         mBackspaceRevertsAutocorrect = prefs.getBoolean(Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT, Defaults.PREF_BACKSPACE_REVERTS_AUTOCORRECT)
         mAutoCorrectIndicatorUnderline = prefs.getBoolean(Settings.PREF_AUTO_CORRECT_INDICATOR_UNDERLINE, Defaults.PREF_AUTO_CORRECT_INDICATOR_UNDERLINE)
+        mSelectAllOnCopy = prefs.getBoolean(Settings.PREF_SELECT_ALL_ON_COPY, Defaults.PREF_SELECT_ALL_ON_COPY)
+        mSelectAllOnCut = prefs.getBoolean(Settings.PREF_SELECT_ALL_ON_CUT, Defaults.PREF_SELECT_ALL_ON_CUT)
         mBackspaceRepeatDeletesWords = prefs.getBoolean(Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS, Defaults.PREF_BACKSPACE_REPEAT_DELETES_WORDS)
         mDisableMultiWordSuggestions = prefs.getBoolean(Settings.PREF_DISABLE_MULTI_WORD_SUGGESTIONS, Defaults.PREF_DISABLE_MULTI_WORD_SUGGESTIONS)
         mBigramPredictionEnabled = prefs.getBoolean(Settings.PREF_BIGRAM_PREDICTIONS, Defaults.PREF_BIGRAM_PREDICTIONS)
