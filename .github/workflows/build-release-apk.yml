@@ -77,6 +77,17 @@ jobs:
           files: |
             dist/*.apk
 
+      # Stable releases only (v* tags, never beta-*). Needs the secrets TELEGRAM_BOT_TOKEN and
+      # TELEGRAM_CHAT_ID; the script does nothing when they are missing. A failure here must not
+      # fail the release, the post can be sent by hand.
+      - name: Post to Telegram
+        if: startsWith(github.ref, 'refs/tags/v')
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 docs/scripts/telegram_post.py
+
       # Start the language pack build for this release (packs must be cut from these exact
       # lite APKs). Needs PACKS_DISPATCH_TOKEN: a fine-grained token for
       # LeanBitLab/LeanType-Language-Packs with Actions read/write. The pack repo also checks
