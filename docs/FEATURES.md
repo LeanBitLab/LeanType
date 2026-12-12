@@ -267,10 +267,11 @@ A precision editing panel designed for frictionless text manipulation and direct
 - **Navigation Shortcuts**: Jump directly to start or end of document (`code: -25` / `-26`) or line (`code: -27` / `-28`).
 
 ### Prebuilt Layout Variants
-LeanType includes 3 prebuilt text editing layouts (switchable in **Settings → Languages & Layouts → Secondary layouts → Text editing**):
+LeanType includes 4 prebuilt text editing layouts (switchable in **Settings → Languages & Layouts → Secondary layouts → Text editing**):
 1. **Gboard (Default)** (`editing_gboard`): Modern D-Pad cluster with centered `Select` toggle, `✕` (Close / exit), `Cut`, `Copy`, `Paste`, `Undo`, `Redo`, `Select all`, Jump to Start (`|<`), Jump to End (`>|`), and Backspace.
 2. **Standard** (`editing`): Full grid with Undo/Redo, Word/All selection, Cut/Copy/Paste, DPAD arrows, and line jumps.
 3. **Classic** (`editing_classic`): Compact 5-column layout with Undo/Redo, All/Word selection, Cut/Copy/Paste, arrows, and line and page jumps.
+4. **HeliBoard** (`editing_heliboard`): D-pad with word and line jumps, Shift for selecting, Copy/Paste, Undo/Redo, Backspace and its own bottom row. Long-press for Cut, Clipboard, Select all and page jumps.
 
 ---
 

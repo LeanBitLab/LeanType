@@ -1707,4 +1707,5 @@
     <string name="theme_name_pure_black">純黑（調暗）</string>
     <string name="theme_name_deep_sea">深海</string>
     <string name="theme_name_pastel">粉彩</string>
+    <string name="layout_editing_heliboard">文字編輯（HeliBoard）</string>
 </resources>

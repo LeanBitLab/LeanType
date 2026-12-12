@@ -1743,4 +1743,5 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="theme_name_pure_black">Čista crna (zatamnjena)</string>
     <string name="theme_name_deep_sea">Duboko more</string>
     <string name="theme_name_pastel">Pastelna</string>
+    <string name="layout_editing_heliboard">Uređivanje teksta (HeliBoard)</string>
 </resources>

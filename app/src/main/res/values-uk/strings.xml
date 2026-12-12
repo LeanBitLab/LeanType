@@ -1746,4 +1746,5 @@
     <string name="theme_name_pure_black">Чорна (приглушена)</string>
     <string name="theme_name_deep_sea">Глибоке море</string>
     <string name="theme_name_pastel">Пастельна</string>
+    <string name="layout_editing_heliboard">Редагування тексту (HeliBoard)</string>
 </resources>

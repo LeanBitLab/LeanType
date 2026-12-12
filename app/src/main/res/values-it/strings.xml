@@ -1759,4 +1759,5 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="theme_name_pure_black">Nero puro (attenuato)</string>
     <string name="theme_name_deep_sea">Mare profondo</string>
     <string name="theme_name_pastel">Pastello</string>
+    <string name="layout_editing_heliboard">Modifica testo (HeliBoard)</string>
 </resources>

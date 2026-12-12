@@ -1719,4 +1719,5 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="theme_name_pure_black">Saf Siyah (karartılmış)</string>
     <string name="theme_name_deep_sea">Derin Deniz</string>
     <string name="theme_name_pastel">Pastel</string>
+    <string name="layout_editing_heliboard">Metin düzenleme (HeliBoard)</string>
 </resources>

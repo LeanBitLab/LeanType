@@ -1793,4 +1793,5 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="theme_name_pure_black">Puur zwart (gedimd)</string>
     <string name="theme_name_deep_sea">Diepzee</string>
     <string name="theme_name_pastel">Pastel</string>
+    <string name="layout_editing_heliboard">Tekstbewerking (HeliBoard)</string>
 </resources>
