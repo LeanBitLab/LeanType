@@ -53,6 +53,7 @@ object SubtypeSettings {
             ScriptUtils.SCRIPT_GREEK -> "greek"
             ScriptUtils.SCRIPT_HEBREW -> "hebrew"
             ScriptUtils.SCRIPT_GEORGIAN -> "georgian"
+            ScriptUtils.SCRIPT_ETHIOPIC -> "amharic"
             ScriptUtils.SCRIPT_BENGALI -> "bengali_unijoy"
             else -> throw RuntimeException("Wrong script supplied: ${locale.script()}")
         }

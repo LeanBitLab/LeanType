@@ -3745,7 +3745,7 @@ class InputLogic(
             return i
         }
 
-        private fun isSentencePunctuation(codePoint: Int): Boolean = codePoint.toChar() in ".,?!؟،।॥。、"
+        private fun isSentencePunctuation(codePoint: Int): Boolean = codePoint.toChar() in ".,?!؟،।॥。、።፣፤፧"
 
         fun isSpaceStrippingPunctuation(codePoint: Int): Boolean {
             return codePoint == '.'.code
@@ -3762,6 +3762,10 @@ class InputLogic(
                 || codePoint == '؛'.code
                 || codePoint == '।'.code
                 || codePoint == '॥'.code
+                || codePoint == '።'.code
+                || codePoint == '፣'.code
+                || codePoint == '፤'.code
+                || codePoint == '፧'.code
                 || codePoint == '。'.code
                 || codePoint == '、'.code
                 || codePoint == '，'.code

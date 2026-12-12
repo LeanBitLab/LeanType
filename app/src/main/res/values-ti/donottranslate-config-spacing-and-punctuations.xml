@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2013 The Android Open Source Project
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Same as in English, plus Ethiopic punctuation U+1362..U+1367 -->
+    <string name="symbols_followed_by_space">.,;:!?)]}&amp;&#x1362;&#x1363;&#x1364;&#x1365;&#x1366;&#x1367;</string>
+    <!-- Don't remove the enclosing double quotes, they protect whitespace (not just U+0020) -->
+    <string name="symbols_word_separators">"&#x0009;&#x0020;&#x000A;&#x00A0;"()[]{}*&amp;&lt;&gt;+=|.,;:!?/_\"&#x1362;&#x1363;&#x1364;&#x1365;&#x1366;&#x1367;</string>
+    <!-- U+1362: ETHIOPIC FULL STOP -->
+    <integer name="sentence_separator">4962</integer>
+    <string name="symbols_sentence_terminators">.?!&#x1362;&#x1367;</string>
+</resources>

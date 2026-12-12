@@ -1,0 +1,5 @@
+[popup_keys]
+punctuation !autoOrder!8 ። ፣ ፤ ፥ ፦ ፧ ? ! \, # ) ( / ; ' @ : - " + \% &
+
+[labels]
+alphabet: ሀለሐ
