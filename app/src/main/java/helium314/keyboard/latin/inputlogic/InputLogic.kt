@@ -2944,6 +2944,11 @@ class InputLogic(
 
     fun sendDownUpKeyEventWithMetaState(keyCode: Int, metaState: Int) {
         val eventTime = SystemClock.uptimeMillis()
+        // text fields only extend the selection if they see Shift pressed, the meta state of the event is not enough
+        val pressShift = metaState and KeyEvent.META_SHIFT_MASK != 0 && isNavigationOrDpadKey(keyCode)
+            && keyCode != KeyEvent.KEYCODE_FORWARD_DEL
+        if (pressShift)
+            mConnection.sendKeyEvent(KeyEvent(eventTime, eventTime, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT, 0))
         mConnection.sendKeyEvent(
             KeyEvent(
                 eventTime, eventTime,
@@ -2958,6 +2963,8 @@ class InputLogic(
                 KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE
             )
         )
+        if (pressShift)
+            mConnection.sendKeyEvent(KeyEvent(eventTime, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, 0))
     }
 
     private fun insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues: SettingsValues) {
