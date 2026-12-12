@@ -8,6 +8,7 @@ LeanType combines a lightweight, privacy-focused keyboard foundation with cuttin
 
 | Section | Description |
 | :--- | :--- |
+| ⭐ **[Highlights](#-highlights)** | The features most people use, with links to their sections |
 | 🆕 **[Summary of New Features](#-summary-of-new-features)** | Complete matrix of all features & settings locations |
 | 🤖 **[Multi-Provider Cloud AI](#1-multi-provider-cloud-ai)** | Google Gemini, Groq, and OpenAI-compatible inference |
 | 🧠 **[Custom AI Keys & Keywords](#2-custom-ai-keys--keywords)** | 10 custom toolbar prompt keys and themed capsules |
@@ -56,6 +57,22 @@ LeanType combines a lightweight, privacy-focused keyboard foundation with cuttin
 | 🌍 **[Lite Builds & UI Language Packs](#46-lite-builds--ui-language-packs)** | English-only APKs about 4 MB smaller, with app translations as downloadable packs (Android 11+) |
 | 🗺️ **[Settings Map](#47-settings-map)** | Every settings screen and the settings on it, generated from the code |
 | ✨ **[More Recent Additions](#48-more-recent-additions)** | Khipro Blinder mode, switch back to the main keyboard on reopen, What's New dialog |
+
+---
+
+## ⭐ Highlights
+
+The features most people use, each with the section that explains it. Everything else is in the sections below; small recent additions are listed in [More Recent Additions](#48-more-recent-additions).
+
+- **AI writing tools**: proofread, rewrite and translate with Gemini, Groq, OpenAI-compatible or self-hosted models, or with on-device GGUF models ([cloud AI](#1-multi-provider-cloud-ai), [offline proofreading](#3-offline-neural-proofreading-gguf), [translation](#4-multi-mode-in-keyboard-translation)).
+- **Private by design**: the `offline` flavor has no internet permission ([flavors and privacy](#23-flavor-architecture--privacy)).
+- **Swipe typing**: the open-source swipe plugin or the Google library, with words from every active language ([gesture typing](#19-gesture--glide-typing)).
+- **Dictionaries**: LeanType dictionaries (71 languages, autocorrect and next-word suggestions in one download) next to the HeliBoard ones, with a choice of main dictionary ([More Recent Additions](#48-more-recent-additions)).
+- **Voice, handwriting and camera text**: on-device Whisper, handwriting recognition and OCR ([voice](#5-on-device-whisper-voice-typing), [handwriting](#6-handwriting-input), [OCR](#24-offline-camera-ocr--screenshot-extraction)).
+- **Clipboard and text expander**: searchable history with pinning and limits, and a sortable expander ([clipboard](#13-searchable-clipboard-editing--gestures), [expander](#12-versatile-text-expander--modifiers)).
+- **Make it yours**: color themes with previews, wallpaper blur, floating keyboard, hexagonal layouts ([appearance](#29-advanced-appearance--key-ergonomics), [floating keyboard](#10-native-ime-floating--resizable-keyboard), [hexagonal](#33-hexagonal-honeycomb-layout-engine)).
+- **Many languages**: layouts for 90+ languages, Chinese, Japanese and Korean input through the CJK plugin, and lite builds with UI language packs ([CJK](#32-cjk-chinese-japanese--korean-plugin-engine), [lite builds](#46-lite-builds--ui-language-packs)).
+- **Control**: per-app profiles, each settings category on its own page, selective backup ([profiles](#27-per-app-profiles--compatibility-engine), [categories](#42-categorized-settings), [backup](#39-granular-backup--api-key-export)).
 
 ---
 
@@ -1197,6 +1214,13 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 - **Offline AI with long texts**: In the `offline` build, proofreading works through a long text line by line and shows its progress; list markers, blank lines and indentation stay as they are. Translation runs in larger parts and replaces the text only if all of them succeed. The limit for both is 30,000 characters.
 - **Same buttons in every dialog**: Dialogs for plugins, language packs, dictionaries, translation models, sound packs and handwriting models use the same Import, Download and Delete buttons, with Delete in the error color.
 - **Select Word and word lookups follow the layout**: After switching to a layout with another script, Select Word and the word lookups use that layout's script, and Select Word selects the word at the caret in any script.
+- **Swapped-letter autocorrect**: Short words with two swapped letters are corrected, such as `teh` to `the` and `adn` to `and`.
+- **Word capitalization with Shift**: **Settings → Text correction** has an option where Shift cycles the typed word through lowercase, Title Case and UPPERCASE. **Settings → Suggestions → Always show typed word in the middle** keeps the word you are typing in the middle of the suggestion strip.
+- **Physical keyboard layout**: **Settings → Advanced** has a physical keyboard layout setting (QWERTY, QWERTZ, AZERTY, Dvorak, Colemak, Workman, or the on-screen layout) that translates the hardware scan codes.
+- **More layouts and subtypes**: Tamil V4 layout for the Tamil locales, and input subtypes for Irish, Bosnian, Norwegian Nynorsk, Cebuano, Malagasy, Sardinian and Toki Pona.
+- **Emoji view**: emoticons are sorted into categories (Happy, Sad, Surprised, Love, Anger, Animals, Actions, Other) with localized tabs, and a Unicode symbol palette (arrows, math, currency and more) sits next to the emoji.
+- **Autofill and AI keys**: inline autofill chips appear above password and account fields, and custom AI keys stay hidden in the toolbar dialogs until they are set up in the AI settings.
+- **Swipe plugin in Updates**: **Settings → Updates** lists the swipe plugin with its version, so it can be updated like the other plugins.
 - **Restart keyboard**: **Settings → About → Restart keyboard** restarts the keyboard process and reloads all models, plugins and background services.
 - **Language switch on space long press**: **Settings → Preferences → Additional keys → Change input method with space key** offers Choose input method (default), Switch language (follows **Language switch key behavior**) or None. It applies when the space key has no popup keys of its own.
 
