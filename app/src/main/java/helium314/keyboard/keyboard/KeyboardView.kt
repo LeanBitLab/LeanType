@@ -547,13 +547,15 @@ open class KeyboardView @JvmOverloads constructor(
                 paint.textAlign = Paint.Align.CENTER
             }
             
-            if (key.needsAutoXScale() || (isEmojiKey && sv.mEmojiKeyFit) || isEmoticonInEmojiKeyboard) {
+            // an emoji wider than its key (a joined one that the font splits) must not spill into the next key
+            val shrinkEmoji = isEmojiKey && (sv.mEmojiKeyFit || TypefaceUtils.getStringWidth(label, paint) > keyWidth)
+            if (key.needsAutoXScale() || shrinkEmoji || isEmoticonInEmojiKeyboard) {
                 val width = if (key.needsToKeepBackgroundAspectRatio(mDefaultKeyLabelFlags) && !(KeyboardActionListenerImpl.sPersistentTextEditModeActive || (kb != null && kb.mId.mElementId == KeyboardId.ELEMENT_TEXT_EDIT))) {
                     val bg = key.selectBackgroundDrawable(mKeyBackground, mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground)
                     min(bg.bounds.bottom, bg.bounds.right)
                 } else keyWidth
                 val ratio = min(1.0f, (width * 0.90f) / TypefaceUtils.getStringWidth(label, paint))
-                if (key.needsAutoScale() || (isEmojiKey && sv.mEmojiKeyFit) || isEmoticonInEmojiKeyboard) {
+                if (key.needsAutoScale() || shrinkEmoji || isEmoticonInEmojiKeyboard) {
                     paint.textSize = paint.textSize * ratio
                 } else {
                     paint.textScaleX = ratio
