@@ -380,6 +380,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
     // -------------- actual dictionary stuff like getting suggestions ------------
 
+    /** The "Personalized suggestions" setting: not whether history is loaded, the spell checker never loads it */
+    private val usesPersonalizedDicts get() = Settings.getValues().mUsePersonalizedDicts
+
     override fun addToUserHistory(
         suggestion: String, wasAutoCapitalized: Boolean, ngramContext: NgramContext,
         timeStampInSeconds: Long, blockPotentiallyOffensive: Boolean
@@ -391,7 +394,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         val recordAsAutoCap = wasAutoCapitalized || (suggestion != lowerCasedSuggestion && isMainDictWord)
 
         // Record in session boost for personalized ranking across restarts
-        sessionWordBoost?.recordWord(suggestion, recordAsAutoCap)
+        // the auto-add to the personal dictionary counts words here too, and is a separate opt-in
+        if (usesPersonalizedDicts || Settings.getValues().mAddToPersonalDictionary)
+            sessionWordBoost?.recordWord(suggestion, recordAsAutoCap)
 
         val words = suggestion.splitOnWhitespace().dropLastWhile { it.isEmpty() }
         if (words.any { isMalformedWord(it) }) return
@@ -681,7 +686,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         if (composedData.mIsBatchMode) {
             personalizeGestureResults(suggestionResults, ngramContext.isBeginningOfSentenceContext)
         } else if (composedData.mTypedWord.isNotEmpty()) {
-            sessionWordBoost?.let { applySessionBoost(suggestionResults, it, ngramContext.isBeginningOfSentenceContext) }
+            sessionWordBoost?.takeIf { usesPersonalizedDicts }?.let { applySessionBoost(suggestionResults, it, ngramContext.isBeginningOfSentenceContext) }
         }
 
         includeAtLeastTwoWordSuggestions(suggestionResults, suggestionsArray, composedData.mTypedWord)
@@ -930,6 +935,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     }
 
     override fun personalizeGestureResults(results: SuggestionResults, isBeginningOfSentence: Boolean) {
+        if (!usesPersonalizedDicts) return // "Personalized suggestions" is off: rank without learned preferences
         sessionWordBoost?.let { applySessionBoost(results, it, isBeginningOfSentence) }
         // Learn from corrections after swipes: close calls go to the word the user picked before, see GestureWordBias
         gestureWordBias?.takeIf { !it.isEmpty }?.let { applyGestureBias(results, it) }
