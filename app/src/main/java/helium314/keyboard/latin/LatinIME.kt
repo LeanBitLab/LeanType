@@ -427,7 +427,7 @@ class LatinIME : InputMethodService(),
 
     override fun onDestroy() {
         if (sInstance === this) sInstance = null
-        if (SwipeDecoder.available) SwipeDecoder.release()
+        if (SwipeDecoder.available) SwipeDecoder.markStale()
         updateVoiceKeepScreenOn(VoiceInputManager.VoiceState.IDLE)
         if (isShowingOptionDialog()) {
             try {
