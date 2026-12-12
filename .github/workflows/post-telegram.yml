@@ -2,8 +2,19 @@ name: Post to Telegram
 
 # Manual re-send of the Telegram post for the version in app/build.gradle.kts.
 # Releases post automatically (build-release-apk.yml, v* tags only).
+# chat_id: leave empty for the channel; set a numeric chat id to preview the post in a private chat with the bot.
 on:
   workflow_dispatch:
+    inputs:
+      chat_id:
+        description: "Chat id for a preview (empty = the channel)"
+        required: false
+        default: ""
+      layout:
+        description: "Post layout"
+        type: choice
+        options: [a, b]
+        default: a
 
 jobs:
   post:
@@ -13,5 +24,6 @@ jobs:
       - name: Post to Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 docs/scripts/telegram_post.py
+          TELEGRAM_CHAT_ID: ${{ inputs.chat_id || secrets.TELEGRAM_CHAT_ID }}
+          LAYOUT: ${{ inputs.layout }}
+        run: python3 docs/scripts/telegram_post.py --layout "$LAYOUT"
