@@ -64,16 +64,9 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Text editing (HeliBoard) layout",
-    "• Added: Auto number of suggestions, now the default",
-    "• Added: About and Updates name the installed build",
-    "• Changed: No key previews and new long-press bars in text editing",
-    "• Fixed: Late cursor reports during a delete swipe",
-    "• Fixed: Emoji wider than their key no longer overlap",
-    "• Fixed: No recent-word boost with personalized suggestions off",
-    "• Fixed: Selecting with jump keys and returning to text editing",
-    "• Fixed: Autofill close button inside the pill",
-    "• Fixed: Dictionary export security hardening"
+    "• Added: Amharic and Tigrinya Ethiopic layouts",
+    "• Fixed: Shift no longer recapitalizes words in password fields",
+    "• Fixed: Swipes are no longer lost after switching keyboards"
 )
 
 @Composable

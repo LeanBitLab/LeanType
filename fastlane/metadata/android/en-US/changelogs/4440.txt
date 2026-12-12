@@ -1,8 +1,3 @@
-- Added: Text editing (HeliBoard) layout under Secondary layouts
-- Added: Auto number of suggestions, now the default if you never changed it
-- Added: About and Updates name the installed build, including Lite
-- Fixed: Late cursor reports during a delete swipe
-- Fixed: Emoji wider than their key no longer overlap
-- Fixed: No recent-word boost with personalized suggestions off
-- Fixed: Select with jump keys, ABC returns to text editing
-- Fixed: Autofill close button sits inside the pill
+- Added: Amharic and Tigrinya Ethiopic layouts, with the other vowel forms on long-press and Ethiopic punctuation on the period key (no word suggestions for them yet)
+- Fixed: Shift no longer recapitalizes the typed word in password fields, where you could not see the change
+- Fixed: Swipes right after switching back from another keyboard are no longer lost, as the swipe engine now stays loaded
