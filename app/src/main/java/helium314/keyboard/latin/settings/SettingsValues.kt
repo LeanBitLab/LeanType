@@ -232,6 +232,8 @@ open class SettingsValues(
     val mBackspaceRevertsAutocorrect: Boolean
     val mAutoCorrectIndicatorUnderline: Boolean
     val mBackspaceRepeatDeletesWords: Boolean
+    val backspaceWordRepeatEnabled: Boolean
+        get() = mBackspaceRepeatDeletesWords && mSpacingAndPunctuations.mCurrentLanguageHasSpaces
     val mDisableMultiWordSuggestions: Boolean
     val mPrioritizePersonalSuggestions: Boolean
     val mSuggestionBalance: Int

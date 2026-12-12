@@ -1338,9 +1338,9 @@ graph LR
 - Popup on keypress, Key popup width, Key popup height, Key popup corner radius, Long-press popup position, Animation scale
 
 </details>
-<details><summary><b>Settings → Preferences</b> (33)</summary>
+<details><summary><b>Settings → Preferences</b> (34)</summary>
 
-- **Input, sound & vibration**: Key long press delay, Default emoji skin tone, Emoji key, Keypress Audio, Vibrate on keypress, Keypress vibration duration, Haptic feedback engine, Keypress vibration strength, Vibrate in do not disturb mode
+- **Input, sound & vibration**: Key long press delay, Holding delete removes whole words, Default emoji skin tone, Emoji key, Keypress Audio, Vibrate on keypress, Keypress vibration duration, Haptic feedback engine, Keypress vibration strength, Vibrate in do not disturb mode
 - **Additional keys**: Number row, Language switch key, Change input method with space key, Localize number row, Localized numbers in popups, Show hints on number row, Show number row in symbols view, Compact symbols number row, Long press symbols key for numpad, Language switch key behavior, Direct Switch Target IME, Remove redundant popups, Show more letters with diacritics in popup, Customize currencies, Format for timestamp key
 - **Window & floating modes**: Remember floating mode, Floating mode in landscape, Persist text editing mode
 - **Clipboard history**: Enable clipboard history, History retention, Don't keep passwords and codes, Show pinned items on top, Fold pinned items by default, Clipboard history font scale
@@ -1365,9 +1365,9 @@ graph LR
 - **Swipe gestures and touchpad**: Horizontal swipe threshold, Cursor swipe distance, Vertical swipe threshold, Vertical up spacebar swipe gesture, Vertical down spacebar swipe gesture, Toolbar swipe up gesture, Toolbar swipe down gesture, Touchpad sensitivity
 
 </details>
-<details><summary><b>Settings → Text correction</b> (23)</summary>
+<details><summary><b>Settings → Text correction</b> (22)</summary>
 
-- **Corrections**: Block offensive words, Auto-correction, Auto-correction aggressiveness, Auto-correct on, Auto-correction: Numbers, Backspace reverts autocorrect, Auto-correct indicator underline, Holding delete removes whole words, Auto-correction confidence, More auto-correction, Auto-correct shortcuts
+- **Corrections**: Block offensive words, Auto-correction, Auto-correction aggressiveness, Auto-correct on, Auto-correction: Numbers, Backspace reverts autocorrect, Auto-correct indicator underline, Auto-correction confidence, More auto-correction, Auto-correct shortcuts
 - **Auto-capitalization**: Auto-capitalization, Force auto-capitalization, Shift changes capitalization of typed word
 - **Space**: Double-space period, Auto-pair symbols, Autospace after punctuation, Autospace after emoji, Autospace after picking a suggestion, Immediate auto-space, No autospace when pressing shift, Preserve space before punctuation
 - **Switch to main keyboard after…**: Switch to main keyboard after…

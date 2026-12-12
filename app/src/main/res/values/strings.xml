@@ -2488,6 +2488,7 @@ New dictionary:
         <item>backup_restore|export import save transfer phone</item>
         <item>horizontal_space_swipe|cursor move arrow</item>
         <item>delete_swipe|erase backspace</item>
+        <item>backspace_repeat_deletes_words|backspace</item>
         <item>key_longpress_timeout|hold</item>
         <item>show_hints|popup characters accents umlauts</item>
         <item>use_system_wallpaper|image picture photo</item>

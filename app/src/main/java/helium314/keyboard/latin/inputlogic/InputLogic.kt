@@ -1723,9 +1723,7 @@ class InputLogic(
      * a "word" may be a whole sentence. Also used to give feedback per word instead of per key repeat.
      */
     fun isBackspaceWordModeActive(settingsValues: SettingsValues): Boolean =
-        settingsValues.mBackspaceRepeatDeletesWords
-            && settingsValues.mSpacingAndPunctuations.mCurrentLanguageHasSpaces
-            && !mBackspaceWordModeFailed
+        settingsValues.backspaceWordRepeatEnabled && !mBackspaceWordModeFailed
 
     /**
      * When the option is enabled and the delete key is held down, switch from deleting characters
@@ -1752,21 +1750,16 @@ class InputLogic(
             resetComposingState(true)
         }
         // with very short intervals, more than one word may be due per key repeat
+        val webEditor = InputTypeUtils.isWebEditor(getCurrentInputEditorInfo())
         var deletedWords = 0
         while (time >= mBackspaceNextWordTime && deletedWords < 2) {
-            val textBefore = mConnection.getTextBeforeCursor(BACKSPACE_WORD_LOOKBACK, 0)?.toString()
-            if (textBefore == null) { // fall back to normal deletion
+            val length = previousWordDeletionLength(webEditor)
+            if (length == null) { // fall back to normal deletion
                 mBackspaceWordModeFailed = true
                 return deletedWords > 0
             }
-            if (textBefore.isEmpty()) return true
-            val length = textBefore.length - getStartOfPreviousWord(textBefore)
-            if (InputTypeUtils.isWebEditor(getCurrentInputEditorInfo())) {
-                repeat(length) { sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL) }
-            } else {
-                mConnection.deleteTextBeforeCursor(length)
-            }
-            StatsUtils.onBackspaceWordDelete(length)
+            if (length == 0) return true
+            deletePreviousWord(length, webEditor)
             mBackspaceNextWordTime += getBackspaceWordInterval(mBackspaceWordsDeleted)
             mBackspaceWordsDeleted++
             deletedWords++
@@ -1775,6 +1768,22 @@ class InputLogic(
         // one feedback per deleted word, key repeat feedback is suppressed in word mode
         mLatinIME.feedbackForDeletedWord()
         return true
+    }
+
+    private fun previousWordDeletionLength(webEditor: Boolean): Int? {
+        var limit = BACKSPACE_WORD_LOOKBACK
+        var text = mConnection.getTextBeforeCursor(limit, 0) ?: return null
+        if (text.length > limit) text = text.takeLast(limit)
+        var start = getStartOfPreviousWord(text)
+        // Web editors receive one key event per character. Bound the work in each repeat.
+        while (!webEditor && start == 0 && text.length == limit && limit < MAX_BACKSPACE_WORD_LOOKBACK) {
+            limit = (limit * 4).coerceAtMost(MAX_BACKSPACE_WORD_LOOKBACK)
+            val longerText = mConnection.getTextBeforeCursor(limit, 0) ?: break
+            if (longerText.length <= text.length) break
+            text = if (longerText.length > limit) longerText.takeLast(limit) else longerText
+            start = getStartOfPreviousWord(text)
+        }
+        return if (webEditor) Character.codePointCount(text, start, text.length) else text.length - start
     }
 
     fun deleteWordBeforeCursor() {
@@ -1802,20 +1811,24 @@ class InputLogic(
             resetComposingState(true)
         }
 
-        val textBefore = mConnection.getTextBeforeCursor(BACKSPACE_WORD_LOOKBACK, 0)?.toString()
+        val textBefore = mConnection.getTextBeforeCursor(BACKSPACE_WORD_LOOKBACK, 0)
         if (textBefore.isNullOrEmpty()) return
 
         val length = textBefore.length - getStartOfPreviousWord(textBefore)
         if (length <= 0) return
 
-        if (InputTypeUtils.isWebEditor(getCurrentInputEditorInfo())) {
+        deletePreviousWord(length, InputTypeUtils.isWebEditor(getCurrentInputEditorInfo()))
+        mSuggestionStripViewAccessor.setNeutralSuggestionStrip()
+        mLatinIME.feedbackForDeletedWord()
+    }
+
+    private fun deletePreviousWord(length: Int, webEditor: Boolean) {
+        if (webEditor) {
             repeat(length) { sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL) }
         } else {
             mConnection.deleteTextBeforeCursor(length)
         }
         StatsUtils.onBackspaceWordDelete(length)
-        mSuggestionStripViewAccessor.setNeutralSuggestionStrip()
-        mLatinIME.feedbackForDeletedWord()
     }
 
     private fun handleBackspaceEvent(event: Event, inputTransaction: InputTransaction) {
@@ -3720,6 +3733,7 @@ class InputLogic(
             return interval.coerceAtLeast(BACKSPACE_WORD_MIN_INTERVAL)
         }
         private const val BACKSPACE_WORD_LOOKBACK = 200
+        private const val MAX_BACKSPACE_WORD_LOOKBACK = 1 shl 16
         private val THAI_LOCALE = Locale.forLanguageTag("th")
         private val THAI_WORD_BREAK_ITERATOR = object : ThreadLocal<BreakIterator>() {
             override fun initialValue(): BreakIterator = BreakIterator.getWordInstance(THAI_LOCALE)
@@ -3730,7 +3744,7 @@ class InputLogic(
          * Index where the word before the end of [text] starts, including whitespace and punctuation
          * after it, but keeping the whitespace before it (so "one two " -> "one ").
          */
-        internal fun getStartOfPreviousWord(text: String): Int {
+        internal fun getStartOfPreviousWord(text: CharSequence): Int {
             var i = text.length
             fun skipWhile(predicate: (Int) -> Boolean) {
                 while (i > 0) {
