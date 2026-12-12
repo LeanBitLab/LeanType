@@ -2654,6 +2654,19 @@ class InputLogicTest {
         assertEquals(1, delKeysSent)
     }
 
+    @Test fun `a late report of an earlier delete swipe step does not move the selection`() {
+        reset()
+        setText("Hello how are you")
+        val listener = KeyboardActionListenerImpl(latinIME, inputLogic)
+        listener.onMoveDeletePointer(-3)
+        val firstStart = inputLogic.connection.expectedSelectionStart
+        listener.onMoveDeletePointer(-2)
+        val start = inputLogic.connection.expectedSelectionStart
+        // a slow editor reports the first step only now
+        latinIME.onUpdateSelection(17, 17, firstStart, 17, -1, -1)
+        assertEquals(start, inputLogic.connection.expectedSelectionStart)
+    }
+
     private fun swipeFromEnd(byWord: Boolean, suggestions: Boolean, ignoreSelection: Boolean = false) {
         reset()
         latinIME.prefs().edit {

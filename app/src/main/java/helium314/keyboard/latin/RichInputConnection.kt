@@ -1493,6 +1493,9 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
         return true
     }
 
+    /** Where the selection of the running delete swipe ends, -1 if there is none */
+    var swipeSelectionEnd = -1
+
     fun isBelatedExpectedUpdate(
         oldSelStart: Int,
         newSelStart: Int,
@@ -1508,6 +1511,11 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
                     return false
                 }
             }
+            return true
+        }
+
+        // a slow editor reports an earlier step of the running delete swipe, which only moves the selection start
+        if (newSelEnd == swipeSelectionEnd && mExpectedSelEnd == swipeSelectionEnd && newSelStart != newSelEnd) {
             return true
         }
 

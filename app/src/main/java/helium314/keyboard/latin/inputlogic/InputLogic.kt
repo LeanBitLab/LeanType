@@ -149,6 +149,7 @@ class InputLogic(
         mEnteredText = null
         mWordBeingCorrectedByCursor = null
         mDeletedSwipe = null
+        mConnection.swipeSelectionEnd = -1 // the swipe was cancelled without lifting the finger
         mConnection.onStartInput()
         if (mWordComposer.getTypedWord().isNotEmpty()) {
             StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode())

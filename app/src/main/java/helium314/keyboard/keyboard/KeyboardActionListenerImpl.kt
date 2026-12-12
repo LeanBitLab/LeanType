@@ -679,6 +679,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             deleteSwipeStepCount = 0
             resetDeleteSwipeExactLines()
         }
+        connection.swipeSelectionEnd = deleteSwipeInitialEnd
 
         if (stepsY != 0 && !deleteSwipeExactRequested) requestExactLines()
         if (deleteSwipeExactPending && stepsY != 0) {
@@ -1025,6 +1026,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         deleteSwipeCharOffset = 0
         deleteSwipeStepCount = 0
         resetDeleteSwipeExactLines()
+        connection.swipeSelectionEnd = -1
         if (!connection.hasSelection()) return
         inputLogic.finishInput()
         inputLogic.deleteSwipedSelection {
