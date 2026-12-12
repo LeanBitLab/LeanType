@@ -1759,4 +1759,5 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="theme_name_pure_black">Negro puro (atenuado)</string>
     <string name="theme_name_deep_sea">Mar profundo</string>
     <string name="theme_name_pastel">Pastel</string>
+    <string name="auto">Automático</string>
 </resources>

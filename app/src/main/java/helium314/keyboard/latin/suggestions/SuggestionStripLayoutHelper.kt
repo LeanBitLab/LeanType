@@ -362,6 +362,17 @@ internal class SuggestionStripLayoutHelper(
         return countInStrip
     }
 
+    /** Whether a strip with [count] words shows all of them without cutting any */
+    private fun allWordsFit(count: Int, suggestedWords: SuggestedWords, stripWidth: Int): Boolean {
+        setSuggestionsCountInStrip(count)
+        mCenterTypedWord = shouldCenterTypedWord(suggestedWords)
+        setupWordViewsAndReturnStartIndexOfMoreSuggestions(suggestedWords, count)
+        return (0 until count).all {
+            val wordView = mWordViews[it]
+            getTextScaleX(wordView.text, getSuggestionWidth(it, stripWidth), wordView.paint) >= MIN_TEXT_XSCALE
+        }
+    }
+
     fun layoutAndReturnStartIndexOfMoreSuggestions(
         context: Context,
         suggestedWords: SuggestedWords,
@@ -395,6 +406,13 @@ internal class SuggestionStripLayoutHelper(
             return 0
         }
 
+        var onlyCenterFits = false
+        if (Settings.getValues().mAutoSuggestionCount && promptView == null && stripView.width > 0) {
+            val maxSlots = (stripView.width / AUTO_MIN_SLOT_WIDTH_DP.dpToPx(context.resources)).coerceAtMost(mWordViews.size)
+            val count = autoSuggestionCount(maxSlots, wordCountToShow) { allWordsFit(it, suggestedWords, stripView.width) }
+            onlyCenterFits = count == 1
+            setSuggestionsCountInStrip(maxOf(count, 3)) // a single word is shown in the center of 3
+        }
         val maxSuggestions = if (promptView != null) maxOf(1, mSuggestionsCountInStrip - 1) else mSuggestionsCountInStrip
         mCenterTypedWord = shouldCenterTypedWord(suggestedWords)
         var startIndexOfMoreSuggestions = setupWordViewsAndReturnStartIndexOfMoreSuggestions(
@@ -466,7 +484,7 @@ internal class SuggestionStripLayoutHelper(
             )
         }
         val centerInfo = (centerWordView.tag as? Int)?.let { suggestedWords.getInfo(it) }
-        if (wordCountToShow == 1 || (!isExpanderPreview(centerInfo)
+        if (wordCountToShow == 1 || onlyCenterFits || (!isExpanderPreview(centerInfo)
                     && getTextScaleX(centerWordView.text, centerWidth, centerWordView.paint) < MIN_TEXT_XSCALE)) {
             val countInStrip = 1
             mMoreSuggestionsAvailable = wordCountToShow > countInStrip
@@ -617,6 +635,18 @@ internal class SuggestionStripLayoutHelper(
         private const val DEFAULT_MAX_MORE_SUGGESTIONS_ROW = 2
         private const val PUNCTUATIONS_IN_STRIP = 5
         private const val MIN_TEXT_XSCALE = 0.70f
+        private const val AUTO_MIN_SLOT_WIDTH_DP = 64 // narrower slots are hard to tap
+
+        /**
+         * The highest odd number of words, so the middle one stays in the middle, for which [fits] is true.
+         * Not more than [maxSlots], or than needed for [wordCount] words. 1 if not even 3 fit.
+         */
+        fun autoSuggestionCount(maxSlots: Int, wordCount: Int, fits: (Int) -> Boolean): Int {
+            val needed = maxOf(3, wordCount or 1)
+            var count = (minOf(maxSlots, needed) - 1) or 1
+            while (count > 1 && !fits(count)) count -= 2
+            return count.coerceAtLeast(1)
+        }
 
         private const val MORE_SUGGESTIONS_HINT = "…"
 

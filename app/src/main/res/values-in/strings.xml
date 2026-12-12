@@ -1743,4 +1743,5 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="theme_name_pure_black">Hitam Murni (redup)</string>
     <string name="theme_name_deep_sea">Laut Dalam</string>
     <string name="theme_name_pastel">Pastel</string>
+    <string name="auto">Otomatis</string>
 </resources>

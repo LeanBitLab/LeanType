@@ -1780,4 +1780,5 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="theme_name_pure_black">Negru pur (estompat)</string>
     <string name="theme_name_deep_sea">Mare adâncă</string>
     <string name="theme_name_pastel">Pastel</string>
+    <string name="auto">Auto</string>
 </resources>

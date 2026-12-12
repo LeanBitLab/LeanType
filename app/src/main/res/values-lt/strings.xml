@@ -1781,4 +1781,5 @@ Ar norite atnaujinti?</string>
     <string name="theme_name_pure_black">Grynai juoda (prigesinta)</string>
     <string name="theme_name_deep_sea">Gilioji jūra</string>
     <string name="theme_name_pastel">Pastelinė</string>
+    <string name="auto">Auto</string>
 </resources>

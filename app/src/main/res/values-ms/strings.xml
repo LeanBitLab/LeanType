@@ -1682,4 +1682,5 @@ Kamus baharu:
     <string name="theme_name_pure_black">Hitam Tulen (malap)</string>
     <string name="theme_name_deep_sea">Laut Dalam</string>
     <string name="theme_name_pastel">Pastel</string>
+    <string name="auto">Auto</string>
 </resources>

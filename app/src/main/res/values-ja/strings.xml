@@ -1683,4 +1683,5 @@
     <string name="theme_name_pure_black">ピュアブラック（減光）</string>
     <string name="theme_name_deep_sea">ディープシー</string>
     <string name="theme_name_pastel">パステル</string>
+    <string name="auto">自動</string>
 </resources>

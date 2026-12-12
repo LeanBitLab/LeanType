@@ -175,6 +175,8 @@
     <string name="suggestions_count_in_strip">Number of suggestions</string>
     <!-- Description of the setting for number of suggestions shown in the suggestion bar -->
     <string name="suggestions_count_in_strip_summary">How many suggestion words to show simultaneously on the suggestion bar</string>
+    <!-- Value of the "Number of suggestions" slider: as many words as fit on the bar -->
+    <string name="auto">Auto</string>
     <!-- Option to block potentially offensive words to be shown -->
     <string name="prefs_block_potentially_offensive_title">Block offensive words</string>
     <!-- Summary for option to block potentially offensive words to be shown -->

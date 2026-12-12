@@ -162,6 +162,8 @@ object Defaults {
     const val PREF_SUGGEST_PUNCTUATION = false
     const val PREF_SUGGEST_CLIPBOARD_CONTENT = true
     const val PREF_SUGGESTIONS_COUNT_IN_STRIP = 3
+    /** stored instead of a count: show as many suggestions as fit without cutting a word */
+    const val SUGGESTIONS_COUNT_AUTO = 1
     const val PREF_SUGGEST_SCREENSHOTS = false
     const val PREF_COMPRESS_SCREENSHOTS = true
     const val PREF_INLINE_MATH_CALCULATION = true
