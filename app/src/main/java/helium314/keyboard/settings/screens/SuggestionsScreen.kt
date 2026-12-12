@@ -132,13 +132,15 @@ fun createSuggestionsSettings(context: Context) = listOf(
             name = setting.title,
             key = setting.key,
             default = Defaults.PREF_SUGGESTIONS_COUNT_IN_STRIP,
-            range = 2f..6f,
+            range = Defaults.SUGGESTIONS_COUNT_AUTO.toFloat()..6f,
             stepSize = 1,
             onConfirmed = {
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()
             },
             description = { value ->
-                if (value.toInt() == Defaults.PREF_SUGGESTIONS_COUNT_IN_STRIP) {
+                if (value.toInt() == Defaults.SUGGESTIONS_COUNT_AUTO) {
+                    stringResource(R.string.auto)
+                } else if (value.toInt() == Defaults.PREF_SUGGESTIONS_COUNT_IN_STRIP) {
                     "${value.toInt()} (${stringResource(R.string.button_default)})"
                 } else {
                     "${value.toInt()}"

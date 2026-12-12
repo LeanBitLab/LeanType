@@ -1743,4 +1743,5 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="theme_name_pure_black">Tiszta fekete (halványított)</string>
     <string name="theme_name_deep_sea">Mély-tengeri</string>
     <string name="theme_name_pastel">Pasztell</string>
+    <string name="auto">Automatikus</string>
 </resources>

@@ -1748,4 +1748,5 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="theme_name_pure_black">Noir pur (atténué)</string>
     <string name="theme_name_deep_sea">Mer profonde</string>
     <string name="theme_name_pastel">Pastel</string>
+    <string name="auto">Auto</string>
 </resources>

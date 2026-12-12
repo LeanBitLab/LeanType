@@ -477,7 +477,7 @@ Manage your entire shortcut collection simultaneously as plain text:
 - **Enable Text Expander**: Master switch to turn auto-expansion on or off.
 - **Expand Immediately**: Expand shortcuts the moment their characters are typed without requiring Space or punctuation.
 - **Backspace Undoes Expansion**: Pressing Backspace right after an expansion immediately reverts the text back to the original shortcut trigger. It then stays unexpanded until you delete part of it or move the cursor.
-- **Show in Suggestions**: Shows expandable shortcuts in the keyboard suggestion strip while typing for quick 1-tap insertion. The number of matches follows **Settings → Suggestions → Suggestions strip → Number of suggestions**, with at least 3.
+- **Show in Suggestions**: Shows expandable shortcuts in the keyboard suggestion strip while typing for quick 1-tap insertion. The number of matches follows **Settings → Suggestions → Suggestions strip → Number of suggestions**, with at least 3. **Auto** there shows as many words as fit on the bar without cutting any (odd counts, down to one).
 - **Suggestion Only Mode**: Disables automatic insertion so expansions only trigger when explicitly tapped in the suggestion strip.
 - **Custom Prefixes**: Add custom characters (e.g. `;`, `//`, `.` or blank) to prevent accidental expansions during everyday typing.
 
