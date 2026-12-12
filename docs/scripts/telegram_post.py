@@ -2,7 +2,8 @@
 """Build a Telegram release post (HTML) and send it. Used by the release workflows of the LeanBitLab apps.
 
 LeanType defaults (no arguments): name, version and changelog come from this repo's build.gradle.kts and fastlane changelog.
-Other apps: --app NAME --version X.Y.Z --url RELEASE_URL --changelog FILE (one "Added: ..." style line per line).
+Other apps: --app NAME --version X.Y.Z --repo OWNER/REPO and either --notes FILE (the release notes markdown: "### Added/Changed/Fixed" headings with "- **Title**: text" bullets)
+or --changelog FILE (one "Added: ..." style line per line). Taglines and banners of the known apps are in APPS below.
 --dry-run prints the post instead of sending it. Sending needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID; if either is unset it does nothing.
 """
 import argparse, html, json, os, re, sys, urllib.request
@@ -12,24 +13,52 @@ ap.add_argument("--app", default="LeanType")
 ap.add_argument("--version")
 ap.add_argument("--url")
 ap.add_argument("--changelog")
+ap.add_argument("--notes", help="release notes markdown to take the changes from")
+ap.add_argument("--repo", help="OWNER/REPO, default LeanBitLab/<app>")
 ap.add_argument("--tagline", help="one line under the title")
 ap.add_argument("--image", help="URL of a banner sent as the photo above the post")
 ap.add_argument("--dry-run", action="store_true")
 a = ap.parse_args()
 
+BANNERS = "https://raw.githubusercontent.com/LeanBitLab/LeanType/main/docs/images/"
+APPS = {  # app: (tagline, banner file in LeanType docs/images)
+    "LeanType": ("Fast, private, open-source keyboard", "telegram_banner.png"),
+    "LtvLauncher": ("Minimal open-source Android TV launcher", "telegram_banner_ltvlauncher.png"),
+    "Lwidget": ("Modern, minimal Android dashboard", "telegram_banner_lwidget.png"),
+    "RdTube": ("Reddit videos with a YouTube-like UI", "telegram_banner_rdtube.png"),
+}
+SECTIONS = ("Added", "Changed", "Fixed", "Removed", "Security")
+
+def parse_notes(md):
+    """Release notes markdown -> lines "Added: Title". Bullets keep their bold title (issue numbers dropped) or their first sentence."""
+    out, cur = [], None
+    for l in md.splitlines():
+        l = l.strip()
+        if l.startswith("#"):
+            cur = l.lstrip("#").strip() if l.lstrip("#").strip() in SECTIONS else None
+        elif cur and l[:2] in ("- ", "* "):
+            t = l[2:].strip()
+            m = re.match(r"\*\*(.+?)\*\*:?\s*(.*)", t)
+            t = m.group(1) if m else re.split(r"(?<=[.!?])\s", t)[0][:90]
+            out.append(f"{cur}: " + re.sub(r"\s*\(#\d+(?:,\s*#\d+)*\)", "", t).strip())
+    return "\n".join(dict.fromkeys(out))  # same title twice in a release adds nothing
+
 root = os.path.join(os.path.dirname(__file__), "..", "..")
-if a.version is None or a.changelog is None:
+if a.notes:
+    name, changelog = a.version, parse_notes(open(a.notes).read())
+    assert changelog, "no Added/Changed/Fixed bullets found in the notes"
+elif a.version is None or a.changelog is None:
     gradle = open(os.path.join(root, "app/build.gradle.kts")).read()
     name = a.version or re.search(r'versionName = "([^"]+)"', gradle).group(1)
     code = re.search(r"versionCode = (\d+)", gradle).group(1)
     changelog = open(a.changelog or os.path.join(root, f"fastlane/metadata/android/en-US/changelogs/{code}.txt")).read().strip()
 else:
     name, changelog = a.version, open(a.changelog).read().strip()
-lean = a.app == "LeanType"
-tagline = a.tagline if a.tagline is not None else ("Fast, private, open-source keyboard" if lean else "")
-image = a.image or ("https://raw.githubusercontent.com/LeanBitLab/LeanType/main/docs/images/telegram_banner.png" if lean else None)
-repo = f"https://github.com/LeanBitLab/{a.app}"
-url = a.url or f"https://github.com/LeanBitLab/{a.app}/releases/tag/v{name}"
+known = APPS.get(a.app)
+tagline = a.tagline if a.tagline is not None else (known[0] if known else "")
+image = a.image or (BANNERS + known[1] if known else None)
+repo = f"https://github.com/{a.repo or 'LeanBitLab/' + a.app}"
+url = a.url or f"{repo}/releases/tag/v{name}"
 
 sections = {}
 for l in changelog.splitlines():
