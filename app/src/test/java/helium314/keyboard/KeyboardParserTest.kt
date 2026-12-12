@@ -959,6 +959,43 @@ f""", // no newline at the end
         }
     }
 
+    @Test fun twoHandsDictionariesSeeAdjacentSwipeDirections() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        for (split in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split).first
+            val info = keyboard.proximityInfo
+            assertTrue(info.areSwipeTypingNeighbors('p', 'y'))
+            assertTrue(info.areSwipeTypingNeighbors('Y', 'P'))
+            assertTrue(info.areSwipeTypingNeighbors('f', '\''))
+            assertTrue(info.areSwipeTypingNeighbors('\'', 'F'))
+            assertFalse(info.areSwipeTypingNeighbors('f', 'z'))
+            assertFalse(info.areSwipeTypingNeighbors('p', 'k'))
+        }
+        val stock = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        assertFalse(buildKeyboard(EditorInfo(), stock, KeyboardId.ELEMENT_ALPHABET)
+            .first.proximityInfo.areSwipeTypingNeighbors('f', '\''))
+    }
+
+    @Test fun twoHandsAutocorrectDefaultRespectsExplicitChoice() {
+        val prefs = latinIME.prefs()
+        fun select(layout: String) {
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, layout, true)
+            helium314.keyboard.latin.utils.SubtypeSettings.setSelectedSubtype(prefs, subtype)
+        }
+        prefs.edit { remove(Settings.PREF_AUTO_CORRECTION) }
+        select("qwerty")
+        assertFalse(Settings.readAutoCorrection(prefs))
+        select("thumbkey_twohands_english")
+        assertTrue(Settings.readAutoCorrection(prefs))
+        prefs.edit { putBoolean(Settings.PREF_AUTO_CORRECTION, false) }
+        assertFalse(Settings.readAutoCorrection(prefs))
+        select("qwerty")
+        prefs.edit { putBoolean(Settings.PREF_AUTO_CORRECTION, true) }
+        assertTrue(Settings.readAutoCorrection(prefs))
+    }
+
     private fun buildKeyboard(
         editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int,
         split: Boolean = false, oneHanded: Boolean = false, floating: Boolean = false,

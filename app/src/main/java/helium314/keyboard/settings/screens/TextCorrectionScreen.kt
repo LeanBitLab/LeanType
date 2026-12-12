@@ -47,7 +47,7 @@ fun TextCorrectionScreen(
     val activity = ctx.getActivity() as? SettingsActivity
     val prefChanged = (activity?.prefChanged ?: MutableStateFlow(0)).collectAsState()
 
-    val autocorrectEnabled = prefs.getBoolean(Settings.PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION)
+    val autocorrectEnabled = Settings.readAutoCorrection(prefs)
 
     val items = remember(autocorrectEnabled, prefChanged.value) {
         listOf(
@@ -108,7 +108,7 @@ fun createCorrectionSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_AUTO_CORRECTION,
         R.string.autocorrect, R.string.auto_correction_summary
     ) {
-        SwitchPreference(it, Defaults.PREF_AUTO_CORRECTION)
+        SwitchPreference(it, Settings.defaultAutoCorrection(context.prefs()))
     },
     Setting(context, Settings.PREF_AUTO_CORRECT_AGGRESSIVENESS,
         R.string.auto_correct_aggressiveness_title

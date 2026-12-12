@@ -1225,7 +1225,14 @@ class PointerTracker private constructor(
                 if (action.code == KeyCode.MULTIPLE_CODE_POINTS) {
                     sListener.onTextInput(action.outputText)
                 } else {
-                    sListener.onCodeInput(action.code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+                    val useCoordinates = mKeyboard?.mId?.isAlphabetKeyboard == true &&
+                        SwipeTypingProximity.isWordOutput(action.code)
+                    sListener.onCodeInput(
+                        action.code,
+                        if (useCoordinates) mKeyX else Constants.NOT_A_COORDINATE,
+                        if (useCoordinates) mKeyY else Constants.NOT_A_COORDINATE,
+                        false
+                    )
                 }
             }
             if (!deferred) callListenerOnRelease(currentKey, currentKey.code, false)

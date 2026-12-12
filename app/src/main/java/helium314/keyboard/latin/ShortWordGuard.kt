@@ -40,10 +40,27 @@ object ShortWordGuard {
         return if (index > 0 && score(index) >= MIN_SWAP_SCORE_SHARE * score(0)) index else 0
     }
 
-    fun isTypingSlip(typed: String, word: String, areNeighborKeys: (Char, Char) -> Boolean, score: () -> Float): Boolean =
-        isSwapOfNeighbors(typed, word)
-            || isMissingAccent(typed, word)
-            || (isNeighborKeySlip(typed, word, areNeighborKeys) && score() >= MIN_NEIGHBOR_KEY_SCORE)
+    fun isTypingSlip(
+        typed: String,
+        word: String,
+        areNeighborKeys: (Char, Char) -> Boolean,
+        areSwipeNeighbors: (Char, Char) -> Boolean = { _, _ -> false },
+        score: () -> Float,
+    ): Boolean = isSwapOfNeighbors(typed, word)
+        || isMissingAccent(typed, word)
+        || ((isNeighborKeySlip(typed, word, areNeighborKeys) || isSwipeKeySlip(typed, word, areSwipeNeighbors))
+            && score() >= MIN_NEIGHBOR_KEY_SCORE)
+
+    private fun isSwipeKeySlip(typed: String, word: String, areSwipeNeighbors: (Char, Char) -> Boolean): Boolean {
+        if (typed.length != LENGTH || word.length != typed.length || !typed.all { it.isLetter() }) return false
+        val index = singleCaseInsensitiveDifference(typed, word) ?: return false
+        return areSwipeNeighbors(typed[index], word[index])
+    }
+
+    internal fun singleCaseInsensitiveDifference(typed: String, word: String): Int? {
+        if (typed.length != word.length) return null
+        return typed.indices.singleOrNull { !typed[it].equals(word[it], ignoreCase = true) }
+    }
 
     /** Whether [word] is the three letter [typed] with accents added, like "não" for "nao" */
     fun isMissingAccent(typed: String, word: String): Boolean {

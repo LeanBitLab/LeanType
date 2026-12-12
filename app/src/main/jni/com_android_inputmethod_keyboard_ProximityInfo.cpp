@@ -38,6 +38,17 @@ static jlong latinime_Keyboard_setProximityInfo(JNIEnv *env, jclass clazz,
     return reinterpret_cast<jlong>(proximityInfo);
 }
 
+static void latinime_Keyboard_setSwipeTypingNeighbors(JNIEnv *env, jclass clazz,
+        jlong proximityInfo, jintArray pairs) {
+    auto *info = reinterpret_cast<ProximityInfo *>(proximityInfo);
+    if (!info || !pairs) return;
+    const jsize length = env->GetArrayLength(pairs);
+    if (length == 0 || length % 2 != 0) return;
+    std::vector<int> entries(length);
+    env->GetIntArrayRegion(pairs, 0, entries.size(), entries.data());
+    if (!env->ExceptionCheck()) info->setSwipeTypingNeighbors(entries);
+}
+
 static void latinime_Keyboard_release(JNIEnv *env, jclass clazz, jlong proximityInfo) {
     ProximityInfo *pi = reinterpret_cast<ProximityInfo *>(proximityInfo);
     delete pi;
@@ -48,6 +59,11 @@ static const JNINativeMethod sMethods[] = {
         const_cast<char *>("setProximityInfoNative"),
         const_cast<char *>("(IIIIII[II[I[I[I[I[I[F[F[F)J"),
         reinterpret_cast<void *>(latinime_Keyboard_setProximityInfo)
+    },
+    {
+        const_cast<char *>("setSwipeTypingNeighborsNative"),
+        const_cast<char *>("(J[I)V"),
+        reinterpret_cast<void *>(latinime_Keyboard_setSwipeTypingNeighbors)
     },
     {
         const_cast<char *>("releaseProximityInfoNative"),

@@ -99,6 +99,20 @@ ProximityInfo::~ProximityInfo() {
     delete[] mProximityCharsArray;
 }
 
+void ProximityInfo::setSwipeTypingNeighbors(const std::vector<int> &pairs) {
+    for (size_t i = 1; i < pairs.size(); i += 2) {
+        mSwipeTypingNeighbors[pairs[i - 1]].push_back(pairs[i]);
+    }
+}
+
+bool ProximityInfo::isSwipeTypingNeighbor(const int code, const int candidate) const {
+    const auto entry = mSwipeTypingNeighbors.find(CharUtils::toLowerCase(code));
+    if (entry == mSwipeTypingNeighbors.end()) return false;
+    const auto &neighbors = entry->second;
+    return std::find(neighbors.begin(), neighbors.end(), CharUtils::toLowerCase(candidate))
+            != neighbors.end();
+}
+
 bool ProximityInfo::hasSpaceProximity(const int x, const int y) const {
     if (x < 0 || y < 0) {
         if (DEBUG_DICT) {
