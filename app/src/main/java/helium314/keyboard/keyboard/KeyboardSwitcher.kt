@@ -225,6 +225,8 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
         setThemeNeedsReload()
     }
 
+    private var mClipboardReturnsToTextEdit = false
+
     private fun setKeyboard(keyboardId: Int, toggleState: KeyboardSwitchState) {
         val keyboardView = mKeyboardView ?: return
 
@@ -624,6 +626,7 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
         }
         PointerTracker.sPersistentTouchpadModeActive = false
         mTouchpadView?.visibility = View.GONE
+        if (KeyboardActionListenerImpl.sPersistentTextEditModeActive) mClipboardReturnsToTextEdit = true
         KeyboardActionListenerImpl.sPersistentTextEditModeActive = false
         mMainKeyboardFrame?.visibility = View.VISIBLE
         mKeyboardViewWrapper?.visibility = View.VISIBLE
@@ -1118,6 +1121,14 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
     }
 
     val touchpadView: TouchpadView? get() = mTouchpadView
+
+    /** Whether "ABC" on the clipboard or numpad should go back to the text editing panel they were opened from */
+    fun takeReturnToTextEdit(): Boolean {
+        val fromClipboard = mClipboardReturnsToTextEdit && isShowingClipboardHistory
+        mClipboardReturnsToTextEdit = false
+        return fromClipboard || (KeyboardActionListenerImpl.sPersistentTextEditModeActive
+                && keyboard?.mId?.mElementId == KeyboardId.ELEMENT_NUMPAD)
+    }
 
     fun showTextEditView() {
         setKeyboard(KeyboardId.ELEMENT_TEXT_EDIT, KeyboardSwitchState.OTHER)
