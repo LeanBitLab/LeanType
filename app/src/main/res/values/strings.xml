@@ -1070,7 +1070,6 @@ language, hence "No language". -->
     <string name="layout_editing" tools:keep="@string/layout_editing">Text editing (standard)</string>
     <string name="layout_editing_classic" tools:keep="@string/layout_editing_classic">Text editing (classic)</string>
     <string name="layout_editing_gboard" tools:keep="@string/layout_editing_gboard">Text editing (Gboard)</string>
-    <string name="layout_editing_heliboard" tools:keep="@string/layout_editing_heliboard">Text editing (HeliBoard)</string>
     <!-- Title for customizing background image -->
     <string name="customize_background_image">Set background image</string>
     <!-- Title for customizing background image in landscape mode -->

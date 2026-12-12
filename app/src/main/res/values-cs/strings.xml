@@ -1745,5 +1745,4 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="theme_name_pure_black">Čistě černý (ztlumený)</string>
     <string name="theme_name_deep_sea">Hluboké moře</string>
     <string name="theme_name_pastel">Pastelový</string>
-    <string name="layout_editing_heliboard">Úprava textu (HeliBoard)</string>
 </resources>
