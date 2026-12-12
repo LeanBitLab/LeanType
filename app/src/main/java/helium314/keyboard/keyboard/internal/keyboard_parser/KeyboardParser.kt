@@ -7,6 +7,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.KeyboardId
+import helium314.keyboard.keyboard.SwipeKeyUtils
 import helium314.keyboard.keyboard.internal.KeyboardBottomRowGeometry
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -292,7 +293,9 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
     }
 
     private fun addNumberRowOrPopupKeys(baseKeys: MutableList<MutableList<KeyData>>, numberRow: MutableList<KeyData>) {
-        if (!params.mId.mNumberRowEnabled && params.mId.mNumberRowInSymbols && params.mId.mCompactNumberRowInSymbols && params.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS) {
+        if (!params.mId.mNumberRowEnabled && params.mId.mNumberRowInSymbols && params.mId.mCompactNumberRowInSymbols &&
+            params.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS && !hasBuiltInNumbers()
+        ) {
             // replace first symbols row with number row, but use the labels as popupKeys
             val symbolsRow = baseKeys.getOrNull(0) ?: return
             val numberRowCopy = numberRow.toMutableList()
@@ -300,7 +303,7 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
                 val symbolKey = symbolsRow.getOrNull(index) ?: return@forEachIndexed
                 val symbols = mutableListOf<String>()
                 symbolKey.label.takeIf { it.isNotEmpty() }?.let { symbols.add(it) }
-                symbolKey.popup.getPopupKeyLabels(params)?.let { symbols.addAll(it) }
+                symbolKey.popup.getPopupKeyLabels(params)?.filterNotTo(symbols) { it.startsWith(SwipeKeyUtils.PREFIX) }
                 if (symbols.isNotEmpty()) keyData.popup.symbols = symbols
             }
             if (symbolsRow.size > numberRowCopy.size) {
@@ -336,13 +339,13 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
                 val symbolKey = symbolsRow?.getOrNull(j)
                 if (symbolKey != null && symbolKey.code != Constants.CODE_SPACE && symbolKey.label != KeyLabel.SPACE && symbolKey.label != " " && symbolKey.label !in nonSymbolLabels) {
                     symbolKey.label.takeIf { it.isNotEmpty() }?.let { symbols.add(it) }
-                    symbolKey.popup.getPopupKeyLabels(params)?.let { symbols.addAll(it) }
+                    symbolKey.popup.getPopupKeyLabels(params)?.filterNotTo(symbols) { it.startsWith(SwipeKeyUtils.PREFIX) }
                 }
                 val moreSymbolKey = moreSymbolsRow?.getOrNull(j)
                 if (moreSymbolKey != null && moreSymbolKey.code != Constants.CODE_SPACE && moreSymbolKey.label != KeyLabel.SPACE && moreSymbolKey.label != " " && moreSymbolKey.label !in nonSymbolLabels) {
                     moreSymbolKey.label.takeIf { it.isNotEmpty() && it !in symbols }?.let { symbols.add(it) }
                     moreSymbolKey.popup.getPopupKeyLabels(params)?.let { morePopups ->
-                        morePopups.filterNot { it.startsWith("!") && it.endsWith("!") }.forEach {
+                        morePopups.filterNot { it.startsWith(SwipeKeyUtils.PREFIX) || (it.startsWith("!") && it.endsWith("!")) }.forEach {
                             if (it !in symbols) symbols.add(it)
                         }
                     }
@@ -393,6 +396,7 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
     // some layouts have numbers hardcoded in the main layout (pcqwerty as keys, and others as popups)
     private fun hasBuiltInNumbers() = params.isHexagonal
             || params.mId.mSubtype.mainLayoutName == "pcqwerty"
+            || params.mId.mSubtype.mainLayoutName == "thumbkey_twohands_english"
             || (Settings.getValues().mPopupKeyTypes.contains(POPUP_KEYS_LAYOUT)
                 && params.mId.mSubtype.mainLayoutName in listOf("lao", "thai", "korean_sebeolsik_390", "korean_sebeolsik_final")
             )

@@ -687,6 +687,7 @@ open class Key : Comparable<Key> {
 
     open class KeyParams {
         var isSpacer: Boolean = false
+        internal var duplicateOnSplit = false
         internal var swipeKeys: SwipeKeys? = null
             private set
         internal val mKeyboardParams: KeyboardParams
@@ -958,6 +959,7 @@ open class Key : Comparable<Key> {
         }
 
         constructor(keyParams: KeyParams) {
+            duplicateOnSplit = keyParams.duplicateOnSplit
             swipeKeys = keyParams.swipeKeys
             xPos = keyParams.xPos
             yPos = keyParams.yPos
@@ -1069,7 +1071,7 @@ open class Key : Comparable<Key> {
         const val POPUP_KEYS_FIXED_ORDER = "!fixedOrder!"
         const val POPUP_KEYS_HAS_LABELS = "!hasLabels!"
         private const val POPUP_KEYS_NEEDS_DIVIDERS = "!needsDividers!"
-        private const val POPUP_KEYS_NO_PANEL_AUTO_POPUP_KEY = "!noPanelAutoPopupKey!"
+        internal const val POPUP_KEYS_NO_PANEL_AUTO_POPUP_KEY = "!noPanelAutoPopupKey!"
 
         const val BACKGROUND_TYPE_EMPTY = 0
         const val BACKGROUND_TYPE_NORMAL = 1

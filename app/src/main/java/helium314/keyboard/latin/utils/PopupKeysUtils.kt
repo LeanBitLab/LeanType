@@ -28,6 +28,9 @@ fun createPopupKeysArray(popupSet: PopupSet<*>?, params: KeyboardParams, label: 
     layoutPopups: Collection<String>? = popupSet?.getPopupKeyLabels(params)
 ): Array<String>? {
     // often PopupKeys are empty, so we want to avoid unnecessarily creating sets
+    val completeLayoutPopups = layoutPopups != null &&
+        Key.POPUP_KEYS_NO_PANEL_AUTO_POPUP_KEY in layoutPopups &&
+        layoutPopups.any { it.startsWith(SwipeKeyUtils.PREFIX) }
     val popupKeysDelegate = lazy { mutableSetOf<String>() }
     val popupKeys by popupKeysDelegate
     val baseTypes = if (params.mId.isAlphabetKeyboard) params.mPopupKeyTypes else allPopupKeyTypes
@@ -42,8 +45,8 @@ fun createPopupKeysArray(popupSet: PopupSet<*>?, params: KeyboardParams, label: 
             POPUP_KEYS_NUMBER -> popupSet?.numberLabel?.let { popupKeys.add(it) }
             POPUP_KEYS_LAYOUT -> layoutPopups?.forEach { if (!it.startsWith(SwipeKeyUtils.PREFIX)) popupKeys.add(it) }
             POPUP_KEYS_SYMBOLS -> popupSet?.symbols?.let { popupKeys.addAll(it) }
-            POPUP_KEYS_LANGUAGE -> params.mLocaleKeyboardInfos.getPopupKeys(label)?.let { popupKeys.addAll(it) }
-            POPUP_KEYS_LANGUAGE_PRIORITY -> params.mLocaleKeyboardInfos.getPriorityPopupKeys(label)?.let { popupKeys.addAll(it) }
+            POPUP_KEYS_LANGUAGE -> if (!completeLayoutPopups) params.mLocaleKeyboardInfos.getPopupKeys(label)?.let { popupKeys.addAll(it) }
+            POPUP_KEYS_LANGUAGE_PRIORITY -> if (!completeLayoutPopups) params.mLocaleKeyboardInfos.getPriorityPopupKeys(label)?.let { popupKeys.addAll(it) }
         }
     }
     if (!popupKeysDelegate.isInitialized() || popupKeys.isEmpty())

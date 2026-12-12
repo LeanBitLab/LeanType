@@ -1035,6 +1035,11 @@ language, hence "No language". -->
     <!-- Name for special functional keys layout for Khipro -->
     <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Functional keys (Khipro)</string>
     <!-- Name for functional keys layout when showing symbols layout -->
+    <string name="layout_thumbkey_twohands_functional" tools:keep="@string/layout_thumbkey_twohands_functional">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_number" tools:keep="@string/layout_thumbkey_twohands_number">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_numpad" tools:keep="@string/layout_thumbkey_twohands_numpad">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_numpad_landscape" tools:keep="@string/layout_thumbkey_twohands_numpad_landscape">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_phone" tools:keep="@string/layout_thumbkey_twohands_phone">Two-Hands Swipe</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Functional keys (Symbols)</string>
     <!-- Name for functional keys layout when showing more symbols layout -->
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Functional keys (More symbols)</string>
