@@ -145,6 +145,8 @@ open class Key : Comparable<Key> {
     internal var swipeKeys: SwipeKeys? = null
         private set
 
+    internal var activeSwipeDirection: SwipeDirection? = null
+
     private val mHashCode: Int
 
     /** The current pressed state of this key */

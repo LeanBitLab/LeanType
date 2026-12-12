@@ -1072,7 +1072,15 @@ class PointerTracker private constructor(
             val dy = y - mStartY
             if (dx.toLong() * dx + dy.toLong() * dy >= sPointerStep.toLong() * sPointerStep) {
                 if (swipeDirection == null) getTimerProxy().cancelKeyTimersOf(this)
-                swipeDirection = swipeKeys.resolve(SwipeDirection.fromMovement(dx, dy))
+                val direction = swipeKeys.resolve(SwipeDirection.fromMovement(dx, dy))
+                if (direction != swipeDirection) {
+                    swipeDirection = direction
+                    oldKey.activeSwipeDirection = direction
+                    val action = swipeKeys[direction]
+                    val label = action?.takeUnless { it.code == KeyCode.NOT_SPECIFIED }
+                        ?.displayText
+                    sDrawingProxy?.onSwipeDirectionChanged(oldKey, label)
+                }
             }
             return
         }
@@ -1146,6 +1154,7 @@ class PointerTracker private constructor(
         mCurrentKey = null
         val currentRepeatingKeyCode = mCurrentRepeatingKeyCode
         mCurrentRepeatingKeyCode = Constants.NOT_A_CODE
+        currentKey?.activeSwipeDirection = null
         setReleasedKeyGraphics(currentKey, true)
 
         if (mInHorizontalSwipe && currentKey?.code == KeyCode.DELETE) {
@@ -1320,6 +1329,7 @@ class PointerTracker private constructor(
         getTimerProxy().cancelKeyTimersOf(this)
         val currentKey = mCurrentKey
         mCurrentKey = null
+        currentKey?.activeSwipeDirection = null
         setReleasedKeyGraphics(currentKey, true)
         resetKeySelectionByDraggingFinger()
         dismissPopupKeysPanel()

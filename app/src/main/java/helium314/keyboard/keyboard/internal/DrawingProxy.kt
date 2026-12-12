@@ -12,6 +12,7 @@ import helium314.keyboard.keyboard.PointerTracker
 
 interface DrawingProxy {
     fun onKeyPressed(key: Key, withPreview: Boolean)
+    fun onSwipeDirectionChanged(key: Key, label: String?) {}
     fun onKeyReleased(key: Key, withAnimation: Boolean)
     fun showPopupKeysKeyboard(key: Key, tracker: PointerTracker): PopupKeysPanel?
     fun startWhileTypingAnimation(fadeInOrOut: Int)
