@@ -25,15 +25,24 @@ else:
     name, changelog = a.version, open(a.changelog).read().strip()
 url = a.url or f"https://github.com/LeanBitLab/{a.app}/releases/tag/v{name}"
 
-lines = [l.strip().lstrip("-").strip() for l in changelog.splitlines() if l.strip()]
-text = f"<b>{html.escape(a.app)} {html.escape(name)} is out</b>\n\n" + "\n".join(f"• {html.escape(l)}" for l in lines)
-text += (f'\n\n<a href="{html.escape(url)}">Download</a>'
-         ' | <a href="https://github.com/sponsors/LeanBitLab">Sponsor</a>'
-         ' | <a href="https://opencollective.com/leanbitlab-org">Open Collective</a>')
+sections = {}
+for l in changelog.splitlines():
+    l = l.strip().lstrip("-").strip()
+    if l:
+        head, sep, rest = l.partition(": ")
+        head, rest = (head, rest) if sep and " " not in head else ("More", l)
+        sections.setdefault(head, []).append(rest)
+text = f"<b>{html.escape(a.app)} {html.escape(name)} is out</b>"
+for head, items in sections.items():
+    text += f"\n\n<b>{html.escape(head)}</b>\n" + "\n".join(f"• {html.escape(i)}" for i in items)
+buttons = [[{"text": "Download", "url": url}],
+           [{"text": "GitHub Sponsors", "url": "https://github.com/sponsors/LeanBitLab"},
+            {"text": "Open Collective", "url": "https://opencollective.com/leanbitlab-org"}]]
 assert len(text) < 4000, "post too long for one Telegram message"
 
 if a.dry_run:
     print(text)
+    print(json.dumps(buttons))
     sys.exit(0)
 
 token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
@@ -41,6 +50,7 @@ if not token or not chat:
     print("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set, skipping the Telegram post")
     sys.exit(0)
 payload = json.dumps({"chat_id": chat, "text": text, "parse_mode": "HTML",
-                      "link_preview_options": {"url": url}}).encode()
+                      "link_preview_options": {"is_disabled": True},
+                      "reply_markup": {"inline_keyboard": buttons}}).encode()
 req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", payload, {"Content-Type": "application/json"})
 print(urllib.request.urlopen(req, timeout=30).status, "posted to Telegram")
