@@ -406,7 +406,11 @@ class PointerTracker private constructor(
         return newKey
     }
 
-    private fun isOldestTrackerInQueue(): Boolean = sPointerTrackerQueue.getOldestElement() === this
+    // an older finger whose popup the gesture closed is action-disabled and never positions the preview
+    private fun isOldestTrackerInQueue(): Boolean {
+        val oldest = sPointerTrackerQueue.getOldestElement()
+        return oldest === this || (oldest as? PointerTracker)?.mIsTrackingForActionDisabled == true
+    }
 
     // Implements BatchInputArbiterListener.
     override fun onStartBatchInput() {
@@ -448,7 +452,9 @@ class PointerTracker private constructor(
     override fun onEndBatchInput(aggregatedPointers: InputPointers, upEventTime: Long) {
         sTypingTimeRecorder?.onEndBatchInput(upEventTime)
         getTimerProxy().cancelAllUpdateBatchInputTimers()
-        if (mIsTrackingForActionDisabled) {
+        // the gesture belongs to whichever finger started it: a finger whose popup was closed by the gesture
+        // (long press, then swipe with the other hand) must still end it, or the preview and tail result are lost
+        if (mIsTrackingForActionDisabled && !sInGesture) {
             return
         }
         if (DEBUG_LISTENER) {
