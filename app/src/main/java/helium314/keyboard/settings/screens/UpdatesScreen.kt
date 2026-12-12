@@ -64,15 +64,15 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
+    "• Added: Swipe typing in all active languages with the open-source swipe plugin",
+    "• Added: LeanType dictionaries for 71 languages, with a choice of main dictionary",
     "• Added: Color themes with previews",
-    "• Added: Dictionaries for 71 languages, with the emoji dictionary installed with each pack",
     "• Changed: Every settings category opens on its own page, no more fold-outs",
     "• Changed: Backspace edits a suggestion tapped over a typed prefix",
-    "• Changed: Swipe keeps the engines of the last two keyboards",
-    "• Changed: Dictionary list shown at once",
+    "• Changed: Release builds load only official plugins",
     "• Fixed: Accents and swapped letters in three-letter words",
-    "• Fixed: Unknown words are learned the second time they are typed",
-    "• Fixed: OCR keeps the keyboard open without camera permission",
+    "• Fixed: Swiping while another finger holds a popup",
+    "• Fixed: Crashes on window change, plugins for another CPU, and OCR without camera permission",
     "• Fixed: Backup restore and dictionary reader security hardening"
 )
 

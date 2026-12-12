@@ -1,7 +1,8 @@
+- Added: Swipe typing in all active languages
+- Added: LeanType dictionaries for 71 languages, choose the main one
 - Added: Color themes with previews
-- Added: Dictionaries for 71 languages, emoji dictionary installed with each pack
-- Changed: Every settings category on its own page, no fold-outs
+- Changed: Every settings category on its own page
 - Changed: Backspace edits a suggestion tapped over a typed prefix
 - Fixed: Accents and swapped letters in three-letter words
-- Fixed: OCR keeps the keyboard open without camera permission
-- Fixed: Security: backup restore and dictionary reader hardening
+- Fixed: Swipe while another finger holds a popup
+- Fixed: Crashes on window change, OCR without camera permission
