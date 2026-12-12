@@ -14,6 +14,7 @@ ap.add_argument("--url")
 ap.add_argument("--changelog")
 ap.add_argument("--tagline", help="one line under the title")
 ap.add_argument("--image", help="URL of a banner sent as the photo above the post")
+ap.add_argument("--layout", choices=["a", "b"], default="a", help="a: changes visible, links folded; b: one fold per section")
 ap.add_argument("--dry-run", action="store_true")
 a = ap.parse_args()
 
@@ -41,12 +42,16 @@ for l in changelog.splitlines():
 text = f"<b>{html.escape(a.app)} {html.escape(name)} is out</b>"
 if tagline:
     text += f"\n{html.escape(tagline)}"
-news = "\n\n".join(f"<b>{html.escape(h)}</b>\n" + "\n".join(f"• {html.escape(i)}" for i in items) for h, items in sections.items())
-text += f"\n\n<blockquote expandable>\U0001F195 <b>What's new</b>\n\n{news}</blockquote>"
-text += (f'\n\n<blockquote expandable>\U0001F517 <b>Links</b>\n<a href="{html.escape(url)}">Release page</a>\n'
-         f'<a href="{repo}">GitHub</a>\n<a href="{repo}/issues">Report an issue</a>\n'
-         '<a href="https://github.com/sponsors/LeanBitLab">GitHub Sponsors</a>\n'
-         '<a href="https://opencollective.com/leanbitlab-org">Open Collective</a></blockquote>')
+ICONS = {"Added": "\u2728", "Changed": "\U0001F527", "Fixed": "\U0001F41E"}
+def block(h, items, fold):
+    body = f"{ICONS.get(h, chr(0x2022))} <b>{html.escape(h)}</b>\n" + "\n".join(f"\u2022 {html.escape(i)}" for i in items)
+    return f"<blockquote expandable>{body}</blockquote>" if fold else body
+text += "\n\n" + "\n\n".join(block(h, items, a.layout == "b") for h, items in sections.items())
+links = (f'<a href="{html.escape(url)}">Release page</a>\n<a href="{repo}">GitHub</a>\n<a href="{repo}/issues">Report an issue</a>')
+if a.layout == "b":
+    links += ('\n<a href="https://github.com/sponsors/LeanBitLab">GitHub Sponsors</a>\n'
+              '<a href="https://opencollective.com/leanbitlab-org">Open Collective</a>')
+text += f"\n\n<blockquote expandable>\U0001F517 <b>More links</b>\n{links}</blockquote>"
 buttons = [[{"text": "Download", "url": url}],
            [{"text": "GitHub Sponsors", "url": "https://github.com/sponsors/LeanBitLab"},
             {"text": "Open Collective", "url": "https://opencollective.com/leanbitlab-org"}]]
