@@ -1,0 +1,17 @@
+name: Post to Telegram
+
+# Manual re-send of the Telegram post for the version in app/build.gradle.kts.
+# Releases post automatically (build-release-apk.yml, v* tags only).
+on:
+  workflow_dispatch:
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 docs/scripts/telegram_post.py
