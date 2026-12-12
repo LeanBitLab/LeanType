@@ -12,6 +12,8 @@ ap.add_argument("--app", default="LeanType")
 ap.add_argument("--version")
 ap.add_argument("--url")
 ap.add_argument("--changelog")
+ap.add_argument("--tagline", help="one line under the title")
+ap.add_argument("--image", help="URL of a banner sent as the photo above the post")
 ap.add_argument("--dry-run", action="store_true")
 a = ap.parse_args()
 
@@ -23,6 +25,10 @@ if a.version is None or a.changelog is None:
     changelog = open(a.changelog or os.path.join(root, f"fastlane/metadata/android/en-US/changelogs/{code}.txt")).read().strip()
 else:
     name, changelog = a.version, open(a.changelog).read().strip()
+lean = a.app == "LeanType"
+tagline = a.tagline if a.tagline is not None else ("Fast, private, open-source keyboard" if lean else "")
+image = a.image or ("https://raw.githubusercontent.com/LeanBitLab/LeanType/main/docs/images/telegram_banner.png" if lean else None)
+repo = f"https://github.com/LeanBitLab/{a.app}"
 url = a.url or f"https://github.com/LeanBitLab/{a.app}/releases/tag/v{name}"
 
 sections = {}
@@ -33,15 +39,23 @@ for l in changelog.splitlines():
         head, rest = (head, rest) if sep and " " not in head else ("More", l)
         sections.setdefault(head, []).append(rest)
 text = f"<b>{html.escape(a.app)} {html.escape(name)} is out</b>"
-for head, items in sections.items():
-    text += f"\n\n<b>{html.escape(head)}</b>\n" + "\n".join(f"• {html.escape(i)}" for i in items)
+if tagline:
+    text += f"\n{html.escape(tagline)}"
+news = "\n\n".join(f"<b>{html.escape(h)}</b>\n" + "\n".join(f"• {html.escape(i)}" for i in items) for h, items in sections.items())
+text += f"\n\n<blockquote expandable>\U0001F195 <b>What's new</b>\n\n{news}</blockquote>"
+text += (f'\n\n<blockquote expandable>\U0001F517 <b>Links</b>\n<a href="{html.escape(url)}">Release page</a>\n'
+         f'<a href="{repo}">GitHub</a>\n<a href="{repo}/issues">Report an issue</a>\n'
+         '<a href="https://github.com/sponsors/LeanBitLab">GitHub Sponsors</a>\n'
+         '<a href="https://opencollective.com/leanbitlab-org">Open Collective</a></blockquote>')
 buttons = [[{"text": "Download", "url": url}],
            [{"text": "GitHub Sponsors", "url": "https://github.com/sponsors/LeanBitLab"},
             {"text": "Open Collective", "url": "https://opencollective.com/leanbitlab-org"}]]
+CAPTION_LIMIT = 1024  # Telegram limit for a photo caption
 assert len(text) < 4000, "post too long for one Telegram message"
 
 if a.dry_run:
     print(text)
+    print(f"[{len(text)} chars; photo caption: {image is not None and len(text) <= CAPTION_LIMIT}; image: {image}]")
     print(json.dumps(buttons))
     sys.exit(0)
 
@@ -49,8 +63,16 @@ token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHA
 if not token or not chat:
     print("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set, skipping the Telegram post")
     sys.exit(0)
-payload = json.dumps({"chat_id": chat, "text": text, "parse_mode": "HTML",
-                      "link_preview_options": {"is_disabled": True},
-                      "reply_markup": {"inline_keyboard": buttons}}).encode()
-req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", payload, {"Content-Type": "application/json"})
-print(urllib.request.urlopen(req, timeout=30).status, "posted to Telegram")
+
+def call(method, fields):
+    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", json.dumps(fields).encode(), {"Content-Type": "application/json"})
+    return urllib.request.urlopen(req, timeout=30).status
+
+markup = {"inline_keyboard": buttons}
+if image and len(text) <= CAPTION_LIMIT:
+    try:
+        print(call("sendPhoto", {"chat_id": chat, "photo": image, "caption": text, "parse_mode": "HTML", "reply_markup": markup}), "posted to Telegram with the banner")
+        sys.exit(0)
+    except urllib.error.HTTPError as e:
+        print("photo post failed, sending text only:", e.code, e.read().decode()[:200])
+print(call("sendMessage", {"chat_id": chat, "text": text, "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}, "reply_markup": markup}), "posted to Telegram")
