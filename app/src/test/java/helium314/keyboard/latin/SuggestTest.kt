@@ -587,6 +587,17 @@ class SuggestTest {
         assertEquals(null, correct("done"))
     }
 
+    @Test fun `correction rule files are well-formed`() {
+        val files = java.io.File("src/main/assets/correction_rules").listFiles().orEmpty()
+        assertTrue(files.isNotEmpty())
+        files.forEach { file ->
+            val rules = file.readLines().map { it.split('\t') }
+            val locale = Locale(file.nameWithoutExtension)
+            assertTrue(rules.all { it.size == 2 && it[0] == it[0].lowercase(locale) && it[0] != it[1] }, file.name)
+            assertEquals(rules.size, rules.map { it[0] }.toSet().size, file.name)
+        }
+    }
+
     private fun shouldBeAutoCorrected(word: String, // typed word
                               suggestions: List<SuggestedWordInfo>, // suggestions ordered by score, including suggestion for typed word if in dictionary
                               firstSuggestionForEmpty: SuggestedWordInfo?, // first suggestion if typed word would be empty (null if none)
