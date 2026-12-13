@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.settings.keyCornerShape
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -142,7 +143,8 @@ private fun ToolbarKeyCustomizer(
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.key_code), Modifier.weight(0.5f))
-                    TextField(
+                    OutlinedTextField(
+                        shape = keyCornerShape(),
                         value = code,
                         onValueChange = { code = it },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -151,7 +153,8 @@ private fun ToolbarKeyCustomizer(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.long_press_code), Modifier.weight(0.5f))
-                    TextField(
+                    OutlinedTextField(
+                        shape = keyCornerShape(),
                         value = longPressCode,
                         onValueChange = { longPressCode = it },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import helium314.keyboard.settings.keyCornerShape
+import androidx.compose.material3.OutlinedTextField
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
@@ -20,7 +22,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -488,7 +489,8 @@ private fun EditBlockedWordDialog(
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextField(
+                OutlinedTextField(
+                    shape = keyCornerShape(),
                     value = wordText,
                     onValueChange = { wordText = it },
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),

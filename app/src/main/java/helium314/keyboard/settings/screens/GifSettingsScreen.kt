@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import helium314.keyboard.settings.keyCornerShape
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -477,6 +478,7 @@ fun GifSettingsScreen(
                 } else if (provider.credentialFields.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
+                        shape = keyCornerShape(),
                         value = credentialInput,
                         onValueChange = { credentialInput = it },
                         label = { Text(stringResource(R.string.gif_enter_api_key)) },

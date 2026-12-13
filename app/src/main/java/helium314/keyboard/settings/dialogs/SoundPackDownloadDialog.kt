@@ -149,11 +149,11 @@ fun SoundPackDownloadDialog(
                     )
 
                 OutlinedTextField(
+                    shape = keyCornerShape(),
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.search_sound_pack_placeholder)) },
                     singleLine = true,
-                    shape = keyCornerShape(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp)

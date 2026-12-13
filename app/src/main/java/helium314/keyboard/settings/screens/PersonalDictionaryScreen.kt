@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import helium314.keyboard.settings.keyCornerShape
+import androidx.compose.material3.OutlinedTextField
 import android.content.ContentResolver
 import android.content.Context
 import android.database.Cursor
@@ -30,7 +32,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -272,7 +273,8 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
                     focusRequester.requestFocus() // user clicked add word
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextField(
+                OutlinedTextField(
+                    shape = keyCornerShape(),
                     value = newWord.word,
                     onValueChange = { newWord = newWord.copy(word = it) },
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
@@ -287,7 +289,8 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.user_dict_settings_add_shortcut_option_name), Modifier.fillMaxWidth(0.3f))
-                    TextField(
+                    OutlinedTextField(
+                        shape = keyCornerShape(),
                         value = newWord.shortcut ?: "",
                         onValueChange = { newWord = newWord.copy(shortcut = it.ifBlank { null }) },
                         label = { Text(stringResource(R.string.user_dict_settings_add_shortcut_hint))},
@@ -297,7 +300,7 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.user_dict_settings_add_weight_value), Modifier.fillMaxWidth(0.3f))
-                    TextField(
+                    OutlinedTextField(
                         newWord.weight?.toString() ?: "",
                         {
                             if (it.isBlank())
@@ -305,6 +308,7 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
                             else if ((it.toIntOrNull() ?: -1) in 0..255)
                                 newWord = newWord.copy(weight = it.toInt())
                         },
+                        shape = keyCornerShape(),
                         label = { Text(WEIGHT_FOR_USER_DICTIONARY_ADDS.toString()) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
