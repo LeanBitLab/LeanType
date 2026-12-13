@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -27,9 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.keyboard.KeyboardLayoutSet
@@ -51,7 +47,6 @@ import helium314.keyboard.settings.EditButton
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.Theme
-import helium314.keyboard.settings.contentTextDirectionStyle
 import helium314.keyboard.settings.layoutFilePicker
 import helium314.keyboard.settings.layoutIntent
 import helium314.keyboard.settings.previewDark
@@ -80,7 +75,7 @@ fun LayoutPickerDialog(
         LayoutUtils.getAvailableLayouts(layoutType, ctx)
     }
     val customLayouts = LayoutUtilsCustom.getLayoutFiles(layoutType, ctx).map { it.name }.sorted()
-    val layouts = internalLayouts + customLayouts + ""
+    val layouts = internalLayouts + customLayouts
 
     val state = rememberLazyListState()
     LaunchedEffect(currentLayout) {
@@ -95,8 +90,19 @@ fun LayoutPickerDialog(
     ThreeButtonAlertDialog(
         onDismissRequest = onDismissRequest,
         cancelButtonText = null,
-        onConfirmed = { },
-        confirmButtonText = null,
+        onConfirmed = {
+            // a copy of the selected layout under a free name, both editable in the editor
+            val isCustom = currentLayout in customLayouts
+            val base = if (isCustom) LayoutUtilsCustom.getDisplayName(currentLayout)
+                else currentLayout.getStringResourceOrName("layout_", ctx)
+            val name = generateSequence(2) { it + 1 }.map { "$base $it" }
+                .first { LayoutUtilsCustom.getLayoutName(it, layoutType) !in customLayouts }
+            newLayoutDialog = name to
+                if (isCustom) LayoutUtilsCustom.getLayoutFile(currentLayout, layoutType, ctx).readText()
+                else LayoutUtils.getContent(layoutType, currentLayout, ctx)
+        },
+        confirmButtonText = stringResource(R.string.add),
+        dismissOnConfirm = false,
         neutralButtonText = stringResource(R.string.button_import),
         onNeutral = { picker.launch(layoutIntent) },
         title = { Text(setting.title) },
@@ -106,27 +112,23 @@ fun LayoutPickerDialog(
             ) {
                 LazyColumn(state = state) {
                     items(layouts, key = { it }) { item ->
-                        if (item == "") {
-                            AddLayoutRow({ newLayoutDialog = it to "" }, layoutType, customLayouts)
-                        } else {
-                            LayoutItemRow(
-                                onDismissRequest = onDismissRequest,
-                                onClickEdit = { newLayoutDialog = it },
-                                onDelete = { deletedLayout ->
-                                    LayoutUtilsCustom.deleteLayout(deletedLayout, layoutType, ctx)
-                                    if (deletedLayout == currentLayout) {
-                                        prefs.edit().putString(prefKey, defaultLayoutName).apply()
-                                    }
-                                    KeyboardLayoutSet.clearKeyboardCache()
-                                    KeyboardSwitcher.getInstance().setThemeNeedsReload()
-                                },
-                                layoutType = layoutType,
-                                prefKey = prefKey,
-                                layoutName = item,
-                                isSelected = item == currentLayout,
-                                isCustom = item in customLayouts
-                            )
-                        }
+                        LayoutItemRow(
+                            onDismissRequest = onDismissRequest,
+                            onClickEdit = { newLayoutDialog = it },
+                            onDelete = { deletedLayout ->
+                                LayoutUtilsCustom.deleteLayout(deletedLayout, layoutType, ctx)
+                                if (deletedLayout == currentLayout) {
+                                    prefs.edit().putString(prefKey, defaultLayoutName).apply()
+                                }
+                                KeyboardLayoutSet.clearKeyboardCache()
+                                KeyboardSwitcher.getInstance().setThemeNeedsReload()
+                            },
+                            layoutType = layoutType,
+                            prefKey = prefKey,
+                            layoutName = item,
+                            isSelected = item == currentLayout,
+                            isCustom = item in customLayouts
+                        )
                     }
                 }
             }
@@ -148,27 +150,6 @@ fun LayoutPickerDialog(
             },
             isNameValid = { it.isNotBlank() && it !in customLayouts }
         )
-    }
-}
-
-@Composable
-private fun AddLayoutRow(onNewLayout: (String) -> Unit, layoutType: LayoutType, userLayouts: Collection<String>) {
-    var textValue by remember { mutableStateOf(TextFieldValue()) }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(start = 10.dp)
-    ) {
-        Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.add))
-        TextField(
-            value = textValue,
-            onValueChange = { textValue = it },
-            modifier = Modifier.weight(1f),
-            singleLine = true,
-            textStyle = contentTextDirectionStyle,
-        )
-        EditButton(textValue.text.isNotEmpty() && LayoutUtilsCustom.getLayoutName(textValue.text, layoutType) !in userLayouts) {
-            onNewLayout(textValue.text)
-        }
     }
 }
 

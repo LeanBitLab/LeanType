@@ -226,11 +226,11 @@ fun TranslationModelDownloadDialog(
                     )
 
                 OutlinedTextField(
+                    shape = keyCornerShape(),
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(R.string.search_languages_placeholder)) },
                     singleLine = true,
-                    shape = keyCornerShape(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp)

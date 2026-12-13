@@ -4,6 +4,7 @@
  */
 package helium314.keyboard.settings.screens
 
+import helium314.keyboard.settings.keyCornerShape
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -566,6 +567,7 @@ fun TextExpanderScreen(onClickBack: () -> Unit) {
                 ) {
                     // Prefix & Shortcut Fields
                     OutlinedTextField(
+                        shape = keyCornerShape(),
                         value = editingPrefix,
                         onValueChange = { editingPrefix = it.replace(" ", "") },
                         modifier = Modifier.fillMaxWidth(),
@@ -573,6 +575,7 @@ fun TextExpanderScreen(onClickBack: () -> Unit) {
                         label = { Text(stringResource(R.string.text_expander_prefix_title)) }
                     )
                     OutlinedTextField(
+                        shape = keyCornerShape(),
                         value = editingShortcut,
                         onValueChange = { editingShortcut = if (editingIsRegex) it else it.replace(" ", "") },
                         modifier = Modifier
@@ -766,6 +769,7 @@ fun TextExpanderScreen(onClickBack: () -> Unit) {
 
                     // Template Text Field
                     OutlinedTextField(
+                        shape = keyCornerShape(),
                         value = editingTemplate,
                         onValueChange = { editingTemplate = it },
                         modifier = Modifier

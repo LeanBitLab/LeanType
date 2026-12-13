@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import helium314.keyboard.settings.keyCornerShape
+import androidx.compose.material3.OutlinedTextField
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -24,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -138,7 +139,8 @@ fun ColorsScreen(
         title = {
             var nameValid by rememberSaveable { mutableStateOf(true) }
             var nameField by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(newThemeName) }
-            TextField(
+            OutlinedTextField(
+                shape = keyCornerShape(),
                 value = nameField,
                 onValueChange = {
                     nameValid = KeyboardTheme.renameUserColors(newThemeName.text, it.text, prefs)

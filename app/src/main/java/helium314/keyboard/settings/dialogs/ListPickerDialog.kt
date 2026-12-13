@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.settings.keyCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -79,6 +80,7 @@ fun <T: Any> ListPickerDialog(
                 Column {
                     if (allowSearch) {
                         OutlinedTextField(
+                            shape = keyCornerShape(),
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
                             modifier = Modifier
@@ -94,7 +96,6 @@ fun <T: Any> ListPickerDialog(
                                 }
                             },
                             singleLine = true,
-                            shape = androidx.compose.foundation.shape.CircleShape
                         )
                     }
                     LazyColumn(state = state) {

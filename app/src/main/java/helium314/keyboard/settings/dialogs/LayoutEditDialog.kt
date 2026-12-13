@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.settings.keyCornerShape
+import androidx.compose.material3.OutlinedTextField
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,7 +107,8 @@ fun LayoutEditDialog(
             if (isNameValid == null)
                 Text(displayNameValue.text)
             else
-                TextField(
+                OutlinedTextField(
+                    shape = keyCornerShape(),
                     value = displayNameValue,
                     onValueChange = { displayNameValue = it },
                     isError = !nameValid,

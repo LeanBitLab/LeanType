@@ -47,6 +47,7 @@ fun ThreeButtonAlertDialogContent(
     cancelButtonText: String? = null,
     neutralButtonText: String? = null,
     confirmButtonColor: Color = Color.Unspecified, // for destructive actions
+    dismissOnConfirm: Boolean = true, // false when confirming opens something inside this dialog
 ) {
     PreferenceDialogContent(
         onDismissRequest = onDismissRequest,
@@ -71,7 +72,7 @@ fun ThreeButtonAlertDialogContent(
                         if (confirmButtonText != null)
                             TextButton(
                                 enabled = checkOk(),
-                                onClick = { onConfirmed(); onDismissRequest() },
+                                onClick = { onConfirmed(); if (dismissOnConfirm) onDismissRequest() },
                             ) {
                                 Text(confirmButtonText, color = confirmButtonColor, maxLines = 1, softWrap = false)
                             }
@@ -96,7 +97,7 @@ fun ThreeButtonAlertDialogContent(
                             if (confirmButtonText != null)
                                 TextButton(
                                     enabled = checkOk(),
-                                    onClick = { onConfirmed(); onDismissRequest() },
+                                    onClick = { onConfirmed(); if (dismissOnConfirm) onDismissRequest() },
                                 ) {
                                     Text(confirmButtonText, color = confirmButtonColor, maxLines = 1, softWrap = false)
                                 }
@@ -123,6 +124,7 @@ fun ThreeButtonAlertDialog(
     cancelButtonText: String? = null,
     neutralButtonText: String? = null,
     confirmButtonColor: Color = Color.Unspecified, // for destructive actions
+    dismissOnConfirm: Boolean = true, // false when confirming opens something inside this dialog
     reducePadding: Boolean = false,
     properties: DialogProperties = DialogProperties()
 ) {
@@ -143,7 +145,8 @@ fun ThreeButtonAlertDialog(
             confirmButtonText = confirmButtonText,
             cancelButtonText = cancelButtonText,
             neutralButtonText = neutralButtonText,
-            confirmButtonColor = confirmButtonColor
+            confirmButtonColor = confirmButtonColor,
+            dismissOnConfirm = dismissOnConfirm
         )
     }
 }

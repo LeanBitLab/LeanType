@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.settings.keyCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
@@ -81,6 +82,7 @@ fun TextInputDialog(
             val focusRequester = remember { FocusRequester() }
             Column {
                 OutlinedTextField(
+                    shape = keyCornerShape(),
                     value = value,
                     onValueChange = { value = it },
                     modifier = Modifier
