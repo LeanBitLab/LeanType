@@ -195,7 +195,16 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         }
     }
 
+    /** Imports waiting for the plugin's result: the binding must stay until they end */
+    private val importsWaiting = java.util.concurrent.atomic.AtomicInteger(0)
+    @Volatile private var unbindAfterImport = false
+
     fun unbind() {
+        if (importsWaiting.get() > 0) {
+            // unbound now, Android may end the plugin in the middle of the import: unbind when it is done
+            unbindAfterImport = true
+            return
+        }
         cancelScheduledUnbind()
         setDictationPriority(false)
         if (isBound || isConnecting) {
@@ -373,6 +382,106 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         }
     }
 
+    /** How an import ended, as far as the plugin tells */
+    sealed class ImportResult {
+        object Ready : ImportResult()
+        data class Failed(val reason: String) : ImportResult()
+        /** the plugin process ended during the import: a crash or not enough memory */
+        object PluginStopped : ImportResult()
+        object TimedOut : ImportResult()
+        object NotConnected : ImportResult()
+        /** an older plugin that does not report its imports: only the dispatch is known */
+        object Unconfirmed : ImportResult()
+    }
+
+    private data class ImportNote(val done: Int, val importing: Boolean, val failure: String?)
+
+    /** Plugins that report imports add "[imports=N; importing|last=ok|last=failed: reason]" to the state message */
+    private fun importNote(state: ModelState?): ImportNote? {
+        val match = IMPORT_NOTE.find(state?.message ?: return null) ?: return null
+        val status = match.groupValues[2]
+        return ImportNote(
+            done = match.groupValues[1].toIntOrNull() ?: return null,
+            importing = status == "importing",
+            failure = if (status.startsWith("last=failed: ")) status.removePrefix("last=failed: ") else null
+        )
+    }
+
+    /**
+     * Imports a model and waits until the plugin has copied and test-loaded it. The binding is kept
+     * meanwhile: unbound, Android may end the plugin in the middle of a large import.
+     */
+    suspend fun importAndConfirm(request: ModelImportRequest): ImportResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val wasConnected = isPluginConnected()
+        val eng = getOrAwaitEngine()
+        if (eng == null) {
+            try { request.file.close() } catch (_: Exception) {}
+            if (!wasConnected) scheduleIdleUnbindAfterImport()
+            return@withContext ImportResult.NotConnected
+        }
+        val binder = eng.asBinder()
+        val before = try {
+            importNote(eng.getModelState(VoiceConstants.ENGINE_WHISPER))
+        } catch (e: SecurityException) {
+            // the plugin refuses this keyboard (e.g. signed with another key): the import would be refused too
+            Log.e(TAG, "Voice plugin refused the call", e)
+            try { request.file.close() } catch (_: Exception) {}
+            if (!wasConnected) scheduleIdleUnbindAfterImport()
+            return@withContext ImportResult.NotConnected
+        } catch (_: Exception) {
+            null
+        }
+        try {
+            eng.importModel(request)
+        } catch (e: DeadObjectException) {
+            Log.e(TAG, "Voice plugin service died in importModel", e)
+            handleDisconnection()
+            return@withContext ImportResult.PluginStopped
+        } catch (e: Exception) {
+            Log.e(TAG, "importModel failed", e)
+            if (!wasConnected) scheduleIdleUnbindAfterImport()
+            return@withContext ImportResult.NotConnected
+        } finally {
+            try { request.file.close() } catch (_: Exception) {}
+        }
+        if (before == null) {
+            scheduleIdleUnbindAfterImport()
+            return@withContext ImportResult.Unconfirmed
+        }
+        // an import still running in the plugin finishes first: ours is the one after it
+        val target = before.done + if (before.importing) 2 else 1
+        importsWaiting.incrementAndGet()
+        try {
+            val deadline = System.currentTimeMillis() + IMPORT_CONFIRM_TIMEOUT_MS
+            while (System.currentTimeMillis() < deadline) {
+                delay(1000L)
+                mainHandler.post { cancelScheduledUnbind() }
+                // another binder means the plugin was started anew: its process ended meanwhile
+                val current = engine
+                if (current == null || current.asBinder() !== binder) return@withContext ImportResult.PluginStopped
+                val note = try {
+                    importNote(current.getModelState(VoiceConstants.ENGINE_WHISPER))
+                } catch (e: DeadObjectException) {
+                    handleDisconnection()
+                    return@withContext ImportResult.PluginStopped
+                } catch (e: Exception) {
+                    null
+                } ?: continue
+                if (note.importing || note.done < target) continue
+                Log.i(TAG, "model import finished: ${if (note.failure == null) "ready" else "failed"}")
+                return@withContext if (note.failure == null) ImportResult.Ready else ImportResult.Failed(note.failure)
+            }
+            ImportResult.TimedOut
+        } finally {
+            if (importsWaiting.decrementAndGet() == 0 && unbindAfterImport) {
+                unbindAfterImport = false
+                mainHandler.post { unbind() }
+            } else {
+                scheduleIdleUnbindAfterImport()
+            }
+        }
+    }
+
     fun unloadModel(engineType: String) {
         try {
             engine?.unloadModel(engineType)
@@ -465,6 +574,8 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         private const val VOICE_PLUGIN_CERTIFICATE = "c537f49420355ff10423355bb7345caf83ca844d6416e364c53ca3db4494f119"
         private const val TAG = "VoicePluginManager"
         private const val IMPORT_UNBIND_DELAY_MS = 30_000L
+        private const val IMPORT_CONFIRM_TIMEOUT_MS = 10 * 60_000L
+        private val IMPORT_NOTE = Regex("""\[imports=(\d+)(?:; ([^\]]*))?\]""")
         private const val UNBIND_RETRY_DELAY_MS = 15_000L
     }
 }
