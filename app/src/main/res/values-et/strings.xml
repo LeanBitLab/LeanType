@@ -1781,4 +1781,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="theme_name_deep_sea">Sügav meri</string>
     <string name="theme_name_pastel">Pastell</string>
     <string name="auto">Automaatne</string>
+    <string name="layout_handwriting_bottom_row">Käekirja alumine rida</string>
+    <string name="layout_handwriting_bottom_row_with_action">Käekirja alumine rida tegevusklahviga</string>
 </resources>

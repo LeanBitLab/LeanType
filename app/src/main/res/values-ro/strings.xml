@@ -1781,4 +1781,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="theme_name_deep_sea">Mare adâncă</string>
     <string name="theme_name_pastel">Pastel</string>
     <string name="auto">Auto</string>
+    <string name="layout_handwriting_bottom_row">Rândul de jos al scrisului de mână</string>
+    <string name="layout_handwriting_bottom_row_with_action">Rândul de jos al scrisului de mână cu tasta de acțiune</string>
 </resources>

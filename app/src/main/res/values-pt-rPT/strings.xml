@@ -1690,4 +1690,6 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="theme_name_deep_sea">Mar Profundo</string>
     <string name="theme_name_pastel">Pastel</string>
     <string name="auto">Automático</string>
+    <string name="layout_handwriting_bottom_row">Linha inferior de escrita manual</string>
+    <string name="layout_handwriting_bottom_row_with_action">Linha inferior de escrita manual com tecla de ação</string>
 </resources>

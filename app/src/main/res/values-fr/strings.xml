@@ -1749,4 +1749,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="theme_name_deep_sea">Mer profonde</string>
     <string name="theme_name_pastel">Pastel</string>
     <string name="auto">Auto</string>
+    <string name="layout_handwriting_bottom_row">Rangée inférieure de l\'écriture manuscrite</string>
+    <string name="layout_handwriting_bottom_row_with_action">Rangée inférieure de l\'écriture manuscrite avec touche d\'action</string>
 </resources>

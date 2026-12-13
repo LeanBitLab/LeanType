@@ -1794,4 +1794,6 @@
     <string name="theme_name_deep_sea">Βαθιά θάλασσα</string>
     <string name="theme_name_pastel">Παστέλ</string>
     <string name="auto">Αυτόματο</string>
+    <string name="layout_handwriting_bottom_row">Κάτω σειρά χειρόγραφης εισαγωγής</string>
+    <string name="layout_handwriting_bottom_row_with_action">Κάτω σειρά χειρόγραφης εισαγωγής με πλήκτρο ενέργειας</string>
 </resources>

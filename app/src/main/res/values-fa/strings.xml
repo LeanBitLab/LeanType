@@ -1686,4 +1686,6 @@
     <string name="theme_name_deep_sea">دریای عمیق</string>
     <string name="theme_name_pastel">پастель</string>
     <string name="auto">خودکار</string>
+    <string name="layout_handwriting_bottom_row">ردیف پایینی دست‌نویسی</string>
+    <string name="layout_handwriting_bottom_row_with_action">ردیف پایینی دست‌نویسی با کلید عملیات</string>
 </resources>

@@ -1748,4 +1748,6 @@
     <string name="theme_name_deep_sea">深海</string>
     <string name="theme_name_pastel">粉彩</string>
     <string name="auto">自动</string>
+    <string name="layout_handwriting_bottom_row">手写底部行</string>
+    <string name="layout_handwriting_bottom_row_with_action">带操作键的手写底部行</string>
 </resources>

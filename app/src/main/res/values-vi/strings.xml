@@ -1681,4 +1681,6 @@ Từ điển mới:
     <string name="theme_name_deep_sea">Biển sâu</string>
     <string name="theme_name_pastel">Pastel</string>
     <string name="auto">Tự động</string>
+    <string name="layout_handwriting_bottom_row">Hàng dưới cùng của chữ viết tay</string>
+    <string name="layout_handwriting_bottom_row_with_action">Hàng dưới cùng của chữ viết tay có phím hành động</string>
 </resources>

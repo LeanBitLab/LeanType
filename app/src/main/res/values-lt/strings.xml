@@ -1782,4 +1782,6 @@ Ar norite atnaujinti?</string>
     <string name="theme_name_deep_sea">Gilioji jūra</string>
     <string name="theme_name_pastel">Pastelinė</string>
     <string name="auto">Auto</string>
+    <string name="layout_handwriting_bottom_row">Apatinė rankraščio eilutė</string>
+    <string name="layout_handwriting_bottom_row_with_action">Apatinė rankraščio eilutė su veiksmo klavišu</string>
 </resources>

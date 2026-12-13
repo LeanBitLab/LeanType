@@ -1682,4 +1682,6 @@
     <string name="theme_name_deep_sea">심해</string>
     <string name="theme_name_pastel">파스텔</string>
     <string name="auto">자동</string>
+    <string name="layout_handwriting_bottom_row">핸드라이팅 하단 행</string>
+    <string name="layout_handwriting_bottom_row_with_action">작업 키가 있는 핸드라이팅 하단 행</string>
 </resources>

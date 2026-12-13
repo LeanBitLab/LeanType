@@ -1720,4 +1720,6 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="theme_name_deep_sea">Derin Deniz</string>
     <string name="theme_name_pastel">Pastel</string>
     <string name="auto">Otomatik</string>
+    <string name="layout_handwriting_bottom_row">El yazısı alt satırı</string>
+    <string name="layout_handwriting_bottom_row_with_action">İşlem tuşlu el yazısı alt satırı</string>
 </resources>
