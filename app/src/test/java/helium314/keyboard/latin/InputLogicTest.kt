@@ -2636,6 +2636,16 @@ class InputLogicTest {
         }
     }
 
+    @Test fun spaceSwipeSelectionLastsOnlyForTheSwipe() {
+        reset()
+        setText("hello world")
+        val listener = KeyboardActionListenerImpl(latinIME, inputLogic)
+        listener.onVerticalSpaceSwipe(-1, KeyboardActionListener.SWIPE_SELECT_TEXT)
+        assertTrue(KeyboardActionListenerImpl.sPersistentSelectionModeActive)
+        listener.onEndSpaceSwipe()
+        assertFalse(KeyboardActionListenerImpl.sPersistentSelectionModeActive)
+    }
+
     // releases a delete swipe that has selected the last word
     private fun swipeDeleteLastWord(byWord: Boolean, resetFirst: Boolean = true) {
         if (resetFirst) reset()
