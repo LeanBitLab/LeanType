@@ -1385,7 +1385,14 @@ class PointerTracker private constructor(
 
     private fun startKeyRepeatTimer(repeatCount: Int) {
         val params = sParams
-        val delay = if (repeatCount == 1) params?.mKeyRepeatStartTimeout ?: 0 else params?.mKeyRepeatInterval ?: 0
+        val settings = Settings.getValues()
+        val delay = when {
+            repeatCount != 1 -> params?.mKeyRepeatInterval ?: 0
+            // whole words are costly to delete by accident, so wait as long as for a long press
+            key?.code == KeyCode.DELETE && settings.mBackspaceRepeatDeletesWords
+                    && settings.mSpacingAndPunctuations.mCurrentLanguageHasSpaces -> settings.mKeyLongpressTimeout
+            else -> params?.mKeyRepeatStartTimeout ?: 0
+        }
         getTimerProxy().startKeyRepeatTimerOf(this, repeatCount, delay)
     }
 

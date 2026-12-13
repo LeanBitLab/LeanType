@@ -85,6 +85,7 @@ fun PreferencesScreen(
             // Input & Haptics
             R.string.settings_category_input_sound_vibration,
             Settings.PREF_KEY_LONGPRESS_TIMEOUT,
+            Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS,
             Settings.PREF_EMOJI_SKIN_TONE,
             Settings.PREF_SHOW_EMOJI_KEY,
             SettingsWithoutKey.KEYPRESS_AUDIO,
@@ -176,6 +177,11 @@ fun createPreferencesSettings(context: Context) = listOf(
             range = 100f..700f,
             description = { stringResource(R.string.abbreviation_unit_milliseconds, it.toString()) }
         )
+    },
+    Setting(context, Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS,
+        R.string.backspace_repeat_deletes_words, R.string.backspace_repeat_deletes_words_summary
+    ) {
+        SwitchPreference(it, Defaults.PREF_BACKSPACE_REPEAT_DELETES_WORDS)
     },
     Setting(context, Settings.PREF_MORE_POPUP_KEYS, R.string.show_popup_keys_title) {
         val items = listOf(POPUP_KEYS_NORMAL, POPUP_KEYS_MAIN, POPUP_KEYS_MORE, POPUP_KEYS_ALL).map { setting ->
