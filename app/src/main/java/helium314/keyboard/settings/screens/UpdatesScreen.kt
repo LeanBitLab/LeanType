@@ -64,9 +64,15 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Amharic and Tigrinya Ethiopic layouts",
-    "• Fixed: Shift no longer recapitalizes words in password fields",
-    "• Fixed: Swipes are no longer lost after switching keyboards"
+    "• Added: Fixed corrections for 36 languages",
+    "• Added: Select text with the space swipe up gesture",
+    "• Added: Beta number on the About screen",
+    "• Changed: Word delete waits for the long press delay",
+    "• Changed: Rounded fields and Add button in pickers",
+    "• Fixed: Auto-correction of stray capitals",
+    "• Fixed: Auto-correction of number row slips",
+    "• Fixed: Amharic and Tigrinya keys fill the width",
+    "• Fixed: Handwriting bottom row layout names"
 )
 
 @Composable

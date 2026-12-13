@@ -1,3 +1,6 @@
-- Added: Amharic and Tigrinya Ethiopic layouts, with the other vowel forms on long-press and Ethiopic punctuation on the period key (no word suggestions for them yet)
-- Fixed: Shift no longer recapitalizes the typed word in password fields, where you could not see the change
-- Fixed: Swipes right after switching back from another keyboard are no longer lost, as the swipe engine now stays loaded
+- Added: Fixed corrections for 36 languages, such as dont to don't
+- Added: Select text by swiping up on the space bar, then sideways (turn on in Gestures & swipes)
+- Changed: Holding delete now waits for the long press delay before removing whole words
+- Fixed: Auto-correction for stray capitals (THe) and digit slips (w0rld)
+- Fixed: Amharic and Tigrinya keys now fill the width
+- Changed: Rounded text fields and an Add button in layout and color pickers
