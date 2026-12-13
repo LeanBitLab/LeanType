@@ -23,6 +23,9 @@ android {
         applicationId = "com.leanbitlab.leantype"
         // the lite release APKs are the ones built with -PenglishOnly
         buildConfigField("boolean", "LITE", providers.gradleProperty("englishOnly").isPresent.toString())
+        // "-beta2" for CI builds of a beta-444-2 tag, shown in About only: versionName stays the stable one
+        val beta = Regex("beta-\\d+-(\\d+)").matchEntire(providers.environmentVariable("GITHUB_REF_NAME").orNull ?: "")
+        buildConfigField("String", "BETA_SUFFIX", "\"${beta?.let { "-beta" + it.groupValues[1] } ?: ""}\"")
         minSdk = 23
         targetSdk = 35
         // ponytail: release version 4.3.3

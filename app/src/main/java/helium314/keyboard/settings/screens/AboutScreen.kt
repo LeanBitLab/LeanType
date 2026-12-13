@@ -116,7 +116,7 @@ fun createAboutSettings(context: Context) = listOf(
         var count by rememberSaveable { mutableIntStateOf(0) }
         val ctx = LocalContext.current
         val prefs = ctx.prefs()
-        val versionDescription = stringResource(R.string.version_text, BuildConfig.VERSION_NAME) + " ($buildName)"
+        val versionDescription = stringResource(R.string.version_text, BuildConfig.VERSION_NAME + BuildConfig.BETA_SUFFIX) + " ($buildName)"
         Preference(
             name = it.title,
             description = versionDescription,
