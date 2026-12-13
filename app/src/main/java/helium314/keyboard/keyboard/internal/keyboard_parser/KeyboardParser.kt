@@ -113,6 +113,13 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             params.mAbsolutePopupKeyWidth = (params.mDefaultKeyWidth * params.mBaseWidth).toInt()
         }
 
+        // Ethiopic rows have at most 9 letters, so keys made for 10 columns would leave gaps at both sides
+        val layoutName = params.mId.mSubtype.mainLayoutName
+        if (params.mId.isAlphabetKeyboard && (layoutName == "amharic" || layoutName == "tigrinya")) {
+            params.mDefaultKeyWidth *= 10f / 9f
+            params.mDefaultAbsoluteKeyWidth = (params.mDefaultKeyWidth * params.mBaseWidth).toInt()
+        }
+
         // the kana grid is complete as written: 4 rows with its own side keys, and popups holding only kana
         val isKanaGrid = params.mId.isKanaGrid
         val isCompleteGrid = params.isHexagonal || isKanaGrid
