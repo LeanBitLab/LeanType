@@ -105,6 +105,7 @@ fun GestureTypingScreen(
             add(Settings.PREF_SPACE_HORIZONTAL_SWIPE)
             add(Settings.PREF_DELETE_SWIPE)
             add(Settings.PREF_DELETE_SWIPE_WORD_BY_WORD)
+            add(Settings.PREF_DELETE_SWIPE_FORWARD)
             add(Settings.PREF_FULL_KEYBOARD_SWIPE)
             add(Settings.PREF_TOUCHPAD_FULLSCREEN)
             add(R.string.fine_tune_swipes_title)
@@ -379,6 +380,13 @@ fun createGestureTypingSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_DELETE_SWIPE, R.string.delete_swipe, R.string.delete_swipe_summary) {
         SwitchPreference(it, Defaults.PREF_DELETE_SWIPE)
+    },
+    Setting(context, Settings.PREF_DELETE_SWIPE_FORWARD, R.string.delete_swipe_forward, R.string.delete_swipe_forward_summary) {
+        SwitchPreference(
+            it,
+            Defaults.PREF_DELETE_SWIPE_FORWARD,
+            enabled = LocalContext.current.prefs().getBoolean(Settings.PREF_DELETE_SWIPE, Defaults.PREF_DELETE_SWIPE)
+        )
     },
     Setting(context, Settings.PREF_DELETE_SWIPE_WORD_BY_WORD, R.string.delete_swipe_word_by_word, R.string.delete_swipe_word_by_word_summary) {
         val prefs = LocalContext.current.prefs()

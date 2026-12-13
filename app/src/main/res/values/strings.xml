@@ -360,6 +360,8 @@
     <string name="delete_swipe">Delete swipe</string>
     <!-- Description for "delete_swipe" option. -->
     <string name="delete_swipe_summary">Perform a swipe from the delete key to select and remove bigger portions of text at once</string>
+    <string name="delete_swipe_forward">Swipe right to delete</string>
+    <string name="delete_swipe_forward_summary">Select text after the cursor by swiping right on Backspace, then release to delete it.</string>
     <!-- Preferences item for word-by-word swipe deletion -->
     <string name="delete_swipe_word_by_word">Delete word by word</string>
     <!-- Description for "delete_swipe_word_by_word" option. -->

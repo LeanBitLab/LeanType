@@ -1027,6 +1027,61 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         return actualSteps
     }
 
+    private class ForwardDeleteSelection(val anchor: Int, val after: CharSequence) {
+        var offset = 0
+
+        fun matches(connection: helium314.keyboard.latin.RichInputConnection): Boolean =
+            minOf(connection.expectedSelectionStart, connection.expectedSelectionEnd) == anchor &&
+                maxOf(connection.expectedSelectionStart, connection.expectedSelectionEnd) == anchor + offset
+    }
+
+    private var forwardDeleteSelection: ForwardDeleteSelection? = null
+
+    internal fun onForwardDeleteSwipe(steps: Int) {
+        if (keyboardSwitcher.isGifPickerShowing) return
+        val selection = forwardDeleteSelection ?: run {
+            if (steps <= 0 || connection.hasSelection()) return
+            inputLogic.finishInput()
+            val anchor = connection.expectedSelectionStart
+            if (anchor < 0 || connection.expectedSelectionEnd != anchor) return
+            val after = connection.getTextAfterCursor(2000, 0)?.take(2000) ?: return
+            ForwardDeleteSelection(anchor, after).also { forwardDeleteSelection = it }
+        }
+        if (!selection.matches(connection)) return
+        var next = selection.offset
+        if (steps > 0) {
+            var remaining = steps
+            while (remaining-- > 0 && next < selection.after.length) {
+                val codePoint = Character.codePointAt(selection.after, next)
+                // A bounded editor response can end partway through a surrogate pair.
+                if (Character.isHighSurrogate(selection.after[next]) && next + 1 == selection.after.length) break
+                next += Character.charCount(codePoint)
+            }
+        } else {
+            var remaining = steps
+            while (remaining++ < 0 && next > 0) {
+                next -= Character.charCount(Character.codePointBefore(selection.after, next))
+            }
+        }
+        if (next != selection.offset && connection.setSelection(selection.anchor, selection.anchor + next)) {
+            selection.offset = next
+            gestureMoveBackHaptics()
+        }
+    }
+
+    internal fun cancelForwardDeleteSwipe() {
+        val selection = forwardDeleteSelection ?: return
+        forwardDeleteSelection = null
+        if (selection.offset != 0 && selection.matches(connection)) connection.setSelection(selection.anchor, selection.anchor)
+    }
+
+    internal fun finishForwardDeleteSwipe() {
+        val selection = forwardDeleteSelection ?: return
+        forwardDeleteSelection = null
+        if (selection.offset == 0 || !selection.matches(connection)) return
+        commitDeleteSwipe(keepSpace = false)
+    }
+
     override fun onUpWithDeletePointerActive() {
         if (keyboardSwitcher.isGifPickerShowing) {
             keyboardSwitcher.onGifUpWithDeletePointerActive()
@@ -1042,12 +1097,16 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         deleteSwipeStepCount = 0
         resetDeleteSwipeExactLines()
         connection.swipeSelectionEnd = -1
+        commitDeleteSwipe(keepSpace = settings.current.mDeleteSwipeWordByWord)
+    }
+
+    private fun commitDeleteSwipe(keepSpace: Boolean) {
         if (!connection.hasSelection()) return
         inputLogic.finishInput()
         inputLogic.deleteSwipedSelection {
             onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
         }
-        if (settings.current.mDeleteSwipeWordByWord) inputLogic.markSpaceKeptBySwipe()
+        if (keepSpace) inputLogic.markSpaceKeptBySwipe()
         keyboardSwitcher.requestUpdatingShiftState(
             inputLogic.getCurrentAutoCapsState(settings.current),
             inputLogic.getCurrentRecapitalizeState()
@@ -1057,6 +1116,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     override fun resetMetaState() {
         metaState = 0
         mConsumedPhysicalKeys.clear()
+        forwardDeleteSelection = null
         deleteSwipeInitialText = ""
         deleteSwipeInitialEnd = -1
         deleteSwipeWordBoundaries = emptyList()

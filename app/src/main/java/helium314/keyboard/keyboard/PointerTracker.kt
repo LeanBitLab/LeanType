@@ -92,6 +92,7 @@ class PointerTracker private constructor(
     private var mLastX = 0
     private var mLastY = 0
     private var mStartX = 0
+    private var forwardDeleteSwipe = false
     /** words selected by the word delete swipe, see [WordSwipeCurve] */
     private var mDeleteSwipeWords = 0
     /** the delete swipe has selected lines: from then on words move in even steps, as the curve no longer applies */
@@ -609,6 +610,7 @@ class PointerTracker private constructor(
                 setPressedKeyGraphics(key, eventTime)
             }
             mStartX = x
+            forwardDeleteSwipe = false
             mDeleteSwipeWords = 0
             mDeleteSwipeLineMoved = false
             mStartY = y
@@ -925,6 +927,23 @@ class PointerTracker private constructor(
                 }
             }
         } else if (code == KeyCode.DELETE) {
+            val listener = sListener as? KeyboardActionListenerImpl
+            if (listener != null && (forwardDeleteSwipe || sv.mDeleteSwipeForward)) {
+                val step = cursorSwipeStepPx(sv)
+                if (!mInHorizontalSwipe && x - mStartX >= step && x - mStartX >= abs(y - mStartY)) {
+                    forwardDeleteSwipe = true
+                    mInHorizontalSwipe = true
+                    getTimerProxy().cancelKeyTimersOf(this)
+                }
+                if (forwardDeleteSwipe) {
+                    val origin = CoordinateUtils.x(mDownCoordinates)
+                    val steps = (max(x, origin) - mStartX) / step
+                    if (x < origin) listener.cancelForwardDeleteSwipe()
+                    else if (steps != 0) listener.onForwardDeleteSwipe(steps)
+                    if (x < origin) mStartX = origin else mStartX += steps * step
+                    return
+                }
+            }
             val byWord = sv.mDeleteSwipeWordByWord
             val density = Resources.getSystem().displayMetrics.density
             // The curve is only for a purely sideways word swipe. A line step restarts the word count (see
@@ -1129,7 +1148,12 @@ class PointerTracker private constructor(
         setReleasedKeyGraphics(currentKey, true)
 
         if (mInHorizontalSwipe && currentKey?.code == KeyCode.DELETE) {
-            sListener.onUpWithDeletePointerActive()
+            if (forwardDeleteSwipe) {
+                if (!mIsTrackingForActionDisabled) (sListener as? KeyboardActionListenerImpl)?.finishForwardDeleteSwipe()
+            } else {
+                sListener.onUpWithDeletePointerActive()
+            }
+            forwardDeleteSwipe = false
         }
 
         if (isShowingPopupKeysPanel()) {
@@ -1196,6 +1220,7 @@ class PointerTracker private constructor(
     }
 
     override fun cancelTrackingForAction() {
+        if (forwardDeleteSwipe) (sListener as? KeyboardActionListenerImpl)?.cancelForwardDeleteSwipe()
         if (isShowingPopupKeysPanel()) {
             dismissPopupKeysPanel()
         }

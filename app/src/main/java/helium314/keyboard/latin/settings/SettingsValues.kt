@@ -114,6 +114,7 @@ open class SettingsValues(
     val mShiftRecapitalizesWord: Boolean
     val mClipboardSkipSensitive: Boolean
     val mDeleteSwipeEnabled: Boolean
+    val mDeleteSwipeForward: Boolean
     val mDeleteSwipeWordByWord: Boolean
     val mAutoPairSymbols: Boolean
     val mAutospaceAfterPunctuation: Boolean
@@ -463,6 +464,7 @@ open class SettingsValues(
         mShiftRecapitalizesWord = prefs.getBoolean(Settings.PREF_SHIFT_RECAPITALIZES_WORD, Defaults.PREF_SHIFT_RECAPITALIZES_WORD)
         mClipboardSkipSensitive = prefs.getBoolean(Settings.PREF_CLIPBOARD_SKIP_SENSITIVE, Defaults.PREF_CLIPBOARD_SKIP_SENSITIVE)
         mDeleteSwipeEnabled = prefs.getBoolean(Settings.PREF_DELETE_SWIPE, Defaults.PREF_DELETE_SWIPE)
+        mDeleteSwipeForward = prefs.getBoolean(Settings.PREF_DELETE_SWIPE_FORWARD, Defaults.PREF_DELETE_SWIPE_FORWARD)
         mDeleteSwipeWordByWord = prefs.getBoolean(Settings.PREF_DELETE_SWIPE_WORD_BY_WORD, Defaults.PREF_DELETE_SWIPE_WORD_BY_WORD)
         mAutoPairSymbols = prefs.getBoolean(Settings.PREF_AUTO_PAIR_SYMBOLS, Defaults.PREF_AUTO_PAIR_SYMBOLS)
         mAutospaceAfterPunctuation = prefs.getBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, Defaults.PREF_AUTOSPACE_AFTER_PUNCTUATION)

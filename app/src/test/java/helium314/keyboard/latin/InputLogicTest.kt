@@ -2646,6 +2646,31 @@ class InputLogicTest {
         assertFalse(KeyboardActionListenerImpl.sPersistentSelectionModeActive)
     }
 
+    @Test fun forwardDeleteRequiresItsOwnSelectionOnRelease() {
+        reset()
+        setText("hello world")
+        setCursorPosition(0, 0)
+        val listener = KeyboardActionListenerImpl(latinIME, inputLogic)
+        listener.onForwardDeleteSwipe(2)
+        setCursorPosition(6, 11)
+        listener.finishForwardDeleteSwipe()
+        handleMessages()
+        assertEquals("hello world", text)
+    }
+
+    @Test fun forwardDeleteTreatsSupplementaryCodePointAsOneStep() {
+        reset()
+        setText("a😀b")
+        setCursorPosition(1, 1)
+        val listener = KeyboardActionListenerImpl(latinIME, inputLogic)
+        listener.onForwardDeleteSwipe(1)
+        assertEquals(1, connection.expectedSelectionStart)
+        assertEquals(3, connection.expectedSelectionEnd)
+        listener.finishForwardDeleteSwipe()
+        handleMessages()
+        assertEquals("ab", text)
+    }
+
     // releases a delete swipe that has selected the last word
     private fun swipeDeleteLastWord(byWord: Boolean, resetFirst: Boolean = true) {
         if (resetFirst) reset()

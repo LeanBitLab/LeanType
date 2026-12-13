@@ -143,6 +143,7 @@ object Defaults {
     const val PREF_VERTICAL_SWIPE_THRESHOLD = 24
     const val PREF_CURSOR_SWIPE_STEP = 10
     const val PREF_DELETE_SWIPE = true
+    const val PREF_DELETE_SWIPE_FORWARD = false
     const val PREF_DELETE_SWIPE_WORD_BY_WORD = false
     const val PREF_AUTO_PAIR_SYMBOLS = false
     const val PREF_AUTOSPACE_AFTER_PUNCTUATION = false

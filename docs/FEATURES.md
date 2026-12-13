@@ -1357,11 +1357,11 @@ graph LR
 - **Toolbar behavior**: Pin toolbar key on long press, Auto show toolbar on open, Auto show toolbar on select, Auto hide toolbar, Auto show toolbar when no suggestions, Auto hide pinned keys, Remember toolbar state, Show long-press hint pills, Show only toolbar with physical keyboard, Hide clipboard and emoji toolbars too
 
 </details>
-<details><summary><b>Settings → Gestures & swipes</b> (23)</summary>
+<details><summary><b>Settings → Gestures & swipes</b> (24)</summary>
 
 - **Configuration**: Enable gesture typing, Load gesture typing library
 - **Visuals & Preview**: Show gesture trail, Floating preview, Dynamic floating preview, Gesture trail lifespan, Phrase gesture, Rapid typing cooldown, Autospace before gesture typing a word, Autospace after gesture typing a word
-- **Advanced Gestures**: Horizontal spacebar swipe gesture, Delete swipe, Delete word by word, Full keyboard swipe gesture, Full-screen touchpad
+- **Advanced Gestures**: Horizontal spacebar swipe gesture, Delete swipe, Delete word by word, Swipe right to delete, Full keyboard swipe gesture, Full-screen touchpad
 - **Swipe gestures and touchpad**: Horizontal swipe threshold, Cursor swipe distance, Vertical swipe threshold, Vertical up spacebar swipe gesture, Vertical down spacebar swipe gesture, Toolbar swipe up gesture, Toolbar swipe down gesture, Touchpad sensitivity
 
 </details>
