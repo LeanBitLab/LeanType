@@ -27,6 +27,8 @@ import java.util.*
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @Suppress("NonAsciiCharacters")
 @RunWith(RobolectricTestRunner::class)
@@ -549,6 +551,42 @@ class SuggestTest {
         assertEquals(listOf("one", "two"), words.take(2).map { it.mWord })
     }
 
+    @Test fun `a single stray capital does not block auto-correction of an unknown word`() {
+        fun corrected(typed: String, suggestion: String) = shouldBeAutoCorrected(
+            typed, listOf(suggestion(suggestion, 1900000, Locale.ENGLISH)), null, null, Locale.ENGLISH, 0.067f
+        ).last()
+        assertTrue(corrected("chanGs", "changes"))
+        assertTrue(corrected("THe", "The"))
+        assertFalse(corrected("onClick", "OnClick")) // the suggestion is no ordinary word
+        assertFalse(corrected("myVarName", "myvarname")) // two capitals: deliberate
+        assertFalse(corrected("iPhoe", "iPhone"))
+    }
+
+    @Test fun `a digit is replaced only by a letter below its key that completes one word`() {
+        val words = setOf("world", "hello", "WORLD")
+        fun slip(typed: String) = Suggest.numberSlipWord(typed, { if (it == '0') listOf('o', 'p') else listOf('e') }) { it in words }
+        assertEquals("world", slip("w0rld"))
+        assertEquals("hello", slip("hell0"))
+        assertEquals("WORLD", slip("W0RLD"))
+        assertEquals(null, slip("he0lo")) // neither letter below 0 makes a word
+        assertEquals(null, slip("w0r1d")) // two digits
+        assertEquals(null, slip("0rld")) // starts with a digit
+        assertEquals(null, slip("mp3")) // too short
+    }
+
+    @Test fun `correction rules keep the capitals of the typed word`() {
+        val rules = mapOf("dont" to "don't", "i" to "I", "monday" to "Monday")
+        fun correct(typed: String) = CorrectionRules.correct(typed, rules, Locale.ENGLISH)
+        assertEquals("don't", correct("dont"))
+        assertEquals("Don't", correct("Dont"))
+        assertEquals("DON'T", correct("DONT"))
+        assertEquals("I", correct("i"))
+        assertEquals("Monday", correct("monday"))
+        assertEquals(null, correct("Monday")) // already right
+        assertEquals(null, correct("dOnt"))
+        assertEquals(null, correct("done"))
+    }
+
     private fun shouldBeAutoCorrected(word: String, // typed word
                               suggestions: List<SuggestedWordInfo>, // suggestions ordered by score, including suggestion for typed word if in dictionary
                               firstSuggestionForEmpty: SuggestedWordInfo?, // first suggestion if typed word would be empty (null if none)
@@ -588,7 +626,7 @@ class SuggestTest {
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,
             typedWordFirstOccurrenceWordInfo,
-            areNeighborKeys
+            areNeighborKeys = areNeighborKeys
         ).toList()
     }
 }
