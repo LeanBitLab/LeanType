@@ -1683,4 +1683,6 @@ Kamus baharu:
     <string name="theme_name_deep_sea">Laut Dalam</string>
     <string name="theme_name_pastel">Pastel</string>
     <string name="auto">Auto</string>
+    <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
+    <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan kekunci tindakan</string>
 </resources>

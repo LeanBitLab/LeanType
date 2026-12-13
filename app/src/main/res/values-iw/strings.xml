@@ -1752,4 +1752,6 @@
     <string name="theme_name_deep_sea">ים עמוק</string>
     <string name="theme_name_pastel">פastel</string>
     <string name="auto">אוטומטי</string>
+    <string name="layout_handwriting_bottom_row">שורה תחתונה של כתיבת יד</string>
+    <string name="layout_handwriting_bottom_row_with_action">שורה תחתונה של כתיבת יד עם מקש פעולה</string>
 </resources>

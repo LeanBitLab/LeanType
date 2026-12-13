@@ -1641,4 +1641,6 @@
     <string name="theme_name_deep_sea">ஆழ்கடல்</string>
     <string name="theme_name_pastel">பாஸ்டல்</string>
     <string name="auto">தானியங்கி</string>
+    <string name="layout_handwriting_bottom_row">கையெழுத்து கீழ் வரிசை</string>
+    <string name="layout_handwriting_bottom_row_with_action">செயல் விசையுடன் கையெழுத்து கீழ் வரிசை</string>
 </resources>

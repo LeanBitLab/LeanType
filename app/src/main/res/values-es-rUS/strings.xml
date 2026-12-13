@@ -1760,4 +1760,6 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="theme_name_deep_sea">Mar profundo</string>
     <string name="theme_name_pastel">Pastel</string>
     <string name="auto">Automático</string>
+    <string name="layout_handwriting_bottom_row">Fila inferior de escritura a mano</string>
+    <string name="layout_handwriting_bottom_row_with_action">Fila inferior de escritura a mano con tecla de acción</string>
 </resources>

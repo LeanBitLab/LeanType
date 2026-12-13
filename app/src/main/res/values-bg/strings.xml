@@ -1781,4 +1781,6 @@
     <string name="theme_name_deep_sea">Дълбоко море</string>
     <string name="theme_name_pastel">Пастелна</string>
     <string name="auto">Автоматично</string>
+    <string name="layout_handwriting_bottom_row">Ръкописен долен ред</string>
+    <string name="layout_handwriting_bottom_row_with_action">Ръкописен долен ред с клавиш за действие</string>
 </resources>

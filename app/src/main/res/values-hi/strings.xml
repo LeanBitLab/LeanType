@@ -1784,4 +1784,6 @@
     <string name="theme_name_deep_sea">गहरा समुद्र</string>
     <string name="theme_name_pastel">पेस्टल</string>
     <string name="auto">स्वतः</string>
+    <string name="layout_handwriting_bottom_row">हस्तलेखन निचली पंक्ति</string>
+    <string name="layout_handwriting_bottom_row_with_action">कार्रवाई कुंजी के साथ हस्तलेखन निचली पंक्ति</string>
 </resources>

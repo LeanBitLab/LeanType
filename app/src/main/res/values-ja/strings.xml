@@ -1684,4 +1684,6 @@
     <string name="theme_name_deep_sea">ディープシー</string>
     <string name="theme_name_pastel">パステル</string>
     <string name="auto">自動</string>
+    <string name="layout_handwriting_bottom_row">手書きの下段行</string>
+    <string name="layout_handwriting_bottom_row_with_action">アクションキー付きの手書きの下段行</string>
 </resources>

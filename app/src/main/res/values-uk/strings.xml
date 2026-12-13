@@ -1747,4 +1747,6 @@
     <string name="theme_name_deep_sea">Глибоке море</string>
     <string name="theme_name_pastel">Пастельна</string>
     <string name="auto">Авто</string>
+    <string name="layout_handwriting_bottom_row">Нижній ряд рукописного введення</string>
+    <string name="layout_handwriting_bottom_row_with_action">Нижній ряд рукописного введення з клавішею дії</string>
 </resources>

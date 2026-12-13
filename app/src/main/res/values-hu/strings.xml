@@ -1744,4 +1744,6 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="theme_name_deep_sea">Mély-tengeri</string>
     <string name="theme_name_pastel">Pasztell</string>
     <string name="auto">Automatikus</string>
+    <string name="layout_handwriting_bottom_row">Kézíráskarakter-sor alja</string>
+    <string name="layout_handwriting_bottom_row_with_action">Kézíráskarakter-sor alja műveletgombbal</string>
 </resources>

@@ -1744,4 +1744,6 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="theme_name_deep_sea">Laut Dalam</string>
     <string name="theme_name_pastel">Pastel</string>
     <string name="auto">Otomatis</string>
+    <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
+    <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan tombol aksi</string>
 </resources>

@@ -1791,4 +1791,6 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="theme_name_deep_sea">Głęboki ocean</string>
     <string name="theme_name_pastel">Pastelowy</string>
     <string name="auto">Automatyczny</string>
+    <string name="layout_handwriting_bottom_row">Dolny rząd pisma ręcznego</string>
+    <string name="layout_handwriting_bottom_row_with_action">Dolny rząd pisma ręcznego z klawiszem akcji</string>
 </resources>

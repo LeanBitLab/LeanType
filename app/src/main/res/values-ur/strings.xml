@@ -1785,4 +1785,6 @@
     <string name="theme_name_deep_sea">گہرا سمندر</string>
     <string name="theme_name_pastel">پیسٹل</string>
     <string name="auto">خودکار</string>
+    <string name="layout_handwriting_bottom_row">ہینڈ رائٹنگ کی نچلی قطار</string>
+    <string name="layout_handwriting_bottom_row_with_action">ایکشن کلید کے ساتھ ہینڈ رائٹنگ کی نچلی قطار</string>
 </resources>

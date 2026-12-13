@@ -1642,4 +1642,6 @@
     <string name="theme_name_deep_sea">গভীর সাগর</string>
     <string name="theme_name_pastel">প্যাস্টেল</string>
     <string name="auto">স্বয়ংক্রিয়</string>
+    <string name="layout_handwriting_bottom_row">হাতের লেখার নিচের সারি</string>
+    <string name="layout_handwriting_bottom_row_with_action">অ্যাকশন বোতামসহ হাতের লেখার নিচের সারি</string>
 </resources>
