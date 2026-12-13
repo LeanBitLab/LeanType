@@ -3035,8 +3035,8 @@ private var editorInfoOverride: EditorInfo? = null
 private var currentScript = ScriptUtils.SCRIPT_LATIN
 // the script the layout set gets once the keyboard is reloaded, like the real keyboard switcher
 private var scriptAfterReload: String? = null
-private val messages = mutableListOf<Message>() // for latinIME / ShadowInputMethodService
-private val delayedMessages = mutableListOf<Message>() // for latinIME / ShadowInputMethodService
+private val messages = java.util.concurrent.CopyOnWriteArrayList<Message>() // for latinIME / ShadowInputMethodService, coroutines post from other threads
+private val delayedMessages = java.util.concurrent.CopyOnWriteArrayList<Message>() // for latinIME / ShadowInputMethodService, coroutines post from other threads
 // inputconnection stuff
 private var batchEdit = 0
 private var text = ""
