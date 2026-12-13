@@ -38,7 +38,7 @@ Built on [HeliBoard](https://github.com/Helium314/HeliBoard). No tracking, and a
 - **Voice, handwriting and camera text**: on-device Whisper voice typing, handwriting recognition and OCR from the camera or screenshots, all offline.
 - **Fast typing**: gesture typing, clipboard history, a text expander, inline math (`25*4=`) and full physical keyboard support.
 - **Make it yours**: themes, wallpaper blur, downloadable key sound packs, hexagonal layouts, a floating keyboard and per-app profiles.
-- **Many languages**: LeanType dictionaries for 71 languages, 22 of them beta (autocorrect and next-word suggestions in one download) next to the HeliBoard ones, built-in Korean Hangul, and Chinese and Japanese input through the CJK plugin.
+- **Many languages**: LeanType dictionaries for 73 languages, 24 of them beta (autocorrect and next-word suggestions in one download) next to the HeliBoard ones, built-in Korean Hangul, and Chinese and Japanese input through the CJK plugin.
 
 ## Download
 
@@ -108,7 +108,15 @@ Optional features come as separate plugins, so the keyboard stays small.
 | [CJK](https://github.com/LeanBitLab/LeanType-CJK-Plugin) | Chinese, Japanese and Korean input | **Settings → Plugins → CJK Input** |
 | [Swipe](https://github.com/LeanBitLab/LeanType-Swipe-Plugin) | Open-source swipe typing (arm64), with a neural model for English, French, German and Spanish | **Settings → Gestures & swipes → Configuration** |
 
-Also available: [LeanType dictionaries](https://github.com/LeanBitLab/LeanType-Dictionaries) (71 languages, under **Settings → Languages & Layouts → Dictionaries**), [sound packs](https://github.com/LeanBitLab/LeanType-SoundPacks), [language packs](https://github.com/LeanBitLab/LeanType-Language-Packs) and [community themes](https://github.com/topics/leantype-theme) (tag your theme repo `leantype-theme`).
+Downloadable content, not separate plugins:
+
+| Download | Adds | Where to get it |
+|---|---|---|
+| [LeanType dictionaries](https://github.com/LeanBitLab/LeanType-Dictionaries) | Autocorrect and next-word suggestions for 73 languages | **Settings → Languages & Layouts → Dictionaries** |
+| [Sound packs](https://github.com/LeanBitLab/LeanType-SoundPacks) | Key press sounds | **Settings → Preferences → Input, sound & vibration → Keypress Audio** |
+| [Language packs](https://github.com/LeanBitLab/LeanType-Language-Packs) | App translations for the Lite builds (Android 11+) | **Settings → Languages & Layouts → App translation** |
+
+[Community themes](https://github.com/topics/leantype-theme) are listed on GitHub (tag your theme repo `leantype-theme`).
 
 <details>
 <summary><b>Quick setup: AI, dictionaries, gesture typing</b></summary>
