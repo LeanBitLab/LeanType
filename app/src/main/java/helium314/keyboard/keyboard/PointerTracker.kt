@@ -102,6 +102,7 @@ class PointerTracker private constructor(
     private var mStartTime = 0L
     private var mInHorizontalSwipe = false
     private var mInVerticalSwipe = false
+    private var mSelectingBySwipe = false
     private var mVerticalSwipeAction = KeyboardActionListener.SWIPE_NO_ACTION
 
     // true if keyboard layout has been changed.
@@ -878,6 +879,19 @@ class PointerTracker private constructor(
             // Vertical movement
             val verticalPointerStep = max(1, sv.mVerticalSwipeThreshold.dpToPx(Resources.getSystem()))
             val stepsY = dY / verticalPointerStep
+            // Selecting can also start in the middle of a cursor swipe. That needs twice the height, so that
+            // a thumb drifting upwards doesn't start selecting.
+            if (code == Constants.CODE_SPACE && sv.mSpaceSwipeVertical == KeyboardActionListener.SWIPE_SELECT_TEXT
+                && !mSelectingBySwipe && !mInVerticalSwipe
+                && if (mInHorizontalSwipe) stepsY <= -2 else stepsY < 0 && abs(dX) < abs(dY)
+            ) {
+                getTimerProxy().cancelKeyTimersOf(this)
+                mInHorizontalSwipe = true
+                mSelectingBySwipe = true
+                mStartX = x
+                sListener.onVerticalSpaceSwipe(stepsY, KeyboardActionListener.SWIPE_SELECT_TEXT)
+                return
+            }
             if (stepsY != 0 && abs(dX) < abs(dY) && !mInHorizontalSwipe) {
                 if (!mInVerticalSwipe) {
                     val action = if (stepsY < 0) sv.mSpaceSwipeVertical else sv.mSpaceSwipeVerticalDown
@@ -903,7 +917,7 @@ class PointerTracker private constructor(
                 if (!mInHorizontalSwipe) {
                     getTimerProxy().cancelKeyTimersOf(this)
                     mInHorizontalSwipe = true
-                } else if (oneShotSwipe(sv.mSpaceSwipeHorizontal)) {
+                } else if (!mSelectingBySwipe && oneShotSwipe(sv.mSpaceSwipeHorizontal)) {
                     return
                 }
                 if (sListener.onHorizontalSpaceSwipe(stepsX)) {
@@ -1151,6 +1165,7 @@ class PointerTracker private constructor(
                 mFullSwipeStarted = false
                 mInHorizontalSwipe = false
                 mInVerticalSwipe = false
+                mSelectingBySwipe = false
                 mVerticalSwipeAction = KeyboardActionListener.SWIPE_NO_ACTION
                 sListener.onEndSpaceSwipe()
                 return
@@ -1258,6 +1273,8 @@ class PointerTracker private constructor(
     }
 
     private fun onCancelEventInternal() {
+        if (mSelectingBySwipe) sListener.onEndSpaceSwipe()
+        mSelectingBySwipe = false
         mFullSwipeStarted = false
         mInHorizontalSwipe = false
         mInVerticalSwipe = false

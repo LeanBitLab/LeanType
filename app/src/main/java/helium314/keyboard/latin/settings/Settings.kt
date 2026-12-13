@@ -671,6 +671,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
 
         fun readVerticalSpaceSwipe(prefs: SharedPreferences): Int {
             return when (prefs.getString(PREF_SPACE_VERTICAL_SWIPE, Defaults.PREF_SPACE_VERTICAL_SWIPE)) {
+                "select_text" -> KeyboardActionListener.SWIPE_SELECT_TEXT
                 "move_cursor" -> KeyboardActionListener.SWIPE_MOVE_CURSOR
                 "switch_language" -> KeyboardActionListener.SWIPE_SWITCH_LANGUAGE
                 "toggle_numpad" -> KeyboardActionListener.SWIPE_TOGGLE_NUMPAD

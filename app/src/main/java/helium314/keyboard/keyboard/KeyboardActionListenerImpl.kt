@@ -525,7 +525,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             }
             return true
         }
-        return when (Settings.getValues().mSpaceSwipeHorizontal) {
+        val action = if (selectionModeBeforeSwipe != null) KeyboardActionListener.SWIPE_MOVE_CURSOR
+            else Settings.getValues().mSpaceSwipeHorizontal
+        return when (action) {
             KeyboardActionListener.SWIPE_MOVE_CURSOR -> onMoveCursorHorizontally(steps)
             KeyboardActionListener.SWIPE_SWITCH_LANGUAGE -> onLanguageSlide(steps)
             KeyboardActionListener.SWIPE_TOGGLE_NUMPAD -> toggleNumpad(false, false)
@@ -552,11 +554,23 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 PointerTracker.setTouchpadModeActive(true)
                 true
             }
+            // selection mode for as long as the finger is down, the horizontal swipe then extends the selection
+            KeyboardActionListener.SWIPE_SELECT_TEXT -> {
+                selectionModeBeforeSwipe = sPersistentSelectionModeActive
+                sPersistentSelectionModeActive = true
+                performHapticFeedback(HapticEvent.GESTURE_MOVE)
+                true
+            }
             else -> false
         }
     }
 
+    /** non-null while a space swipe selects text: whether selection mode was on before it */
+    private var selectionModeBeforeSwipe: Boolean? = null
+
     override fun onEndSpaceSwipe(){
+        selectionModeBeforeSwipe?.let { sPersistentSelectionModeActive = it }
+        selectionModeBeforeSwipe = null
         initialSubtype = null
         subtypeSwitchCount = 0
         cursorMoveStepCount = 0

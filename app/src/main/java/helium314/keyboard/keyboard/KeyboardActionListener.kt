@@ -199,6 +199,7 @@ interface KeyboardActionListener {
         const val SWIPE_MORE_SUGGESTIONS = 6
         const val SWIPE_DELETE_WORD = 7
         const val SWIPE_DELETE_SPACE = 8
+        const val SWIPE_SELECT_TEXT = 9
 
         const val CODE_TOUCHPAD_ON = 1000
         const val CODE_TOUCHPAD_OFF = 1001

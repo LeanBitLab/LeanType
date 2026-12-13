@@ -281,6 +281,7 @@ fun createGestureTypingSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_SPACE_VERTICAL_SWIPE, R.string.show_vertical_space_swipe) {
         val items = listOf(
+            stringResource(R.string.select_mode) to "select_text",
             stringResource(R.string.space_swipe_move_cursor_entry) to "move_cursor",
             stringResource(R.string.switch_language) to "switch_language",
             stringResource(R.string.space_swipe_toggle_numpad_entry) to "toggle_numpad",
