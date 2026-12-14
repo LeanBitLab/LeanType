@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import android.content.pm.ApplicationInfo
 import com.leanbitlab.leantype.gif.SigningCerts
 import android.content.ComponentName
 import android.content.Context
@@ -17,8 +18,8 @@ import com.leanbitlab.leantype.voice.VoiceConstants
 import com.leanbitlab.leantype.voice.VoiceEngineInfo
 import com.leanbitlab.leantype.voice.VoiceSessionConfig
 import helium314.keyboard.latin.BuildConfig
+import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.Log
-import helium314.keyboard.latin.utils.PluginTrust
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -135,10 +136,15 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         mainHandler.postDelayed(runnable, delayMs)
     }
 
+    /** Why the last [bindIfNeeded] returned false, shown to the user */
+    var bindError = ""
+        private set
+
     fun bindIfNeeded(): Boolean {
         cancelScheduledUnbind()
         if (isPluginConnected()) return true
-        if (isConnecting) return false
+        // the connection listener is told when the pending bind finishes
+        if (isConnecting) return true
 
         val component = resolveServiceComponent()
         // the plugin hears what is dictated: release builds only use the official one
@@ -146,8 +152,9 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
             // empty if the plugin is not installed
             val certificates = SigningCerts.sha256Digests(context.packageManager, component.packageName)
             if (VOICE_PLUGIN_CERTIFICATE !in certificates) {
-                if (certificates.isNotEmpty())
-                    PluginTrust.showRejected(context, component.packageName, "voice plugin not signed by LeanBitLab")
+                bindError = if (certificates.isEmpty()) context.getString(R.string.voice_plugin_not_installed)
+                    else "Voice plugin rejected: not signed by LeanBitLab"
+                Log.w(TAG, "$bindError (${pluginState(component.packageName)})")
                 return false
             }
         }
@@ -165,8 +172,25 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
 
         if (!success) {
             isConnecting = false
+            // a refused bind still has to be released
+            try { context.unbindService(connection) } catch (e: Exception) { }
+            bindError = if (isPluginInstalled())
+                "Android refused to start the voice plugin. Restart the phone or reinstall the plugin."
+            else context.getString(R.string.voice_plugin_not_installed)
+            Log.e(TAG, "bindService failed: $bindError (${pluginState(component.packageName)})")
         }
         return success
+    }
+
+    /** For the log of a failed connection: what Android says about the plugin */
+    private fun pluginState(packageName: String): String {
+        val app = try {
+            context.packageManager.getApplicationInfo(packageName, 0)
+        } catch (e: Exception) {
+            return "package not found"
+        }
+        return "service found=${isPluginInstalled()}, enabled=${app.enabled}, " +
+            "stopped=${app.flags and ApplicationInfo.FLAG_STOPPED != 0}"
     }
 
     // The plugin is bound without foreground priority, which saves battery while it waits, but then Android

@@ -251,7 +251,7 @@ class VoiceInputManager(
             val bound = pluginManager.bindIfNeeded()
             if (!bound) {
                 cancelConnectingTimeout()
-                notifyError("Failed to bind to voice plugin")
+                notifyError(pluginManager.bindError)
                 cleanupSession()
                 updateState(VoiceState.ERROR)
                 return
@@ -1318,6 +1318,8 @@ class VoiceInputManager(
 
     private fun notifyError(message: String, canRetry: Boolean = true) {
         mainHandler.post {
+            // the suggestion strip can be hidden, and it cuts long reasons
+            Toast.makeText(ims, message, Toast.LENGTH_LONG).show()
             listener?.onError(message, canRetry)
         }
     }
