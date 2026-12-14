@@ -44,17 +44,21 @@ class MathSuggestionManager(private val latinIME: LatinIME) {
         textView.text = match.resultFormatted
         textView.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
 
-        textView.setOnClickListener {
+        fun insertResult(view: View, keepSum: Boolean) {
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(
-                KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS
+                KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS
             )
-            // Replace the typed expression including '=' with the evaluated result
-            val deleteLen = match.fullMatchedText.length
-            connection.deleteSurroundingText(deleteLen, 0)
+            // Replace the typed expression including '=' with the evaluated result, or add the result after it
+            if (!keepSum) connection.deleteSurroundingText(match.fullMatchedText.length, 0)
             latinIME.onTextInput(match.resultFormatted)
             historyManager.addEntry(match.expression, match.resultFormatted)
             binding.root.isGone = true
             lastDismissedExpression = match.expression
+        }
+        textView.setOnClickListener { insertResult(it, keepSum = false) }
+        textView.setOnLongClickListener {
+            insertResult(it, keepSum = true)
+            true
         }
 
         val closeButton = binding.inlineSuggestionClose
