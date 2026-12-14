@@ -27,7 +27,6 @@ import android.view.GestureDetector.SimpleOnGestureListener
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
-import android.view.VelocityTracker
 import android.view.View
 import android.view.View.OnLongClickListener
 import android.view.ViewConfiguration
@@ -371,7 +370,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private var swipeStartY = 0f
     private var swipeStartX = 0f
     private var isSwipeTriggered = false
-    private var swipeVelocityTracker: VelocityTracker? = null
 
     // public stuff
 
@@ -1029,8 +1027,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         if (isSwipeTriggered) {
             if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
                 isSwipeTriggered = false
-                swipeVelocityTracker?.recycle()
-                swipeVelocityTracker = null
             }
             return true
         }
@@ -1045,13 +1041,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     swipeStartY = ev.rawY
                     swipeStartX = ev.rawX
                     isSwipeTriggered = false
-                    swipeVelocityTracker?.recycle()
-                    swipeVelocityTracker = VelocityTracker.obtain().apply {
-                        addMovement(ev)
-                    }
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    swipeVelocityTracker?.addMovement(ev)
                     if (!isSwipeTriggered) {
                         val dy = ev.rawY - swipeStartY
                         val dx = Math.abs(ev.rawX - swipeStartX)
@@ -1059,18 +1050,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                         val verticalThreshold = Settings.getValues().mVerticalSwipeThreshold.dpToPx(resources)
                         val minDistance = Math.max(touchSlop * 2, verticalThreshold)
 
-                        swipeVelocityTracker?.computeCurrentVelocity(1000)
-                        val vy = swipeVelocityTracker?.yVelocity ?: 0f
-                        val vx = Math.abs(swipeVelocityTracker?.xVelocity ?: 0f)
-                        val minFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
-
-                        val isFlingDown = vy > minFlingVelocity && vy > vx * 1.2f && dy > touchSlop
+                        // distance only: a quick tap slides a little and must not count as a swipe (#1184)
                         val isDragDown = dy > minDistance && dy > dx * 1.2f
-
-                        val isFlingUp = vy < -minFlingVelocity && -vy > vx * 1.2f && -dy > touchSlop
                         val isDragUp = -dy > minDistance && -dy > dx * 1.2f
 
-                        if (swipeDownAction != KeyboardActionListener.SWIPE_NO_ACTION && (isFlingDown || isDragDown)) {
+                        if (swipeDownAction != KeyboardActionListener.SWIPE_NO_ACTION && isDragDown) {
                             isSwipeTriggered = true
                             val cancelEvent = MotionEvent.obtain(ev).apply {
                                 action = MotionEvent.ACTION_CANCEL
@@ -1079,7 +1063,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                             cancelEvent.recycle()
                             executeToolbarSwipeAction(swipeDownAction, isUp = false)
                             return true
-                        } else if (swipeUpAction != KeyboardActionListener.SWIPE_NO_ACTION && (isFlingUp || isDragUp)) {
+                        } else if (swipeUpAction != KeyboardActionListener.SWIPE_NO_ACTION && isDragUp) {
                             isSwipeTriggered = true
                             val cancelEvent = MotionEvent.obtain(ev).apply {
                                 action = MotionEvent.ACTION_CANCEL
@@ -1092,8 +1076,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    swipeVelocityTracker?.recycle()
-                    swipeVelocityTracker = null
                     if (isSwipeTriggered) {
                         isSwipeTriggered = false
                         return true
