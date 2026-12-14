@@ -247,9 +247,19 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         return false
     }
 
+    // An arrow key at the edge of the text moves the focus out of the field (#891, #1158)
+    private fun isArrowLeavingText(code: Int): Boolean {
+        // apps without real text input (terminals) need every arrow, and a selection collapses or extends instead
+        if (settings.current.mInputAttributes.mInputType == InputType.TYPE_NULL || connection.hasSelection()) return false
+        val before = connection.getTextBeforeCursorFromEditor(TEXT_EDGE_LOOKUP)
+        val after = connection.getTextAfterCursor(TEXT_EDGE_LOOKUP, 0)
+        return leavesText(code, before, after, RichInputMethodManager.getInstance().currentSubtype.isRtlSubtype)
+    }
+
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
         val isArrow = primaryCode == KeyCode.ARROW_LEFT || primaryCode == KeyCode.ARROW_RIGHT || primaryCode == KeyCode.ARROW_UP || primaryCode == KeyCode.ARROW_DOWN
         if (isArrow) {
+            if (isArrowLeavingText(primaryCode)) return
             val isSelecting = keyboardSwitcher.keyboard?.mId?.isAlphabetShiftedManually == true || sPersistentSelectionModeActive
             if (isSelecting) {
                 val androidKeyCode = when (primaryCode) {
@@ -1391,6 +1401,31 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
 
     companion object {
+        private const val TEXT_EDGE_LOOKUP = 64
+
+        /**
+         * Whether arrow [code] has nowhere to go in the text around the cursor. An empty field, or an editor that
+         * does not tell its text, keeps the arrow: it may be used to move to another field on purpose.
+         */
+        fun leavesText(code: Int, before: CharSequence?, after: CharSequence?, rtlKeyboard: Boolean): Boolean {
+            if (before == null || after == null || before.isEmpty() == after.isEmpty()) return false
+            // left and right are visual: the text tells the direction, the keyboard only if it has no letters
+            val rtl = "$before$after".firstNotNullOfOrNull {
+                when (Character.getDirectionality(it)) {
+                    Character.DIRECTIONALITY_LEFT_TO_RIGHT -> false
+                    Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> true
+                    else -> null
+                }
+            } ?: rtlKeyboard
+            val backward = when (code) {
+                KeyCode.ARROW_UP -> true
+                KeyCode.ARROW_DOWN -> false
+                KeyCode.ARROW_LEFT -> !rtl
+                else -> rtl
+            }
+            return if (backward) before.isEmpty() else after.isEmpty()
+        }
+
         var sPersistentTextEditModeActive = false
         var sPersistentSelectionModeActive = false
 
