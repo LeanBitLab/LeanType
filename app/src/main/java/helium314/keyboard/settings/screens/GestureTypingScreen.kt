@@ -338,8 +338,8 @@ fun createGestureTypingSettings(context: Context) = listOf(
             name = it.title,
             key = it.key,
             default = Defaults.PREF_VERTICAL_SWIPE_THRESHOLD,
-            range = 10f..60f,
-            stepSize = 1,
+            range = 5f..100f,
+            stepSize = 5,
             description = { value ->
                 if (value.toInt() == Defaults.PREF_VERTICAL_SWIPE_THRESHOLD) {
                     "${value.toInt()} dp (${stringResource(R.string.button_default)})"
