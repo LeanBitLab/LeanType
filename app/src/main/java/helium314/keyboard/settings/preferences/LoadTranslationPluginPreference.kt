@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
+import helium314.keyboard.settings.dialogs.CancelDownloadButton
+import kotlinx.coroutines.Job
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -63,6 +67,7 @@ fun LoadTranslationPluginPreference(
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var remoteVersion by remember { mutableStateOf<String?>(null) }
     var updateAvailable by remember { mutableStateOf(false) }
@@ -130,15 +135,21 @@ fun LoadTranslationPluginPreference(
 
         isDownloading = true
         downloadProgress = 0f
-        scope.launch(Dispatchers.IO) {
+        downloadJob = scope.launch(Dispatchers.IO) {
             try {
                 val tag = remoteVersion ?: "latest"
-                val tempFile = File(ctx.cacheDir, "temp_translation_plugin.apk")
+                val tempFile = File(ctx.cacheDir, "temp_translation_plugin_${System.currentTimeMillis()}.apk")
                 val downloaded = TranslationLoader.downloadPluginApk(ctx, tag, tempFile) { prog ->
+                    ensureActive() // stops the download after Cancel
                     scope.launch(Dispatchers.Main) {
                         downloadProgress = prog
                     }
                 }
+                if (!isActive) {
+                    tempFile.delete()
+                    return@launch
+                }
+                downloadJob = null // too late to cancel, hides the button while installing
                 if (!downloaded) {
                     throw IOException("Failed to download translation plugin APK")
                 }
@@ -218,6 +229,11 @@ fun LoadTranslationPluginPreference(
                                     .fillMaxWidth()
                                     .padding(top = 8.dp)
                             )
+                        }
+                        if (downloadJob != null) CancelDownloadButton {
+                            downloadJob?.cancel()
+                            isDownloading = false
+                            downloadProgress = 0f
                         }
                     }
                 } else {

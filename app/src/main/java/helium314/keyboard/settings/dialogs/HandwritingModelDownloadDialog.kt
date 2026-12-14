@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -16,8 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +49,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,6 +79,7 @@ fun HandwritingModelDownloadDialog(
     val downloadedMap = remember { mutableStateMapOf<String, Boolean>() }
     val downloadingMap = remember { mutableStateMapOf<String, Boolean>() }
     val downloadProgressMap = remember { mutableStateMapOf<String, Float>() }
+    val downloadJobs = remember { mutableMapOf<String, Job>() }
     val statusMap = remember { mutableStateMapOf<String, HandwritingModelImporter.ModelComponentsStatus>() }
     var allLanguages by remember { mutableStateOf<List<HandwritingLanguageItem>>(emptyList()) }
     var isLoadingList by remember { mutableStateOf(true) }
@@ -250,19 +250,13 @@ fun HandwritingModelDownloadDialog(
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f).padding(end = 8.dp)
                             )
-                            Button(
-                                onClick = {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    }
-                                    try {
-                                        context.startActivity(intent)
-                                    } catch (_: Exception) {}
-                                },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                modifier = Modifier.height(28.dp)
-                            ) {
-                                Text(stringResource(R.string.download), style = MaterialTheme.typography.labelSmall)
+                            ListButton(stringResource(R.string.download)) {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                try {
+                                    context.startActivity(intent)
+                                } catch (_: Exception) {}
                             }
                         }
                     }
@@ -367,81 +361,71 @@ fun HandwritingModelDownloadDialog(
                                     }
 
                                     if (isDownloading) {
-                                        Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                        ListButton(stringResource(android.R.string.cancel)) {
+                                            val canonical = HandwritingModelImporter.canonicalTagKey(item.code)
+                                            downloadJobs.remove(canonical)?.cancel()
+                                            downloadingMap[item.code] = false
+                                            downloadingMap[canonical] = false
+                                            downloadProgressMap.remove(item.code)
+                                            downloadProgressMap.remove(canonical)
                                         }
                                     } else if (isDownloaded) {
-                                        Button(
-                                            onClick = {
-                                                val code = item.code
-                                                val canonical = HandwritingModelImporter.canonicalTagKey(code)
-                                                scope.launch(Dispatchers.IO) {
-                                                    HandwritingModelImporter.deleteModelForLanguage(context, code)
-                                                    recognizer?.removeModel(code)
-                                                    val newStatus = HandwritingModelImporter.getComponentsStatus(context, code)
-                                                    val isReady = newStatus.isReady || try { recognizer?.isLanguageReady(code) == true } catch (_: Throwable) { false }
-                                                    withContext(Dispatchers.Main) {
-                                                        statusMap[code] = newStatus
-                                                        statusMap[canonical] = newStatus
-                                                        downloadedMap[code] = isReady
-                                                        downloadedMap[canonical] = isReady
-                                                        Toast.makeText(context, context.getString(R.string.handwriting_model_deleted), Toast.LENGTH_SHORT).show()
-                                                        onModelChanged?.invoke()
-                                                    }
+                                        ListButton(stringResource(R.string.delete), destructive = true) {
+                                            val code = item.code
+                                            val canonical = HandwritingModelImporter.canonicalTagKey(code)
+                                            scope.launch(Dispatchers.IO) {
+                                                HandwritingModelImporter.deleteModelForLanguage(context, code)
+                                                recognizer?.removeModel(code)
+                                                val newStatus = HandwritingModelImporter.getComponentsStatus(context, code)
+                                                val isReady = newStatus.isReady || try { recognizer?.isLanguageReady(code) == true } catch (_: Throwable) { false }
+                                                withContext(Dispatchers.Main) {
+                                                    statusMap[code] = newStatus
+                                                    statusMap[canonical] = newStatus
+                                                    downloadedMap[code] = isReady
+                                                    downloadedMap[canonical] = isReady
+                                                    Toast.makeText(context, context.getString(R.string.handwriting_model_deleted), Toast.LENGTH_SHORT).show()
+                                                    onModelChanged?.invoke()
                                                 }
-                                            },
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                                contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                            ),
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(28.dp)
-                                        ) {
-                                            Text(stringResource(R.string.delete), style = MaterialTheme.typography.labelSmall)
+                                            }
                                         }
                                     } else {
-                                        Button(
-                                            onClick = {
-                                                if (isOffline) {
-                                                    offlineDownloadItem = item
-                                                } else {
-                                                    val code = item.code
-                                                    val canonical = HandwritingModelImporter.canonicalTagKey(code)
-                                                    downloadingMap[code] = true
-                                                    downloadingMap[canonical] = true
-                                                    downloadProgressMap[code] = 0f
-                                                    downloadProgressMap[canonical] = 0f
-                                                    scope.launch(Dispatchers.IO) {
-                                                        val ok = HandwritingModelImporter.downloadPacksForLanguage(context, code) { prog ->
-                                                            scope.launch(Dispatchers.Main) {
-                                                                downloadProgressMap[code] = prog
-                                                                downloadProgressMap[canonical] = prog
-                                                            }
+                                        ListButton(stringResource(R.string.download)) {
+                                            if (isOffline) {
+                                                offlineDownloadItem = item
+                                            } else {
+                                                val code = item.code
+                                                val canonical = HandwritingModelImporter.canonicalTagKey(code)
+                                                downloadingMap[code] = true
+                                                downloadingMap[canonical] = true
+                                                downloadProgressMap[code] = 0f
+                                                downloadProgressMap[canonical] = 0f
+                                                downloadJobs[canonical] = scope.launch(Dispatchers.IO) {
+                                                    val ok = HandwritingModelImporter.downloadPacksForLanguage(context, code) { prog ->
+                                                        ensureActive() // stops the download after Cancel
+                                                        scope.launch(Dispatchers.Main) {
+                                                            downloadProgressMap[code] = prog
+                                                            downloadProgressMap[canonical] = prog
                                                         }
-                                                        val newStatus = HandwritingModelImporter.getComponentsStatus(context, code)
-                                                        withContext(Dispatchers.Main) {
-                                                            downloadingMap[code] = false
-                                                            downloadingMap[canonical] = false
-                                                            downloadProgressMap.remove(code)
-                                                            downloadProgressMap.remove(canonical)
-                                                            statusMap[code] = newStatus
-                                                            statusMap[canonical] = newStatus
-                                                            downloadedMap[code] = newStatus.isReady
-                                                            downloadedMap[canonical] = newStatus.isReady
-                                                            if (ok && newStatus.isReady) {
-                                                                Toast.makeText(context, context.getString(R.string.handwriting_downloaded_model, item.displayName), Toast.LENGTH_SHORT).show()
-                                                                onModelChanged?.invoke()
-                                                            } else {
-                                                                Toast.makeText(context, context.getString(R.string.handwriting_download_failed), Toast.LENGTH_SHORT).show()
-                                                            }
+                                                    }
+                                                    val newStatus = HandwritingModelImporter.getComponentsStatus(context, code)
+                                                    withContext(Dispatchers.Main) {
+                                                        downloadingMap[code] = false
+                                                        downloadingMap[canonical] = false
+                                                        downloadProgressMap.remove(code)
+                                                        downloadProgressMap.remove(canonical)
+                                                        statusMap[code] = newStatus
+                                                        statusMap[canonical] = newStatus
+                                                        downloadedMap[code] = newStatus.isReady
+                                                        downloadedMap[canonical] = newStatus.isReady
+                                                        if (ok && newStatus.isReady) {
+                                                            Toast.makeText(context, context.getString(R.string.handwriting_downloaded_model, item.displayName), Toast.LENGTH_SHORT).show()
+                                                            onModelChanged?.invoke()
+                                                        } else {
+                                                            Toast.makeText(context, context.getString(R.string.handwriting_download_failed), Toast.LENGTH_SHORT).show()
                                                         }
                                                     }
                                                 }
-                                            },
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(28.dp)
-                                        ) {
-                                            Text(stringResource(R.string.download), style = MaterialTheme.typography.labelSmall)
+                                            }
                                         }
                                     }
                                 }

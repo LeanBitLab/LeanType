@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
+import helium314.keyboard.settings.dialogs.CancelDownloadButton
+import kotlinx.coroutines.Job
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -56,6 +60,7 @@ fun LoadOfflineAiPluginPreference(
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var remoteVersion by remember { mutableStateOf<String?>(null) }
     var updateAvailable by remember { mutableStateOf(false) }
@@ -123,14 +128,20 @@ fun LoadOfflineAiPluginPreference(
 
         isDownloading = true
         downloadProgress = 0f
-        scope.launch(Dispatchers.IO) {
+        downloadJob = scope.launch(Dispatchers.IO) {
             try {
                 val tempFile = File(ctx.cacheDir, "offline_ai_plugin_download_${System.currentTimeMillis()}.apk")
                 val downloadSuccess = OfflineAiLoader.downloadPluginApk(ctx, remoteVersion, tempFile) { prog ->
+                    ensureActive() // stops the download after Cancel
                     scope.launch(Dispatchers.Main) {
                         downloadProgress = prog
                     }
                 }
+                if (!isActive) {
+                    tempFile.delete()
+                    return@launch
+                }
+                downloadJob = null // too late to cancel, hides the button while installing
                 if (!downloadSuccess) {
                     withContext<Unit>(Dispatchers.Main) {
                         isDownloading = false
@@ -213,6 +224,11 @@ fun LoadOfflineAiPluginPreference(
                                     .fillMaxWidth()
                                     .padding(top = 8.dp)
                             )
+                        }
+                        if (downloadJob != null) CancelDownloadButton {
+                            downloadJob?.cancel()
+                            isDownloading = false
+                            downloadProgress = 0f
                         }
                     }
                 } else {

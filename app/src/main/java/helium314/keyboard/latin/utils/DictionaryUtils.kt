@@ -2,6 +2,9 @@
 
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.settings.dialogs.ListButton
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
 import android.content.Context
 import android.content.Intent
 import helium314.keyboard.compat.contentLengthLongCompat
@@ -15,13 +18,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -344,12 +343,13 @@ fun downloadDictionary(
     linkUrl: String,
     onProgress: ((Float) -> Unit)? = null,
     onComplete: (Boolean) -> Unit
-) {
-    val cacheDir = DictionaryInfoUtils.getCacheDirectoryForLocale(locale, context) ?: return onComplete(false)
+): Job? { // cancel it to stop the download, [onComplete] is then not called
+    val cacheDir = DictionaryInfoUtils.getCacheDirectoryForLocale(locale, context) ?: run { onComplete(false); return null }
     val targetFile = File(cacheDir, "${type}.dict")
     val tempFile = File(cacheDir, "${type}.dict.download")
-    CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch {
-        val success = downloadFile(linkUrl, tempFile, onProgress) && tempFile.renameTo(targetFile)
+    return CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch {
+        val success = downloadFile(linkUrl, tempFile) { ensureActive(); onProgress?.invoke(it) }
+            && tempFile.renameTo(targetFile)
         // rename replaces an existing target, so a failed rename keeps the old dictionary
         if (success) invalidateMissingDictCache() else tempFile.delete()
         withContext(Dispatchers.Main) {
@@ -371,6 +371,7 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
     val cacheDir = remember(dictLocale) { DictionaryInfoUtils.getCacheDirectoryForLocale(dictLocale, ctx) }
     val file = remember(cacheDir, type) { cacheDir?.let { File(it, "$type.dict") } }
     var downloading by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     val downloadedLink = remember(link, refreshTrigger) { ctx.prefs().getString("pref_dict_download_link_${type}_${dictLocale}", "") ?: "" }
     val isInstalled = remember(file, downloadedLink, link, refreshTrigger) {
@@ -424,7 +425,7 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
     fun download(use: Boolean) {
         downloading = true
         downloadProgress = 0f
-        downloadDictionary(ctx, dictLocale, type, link, onProgress = { downloadProgress = it }) { success ->
+        downloadJob = downloadDictionary(ctx, dictLocale, type, link, onProgress = { downloadProgress = it }) { success ->
             downloading = false
             if (success) {
                 if (use && type == Dictionary.TYPE_MAIN) file?.let { MainDictChoice.select(it, ctx.prefs()) }
@@ -490,68 +491,16 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
         }
 
         if (downloading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(24.dp).padding(end = 4.dp),
-                strokeWidth = 2.5.dp
-            )
+            ListButton(stringResource(android.R.string.cancel)) {
+                downloadJob?.cancel()
+                downloading = false
+            }
         } else if (hasUpgrade) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(
-                    onClick = {
-                        if (isOffline) {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            ctx.startActivity(intent)
-                            android.widget.Toast.makeText(ctx, ctx.getString(R.string.downloading_in_browser_import), android.widget.Toast.LENGTH_LONG).show()
-                        } else {
-                            download(use = false)
-                        }
-                    },
-                    modifier = Modifier.height(32.dp)
-                ) {
-                    Text(stringResource(R.string.upgrade), style = MaterialTheme.typography.labelMedium)
-                }
-                Button(
-                    onClick = {
-                        file?.delete()
-                        ctx.prefs().edit().remove("pref_dict_download_link_${type}_${dictLocale}").apply()
-                        invalidateMissingDictCache()
-                        ctx.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION))
-                        onRefresh()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    modifier = Modifier.height(32.dp)
-                ) {
-                    Text(stringResource(R.string.delete), style = MaterialTheme.typography.labelMedium)
-                }
-            }
-        } else if (isInstalled) {
-            Button(
-                onClick = {
-                    file?.delete()
-                    ctx.prefs().edit().remove("pref_dict_download_link_${type}_${dictLocale}").apply()
-                    invalidateMissingDictCache()
-                    ctx.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION))
-                    onRefresh()
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                ),
-                modifier = Modifier.height(32.dp)
-            ) {
-                Text(stringResource(R.string.delete), style = MaterialTheme.typography.labelMedium)
-            }
-        } else {
-            Button(
-                onClick = {
+                ListButton(stringResource(R.string.upgrade)) {
                     if (isOffline) {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -559,12 +508,36 @@ fun DownloadableDictionaryRow(locale: Locale, desc: String, link: String, refres
                         ctx.startActivity(intent)
                         android.widget.Toast.makeText(ctx, ctx.getString(R.string.downloading_in_browser_import), android.widget.Toast.LENGTH_LONG).show()
                     } else {
-                        download(use = true)
+                        download(use = false)
                     }
-                },
-                modifier = Modifier.height(32.dp)
-            ) {
-                Text(stringResource(R.string.download), style = MaterialTheme.typography.labelMedium)
+                }
+                ListButton(stringResource(R.string.delete), destructive = true) {
+                    file?.delete()
+                    ctx.prefs().edit().remove("pref_dict_download_link_${type}_${dictLocale}").apply()
+                    invalidateMissingDictCache()
+                    ctx.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION))
+                    onRefresh()
+                }
+            }
+        } else if (isInstalled) {
+            ListButton(stringResource(R.string.delete), destructive = true) {
+                file?.delete()
+                ctx.prefs().edit().remove("pref_dict_download_link_${type}_${dictLocale}").apply()
+                invalidateMissingDictCache()
+                ctx.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION))
+                onRefresh()
+            }
+        } else {
+            ListButton(stringResource(R.string.download)) {
+                if (isOffline) {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    ctx.startActivity(intent)
+                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.downloading_in_browser_import), android.widget.Toast.LENGTH_LONG).show()
+                } else {
+                    download(use = true)
+                }
             }
         }
     }

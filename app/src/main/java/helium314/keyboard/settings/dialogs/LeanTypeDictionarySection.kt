@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
@@ -75,6 +76,7 @@ fun LeanTypeDictionarySection(locale: Locale, refreshTrigger: Int, onRefresh: ()
     val hasUpdate = published != null && installedVersion != null && published.version > installedVersion
     var choosing by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf<Float?>(null) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
 
     fun install(tier: String) {
@@ -82,9 +84,12 @@ fun LeanTypeDictionarySection(locale: Locale, refreshTrigger: Int, onRefresh: ()
         progress = 0f
         // an update of a dictionary that is not in use should not switch to it
         val use = !hasUpdate || MainDictChoice.selected(dir.listFiles().orEmpty(), ctx.prefs())?.name == MainDictChoice.LEANTYPE
-        scope.launch {
+        downloadJob = scope.launch {
             val success = withContext(Dispatchers.IO) {
-                LeanTypeDictionaries.install(ctx.applicationContext, locale, chosen, tier, use) { progress = it }
+                LeanTypeDictionaries.install(ctx.applicationContext, locale, chosen, tier, use) {
+                    ensureActive() // stops the download after Cancel
+                    progress = it
+                }
             }
             progress = null
             if (success) {
@@ -120,23 +125,22 @@ fun LeanTypeDictionarySection(locale: Locale, refreshTrigger: Int, onRefresh: ()
             )
             progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
         }
-        if (progress == null && !loading)
-            Button(
-                modifier = Modifier.height(32.dp),
-                onClick = {
-                    if (isOffline) {
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW, LeanTypeDictionaries.RELEASES_URL.toUri())
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        Toast.makeText(ctx, R.string.downloading_in_browser_import, Toast.LENGTH_LONG).show()
-                    } else if (hasUpdate) {
-                        install(installed!!.substringAfter(':'))
-                    } else {
-                        choosing = true
-                    }
+        if (progress != null)
+            ListButton(stringResource(android.R.string.cancel)) {
+                downloadJob?.cancel()
+                progress = null
+            }
+        else if (!loading)
+            ListButton(stringResource(if (hasUpdate) R.string.upgrade else R.string.download)) {
+                if (isOffline) {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, LeanTypeDictionaries.RELEASES_URL.toUri())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    Toast.makeText(ctx, R.string.downloading_in_browser_import, Toast.LENGTH_LONG).show()
+                } else if (hasUpdate) {
+                    install(installed!!.substringAfter(':'))
+                } else {
+                    choosing = true
                 }
-            ) {
-                Text(stringResource(if (hasUpdate) R.string.upgrade else R.string.download),
-                    style = MaterialTheme.typography.labelMedium)
             }
     }
     if (choosing && published != null)

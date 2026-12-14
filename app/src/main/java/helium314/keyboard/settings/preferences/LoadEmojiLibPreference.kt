@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import kotlinx.coroutines.ensureActive
+import helium314.keyboard.settings.dialogs.CancelDownloadButton
+import kotlinx.coroutines.Job
 import android.net.Uri
 import helium314.keyboard.latin.BuildConfig
 import android.content.Intent
@@ -66,6 +69,7 @@ fun LoadEmojiLibPreference(
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -97,7 +101,7 @@ fun LoadEmojiLibPreference(
         }
         isDownloading = true
         downloadProgress = 0f
-        scope.launch(Dispatchers.IO) {
+        downloadJob = scope.launch(Dispatchers.IO) {
             try {
                 val urlStr = "${Links.DICTIONARY_URL}${Links.DICTIONARY_DOWNLOAD_SUFFIX}${Links.DICTIONARY_EMOJI_CLDR_SUFFIX}$dictName"
                 val url = URL(urlStr)
@@ -118,12 +122,16 @@ fun LoadEmojiLibPreference(
                     writeViaTempFile(targetFile, File(ctx.filesDir, TMP_NAME)) { tmpFile ->
                         conn.inputStream.use { input ->
                             FileOutputStream(tmpFile).use { output ->
-                                FileUtils.copyStreamWithProgress(input, output, contentLength) { downloadProgress = it }
+                                FileUtils.copyStreamWithProgress(input, output, contentLength) {
+                                    ensureActive() // stops the download after Cancel
+                                    downloadProgress = it
+                                }
                             }
                         }
                         // a dropped connection can end the stream without an error
                         if (contentLength > 0 && tmpFile.length() != contentLength) throw IOException("Incomplete download")
                     }
+                    downloadJob = null // downloaded, too late to cancel
                     ctx.protectedPrefs().edit {
                         putString("pref_dict_download_link_emoji_${locale}", urlStr)
                         putString("pref_dict_download_link_emoji_${locale.toLanguageTag()}", urlStr)
@@ -212,6 +220,11 @@ fun LoadEmojiLibPreference(
                                     .fillMaxWidth()
                                     .padding(top = 8.dp)
                             )
+                        }
+                        if (downloadJob != null) CancelDownloadButton {
+                            downloadJob?.cancel()
+                            isDownloading = false
+                            downloadProgress = 0f
                         }
                     }
                 } else {

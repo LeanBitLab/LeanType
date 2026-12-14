@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.dialogs.CancelDownloadButton
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -44,6 +47,7 @@ fun LanguagePackPreference() {
     val scope = rememberCoroutineScope()
     var showDialog by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf<Float?>(null) } // null: not downloading
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     val installed = remember { LanguagePacks.installedPack(ctx) != null }
     val language = remember { LanguagePacks.displayName(ctx) }
     val hasInternet = remember {
@@ -87,6 +91,10 @@ fun LanguagePackPreference() {
                 val currentProgress = progress
                 if (currentProgress != null) {
                     LinearProgressIndicator(progress = { currentProgress }, modifier = Modifier.fillMaxWidth())
+                    CancelDownloadButton {
+                        downloadJob?.cancel()
+                        progress = null
+                    }
                     return@Column
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -96,9 +104,12 @@ fun LanguagePackPreference() {
                             return@Button
                         }
                         progress = 0f
-                        scope.launch {
+                        downloadJob = scope.launch {
                             val result = withContext(Dispatchers.IO) {
-                                LanguagePacks.download(ctx) { p -> scope.launch { progress = p } }
+                                LanguagePacks.download(ctx) { p ->
+                                    ensureActive() // stops the download after Cancel
+                                    scope.launch { progress = p }
+                                }
                             }
                             finish(result)
                         }

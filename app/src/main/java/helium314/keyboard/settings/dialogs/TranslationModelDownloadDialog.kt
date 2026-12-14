@@ -10,7 +10,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,9 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -310,63 +307,47 @@ fun TranslationModelDownloadDialog(
                                             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                                         }
                                     } else if (isDownloaded) {
-                                        Button(
-                                            onClick = {
-                                                scope.launch(Dispatchers.IO) {
-                                                    val deleted = (try {
-                                                        provider.deleteModel(item.code)
-                                                    } catch (_: Throwable) {
-                                                        false
-                                                    }) || TranslationModelImporter.deleteModel(context, item.code)
-                                                    withContext(Dispatchers.Main) {
-                                                        if (deleted) {
-                                                            downloadedMap[item.code] = false
-                                                            Toast.makeText(context, context.getString(R.string.translation_model_removed, item.displayName), Toast.LENGTH_SHORT).show()
-                                                        } else {
-                                                            Toast.makeText(context, context.getString(R.string.translation_model_remove_failed), Toast.LENGTH_SHORT).show()
-                                                        }
+                                        ListButton(stringResource(R.string.delete), destructive = true) {
+                                            scope.launch(Dispatchers.IO) {
+                                                val deleted = (try {
+                                                    provider.deleteModel(item.code)
+                                                } catch (_: Throwable) {
+                                                    false
+                                                }) || TranslationModelImporter.deleteModel(context, item.code)
+                                                withContext(Dispatchers.Main) {
+                                                    if (deleted) {
+                                                        downloadedMap[item.code] = false
+                                                        Toast.makeText(context, context.getString(R.string.translation_model_removed, item.displayName), Toast.LENGTH_SHORT).show()
+                                                    } else {
+                                                        Toast.makeText(context, context.getString(R.string.translation_model_remove_failed), Toast.LENGTH_SHORT).show()
                                                     }
                                                 }
-                                            },
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.error,
-                                                contentColor = MaterialTheme.colorScheme.onError
-                                            ),
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(28.dp)
-                                        ) {
-                                            Text(stringResource(R.string.delete), style = MaterialTheme.typography.labelSmall)
+                                            }
                                         }
                                     } else {
-                                        Button(
-                                            onClick = {
-                                                if (isOffline) {
-                                                    val url = TranslationModelUrls.getDownloadUrl(item.code)
-                                                    if (url != null) {
-                                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                        }
-                                                        context.startActivity(intent)
-                                                        Toast.makeText(context, context.getString(R.string.translation_model_downloading_in_browser), Toast.LENGTH_LONG).show()
-                                                    } else {
-                                                        Toast.makeText(context, context.getString(R.string.translation_model_url_not_available), Toast.LENGTH_SHORT).show()
+                                        ListButton(stringResource(R.string.download)) {
+                                            if (isOffline) {
+                                                val url = TranslationModelUrls.getDownloadUrl(item.code)
+                                                if (url != null) {
+                                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                                     }
-                                                 } else {
-                                                    downloadModelWithFallback(
-                                                        provider = provider,
-                                                        item = item,
-                                                        context = context,
-                                                        scope = scope,
-                                                        downloadingMap = downloadingMap,
-                                                        downloadProgressMap = downloadProgressMap,
-                                                        downloadedMap = downloadedMap
-                                                    )
+                                                    context.startActivity(intent)
+                                                    Toast.makeText(context, context.getString(R.string.translation_model_downloading_in_browser), Toast.LENGTH_LONG).show()
+                                                } else {
+                                                    Toast.makeText(context, context.getString(R.string.translation_model_url_not_available), Toast.LENGTH_SHORT).show()
                                                 }
-                                            },
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(28.dp)
-                                        ) {
-                                            Text(stringResource(R.string.download), style = MaterialTheme.typography.labelSmall)
+                                             } else {
+                                                downloadModelWithFallback(
+                                                    provider = provider,
+                                                    item = item,
+                                                    context = context,
+                                                    scope = scope,
+                                                    downloadingMap = downloadingMap,
+                                                    downloadProgressMap = downloadProgressMap,
+                                                    downloadedMap = downloadedMap
+                                                )
+                                            }
                                         }
                                     }
                                 }

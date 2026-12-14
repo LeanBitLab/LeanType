@@ -10,18 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +31,6 @@ import helium314.keyboard.latin.voice.VoiceDownloadDispatcher
 import helium314.keyboard.latin.voice.VoiceModelItem
 import helium314.keyboard.latin.voice.VoiceModelRegistry
 import helium314.keyboard.latin.voice.VoicePluginManager
-import kotlinx.coroutines.launch
 
 @Composable
 fun VoiceModelDownloadDialog(
@@ -49,7 +42,6 @@ fun VoiceModelDownloadDialog(
     onImportLocalFile: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val prefs = context.prefs()
 
     val installedWhisperId = prefs.getString("installed_model_${VoiceConstants.ENGINE_WHISPER}", null)
@@ -60,11 +52,7 @@ fun VoiceModelDownloadDialog(
     val matchedPredefinedModel = VoiceModelRegistry.whisperModels.any { it.id == installedWhisperId }
 
     ThreeButtonAlertDialog(
-        onDismissRequest = {
-            if (activeDownloadingId == null) {
-                onDismissRequest()
-            }
-        },
+        onDismissRequest = onDismissRequest,
         onConfirmed = {},
         confirmButtonText = null,
         cancelButtonText = null,
@@ -88,18 +76,9 @@ fun VoiceModelDownloadDialog(
                         downloadProgress = currentProgress,
                         isAnyModelInstalledForEngine = isWhisperInstalled,
                         onDownload = {
-                            scope.launch {
-                                VoiceDownloadDispatcher.downloadAndInstall(
-                                    context = context,
-                                    model = model,
-                                    pluginManager = pluginManager,
-                                    onSuccess = { onRefresh() },
-                                    onError = { err ->
-                                        Toast.makeText(context, err, Toast.LENGTH_LONG).show()
-                                    }
-                                )
-                            }
+                            VoiceDownloadDispatcher.start(context, model, onSuccess = onRefresh)
                         },
+                        onCancel = VoiceDownloadDispatcher::cancel,
                         onDelete = {
                             prefs.edit().remove("installed_model_${VoiceConstants.ENGINE_WHISPER}").apply()
                             pluginManager.deleteModel(VoiceConstants.ENGINE_WHISPER)
@@ -173,21 +152,11 @@ fun VoiceModelDownloadDialog(
                     }
 
                     if (isCustomWhisperInstalled) {
-                        Button(
-                            onClick = {
-                                prefs.edit().remove("installed_model_${VoiceConstants.ENGINE_WHISPER}").apply()
-                                pluginManager.deleteModel(VoiceConstants.ENGINE_WHISPER)
-                                Toast.makeText(context, context.getString(R.string.voice_custom_model_removed), Toast.LENGTH_SHORT).show()
-                                onRefresh()
-                            },
-                            enabled = activeDownloadingId == null,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.error,
-                                contentColor = MaterialTheme.colorScheme.onError
-                            ),
-                            modifier = Modifier.height(36.dp)
-                        ) {
-                            Text(stringResource(R.string.delete))
+                        ListButton(stringResource(R.string.delete), enabled = activeDownloadingId == null, destructive = true) {
+                            prefs.edit().remove("installed_model_${VoiceConstants.ENGINE_WHISPER}").apply()
+                            pluginManager.deleteModel(VoiceConstants.ENGINE_WHISPER)
+                            Toast.makeText(context, context.getString(R.string.voice_custom_model_removed), Toast.LENGTH_SHORT).show()
+                            onRefresh()
                         }
                     } else {
                         OutlinedButton(
@@ -213,6 +182,7 @@ private fun ModelDownloadRow(
     downloadProgress: Float,
     isAnyModelInstalledForEngine: Boolean,
     onDownload: () -> Unit,
+    onCancel: () -> Unit,
     onDelete: () -> Unit
 ) {
     Column(
@@ -253,32 +223,11 @@ private fun ModelDownloadRow(
             }
 
             if (isThisModelDownloading) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .padding(end = 8.dp),
-                    strokeWidth = 2.dp
-                )
+                ListButton(stringResource(android.R.string.cancel), onClick = onCancel)
             } else if (isThisModelInstalled) {
-                Button(
-                    onClick = onDelete,
-                    enabled = !isAnyModelDownloading,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    modifier = Modifier.height(36.dp)
-                ) {
-                    Text(stringResource(R.string.delete))
-                }
+                ListButton(stringResource(R.string.delete), enabled = !isAnyModelDownloading, destructive = true, onClick = onDelete)
             } else {
-                Button(
-                    onClick = onDownload,
-                    enabled = !isAnyModelDownloading,
-                    modifier = Modifier.height(36.dp)
-                ) {
-                    Text(if (isAnyModelInstalledForEngine) stringResource(R.string.voice_model_replace) else stringResource(R.string.download))
-                }
+                ListButton(if (isAnyModelInstalledForEngine) stringResource(R.string.voice_model_replace) else stringResource(R.string.download), enabled = !isAnyModelDownloading, onClick = onDownload)
             }
         }
 

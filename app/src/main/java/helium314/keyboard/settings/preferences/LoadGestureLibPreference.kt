@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import kotlinx.coroutines.ensureActive
+import helium314.keyboard.settings.dialogs.CancelDownloadButton
+import kotlinx.coroutines.Job
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -98,6 +101,7 @@ fun LoadGestureLibPreference(
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     val ctx = LocalContext.current
     val prefs = ctx.protectedPrefs()
@@ -148,8 +152,11 @@ fun LoadGestureLibPreference(
     fun startDownload(plugin: Boolean) {
         isDownloading = true
         downloadProgress = 0f
-        scope.launch {
-            val onProgress = { percent: Int -> downloadProgress = (percent / 100f).coerceIn(0f, 1f) }
+        downloadJob = scope.launch {
+            val onProgress = { percent: Int ->
+                ensureActive() // stops the download after Cancel
+                downloadProgress = (percent / 100f).coerceIn(0f, 1f)
+            }
             val result = if (plugin) GestureLibraryDownloader.downloadLibrary(ctx, SwipeDecoder.PLUGIN_URL, onProgress)
                 else GestureLibraryDownloader.downloadLibrary(ctx, onProgress = onProgress)
             result.fold(
@@ -271,6 +278,11 @@ fun LoadGestureLibPreference(
                             LinearProgressIndicator(progress = { downloadProgress }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                         } else {
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                        }
+                        CancelDownloadButton {
+                            downloadJob?.cancel()
+                            isDownloading = false
+                            downloadProgress = 0f
                         }
                     }
                 } else {
