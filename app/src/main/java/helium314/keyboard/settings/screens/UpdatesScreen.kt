@@ -64,15 +64,13 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Fixed corrections for 36 languages",
-    "• Added: Select text with the space swipe up gesture",
-    "• Added: Beta number on the About screen",
-    "• Changed: Word delete waits for the long press delay",
-    "• Changed: Rounded fields and Add button in pickers",
-    "• Fixed: Auto-correction of stray capitals",
-    "• Fixed: Auto-correction of number row slips",
-    "• Fixed: Amharic and Tigrinya keys fill the width",
-    "• Fixed: Handwriting bottom row layout names"
+    "• Added: Long press the calculator result to keep the sum",
+    "• Added: Cancel button for downloads",
+    "• Changed: Voice model downloads keep running",
+    "• Fixed: Toolbar taps no longer hide the keyboard",
+    "• Fixed: Arrow keys stay inside the text field",
+    "• Fixed: Voice plugin errors show a reason",
+    "• Fixed: Voice model wrongly shown as installed"
 )
 
 @Composable

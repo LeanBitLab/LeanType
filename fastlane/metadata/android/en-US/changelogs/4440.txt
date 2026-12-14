@@ -1,6 +1,6 @@
-- Added: Fixed corrections for 36 languages, such as dont to don't
-- Added: Select text by swiping up on the space bar, then sideways (turn on in Gestures & swipes)
-- Changed: Holding delete now waits for the long press delay before removing whole words
-- Fixed: Auto-correction for stray capitals (THe) and digit slips (w0rld)
-- Fixed: Amharic and Tigrinya keys now fill the width
-- Changed: Rounded text fields and an Add button in layout and color pickers
+- Added: Long press the calculator result to keep the sum and add the result after it
+- Added: Cancel button for model, dictionary, pack and plugin downloads
+- Changed: Voice model downloads keep running after closing the dialog
+- Fixed: Tapping a toolbar button no longer hides the keyboard
+- Fixed: Arrow keys stop at the edge of the text instead of leaving the field
+- Fixed: Voice plugin failures show a reason, and refused models are not listed as installed
