@@ -136,7 +136,7 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         mainHandler.postDelayed(runnable, delayMs)
     }
 
-    /** Why the last [bindIfNeeded] returned false, shown to the user */
+    /** Why the last [bindIfNeeded] or [bindAndImport] failed, shown to the user */
     var bindError = ""
         private set
 
@@ -366,6 +366,7 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
     suspend fun bindAndImport(request: ModelImportRequest): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         // a plugin that was already connected stays under the normal keep-loaded policy
         val wasConnected = isPluginConnected()
+        bindError = ""
         val eng = getOrAwaitEngine()
         if (eng == null) {
             Log.e(TAG, "bindAndImport: unable to connect to voice plugin")
@@ -376,6 +377,8 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         }
 
         return@withContext try {
+            // importModel is one-way, so a plugin refusing this keyboard goes unnoticed: ask something that answers first
+            eng.getModelState(request.engineType)
             eng.importModel(request)
             Log.i(TAG, "bindAndImport: oneway importModel dispatched successfully")
             scheduleIdleUnbindAfterImport()
@@ -383,6 +386,11 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         } catch (e: DeadObjectException) {
             Log.e(TAG, "Voice plugin service died in importModel", e)
             handleDisconnection()
+            false
+        } catch (e: SecurityException) {
+            bindError = "Voice plugin refused this keyboard: the two are not signed to work together"
+            Log.e(TAG, bindError, e)
+            if (!wasConnected) scheduleIdleUnbindAfterImport()
             false
         } catch (e: RemoteException) {
             Log.e(TAG, "importModel oneway dispatch failed", e)

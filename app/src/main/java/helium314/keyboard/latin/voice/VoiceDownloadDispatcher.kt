@@ -189,7 +189,7 @@ object VoiceDownloadDispatcher {
                         val msg = if (!pluginManager.isPluginInstalled()) {
                             context.getString(R.string.voice_plugin_not_installed)
                         } else {
-                            context.getString(R.string.voice_plugin_import_failed)
+                            pluginManager.bindError.ifEmpty { context.getString(R.string.voice_plugin_import_failed) }
                         }
                         onError(msg)
                     }

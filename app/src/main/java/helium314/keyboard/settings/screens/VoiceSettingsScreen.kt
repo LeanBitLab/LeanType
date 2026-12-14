@@ -283,7 +283,8 @@ fun VoiceSettingsScreen(
                             prefs.edit().putString("installed_model_${VoiceConstants.ENGINE_WHISPER}", "custom").apply()
                             Toast.makeText(context, context.getString(R.string.voice_whisper_import_dispatched), Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(context, context.getString(R.string.voice_plugin_import_failed), Toast.LENGTH_SHORT).show()
+                            val reason = pluginManager.bindError.ifEmpty { context.getString(R.string.voice_plugin_import_failed) }
+                            Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
                         }
                         updatePluginStatus()
                     }
