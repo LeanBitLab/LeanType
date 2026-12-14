@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -39,7 +44,32 @@ object VoiceDownloadDispatcher {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    suspend fun downloadAndInstall(
+    // not tied to the dialog, so closing it keeps the download running
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var job: Job? = null
+
+    fun start(context: Context, model: VoiceModelItem, onSuccess: () -> Unit) {
+        val app = context.applicationContext
+        val previous = job
+        downloadingModelId.value = model.id
+        job = scope.launch {
+            try {
+                previous?.join() // a cancelled download uses the same temp file and state until it ends
+                // its own connection: the settings screen closes its one when it is left
+                downloadAndInstall(app, model, VoicePluginManager(app), onSuccess) {
+                    Toast.makeText(app, it, Toast.LENGTH_LONG).show()
+                }
+            } finally {
+                if (job === coroutineContext[Job]) downloadingModelId.value = null
+            }
+        }
+    }
+
+    fun cancel() {
+        job?.cancel()
+    }
+
+    private suspend fun downloadAndInstall(
         context: Context,
         model: VoiceModelItem,
         pluginManager: VoicePluginManager,
@@ -128,37 +158,41 @@ object VoiceDownloadDispatcher {
 
             Log.i(TAG, "Download complete (${tempFile.length()} bytes). Dispatching import to voice plugin...")
 
-            val pfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY)
-            val imported = try {
-                val request = ModelImportRequest(
-                    engineType = model.engineType,
-                    language = model.language,
-                    sha256 = null,
-                    sizeBytes = tempFile.length(),
-                    file = pfd
-                )
-                withTimeoutOrNull(15000L) {
-                    pluginManager.bindAndImport(request)
-                } ?: false
-            } finally {
-                try { pfd.close() } catch (_: Exception) {}
-                try { tempFile.delete() } catch (_: Exception) {}
-            }
+            ensureActive()
+            // too late to cancel: the plugin goes on importing, so the result must still be recorded
+            withContext(NonCancellable) {
+                val pfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                val imported = try {
+                    val request = ModelImportRequest(
+                        engineType = model.engineType,
+                        language = model.language,
+                        sha256 = null,
+                        sizeBytes = tempFile.length(),
+                        file = pfd
+                    )
+                    withTimeoutOrNull(15000L) {
+                        pluginManager.bindAndImport(request)
+                    } ?: false
+                } finally {
+                    try { pfd.close() } catch (_: Exception) {}
+                    try { tempFile.delete() } catch (_: Exception) {}
+                }
 
-            withContext(Dispatchers.Main) {
-                downloadingModelId.value = null
-                downloadProgress.floatValue = 0f
-                if (imported) {
-                    context.prefs().edit().putString("installed_model_${model.engineType}", model.id).apply()
-                    Toast.makeText(context, context.getString(R.string.voice_model_installed_success, model.displayName), Toast.LENGTH_SHORT).show()
-                    onSuccess()
-                } else {
-                    val msg = if (!pluginManager.isPluginInstalled()) {
-                        context.getString(R.string.voice_plugin_not_installed)
+                withContext(Dispatchers.Main) {
+                    downloadingModelId.value = null
+                    downloadProgress.floatValue = 0f
+                    if (imported) {
+                        context.prefs().edit().putString("installed_model_${model.engineType}", model.id).apply()
+                        Toast.makeText(context, context.getString(R.string.voice_model_installed_success, model.displayName), Toast.LENGTH_SHORT).show()
+                        onSuccess()
                     } else {
-                        context.getString(R.string.voice_plugin_import_failed)
+                        val msg = if (!pluginManager.isPluginInstalled()) {
+                            context.getString(R.string.voice_plugin_not_installed)
+                        } else {
+                            context.getString(R.string.voice_plugin_import_failed)
+                        }
+                        onError(msg)
                     }
-                    onError(msg)
                 }
             }
         } catch (e: CancellationException) {

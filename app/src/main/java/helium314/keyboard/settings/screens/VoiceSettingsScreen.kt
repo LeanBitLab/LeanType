@@ -190,6 +190,10 @@ fun VoiceSettingsScreen(
         }
     }
 
+    // a model download goes on when its dialog or this screen is left, so look again when one ends
+    val downloadingModel = helium314.keyboard.latin.voice.VoiceDownloadDispatcher.downloadingModelId.value
+    LaunchedEffect(downloadingModel) { if (downloadingModel == null) updatePluginStatus() }
+
     val currentUpdatePluginStatus by rememberUpdatedState(updatePluginStatus)
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -797,17 +801,22 @@ fun VoiceSettingsScreen(
                                         showModelDownloadDialog = true
                                     },
                                     value = {
-                                        androidx.compose.material3.Surface(
-                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                                            color = badgeContainerColor
-                                        ) {
-                                            Text(
-                                                text = badgeText,
-                                                color = badgeContentColor,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                            )
+                                        if (downloadingModel != null) {
+                                            helium314.keyboard.settings.dialogs.DownloadingBadge(
+                                                helium314.keyboard.latin.voice.VoiceDownloadDispatcher.downloadProgress.floatValue)
+                                        } else {
+                                            androidx.compose.material3.Surface(
+                                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                                color = badgeContainerColor
+                                            ) {
+                                                Text(
+                                                    text = badgeText,
+                                                    color = badgeContentColor,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 )

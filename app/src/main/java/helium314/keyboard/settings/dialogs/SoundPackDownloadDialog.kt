@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -10,7 +12,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,9 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
@@ -82,6 +81,7 @@ fun SoundPackDownloadDialog(
     var isLoadingRemote by remember { mutableStateOf(false) }
     val downloadingMap = remember { mutableStateMapOf<String, Boolean>() }
     val downloadProgressMap = remember { mutableStateMapOf<String, Float>() }
+    val downloadJobs = remember { mutableMapOf<String, Job>() }
 
     fun refreshCustomPacks() {
         customPacks = SoundPackImporter.getInstalledCustomPacks(context)
@@ -286,23 +286,13 @@ fun SoundPackDownloadDialog(
                                                     modifier = Modifier.size(20.dp)
                                                 )
                                             }
-                                            Button(
-                                                onClick = {
-                                                    SoundPackImporter.deletePack(context, pack.id)
-                                                    refreshCustomPacks()
-                                                    if (currentSelectedStyle == pack.id) {
-                                                        selectPack(SoundPackUrls.SYSTEM_DEFAULT_ID)
-                                                    }
-                                                    Toast.makeText(context, context.getString(R.string.sound_pack_deleted_format, pack.displayName), Toast.LENGTH_SHORT).show()
-                                                },
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                                                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                                ),
-                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                                modifier = Modifier.height(28.dp)
-                                            ) {
-                                                Text(stringResource(R.string.delete), style = MaterialTheme.typography.labelSmall)
+                                            ListButton(stringResource(R.string.delete), destructive = true) {
+                                                SoundPackImporter.deletePack(context, pack.id)
+                                                refreshCustomPacks()
+                                                if (currentSelectedStyle == pack.id) {
+                                                    selectPack(SoundPackUrls.SYSTEM_DEFAULT_ID)
+                                                }
+                                                Toast.makeText(context, context.getString(R.string.sound_pack_deleted_format, pack.displayName), Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     }
@@ -377,45 +367,42 @@ fun SoundPackDownloadDialog(
                                             }
 
                                             if (isDownloading) {
-                                                Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                                                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                                ListButton(stringResource(android.R.string.cancel)) {
+                                                    downloadJobs.remove(rPack.id)?.cancel()
+                                                    downloadingMap[rPack.id] = false
+                                                    downloadProgressMap.remove(rPack.id)
                                                 }
                                             } else {
-                                                Button(
-                                                    onClick = {
-                                                        if (isOffline) {
-                                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(rPack.downloadUrl)).apply {
-                                                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                            }
-                                                            context.startActivity(intent)
-                                                            Toast.makeText(context, context.getString(R.string.sound_pack_downloading_in_browser_toast), Toast.LENGTH_LONG).show()
-                                                        } else {
-                                                            downloadingMap[rPack.id] = true
-                                                            downloadProgressMap[rPack.id] = 0f
-                                                            scope.launch(Dispatchers.IO) {
-                                                                val ok = SoundPackImporter.downloadAndInstall(context, rPack) { prog ->
-                                                                    scope.launch(Dispatchers.Main) {
-                                                                        downloadProgressMap[rPack.id] = prog
-                                                                    }
+                                                ListButton(stringResource(R.string.download)) {
+                                                    if (isOffline) {
+                                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(rPack.downloadUrl)).apply {
+                                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                        }
+                                                        context.startActivity(intent)
+                                                        Toast.makeText(context, context.getString(R.string.sound_pack_downloading_in_browser_toast), Toast.LENGTH_LONG).show()
+                                                    } else {
+                                                        downloadingMap[rPack.id] = true
+                                                        downloadProgressMap[rPack.id] = 0f
+                                                        downloadJobs[rPack.id] = scope.launch(Dispatchers.IO) {
+                                                            val ok = SoundPackImporter.downloadAndInstall(context, rPack) { prog ->
+                                                                ensureActive() // stops the download after Cancel
+                                                                scope.launch(Dispatchers.Main) {
+                                                                    downloadProgressMap[rPack.id] = prog
                                                                 }
-                                                                withContext(Dispatchers.Main) {
-                                                                    downloadingMap[rPack.id] = false
-                                                                    downloadProgressMap.remove(rPack.id)
-                                                                    if (ok) {
-                                                                        refreshCustomPacks()
-                                                                        selectPack(rPack.id)
-                                                                        Toast.makeText(context, context.getString(R.string.sound_pack_downloaded_activated, rPack.name), Toast.LENGTH_SHORT).show()
-                                                                    } else {
-                                                                        Toast.makeText(context, context.getString(R.string.sound_pack_download_failed, rPack.name), Toast.LENGTH_SHORT).show()
-                                                                    }
+                                                            }
+                                                            withContext(Dispatchers.Main) {
+                                                                downloadingMap[rPack.id] = false
+                                                                downloadProgressMap.remove(rPack.id)
+                                                                if (ok) {
+                                                                    refreshCustomPacks()
+                                                                    selectPack(rPack.id)
+                                                                    Toast.makeText(context, context.getString(R.string.sound_pack_downloaded_activated, rPack.name), Toast.LENGTH_SHORT).show()
+                                                                } else {
+                                                                    Toast.makeText(context, context.getString(R.string.sound_pack_download_failed, rPack.name), Toast.LENGTH_SHORT).show()
                                                                 }
                                                             }
                                                         }
-                                                    },
-                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                                    modifier = Modifier.height(28.dp)
-                                                ) {
-                                                    Text(stringResource(R.string.download), style = MaterialTheme.typography.labelSmall)
+                                                    }
                                                 }
                                             }
                                         }
