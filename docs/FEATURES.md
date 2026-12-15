@@ -372,6 +372,7 @@ The **Auto-Spanning Toolbar** dynamically measures available screen width and pr
 Turn the entire keyboard space into a fluid laptop-style trackpad:
 - **Activate via Swipe**: Swipe up on the **Spacebar** to toggle Touchpad Mode.
 - **Activate via Toolbar**: Tap the **Touchpad** icon in the toolbar.
+- **Select mode**: Set the vertical up spacebar swipe gesture to **Select mode**, then swipe up and sideways to extend the text selection while the finger stays down.
 
 ### Trackpad Gestures
 - **1-Finger Drag**: Smooth, pixel-perfect cursor movement.
@@ -642,7 +643,7 @@ Perform calculations instantly while typing in any app without switching to an e
 ### 🔢 How It Works
 - Type any arithmetic expression followed immediately by an equals sign (`=`).
 - The evaluated result appears instantly as a clean suggestion chip in the suggestion strip (e.g. typing `25*4=` offers `100`).
-- Tap the chip to replace the entire typed math expression in-place with the evaluated answer.
+- Tap the chip to replace the entire typed math expression in-place with the evaluated answer. Long press the chip to keep the expression and add the answer after it.
 
 ### ➕ Supported Operations & Math Functions
 - **Basic Arithmetic**: Addition (`+`), subtraction/unary negation (`-`, `−`), multiplication (`*`, `×`), division (`/`, `÷`).

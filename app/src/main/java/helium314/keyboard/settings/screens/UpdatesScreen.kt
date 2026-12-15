@@ -64,13 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Long press the calculator result to keep the sum",
-    "• Added: Cancel button for downloads",
-    "• Changed: Voice model downloads keep running",
+    "• Added: Text editing layout (HeliBoard) with selection keys",
+    "• Added: Fixed corrections for 36 languages",
+    "• Added: Select text by swiping up on the space bar",
+    "• Added: Auto number of suggestions",
+    "• Added: Amharic and Tigrinya layouts",
+    "• Added: Keep the sum in the calculator, cancel for downloads",
     "• Fixed: Toolbar taps no longer hide the keyboard",
-    "• Fixed: Arrow keys stay inside the text field",
-    "• Fixed: Voice plugin errors show a reason",
-    "• Fixed: Voice model wrongly shown as installed"
+    "• Fixed: Voice dictation lost after cancel (plugin 1.0.7)",
+    "• Fixed: Swipes work right after switching keyboards",
+    "• Fixed: Shift no longer changes typed text in password fields"
 )
 
 @Composable

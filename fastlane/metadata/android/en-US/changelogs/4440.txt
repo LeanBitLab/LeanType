@@ -1,6 +1,8 @@
-- Added: Long press the calculator result to keep the sum and add the result after it
-- Added: Cancel button for model, dictionary, pack and plugin downloads
-- Changed: Voice model downloads keep running after closing the dialog
-- Fixed: Tapping a toolbar button no longer hides the keyboard
-- Fixed: Arrow keys stop at the edge of the text instead of leaving the field
-- Fixed: Voice plugin failures show a reason, and refused models are not listed as installed
+- Added: Text editing layout (HeliBoard) with selection keys
+- Added: Fixed corrections for 36 languages, stray capitals and number slips
+- Added: Select text by swiping up on the space bar
+- Added: Auto number of suggestions, Amharic and Tigrinya layouts
+- Added: Cancel button for downloads
+- Fixed: Toolbar taps no longer hide the keyboard
+- Fixed: Voice dictation lost after cancel (plugin 1.0.7)
+- Fixed: Swipes work right after switching keyboards
