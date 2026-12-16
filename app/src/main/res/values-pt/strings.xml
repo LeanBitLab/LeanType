@@ -456,7 +456,6 @@
     <string name="clipboard_empty_text">Nenhum item encontrado</string>
     <string name="clipboard_item_deleted">Item eliminado</string>
     <string name="clipboard_no_search_results">Nenhum resultado encontrado</string>
-    <string name="clipboard_clear_all_confirmation">Tem a certeza de que pretende limpar todo o histórico?</string>
     <string name="clear_all">Limpar tudo</string>
     <string name="load_gesture_library_downloading">A transferir biblioteca de gestos…</string>
     <string name="load_gesture_library_download_success">Transferência concluída! A reiniciar…</string>

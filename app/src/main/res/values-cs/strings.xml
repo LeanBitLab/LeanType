@@ -474,7 +474,6 @@
     <string name="clipboard_empty_text">Nebyly nalezeny žádné položky</string>
     <string name="clipboard_item_deleted">Položka smazána</string>
     <string name="clipboard_no_search_results">Nebyly nalezeny žádné výsledky</string>
-    <string name="clipboard_clear_all_confirmation">Opravdu chcete vymazat celou historii?</string>
     <string name="clear_all">Vymazat vše</string>
     <string name="load_gesture_library_downloading">Stahování knihovny gest…</string>
     <string name="load_gesture_library_download_success">Stahování dokončeno! Restartování…</string>

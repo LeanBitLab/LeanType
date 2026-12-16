@@ -132,9 +132,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
     private var actionSelectButton: ImageButton? = null
     private var activeAnchorView: View? = null
 
-    private var confirmationBar: View? = null
-    private val confirmationDismissRunnable = Runnable { dismissConfirmationBar() }
-    private val confirmationHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val uiHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     private var editorInfo: EditorInfo? = null
     // We already have keyboardActionListener property
@@ -182,19 +180,6 @@ class ClipboardHistoryView @JvmOverloads constructor(
                     }
                 }
             })
-        }
-
-        confirmationBar = findViewById(R.id.clipboard_confirmation_bar)
-        confirmationBar?.let { bar ->
-            try {
-                colors.setBackground(bar, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
-                bar.findViewById<TextView>(R.id.clipboard_confirmation_text)?.setTextColor(colors.get(ColorType.KEY_TEXT))
-                bar.findViewById<TextView>(R.id.clipboard_confirmation_button)?.setTextColor(colors.get(ColorType.ACTION_KEY_BACKGROUND))
-            } catch (_: Exception) {}
-            bar.findViewById<View>(R.id.clipboard_confirmation_button)?.setOnClickListener {
-                clipboardHistoryManager.clearHistory()
-                dismissConfirmationBar()
-            }
         }
 
         actionPillOverlay = findViewById(R.id.clipboard_action_pill_overlay)
@@ -491,8 +476,6 @@ class ClipboardHistoryView @JvmOverloads constructor(
 
     @SuppressLint("ClickableViewAccessibility") // touch listeners handle caret placement, not clicks
     fun startEditMode(entry: ClipboardHistoryEntry) {
-        clipboardRecyclerView.dismissUndoBar()
-        dismissConfirmationBar()
         val clipboardStripScrollView = KeyboardSwitcher.getInstance().clipboardStripScrollView
         val editStrip = KeyboardSwitcher.getInstance().clipboardEditStrip ?: return
         if (inSearchMode) {
@@ -697,8 +680,6 @@ class ClipboardHistoryView @JvmOverloads constructor(
 
     fun startSelectionMode(initialSelectedId: Long? = null) {
         if (!this::clipboardAdapter.isInitialized) return
-        clipboardRecyclerView.dismissUndoBar()
-        dismissConfirmationBar()
         dismissActionPill()
         if (inEditMode) {
             stopEditMode(save = false)
@@ -785,11 +766,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 val selected = clipboardAdapter.getSelectedEntries()
                 if (selected.isNotEmpty()) {
                     val deletedList = clipboardHistoryManager.deleteEntries(selected.map { it.id })
+                    if (deletedList.isNotEmpty()) clipboardAdapter.showUndo(deletedList)
                     stopSelectionMode()
-                    if (deletedList.isNotEmpty()) {
-                        clipboardAdapter.refresh()
-                        clipboardRecyclerView.showUndoBar(deletedList)
-                    }
                 }
             }
         }
@@ -1032,13 +1010,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
     }
 
     private fun deleteSingleEntry(entry: ClipboardHistoryEntry) {
-        clipboardRecyclerView.dismissUndoBar()
-        dismissConfirmationBar()
         val deleted = clipboardHistoryManager.deleteEntryById(entry.id)
-        if (deleted != null) {
-            clipboardAdapter.refresh()
-            clipboardRecyclerView.showUndoBar(listOf(deleted))
-        }
+        if (deleted != null) clipboardAdapter.showUndo(listOf(deleted))
     }
 
     private val currentBottomRowLayout: Int
@@ -1103,11 +1076,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
             val selected = clipboardAdapter.getSelectedEntries()
             if (selected.isNotEmpty()) {
                 val deletedList = clipboardHistoryManager.deleteEntries(selected.map { it.id })
+                if (deletedList.isNotEmpty()) clipboardAdapter.showUndo(deletedList)
                 stopSelectionMode()
-                if (deletedList.isNotEmpty()) {
-                    clipboardAdapter.refresh()
-                    clipboardRecyclerView.showUndoBar(deletedList)
-                }
                 return
             }
         }
@@ -1698,6 +1668,10 @@ class ClipboardHistoryView @JvmOverloads constructor(
  
 
 
+    fun clearUndo() {
+        if (this::clipboardAdapter.isInitialized) clipboardAdapter.clearUndo()
+    }
+
     fun stopClipboardHistory(force: Boolean = false) {
         removeCallbacks(cursorBlinkRunnable)
         if (!this::clipboardAdapter.isInitialized) return
@@ -1722,28 +1696,12 @@ class ClipboardHistoryView @JvmOverloads constructor(
             stopSelectionMode()
         }
 
-        // Dismiss any active undo bar
-        clipboardRecyclerView.dismissUndoBar()
-        dismissConfirmationBar()
         
         clipboardRecyclerView.adapter = null
         clipboardHistoryManager.setHistoryChangeListener(null)
         clipboardAdapter.clipboardHistoryManager = null
 
         PointerTracker.setClipboardInlineInputActive(false)
-    }
-
-    fun showClearAllConfirmationBar() {
-        clipboardRecyclerView.dismissUndoBar()
-        val bar = confirmationBar ?: return
-        confirmationHandler.removeCallbacks(confirmationDismissRunnable)
-        bar.visibility = View.VISIBLE
-        confirmationHandler.postDelayed(confirmationDismissRunnable, 5000)
-    }
-
-    fun dismissConfirmationBar() {
-        confirmationHandler.removeCallbacks(confirmationDismissRunnable)
-        confirmationBar?.visibility = View.GONE
     }
 
     override fun onClick(view: View) {
@@ -1761,10 +1719,6 @@ class ClipboardHistoryView @JvmOverloads constructor(
                  }
                  return
             }
-            if (code == KeyCode.CLIPBOARD_CLEAR_HISTORY) {
-                showClearAllConfirmationBar()
-                return
-            }
             if (code != KeyCode.UNSPECIFIED) {
                 keyboardActionListener.onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
                 return
@@ -1778,7 +1732,6 @@ class ClipboardHistoryView @JvmOverloads constructor(
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_LONG_PRESS)
             val code = getCodeForToolbarKey(tag)
             if (code == KeyCode.CLIPBOARD_CLEAR_HISTORY) {
-                dismissConfirmationBar()
                 clipboardHistoryManager.clearHistory()
                 return true
             }
@@ -1799,7 +1752,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
 
 
     override fun onClipInserted(position: Int) {
-        confirmationHandler.post {
+        uiHandler.post {
             clipboardAdapter.refresh()
             if (!clipboardAdapter.isFiltering) {
                  clipboardRecyclerView.smoothScrollToPosition(0)
@@ -1808,21 +1761,21 @@ class ClipboardHistoryView @JvmOverloads constructor(
         }
     }
 
-    override fun onClipsRemoved(position: Int, count: Int) {
-        confirmationHandler.post {
-            clipboardAdapter.refresh()
+    override fun onClipsRemoved(removed: List<ClipboardHistoryEntry>) {
+        uiHandler.post {
+            clipboardAdapter.showUndo(removed)
             updateEmptyView(clipboardAdapter.isFiltering)
         }
     }
 
     override fun onClipMoved(oldPosition: Int, newPosition: Int) {
-        confirmationHandler.post {
+        uiHandler.post {
             clipboardAdapter.refresh()
         }
     }
 
     override fun onClipChanged(position: Int) {
-        confirmationHandler.post {
+        uiHandler.post {
             clipboardAdapter.refresh()
         }
     }
@@ -1840,7 +1793,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             // Ensure settings are reloaded first
             Settings.getInstance().onSharedPreferenceChanged(prefs, key)
             clipboardHistoryManager.sortHistoryEntries()
-            confirmationHandler.post {
+            uiHandler.post {
                 clipboardAdapter.refresh()
             }
         }

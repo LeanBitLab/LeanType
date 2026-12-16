@@ -467,7 +467,6 @@
     <string name="clipboard_empty_text">Elementų nerasta</string>
     <string name="clipboard_item_deleted">Elementas ištrintas</string>
     <string name="clipboard_no_search_results">Rezultatų nerasta</string>
-    <string name="clipboard_clear_all_confirmation">Ar tikrai norite išvalyti visą istoriją?</string>
     <string name="clear_all">Išvalyti viską</string>
     <string name="load_gesture_library_downloading">Atsisiunčiama gestų biblioteka…</string>
     <string name="load_gesture_library_download_success">Atsisiuntimas baigtas! Paleidžiama iš naujo…</string>

@@ -462,7 +462,6 @@
     <string name="clipboard_empty_text">Nu au fost găsite elemente</string>
     <string name="clipboard_item_deleted">Element șters</string>
     <string name="clipboard_no_search_results">Nu au fost găsite rezultate</string>
-    <string name="clipboard_clear_all_confirmation">Ești sigur că vrei să ștergi tot istoricul?</string>
     <string name="clear_all">Șterge tot</string>
     <string name="load_gesture_library_downloading">Se descarcă biblioteca de gesturi…</string>
     <string name="load_gesture_library_download_success">Descărcare completă! Se repornește…</string>

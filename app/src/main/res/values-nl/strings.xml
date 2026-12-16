@@ -494,7 +494,6 @@
     <string name="clipboard_empty_text">Geen items gevonden</string>
     <string name="clipboard_item_deleted">Item verwijderd</string>
     <string name="clipboard_no_search_results">Geen resultaten gevonden</string>
-    <string name="clipboard_clear_all_confirmation">Weet u zeker dat u de hele geschiedenis wilt wissen?</string>
     <string name="clear_all">Alles wissen</string>
     <string name="load_gesture_library_downloading">Bibliotheek voor gebaren downloaden…</string>
     <string name="load_gesture_library_download_success">Download voltooid! Opnieuw starten…</string>

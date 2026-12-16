@@ -459,7 +459,6 @@
     <string name="sponsor_dialog_message">Этот проект полностью развивается силами сообщества и существует благодаря пожертвованиям. Если вам нравится эта клавиатура, пожалуйста, поддержите её разработку!</string>
     <string name="sponsor_dialog_never_show_again">Больше не показывать</string>
     <string name="sponsor_dialog_not_now">Не сейчас</string>
-	<string name="clipboard_clear_all_confirmation">Вы уверены, что хотите очистить всю историю?</string>
     <string name="clear_all">Очистить всё</string>
 	<string name="load_gesture_library_downloading">Загрузка библиотеки жестов…</string>
 	<string name="load_gesture_library_download_success">Загрузка завершена! Перезапуск…</string>

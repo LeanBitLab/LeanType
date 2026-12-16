@@ -341,7 +341,6 @@
     <string name="clipboard_empty_text">Không tìm thấy mục nào</string>
     <string name="clipboard_item_deleted">Đã xóa mục</string>
     <string name="clipboard_no_search_results">Không tìm thấy kết quả</string>
-    <string name="clipboard_clear_all_confirmation">Bạn có chắc chắn muốn xóa toàn bộ lịch sử không?</string>
     <string name="clear_all">Xóa tất cả</string>
     <string name="clipboard_select_items">Chọn nội dung</string>
     <string name="clipboard_selected_count">Đã chọn %1$d</string>

@@ -464,7 +464,6 @@
     <string name="clipboard_empty_text">Nessun elemento trovato</string>
     <string name="clipboard_item_deleted">Elemento eliminato</string>
     <string name="clipboard_no_search_results">Nessun risultato trovato</string>
-    <string name="clipboard_clear_all_confirmation">Sei sicuro di voler cancellare tutta la cronologia?</string>
     <string name="clear_all">Cancella tutto</string>
     <string name="load_gesture_library_downloading">Download libreria gestuale in corso…</string>
     <string name="load_gesture_library_download_success">Download completato! Riavvio…</string>

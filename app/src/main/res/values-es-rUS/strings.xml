@@ -403,7 +403,6 @@
     <string name="clipboard_empty_text">No se encontraron elementos</string>
     <string name="clipboard_item_deleted">Elemento eliminado</string>
     <string name="clipboard_no_search_results">No se encontraron resultados</string>
-    <string name="clipboard_clear_all_confirmation">¿Estás seguro de que quieres borrar todo el historial?</string>
     <string name="clear_all">Borrar todo</string>
     <string name="backup_restored">Copia de seguridad restaurada</string>
     <string name="timestamp_format_title">Formato para tecla de marca de tiempo</string>

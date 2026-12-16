@@ -464,7 +464,6 @@
     <string name="clipboard_empty_text">لم يتم العثور على عناصر</string>
     <string name="clipboard_item_deleted">تم حذف العنصر</string>
     <string name="clipboard_no_search_results">لم يتم العثور على نتائج</string>
-    <string name="clipboard_clear_all_confirmation">هل أنت متأكد أنك تريد مسح كل السجل؟</string>
     <string name="clear_all">مسح الكل</string>
     <string name="load_gesture_library_downloading">جارٍ تنزيل مكتبة الإيماءات…</string>
     <string name="load_gesture_library_download_success">اكتمل التنزيل! جارٍ إعادة التشغيل…</string>

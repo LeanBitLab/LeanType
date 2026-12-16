@@ -516,7 +516,6 @@
     <string name="clipboard_empty_text">Nie znaleziono elementów</string>
     <string name="clipboard_item_deleted">Element usunięty</string>
     <string name="clipboard_no_search_results">Nie znaleziono wyników</string>
-    <string name="clipboard_clear_all_confirmation">Czy na pewno chcesz wyczyścić całą historię?</string>
     <string name="clear_all">Wyczyść wszystko</string>
     <string name="load_gesture_library_downloading">Pobieranie biblioteki gestów…</string>
     <string name="load_gesture_library_download_success">Pobieranie zakończone! Ponowne uruchamianie…</string>

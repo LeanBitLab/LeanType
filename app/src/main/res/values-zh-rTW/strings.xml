@@ -1641,7 +1641,6 @@
     <string name="clipboard_empty_text">查無項目</string>
     <string name="clipboard_item_deleted">項目已刪除</string>
     <string name="clipboard_no_search_results">找不到搜尋結果</string>
-    <string name="clipboard_clear_all_confirmation">確定要清除所有記錄嗎？</string>
     <string name="clear_all">全部清除</string>
     <string name="clipboard_select_items">選取項目</string>
     <string name="clipboard_selected_count">已選取 %1$d 個項目</string>

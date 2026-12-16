@@ -472,7 +472,6 @@
     <string name="clipboard_empty_text">Nema pronađenih stavki</string>
     <string name="clipboard_item_deleted">Stavka izbrisana</string>
     <string name="clipboard_no_search_results">Nema pronađenih rezultata</string>
-    <string name="clipboard_clear_all_confirmation">Jeste li sigurni da želite očistiti svu povijest?</string>
     <string name="clear_all">Očisti sve</string>
     <string name="load_gesture_library_downloading">Preuzimanje knjižnice gesti…</string>
     <string name="load_gesture_library_download_success">Preuzimanje dovršeno! Ponovno pokretanje…</string>

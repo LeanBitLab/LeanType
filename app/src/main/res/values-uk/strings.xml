@@ -467,7 +467,6 @@
     <string name="clipboard_empty_text">Нічого не знайдено</string>
     <string name="clipboard_item_deleted">Елемент видалено</string>
     <string name="clipboard_no_search_results">Результатів не знайдено</string>
-    <string name="clipboard_clear_all_confirmation">Ви впевнені, що хочете очистити всю історію?</string>
     <string name="clear_all">Очистити все</string>
     <string name="load_gesture_library_downloading">Завантаження бібліотеки жестів…</string>
     <string name="load_gesture_library_download_success">Завантаження завершено! Перезапуск…</string>

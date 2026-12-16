@@ -845,7 +845,6 @@
     <string name="clipboard_empty_text">कोई आइटम नहीं मिला</string>
     <string name="clipboard_item_deleted">आइटम हटा दिया गया</string>
     <string name="clipboard_no_search_results">कोई परिणाम नहीं मिला</string>
-    <string name="clipboard_clear_all_confirmation">क्या आप वाकई सारा इतिहास साफ़ करना चाहते हैं?</string>
     <string name="clear_all">सभी साफ करें</string>
     <string name="delete_swipe">स्वाइप हटाएँ</string>
     <string name="delete_swipe_summary">टेक्स्ट के बड़े हिस्से को एक साथ चुनने और हटाने के लिए डिलीट कुंजी से स्वाइप करें</string>

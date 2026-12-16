@@ -462,7 +462,6 @@ Nouveau dictionnaire:
     <string name="clipboard_empty_text">Aucun élément trouvé</string>
     <string name="clipboard_item_deleted">Élément supprimé</string>
     <string name="clipboard_no_search_results">Aucun résultat trouvé</string>
-    <string name="clipboard_clear_all_confirmation">Êtes-vous sûr de vouloir effacer tout l\'historique ?</string>
     <string name="clear_all">Tout effacer</string>
     <string name="load_gesture_library_downloading">Téléchargement de la bibliothèque gestuelle…</string>
     <string name="load_gesture_library_download_success">Téléchargement terminé ! Redémarrage…</string>

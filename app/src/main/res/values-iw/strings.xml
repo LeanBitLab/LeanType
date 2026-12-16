@@ -480,7 +480,6 @@
     <string name="clipboard_empty_text">לא נמצאו פריטים</string>
     <string name="clipboard_item_deleted">הפריט נמחק</string>
     <string name="clipboard_no_search_results">לא נמצאו תוצאות</string>
-    <string name="clipboard_clear_all_confirmation">האם אתה בטוח שברצונך לנקות את כל ההיסטוריה?</string>
     <string name="clear_all">נקה הכל</string>
     <string name="load_gesture_library_downloading">מוריד ספריית מחוות…</string>
     <string name="load_gesture_library_download_success">ההורדה הושלמה! מפעיל מחדש…</string>

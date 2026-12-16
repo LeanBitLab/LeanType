@@ -204,7 +204,6 @@
     <string name="clipboard_empty_text">Δεν βρέθηκαν στοιχεία</string>
     <string name="clipboard_item_deleted">Το στοιχείο διαγράφηκε</string>
     <string name="clipboard_no_search_results">Δεν βρέθηκαν αποτελέσματα</string>
-    <string name="clipboard_clear_all_confirmation">Είστε βέβαιοι ότι θέλετε να εκκαθαρίσετε όλο το ιστορικό;</string>
     <string name="clear_all">Εκκαθάριση όλων</string>
     <string name="backup_restore_title">Δημιουργία αντιγράφων ασφαλείας και επαναφορά</string>
     <string name="backup_restore_message">Αποθήκευση ή φόρτωση από αρχείο. Προειδοποίηση: η επαναφορά θα αντικαταστήσει τα υπάρχοντα δεδομένα</string>

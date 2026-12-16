@@ -477,7 +477,6 @@
     <string name="clipboard_empty_text">未找到项目</string>
     <string name="clipboard_item_deleted">项目已删除</string>
     <string name="clipboard_no_search_results">未找到结果</string>
-    <string name="clipboard_clear_all_confirmation">确定要清除所有历史记录吗？</string>
     <string name="clear_all">清除全部</string>
     <string name="load_gesture_library_downloading">正在下载手势库…</string>
     <string name="load_gesture_library_download_success">下载完成！正在重启…</string>

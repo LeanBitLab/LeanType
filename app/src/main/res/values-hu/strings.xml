@@ -472,7 +472,6 @@
     <string name="clipboard_empty_text">Nincs találat</string>
     <string name="clipboard_item_deleted">Elem törölve</string>
     <string name="clipboard_no_search_results">Nincs találat</string>
-    <string name="clipboard_clear_all_confirmation">Biztosan törli az összes előzményt?</string>
     <string name="clear_all">Összes törlése</string>
     <string name="load_gesture_library_downloading">Gesztuskönyvtár letöltése…</string>
     <string name="load_gesture_library_download_success">Letöltés kész! Újraindítás…</string>

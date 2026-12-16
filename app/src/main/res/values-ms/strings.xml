@@ -309,7 +309,6 @@
     <string name="clipboard_empty_text">Tiada item ditemui</string>
     <string name="clipboard_item_deleted">Item dipadam</string>
     <string name="clipboard_no_search_results">Tiada hasil ditemui</string>
-    <string name="clipboard_clear_all_confirmation">Adakah anda pasti mahu mengosongkan semua sejarah?</string>
     <string name="clear_all">Kosongkan Semua</string>
     <string name="clipboard_select_items">Pilih keratan</string>
     <string name="clipboard_selected_count">%1$d dipilih</string>

@@ -453,7 +453,6 @@
     <string name="clipboard_empty_text">Öğe bulunamadı</string>
     <string name="clipboard_item_deleted">Öğe silindi</string>
     <string name="clipboard_no_search_results">Sonuç bulunamadı</string>
-    <string name="clipboard_clear_all_confirmation">Tüm geçmişi temizlemek istediğinizden emin misiniz?</string>
     <string name="clear_all">Tümünü Temizle</string>
     <string name="clipboard_search">Pano araması</string>
     <string name="load_gesture_library_downloading">Hareket kütüphanesi indiriliyor…</string>
