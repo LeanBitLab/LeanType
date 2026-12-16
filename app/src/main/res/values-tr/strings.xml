@@ -636,7 +636,6 @@
     <string name="close_translate_language_selector">Dil seçiciyi kapat</string>
     <string name="image_pasting_not_supported">Bu uygulama resim yapıştırmayı desteklemiyor</string>
     <string name="clear_emoji_history_title">Emoji geçmişini temizle</string>
-    <string name="clear_emoji_history_message">Son kullandığınız emojileri silmek istediğinizden emin misiniz?</string>
     <string name="floating_keyboard_drag_handle">Klavyeyi taşımak için sürükleyin</string>
     <string name="floating_keyboard_resize_handle">Klavye boyutunu değiştirmek için sürükleyin</string>
     <string name="persist_text_edit_mode_title">Metin düzenleme modunu koru</string>

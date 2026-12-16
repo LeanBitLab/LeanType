@@ -839,7 +839,6 @@
     <string name="cloud_ai_max_tokens_custom_desc">Niestandardowe (%1$d tokenów)</string>
     <string name="image_pasting_not_supported">Ta aplikacja nie obsługuje wklejania obrazów</string>
     <string name="clear_emoji_history_title">Wyczyść historię emoji</string>
-    <string name="clear_emoji_history_message">Czy na pewno chcesz wyczyścić ostatnio używane emoji?</string>
     <string name="floating_keyboard_drag_handle">Przeciągnij, aby przesunąć klawiaturę</string>
     <string name="floating_keyboard_resize_handle">Przeciągnij, aby zmienić rozmiar klawiatury</string>
     <string name="floating_keyboard_dock_handle">Zadokuj klawiaturę</string>

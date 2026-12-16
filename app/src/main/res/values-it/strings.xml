@@ -685,7 +685,6 @@
 </string-array>
     <string name="image_pasting_not_supported">Questa app non supporta l\'incollaggio di immagini</string>
     <string name="clear_emoji_history_title">Cancella cronologia emoji</string>
-    <string name="clear_emoji_history_message">Sei sicuro di voler cancellare le tue emoji usate di recente?</string>
     <string name="floating_keyboard_drag_handle">Trascina per spostare la tastiera</string>
     <string name="floating_keyboard_resize_handle">Trascina per ridimensionare la tastiera</string>
     <string name="persist_text_edit_mode_title">Mantieni modalità modifica testo</string>

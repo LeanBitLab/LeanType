@@ -14,6 +14,16 @@ import helium314.keyboard.latin.settings.Settings
 fun keyboardCornerRadiusPx(resources: Resources): Float =
     (Settings.getValues().mKeyBorderRadius.takeIf { it >= 0f } ?: 8f) * resources.displayMetrics.density
 
+/** The background of the floating action pills inside the keyboard. */
+fun keyboardPillBackground(resources: Resources): Drawable = GradientDrawable().apply {
+    val colors = Settings.getValues().mColors
+    val isDark = isDarkColor(colors.get(ColorType.MAIN_BACKGROUND)) || isDarkColor(colors.get(ColorType.POPUP_KEYS_BACKGROUND))
+    // isDarkColor is only true for near-black colors, so a mid-tone theme with light icons must not get a white pill
+    val iconsAreLight = ColorUtils.calculateLuminance(colors.get(ColorType.KEY_ICON)) > 0.5
+    cornerRadius = keyboardCornerRadiusPx(resources)
+    setColor(if (isDark || iconsAreLight) colors.get(ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND) else Color.WHITE)
+}
+
 /** The field of the search bars inside the keyboard. */
 fun keyboardSearchBarBackground(resources: Resources): Drawable = GradientDrawable().apply {
     cornerRadius = keyboardCornerRadiusPx(resources)

@@ -683,7 +683,6 @@ Nouveau dictionnaire:
 </string-array>
     <string name="image_pasting_not_supported">Cette application ne prend pas en charge le collage d\'images</string>
     <string name="clear_emoji_history_title">Effacer l\'historique des emojis</string>
-    <string name="clear_emoji_history_message">Êtes-vous sûr de vouloir effacer vos emojis récemment utilisés ?</string>
     <string name="floating_keyboard_drag_handle">Faites glisser pour déplacer le clavier</string>
     <string name="floating_keyboard_resize_handle">Faites glisser pour redimensionner le clavier</string>
     <string name="persist_text_edit_mode_title">Maintenir le mode édition de texte</string>

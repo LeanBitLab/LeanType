@@ -985,7 +985,6 @@ Từ điển mới:
     <string name="openai_omit_temperature_summary">Không gửi thông số nhiệt độ (bắt buộc đối với các mô hình Claude mới hơn và mô hình suy luận)</string>
     <string name="image_pasting_not_supported">Ứng dụng này không hỗ trợ dán hình ảnh</string>
     <string name="clear_emoji_history_title">Xóa lịch sử biểu tượng cảm xúc</string>
-    <string name="clear_emoji_history_message">Bạn có chắc chắn muốn xóa các biểu tượng cảm xúc đã dùng gần đây không?</string>
     <string name="floating_keyboard_drag_handle">Kéo để di chuyển bàn phím</string>
     <string name="floating_keyboard_resize_handle">Kéo để thay đổi kích thước bàn phím</string>
     <string name="floating_keyboard_dock_handle">Cố định bàn phím</string>

@@ -835,7 +835,6 @@
     <string name="cloud_ai_max_tokens_custom_desc">Pasirinktinis (%1$d žetonų)</string>
     <string name="image_pasting_not_supported">Ši programėlė nepalaiko vaizdų įklijavimo</string>
     <string name="clear_emoji_history_title">Išvalyti jaustukų istoriją</string>
-    <string name="clear_emoji_history_message">Ar tikrai norite išvalyti neseniai naudotus jaustukus?</string>
     <string name="floating_keyboard_drag_handle">Vilkite, kad perkeltumėte klaviatūrą</string>
     <string name="floating_keyboard_resize_handle">Vilkite, kad pakeistumėte klaviatūros dydį</string>
     <string name="floating_keyboard_dock_handle">Pritvirtinti klaviatūrą</string>

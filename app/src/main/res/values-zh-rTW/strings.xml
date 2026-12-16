@@ -938,7 +938,6 @@
     <string name="openai_omit_temperature_summary">不發送 temperature 參數（較新的 Claude 與推理模型必須省略）</string>
     <string name="image_pasting_not_supported">此應用程式不支援貼上圖片</string>
     <string name="clear_emoji_history_title">清除表情符號歷史記錄</string>
-    <string name="clear_emoji_history_message">確定要清除最近使用過的表情符號嗎？</string>
     <string name="floating_keyboard_drag_handle">拖曳以移動鍵盤</string>
     <string name="floating_keyboard_resize_handle">拖曳以調整鍵盤大小</string>
     <string name="floating_keyboard_dock_handle">固定鍵盤</string>

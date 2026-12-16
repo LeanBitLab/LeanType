@@ -945,7 +945,6 @@
     <string name="openai_omit_temperature_summary">வெப்பநிலை அளவுருவை அனுப்ப வேண்டாம் (புதிய Claude மற்றும் காரண அறிதல் மாதிரிகளுக்குத் தேவை)</string>
     <string name="image_pasting_not_supported">இந்த ஆப் படம் ஒட்டுவதை ஆதரிக்காது</string>
     <string name="clear_emoji_history_title">ஈமோசி வரலாற்றை அழி</string>
-    <string name="clear_emoji_history_message">சமீபத்தில் பயன்படுத்திய ஈமோசிகளை நிச்சயமாக அழிக்க விரும்புகிறீர்களா?</string>
     <string name="floating_keyboard_drag_handle">விசைப்பலகையை நகர்த்த இழுக்கவும்</string>
     <string name="floating_keyboard_resize_handle">விசைப்பலகையின் அளவை மாற்ற இழுக்கவும்</string>
     <string name="floating_keyboard_dock_handle">விசைப்பலகையை இணைக்கவும்</string>

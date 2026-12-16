@@ -2,8 +2,8 @@
 
 package helium314.keyboard.keyboard.clipboard
 
+import helium314.keyboard.latin.utils.keyboardPillBackground
 import helium314.keyboard.latin.utils.keyboardSearchBarBackground
-import helium314.keyboard.latin.utils.keyboardCornerRadiusPx
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -24,10 +24,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.drawable.GradientDrawable
-import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.InlineCursorTextView
@@ -58,7 +55,6 @@ import helium314.keyboard.latin.utils.getCodeForToolbarKey
 import helium314.keyboard.latin.utils.getCodeForToolbarKeyLongClick
 import helium314.keyboard.latin.utils.getEnabledClipboardToolbarKeys
 import helium314.keyboard.latin.utils.dpToPx
-import helium314.keyboard.latin.utils.isDarkColor
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.setToolbarButtonsActivatedStateOnPrefChange
 
@@ -896,24 +892,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             ?.start()
 
         val colors = Settings.getValues().mColors
-        val cardBg = colors.get(ColorType.POPUP_KEYS_BACKGROUND)
-        val mainBg = colors.get(ColorType.MAIN_BACKGROUND)
-        val isDark = isDarkColor(mainBg) || isDarkColor(cardBg)
-
-        // isDarkColor is only true for near-black colors, so a mid-tone theme with light icons must not get a white pill
-        val iconsAreLight = ColorUtils.calculateLuminance(colors.get(ColorType.KEY_ICON)) > 0.5
-        val pillFillColor = if (isDark || iconsAreLight) {
-            colors.get(ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
-        } else {
-            Color.WHITE
-        }
-
-        val pillDrawable = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = keyboardCornerRadiusPx(resources)
-            setColor(pillFillColor)
-        }
-        pill.background = pillDrawable
+        pill.background = keyboardPillBackground(resources)
         pill.clipToOutline = true
         pill.elevation = 8.dpToPx(resources).toFloat()
 

@@ -860,7 +860,6 @@
     <string name="force_auto_caps_summary">Zinshoofdletters forceren in alle tekstvelden behalve wachtwoorden</string>
     <string name="image_pasting_not_supported">Deze app ondersteunt het plakken van afbeeldingen niet</string>
     <string name="clear_emoji_history_title">Emoji-geschiedenis wissen</string>
-    <string name="clear_emoji_history_message">Weet u zeker dat u uw recent gebruikte emoji\'s wilt wissen?</string>
     <string name="floating_keyboard_drag_handle">Sleep om toetsenbord te verplaatsen</string>
     <string name="floating_keyboard_resize_handle">Sleep om toetsenbordformaat te wijzigen</string>
     <string name="floating_keyboard_dock_handle">Toetsenbord docken</string>

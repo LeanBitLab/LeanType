@@ -988,7 +988,6 @@
     <string name="openai_omit_temperature_summary">temperatureパラメータを送信しません（新しいClaudeや推論モデルで必要）</string>
     <string name="image_pasting_not_supported">このアプリは画像の貼り付けに対応していません</string>
     <string name="clear_emoji_history_title">絵文字の履歴を消去</string>
-    <string name="clear_emoji_history_message">最近使った絵文字を消去しますか？</string>
     <string name="floating_keyboard_drag_handle">ドラッグしてキーボードを移動</string>
     <string name="floating_keyboard_resize_handle">ドラッグしてキーボードのサイズを変更</string>
     <string name="floating_keyboard_dock_handle">キーボードを固定</string>

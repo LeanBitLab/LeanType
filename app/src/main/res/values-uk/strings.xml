@@ -806,7 +806,6 @@
     <string name="cloud_ai_max_tokens_custom_desc">Користувацьке (%1$d токенів)</string>
     <string name="image_pasting_not_supported">Цей додаток не підтримує вставку зображень</string>
     <string name="clear_emoji_history_title">Очистити історію емодзі</string>
-    <string name="clear_emoji_history_message">Ви впевнені, що хочете очистити нещодавно використані емодзі?</string>
     <string name="floating_keyboard_drag_handle">Перетягніть, щоб перемістити клавіатуру</string>
     <string name="floating_keyboard_resize_handle">Перетягніть, щоб змінити розмір клавіатури</string>
     <string name="floating_keyboard_dock_handle">Закріпити клавіатуру</string>

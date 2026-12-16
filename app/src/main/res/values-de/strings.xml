@@ -683,7 +683,6 @@
 </string-array>
     <string name="image_pasting_not_supported">Diese App unterstützt kein Einfügen von Bildern</string>
     <string name="clear_emoji_history_title">Emoji-Verlauf löschen</string>
-    <string name="clear_emoji_history_message">Möchten Sie wirklich Ihre zuletzt verwendeten Emojis löschen?</string>
     <string name="floating_keyboard_drag_handle">Ziehen, um die Tastatur zu verschieben</string>
     <string name="floating_keyboard_resize_handle">Ziehen, um die Tastaturgröße zu ändern</string>
     <string name="persist_text_edit_mode_title">Textbearbeitungsmodus beibehalten</string>

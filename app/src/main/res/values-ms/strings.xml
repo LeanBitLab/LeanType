@@ -987,7 +987,6 @@ Kamus baharu:
     <string name="openai_omit_temperature_summary">Jangan hantar parameter suhu (diperlukan untuk model Claude dan penaakulan lebih baharu)</string>
     <string name="image_pasting_not_supported">Aplikasi ini tidak menyokong menampal imej</string>
     <string name="clear_emoji_history_title">Kosongkan sejarah emoji</string>
-    <string name="clear_emoji_history_message">Adakah anda pasti mahu mengosongkan emoji yang baru digunakan?</string>
     <string name="floating_keyboard_drag_handle">Seret untuk alihkan papan kekunci</string>
     <string name="floating_keyboard_resize_handle">Seret untuk ubah saiz papan kekunci</string>
     <string name="floating_keyboard_dock_handle">Lekapkan papan kekunci</string>

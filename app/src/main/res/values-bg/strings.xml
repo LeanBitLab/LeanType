@@ -840,7 +840,6 @@
     <string name="cloud_ai_max_tokens_custom_desc">Персонализирано (%1$d токена)</string>
     <string name="image_pasting_not_supported">Това приложение не поддържа поставяне на изображения</string>
     <string name="clear_emoji_history_title">Изчистване на историята на емоджитата</string>
-    <string name="clear_emoji_history_message">Сигурни ли сте, че искате да изчистите наскоро използваните емоджита?</string>
     <string name="floating_keyboard_drag_handle">Плъзнете за преместване на клавиатурата</string>
     <string name="floating_keyboard_resize_handle">Плъзнете за преоразмеряване на клавиатурата</string>
     <string name="floating_keyboard_dock_handle">Закотвяне на клавиатурата</string>

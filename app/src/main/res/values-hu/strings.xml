@@ -803,7 +803,6 @@
     <string name="cloud_ai_max_tokens_custom_desc">Egyéni (%1$d token)</string>
     <string name="image_pasting_not_supported">Ez az alkalmazás nem támogatja a képek beillesztését</string>
     <string name="clear_emoji_history_title">Emoji előzmények törlése</string>
-    <string name="clear_emoji_history_message">Biztosan törli a nemrég használt emojikat?</string>
     <string name="floating_keyboard_drag_handle">Húzza a billentyűzet mozgatásához</string>
     <string name="floating_keyboard_resize_handle">Húzza a billentyűzet átméretezéséhez</string>
     <string name="floating_keyboard_dock_handle">Billentyűzet dokkolása</string>

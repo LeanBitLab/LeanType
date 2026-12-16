@@ -7,14 +7,16 @@
 
 package helium314.keyboard.keyboard.emoji
 
-import helium314.keyboard.latin.utils.applyKeyboardStyle
+import helium314.keyboard.latin.utils.keyboardPillBackground
+import androidx.core.content.ContextCompat
+import android.graphics.drawable.ColorDrawable
+import android.widget.PopupWindow
 import helium314.keyboard.latin.utils.keyboardSearchBarBackground
 import androidx.core.graphics.ColorUtils
 import android.view.Gravity
 import android.annotation.SuppressLint
 import kotlin.math.abs
 import kotlin.math.max
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
@@ -32,7 +34,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.MotionEvent
 import android.view.Window
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
@@ -78,7 +79,6 @@ import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.DictionaryInfoUtils
 import helium314.keyboard.latin.utils.ExecutorUtils
 import helium314.keyboard.latin.utils.ResourceUtils
-import helium314.keyboard.latin.utils.getPlatformDialogThemeContext
 import helium314.keyboard.settings.SettingsActivity
 import java.io.File
 import java.io.FileOutputStream
@@ -198,6 +198,7 @@ class EmojiPalettesView @JvmOverloads constructor(
     private var mColors: Colors
     private val mEmojiLayoutParams: EmojiLayoutParams
     private var mTabStrip: LinearLayout? = null
+    private var clearRecentsPopup: PopupWindow? = null
     private var mEmojiCategoryPageIndicatorView: EmojiCategoryPageIndicatorView? = null
     private var mKeyboardActionListener: KeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER
     private val mEmojiCategory: EmojiCategory
@@ -405,28 +406,40 @@ class EmojiPalettesView @JvmOverloads constructor(
 
         if (categoryId == EmojiCategory.ID_RECENTS) {
             iconView.setOnLongClickListener {
-                val dialog = AlertDialog.Builder(getPlatformDialogThemeContext(context))
-                    .setTitle(R.string.clear_emoji_history_title)
-                    .setMessage(R.string.clear_emoji_history_message)
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        getRecentsKeyboard().clearRecentKeys()
-                        mPager?.adapter?.notifyDataSetChanged()
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .create()
-                val window = dialog.window
-                if (window != null) {
-                    val lp = window.attributes
-                    lp.token = iconView.windowToken
-                    lp.type = WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG
-                    window.attributes = lp
-                    window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
-                }
-                dialog.show()
-                dialog.applyKeyboardStyle()
+                showClearRecentsPill(iconView)
                 true
             }
         }
+    }
+
+    /** A pill at the recents tab, a tap outside closes it without clearing. */
+    private fun showClearRecentsPill(anchor: View) {
+        val colors = Settings.getValues().mColors
+        val button = TextView(context).apply {
+            setText(R.string.clear_emoji_history_title)
+            setTextColor(colors.get(ColorType.KEY_TEXT))
+            textSize = 14f
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            val icon = ContextCompat.getDrawable(context, R.drawable.ic_bin_rounded)?.mutate()
+            icon?.setTint(colors.get(ColorType.KEY_ICON))
+            icon?.setBounds(0, 0, toPx(20f), toPx(20f))
+            setCompoundDrawablesRelative(icon, null, null, null)
+            compoundDrawablePadding = toPx(8f)
+            setPadding(toPx(14f), toPx(10f), toPx(14f), toPx(10f))
+            background = keyboardPillBackground(resources)
+        }
+        val popup = PopupWindow(button, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        popup.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        popup.isOutsideTouchable = true
+        popup.elevation = toPx(8f).toFloat()
+        button.setOnClickListener {
+            popup.dismiss()
+            getRecentsKeyboard().clearRecentKeys()
+            mPager?.adapter?.notifyDataSetChanged()
+        }
+        clearRecentsPopup?.dismiss()
+        clearRecentsPopup = popup
+        popup.showAsDropDown(anchor)
     }
 
     private fun toPx(dp: Float): Int {
@@ -1187,6 +1200,8 @@ class EmojiPalettesView @JvmOverloads constructor(
 
     fun stopEmojiPalettes() {
         if (!initialized) return
+        clearRecentsPopup?.dismiss()
+        clearRecentsPopup = null
 
         if (mInSearchMode) {
             stopSearchMode(returnToKeyboard = false)

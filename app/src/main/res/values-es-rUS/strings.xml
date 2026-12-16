@@ -685,7 +685,6 @@
 </string-array>
     <string name="image_pasting_not_supported">Esta app no soporta pegado de imágenes</string>
     <string name="clear_emoji_history_title">Limpiar historial de emojis</string>
-    <string name="clear_emoji_history_message">¿Estás seguro de que quieres borrar tus emojis usados recientemente?</string>
     <string name="floating_keyboard_drag_handle">Arrastrar para mover el teclado</string>
     <string name="floating_keyboard_resize_handle">Arrastrar para cambiar el tamaño del teclado</string>
     <string name="persist_text_edit_mode_title">Persistir modo de edición de texto</string>
