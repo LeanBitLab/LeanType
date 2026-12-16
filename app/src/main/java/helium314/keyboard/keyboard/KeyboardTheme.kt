@@ -532,6 +532,28 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             return getThemeColors(themeName, style, Settings.getDayNightContext(context, night), prefs, isNight, false)
         }
 
+        /** Starts the user theme [to] with the colors of [from], so it is adjusted instead of built from scratch */
+        fun copyTheme(from: String, to: String, context: Context, isNight: Boolean) {
+            val prefs = context.prefs()
+            if (from in getExistingThemeNames(prefs)) {
+                writeUserColors(prefs, to, readUserColors(prefs, from))
+                writeUserAllColors(prefs, to, readUserAllColors(prefs, from, null))
+                writeUserMoreColors(prefs, to, readUserMoreColors(prefs, from))
+                return
+            }
+            val colors = getThemeColorsForPreview(from, context, isNight)
+            writeUserColors(prefs, to, listOf(
+                COLOR_BACKGROUND to ColorType.MAIN_BACKGROUND,
+                COLOR_KEYS to ColorType.KEY_BACKGROUND,
+                COLOR_FUNCTIONAL_KEYS to ColorType.FUNCTIONAL_KEY_BACKGROUND,
+                COLOR_SPACEBAR to ColorType.SPACE_BAR_BACKGROUND,
+                COLOR_TEXT to ColorType.KEY_TEXT,
+                COLOR_HINT_TEXT to ColorType.KEY_HINT_TEXT,
+                COLOR_ACCENT to ColorType.ACTION_KEY_BACKGROUND,
+            ).map { (name, type) -> ColorSetting(name, false, colors.get(type)) })
+            writeUserMoreColors(prefs, to, Defaults.PREF_USER_MORE_COLORS)
+        }
+
         fun getUnusedThemeName(initialName: String, prefs: SharedPreferences): String {
             val existingNames = getExistingThemeNames(prefs) + NEWER_THEMES
             if (initialName !in existingNames) return initialName
