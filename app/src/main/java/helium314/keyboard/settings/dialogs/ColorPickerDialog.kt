@@ -5,6 +5,7 @@ import helium314.keyboard.settings.keyCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,16 +15,19 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.PaintingStyle
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -53,43 +57,40 @@ fun ColorPickerDialog(
     onConfirmed: (Int) -> Unit,
 ) {
     val controller = rememberColorPickerController()
-    val wheelPaint = remember {
-        Paint().apply {
-            alpha = 0.5f
-            style = PaintingStyle.Stroke
-            strokeWidth = 5f
-            color = Color.White
-        }
-    }
-    LaunchedEffect(controller) {
-        controller.wheelPaint = wheelPaint
-    }
-    val barHeight = 35.dp
+    val barHeight = 28.dp
     val initialString = initialColor.toUInt().toString(16)
     var textValue by remember { mutableStateOf(TextFieldValue(initialString, TextRange(initialString.length))) }
     var currentColor by remember { mutableStateOf(Color(initialColor)) }
     val useWideLayout = isWideScreen()
-    @Composable fun topBar() {
-        Row {
-            Surface(
-                color = Color(initialColor),
-                modifier = Modifier.fillMaxWidth(0.5f)
-                    .padding(start = 10.dp)
-                    .height(barHeight)
-            ) { }
-            Surface(
-                color = currentColor,
-                modifier = Modifier.fillMaxWidth()
-                    .padding(end = 10.dp)
-                    .height(barHeight)
-            ) { }
+    val barModifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 10.dp, vertical = 5.dp)
+        .height(barHeight)
+    val cornerShape = keyCornerShape()
+    // upright handle instead of the library's circle, which is cut in half at the ends of a bar
+    fun sliderModifier(value: () -> Float) = barModifier
+        .drawWithContent {
+            drawContent()
+            val width = 8.dp.toPx()
+            val outline = 1.5.dp.toPx()
+            val x = value() * (size.width - width)
+            drawRoundRect(Color.DarkGray, Offset(x, 0f), Size(width, size.height), CornerRadius(width / 2))
+            drawRoundRect(Color.White, Offset(x + outline, outline),
+                Size(width - 2 * outline, size.height - 2 * outline), CornerRadius(width / 2))
+        }
+        .clip(cornerShape)
+    // the color before and after
+    @Composable fun colorBar() {
+        Row(barModifier.clip(cornerShape)) {
+            Surface(color = Color(initialColor), modifier = Modifier.weight(1f).fillMaxHeight()) { }
+            Surface(color = currentColor, modifier = Modifier.weight(1f).fillMaxHeight()) { }
         }
     }
     @Composable fun picker() {
         HsvColorPicker(
             modifier = Modifier
-                .size(300.dp)
-                .padding(10.dp),
+                .size(220.dp)
+                .padding(bottom = 5.dp),
             controller = controller,
             onColorChanged = {
                 if (it.fromUser)
@@ -97,28 +98,30 @@ fun ColorPickerDialog(
                 currentColor = it.color
             },
             initialColor = Color(initialColor),
+            drawOnPosSelected = { // the marker shows the color it stands on
+                val center = controller.selectedPoint.value
+                drawCircle(currentColor.copy(alpha = 1f), 11.dp.toPx(), center)
+                drawCircle(Color.White, 11.dp.toPx(), center, style = Stroke(3.dp.toPx()))
+                drawCircle(Color.DarkGray, 13.dp.toPx(), center, style = Stroke(1.dp.toPx()))
+            },
         )
     }
     @Composable fun slidersAndTextField() {
+        colorBar()
         AlphaSlider(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp)
-                .height(barHeight),
+            modifier = sliderModifier { controller.selectedColor.value.alpha },
             controller = controller,
             initialColor = Color(initialColor),
-            wheelPaint = wheelPaint
+            wheelAlpha = 0f
         )
         BrightnessSlider(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp)
-                .height(barHeight),
+            modifier = sliderModifier { controller.selectedColor.value.run { maxOf(red, green, blue) } },
             controller = controller,
             initialColor = Color(initialColor),
-            wheelPaint = wheelPaint
+            wheelAlpha = 0f
         )
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp),
             shape = keyCornerShape(),
             value = textValue,
             keyboardOptions = KeyboardOptions(
@@ -144,17 +147,16 @@ fun ColorPickerDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     picker()
                     Column {
-                        topBar()
                         slidersAndTextField()
                     }
                 }
             else
-                Column {
-                    topBar()
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     picker()
                     slidersAndTextField()
                 }
         },
+        scrollContent = true, // the keyboard of the hex field leaves no room for all of it
         neutralButtonText = if (showDefault) stringResource(R.string.button_default) else null,
         onNeutral = onDefault,
         properties = DialogProperties(usePlatformDefaultWidth = !useWideLayout)
