@@ -206,6 +206,12 @@ class ProximityInfoState {
     bool mIsContinuousSuggestionPossible;
     bool mHasBeenUpdatedByGeometricInput;
 
+    bool hasSwipeTypingPosition(int index) const {
+        return index >= 0 && index < mSwipeTypingSize && mSwipeTypingPositions[index];
+    }
+
+    int mSwipeTypingSize = 0;
+    bool mSwipeTypingPositions[MAX_WORD_LENGTH] = {};
     std::vector<int> mSampledInputXs;
     std::vector<int> mSampledInputYs;
     std::vector<int> mSampledTimes;

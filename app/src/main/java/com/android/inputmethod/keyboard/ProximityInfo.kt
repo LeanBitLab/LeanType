@@ -8,6 +8,7 @@ package com.android.inputmethod.keyboard
 
 import android.graphics.Rect
 import helium314.keyboard.keyboard.Key
+import helium314.keyboard.keyboard.SwipeTypingProximity
 import helium314.keyboard.keyboard.internal.TouchPositionCorrection
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.utils.JniUtils
@@ -22,7 +23,8 @@ class ProximityInfo(
     mostCommonKeyWidth: Int,
     mostCommonKeyHeight: Int,
     sortedKeys: List<Key>,
-    touchPositionCorrection: TouchPositionCorrection
+    touchPositionCorrection: TouchPositionCorrection,
+    hasSwipeTyping: Boolean = false,
 ) {
     companion object {
         private const val TAG = "ProximityInfo"
@@ -59,6 +61,9 @@ class ProximityInfo(
         ): Long
 
         @JvmStatic
+        private external fun setSwipeTypingNeighborsNative(nativeProximityInfo: Long, pairs: IntArray)
+
+        @JvmStatic
         private external fun releaseProximityInfoNative(nativeProximityInfo: Long)
     }
 
@@ -75,15 +80,31 @@ class ProximityInfo(
     @Suppress("UNCHECKED_CAST")
     private val mGridNeighbors: Array<List<Key>?> = arrayOfNulls(mGridSize)
     private var mNativeProximityInfo: Long = 0
+    private val swipeTypingNeighbors = if (hasSwipeTyping) SwipeTypingProximity.build(sortedKeys) else emptyMap()
+
+    internal val hasSwipeTypingNeighbors: Boolean get() = swipeTypingNeighbors.isNotEmpty()
+
+    internal fun areSwipeTypingNeighbors(first: Char, second: Char) =
+        swipeTypingNeighbors[first.lowercaseChar().code]?.contains(second.lowercaseChar().code) == true
 
     init {
         if (minWidth != 0 && height != 0) {
             computeNearestNeighbors()
             try {
                 mNativeProximityInfo = createNativeProximityInfo(touchPositionCorrection)
+                if (mNativeProximityInfo != 0L && swipeTypingNeighbors.isNotEmpty() && !JniUtils.sHaveNativeGestureLib) {
+                    val pairs = IntArray(swipeTypingNeighbors.values.sumOf { it.size } * 2)
+                    var index = 0
+                    for ((code, neighbors) in swipeTypingNeighbors) {
+                        for (neighbor in neighbors) {
+                            pairs[index++] = code
+                            pairs[index++] = neighbor
+                        }
+                    }
+                    setSwipeTypingNeighborsNative(mNativeProximityInfo, pairs)
+                }
             } catch (e: Throwable) {
-                Log.e(TAG, "could not create proximity info", e)
-                mNativeProximityInfo = 0
+                Log.e(TAG, "could not initialize proximity info", e)
             }
         }
     }

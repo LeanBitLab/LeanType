@@ -86,7 +86,7 @@ open class Keyboard {
         mProximityInfo = ProximityInfo(
             params.GRID_WIDTH, params.GRID_HEIGHT,
             mOccupiedWidth, mOccupiedHeight, mMostCommonKeyWidth, mMostCommonKeyHeight,
-            mSortedKeys, params.mTouchPositionCorrection
+            mSortedKeys, params.mTouchPositionCorrection, mId.isAlphabetKeyboard
         )
         mProximityCharsCorrectionEnabled = params.mProximityCharsCorrectionEnabled
     }

@@ -54,6 +54,11 @@ void ProximityInfoState::initInputParams(const int pointerId, const float maxPoi
     }
 
     mProximityInfo = proximityInfo;
+    mSwipeTypingSize = !isGeometric && xCoordinates && yCoordinates
+            && proximityInfo->hasSwipeTypingNeighbors() ? std::min(inputSize, MAX_WORD_LENGTH) : 0;
+    for (int i = 0; i < mSwipeTypingSize; ++i) {
+        mSwipeTypingPositions[i] = xCoordinates[i] >= 0 && yCoordinates[i] >= 0;
+    }
     mHasTouchPositionCorrectionData = proximityInfo->hasTouchPositionCorrectionData();
     mMostCommonKeyWidthSquare = proximityInfo->getMostCommonKeyWidthSquare();
     mKeyCount = proximityInfo->getKeyCount();
@@ -169,6 +174,13 @@ void ProximityInfoState::initInputParams(const int pointerId, const float maxPoi
 float ProximityInfoState::getPointToKeyLength(
         const int inputIndex, const int codePoint) const {
     const int keyId = mProximityInfo->getKeyIndexOf(codePoint);
+    if (hasSwipeTypingPosition(inputIndex)) {
+        const int typed = getPrimaryCodePointAt(inputIndex);
+        // A character may be on either thumb's copy or may only have a swipe slot.
+        if (CharUtils::toBaseLowerCase(typed) == codePoint) return 0.0f;
+        // Adjacent swipe labels are one third of a key apart.
+        if (mProximityInfo->isSwipeTypingNeighbor(typed, codePoint)) return 1.0f / 9.0f;
+    }
     if (keyId != NOT_AN_INDEX) {
         const int index = inputIndex * mProximityInfo->getKeyCount() + keyId;
         return std::min(mSampledNormalizedSquaredLengthCache[index], mMaxPointToKeyLength);
@@ -210,6 +222,9 @@ ProximityType ProximityInfoState::getProximityType(const int index, const int co
     }
 
     if (!checkProximityChars) return SUBSTITUTION_CHAR;
+    if (hasSwipeTypingPosition(index) && mProximityInfo->isSwipeTypingNeighbor(firstCodePoint, codePoint)) {
+        return PROXIMITY_CHAR;
+    }
 
     // If the non-accented, lowercased version of that first character matches c, then we have a
     // non-accented version of the accented character the user typed. Treat it as a close char.
