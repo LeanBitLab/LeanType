@@ -267,6 +267,7 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
                 )
             }
         },
+        scrollContent = true,
         content = {
             LaunchedEffect(word) {
                 if (word.word == "" && word.weight == null && word.shortcut == null)
