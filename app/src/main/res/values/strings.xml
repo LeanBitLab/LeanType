@@ -1017,6 +1017,8 @@ language, hence "No language". -->
     <string name="edit_layout">Tap to edit raw layout</string>
     <!-- Settings screen title for secondary layouts (functional keys, symbols, numpad, ...) -->
     <string name="settings_screen_secondary_layouts">Secondary layouts</string>
+    <string name="thumbkey_training_mode">Two-Hands Swipe training</string>
+    <string name="thumbkey_training_mode_summary">Require alternating thumbs while typing on Two-Hands Swipe. Paused in floating and one-handed modes.</string>
     <string name="layout_custom1">Custom layout 1</string>
     <string name="layout_custom2">Custom layout 2</string>
     <string name="layout_custom3">Custom layout 3</string>
@@ -1034,6 +1036,11 @@ language, hence "No language". -->
     <!-- Name for special functional keys layout for Khipro -->
     <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Functional keys (Khipro)</string>
     <!-- Name for functional keys layout when showing symbols layout -->
+    <string name="layout_thumbkey_twohands_functional" tools:keep="@string/layout_thumbkey_twohands_functional">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_number" tools:keep="@string/layout_thumbkey_twohands_number">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_numpad" tools:keep="@string/layout_thumbkey_twohands_numpad">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_numpad_landscape" tools:keep="@string/layout_thumbkey_twohands_numpad_landscape">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_phone" tools:keep="@string/layout_thumbkey_twohands_phone">Two-Hands Swipe</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Functional keys (Symbols)</string>
     <!-- Name for functional keys layout when showing more symbols layout -->
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Functional keys (More symbols)</string>

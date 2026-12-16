@@ -295,6 +295,7 @@ object Defaults {
     const val PREF_USER_MORE_COLORS = 0
     const val PREF_USER_ALL_COLORS = ""
     const val PREF_SAVE_SUBTYPE_PER_APP = false
+    const val PREF_THUMBKEY_TRAINING_MODE = false
     const val PREF_DONT_SHOW_SPONSOR_DIALOG = false
     const val PREF_LAST_SPONSOR_DIALOG_SHOWN = 0L
 }

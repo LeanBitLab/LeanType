@@ -191,6 +191,10 @@ class MainKeyboardView @JvmOverloads constructor(
     }
 
     override fun setKeyboard(keyboard: Keyboard) {
+        val previousId = this.keyboard?.mId
+        if (previousId != null && previousId.isCompactLayout != keyboard.mId.isCompactLayout) {
+            TrainingModeHandler.reset()
+        }
         dismissAllKeyPreviews()
         mTimerHandler.cancelLongPressTimers()
         super.setKeyboard(keyboard)
@@ -245,6 +249,11 @@ class MainKeyboardView @JvmOverloads constructor(
         val kb = keyboard ?: return
         mKeyPreviewDrawParams.setVisibleOffset(-kb.mVerticalGap)
         if (withPreview && key.hasPreview() && mKeyPreviewDrawParams.isPopupEnabled()) showKeyPreview(key)
+    }
+
+    override fun onSwipeDirectionChanged(key: Key, label: String?) {
+        invalidateKey(key)
+        mKeyPreviewChoreographer.updateSwipeLabel(key, label)
     }
 
     private fun showKeyPreview(key: Key) {
@@ -327,6 +336,10 @@ class MainKeyboardView @JvmOverloads constructor(
         val keyPreviewEnabled = mKeyPreviewDrawParams.isPopupEnabled() && key.hasPreview()
         val pointX = if (mConfigShowPopupKeysKeyboardAtTouchedPoint && !keyPreviewEnabled) CoordinateUtils.x(lastCoords) else key.x + key.width / 2
         val pointY = key.y
+        popupKeysKeyboardView.trainingOutput = if (TrainingModeHandler.isActive(kbd)) {
+            val session = TrainingModeHandler.session
+            { code -> TrainingModeHandler.onOutput(key, code, kbd, session) }
+        } else null
         popupKeysKeyboardView.showPopupKeysPanel(this, this, pointX, pointY, mKeyboardActionListener)
         return popupKeysKeyboardView
     }

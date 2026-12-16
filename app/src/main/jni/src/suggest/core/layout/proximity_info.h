@@ -36,6 +36,10 @@ class ProximityInfo {
             const jintArray keyCharCodes, const jfloatArray sweetSpotCenterXs,
             const jfloatArray sweetSpotCenterYs, const jfloatArray sweetSpotRadii);
     ~ProximityInfo();
+    void setSwipeTypingNeighbors(const std::vector<int> &pairs);
+    bool hasSwipeTypingNeighbors() const { return !mSwipeTypingNeighbors.empty(); }
+    bool isSwipeTypingNeighbor(int code, int candidate) const;
+
     bool hasSpaceProximity(const int x, const int y) const;
     float getNormalizedSquaredDistanceFromCenterFloatG(
             const int keyId, const int x, const int y, const bool isGeometric) const;
@@ -116,6 +120,7 @@ class ProximityInfo {
     float mSweetSpotCenterYsG[MAX_KEY_COUNT_IN_A_KEYBOARD];
     float mSweetSpotRadii[MAX_KEY_COUNT_IN_A_KEYBOARD];
     std::unordered_map<int, int> mLowerCodePointToKeyMap;
+    std::unordered_map<int, std::vector<int>> mSwipeTypingNeighbors{};
     int mKeyIndexToOriginalCodePoint[MAX_KEY_COUNT_IN_A_KEYBOARD];
     int mKeyIndexToLowerCodePointG[MAX_KEY_COUNT_IN_A_KEYBOARD];
     int mCenterXsG[MAX_KEY_COUNT_IN_A_KEYBOARD];

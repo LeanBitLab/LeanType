@@ -9,6 +9,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.CaseSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.CharWidthSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KanaSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyData
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyboardStateSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.LayoutDirectionSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.MultiTextKeyData
@@ -25,6 +26,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.ScriptUtils.script
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.sumOf
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
@@ -91,9 +93,49 @@ object LayoutParser {
         } else {
             explicit ?: Settings.readDefaultLayoutName(layoutType, context.prefs())
         }
-        return layoutCache.getOrPut(layoutType.name + layoutName) {
+        val rows = layoutCache.getOrPut(layoutType.name + layoutName) {
             createCacheLambda(layoutType, layoutName, context)
         }(params)
+        if (params.mId.isCompactLayout) {
+            for (i in rows.indices) {
+                val row = rows[i]
+                rows[i] = when (layoutName) {
+                    "thumbkey_twohands_functional" -> {
+                        val keys = row.distinctBy { it.label }.map { key ->
+                            if (key.label == KeyLabel.SPACE && params.mId.isAlphabetKeyboard)
+                                key.copy(newWidth = key.width / 2) else key
+                        }
+                        fillCompactRow(keys)
+                    }
+                    "thumbkey_twohands_english", "thumbkey_twohands_phone", "thumbkey_twohands_number",
+                    "thumbkey_twohands_numpad", "thumbkey_twohands_numpad_landscape" -> compactTwoHandsRow(row, params)
+                    else -> break
+                }
+            }
+        }
+        return rows
+    }
+
+    private fun compactTwoHandsRow(row: MutableList<KeyData>, params: KeyboardParams): MutableList<KeyData> {
+        val middle = row.size / 2
+        val hasCenter = row.size % 2 != 0
+        val left = row.take(middle)
+        val right = row.drop(middle + if (hasCenter) 1 else 0)
+        if (left.isEmpty() || left.map { it.label } != right.map { it.label }) return row
+        val keys = left.mapIndexed { i, key ->
+            val other = right[i]
+            // Each alphabet pair has the same letter flicks, but only one copy carries the number flicks.
+            if (other.popup.getPopupKeyLabels(params).orEmpty().size > key.popup.getPopupKeyLabels(params).orEmpty().size)
+                other else key
+        }.toMutableList()
+        if (hasCenter) keys.add(row[middle])
+        return fillCompactRow(keys)
+    }
+
+    private fun fillCompactRow(keys: List<KeyData>): MutableList<KeyData> {
+        if (keys.any { it.width <= 0f }) return keys.toMutableList()
+        val total = keys.sumOf { it.width }
+        return keys.mapTo(mutableListOf()) { it.copy(newWidth = it.width / total) }
     }
 
     /**
