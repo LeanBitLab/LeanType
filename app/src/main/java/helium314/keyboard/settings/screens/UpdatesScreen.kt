@@ -64,16 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Text editing layout (HeliBoard) with selection keys",
-    "• Added: Fixed corrections for 36 languages",
-    "• Added: Select text by swiping up on the space bar",
-    "• Added: Auto number of suggestions",
-    "• Added: Amharic and Tigrinya layouts",
-    "• Added: Keep the sum in the calculator, cancel for downloads",
-    "• Fixed: Toolbar taps no longer hide the keyboard",
-    "• Fixed: Voice dictation lost after cancel (plugin 1.0.7)",
-    "• Fixed: Swipes work right after switching keyboards",
-    "• Fixed: Shift no longer changes typed text in password fields"
+    "• Added: Undo card for deleted clipboard items",
+    "• Added: Keyboard preview in the color editor",
+    "• Changed: Theme settings on one grouped page",
+    "• Changed: New color themes copy the selected one",
+    "• Changed: More compact color picker",
+    "• Changed: Clear recent emojis from a pill",
+    "• Fixed: On-device translation works without internet",
+    "• Fixed: Text expander no longer deletes whole words",
+    "• Fixed: Text expander previews are no longer cut twice",
+    "• Fixed: Dialog spacing and scrolling in landscape"
 )
 
 @Composable
