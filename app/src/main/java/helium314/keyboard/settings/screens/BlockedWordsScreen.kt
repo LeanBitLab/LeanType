@@ -482,6 +482,7 @@ private fun EditBlockedWordDialog(
         title = {
             Text(if (isNew) stringResource(R.string.add_blocked_word) else stringResource(R.string.edit_blocked_words))
         },
+        scrollContent = true,
         content = {
             LaunchedEffect(blockedWord) {
                 if (isNew) {

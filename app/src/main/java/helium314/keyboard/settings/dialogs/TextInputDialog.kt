@@ -78,6 +78,7 @@ fun TextInputDialog(
         modifier = modifier,
         title = title,
         icon = icon,
+        scrollContent = true,
         content = {
             val focusRequester = remember { FocusRequester() }
             Column {
