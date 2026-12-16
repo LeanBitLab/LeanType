@@ -1749,6 +1749,4 @@
     <string name="auto">אוטומטי</string>
     <string name="layout_handwriting_bottom_row">שורה תחתונה של כתיבת יד</string>
     <string name="layout_handwriting_bottom_row_with_action">שורה תחתונה של כתיבת יד עם מקש פעולה</string>
-    <string name="color_level_main">ראשי</string>
-    <string name="color_level_more">נוסף</string>
 </resources>

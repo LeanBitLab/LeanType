@@ -1705,6 +1705,4 @@
     <string name="auto">自動</string>
     <string name="layout_handwriting_bottom_row">手寫底列</string>
     <string name="layout_handwriting_bottom_row_with_action">含功能鍵的手寫底列</string>
-    <string name="color_level_main">主要</string>
-    <string name="color_level_more">更多</string>
 </resources>

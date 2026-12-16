@@ -1745,6 +1745,4 @@
     <string name="auto">自动</string>
     <string name="layout_handwriting_bottom_row">手写底部行</string>
     <string name="layout_handwriting_bottom_row_with_action">带操作键的手写底部行</string>
-    <string name="color_level_main">主要</string>
-    <string name="color_level_more">更多</string>
 </resources>

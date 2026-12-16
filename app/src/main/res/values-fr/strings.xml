@@ -1746,6 +1746,4 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Rangée inférieure de l\'écriture manuscrite</string>
     <string name="layout_handwriting_bottom_row_with_action">Rangée inférieure de l\'écriture manuscrite avec touche d\'action</string>
-    <string name="color_level_main">Principal</string>
-    <string name="color_level_more">Plus</string>
 </resources>

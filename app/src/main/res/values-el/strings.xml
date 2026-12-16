@@ -1791,6 +1791,4 @@
     <string name="auto">Αυτόματο</string>
     <string name="layout_handwriting_bottom_row">Κάτω σειρά χειρόγραφης εισαγωγής</string>
     <string name="layout_handwriting_bottom_row_with_action">Κάτω σειρά χειρόγραφης εισαγωγής με πλήκτρο ενέργειας</string>
-    <string name="color_level_main">Κύρια</string>
-    <string name="color_level_more">Περισσότερα</string>
 </resources>
