@@ -460,7 +460,6 @@
     <string name="clipboard_empty_text">Keine Einträge gefunden</string>
     <string name="clipboard_item_deleted">Eintrag gelöscht</string>
     <string name="clipboard_no_search_results">Keine Ergebnisse gefunden</string>
-    <string name="clipboard_clear_all_confirmation">Möchten Sie wirklich den gesamten Verlauf löschen?</string>
     <string name="clear_all">Alle löschen</string>
     <string name="load_gesture_library_downloading">Gesture-Bibliothek wird heruntergeladen…</string>
     <string name="load_gesture_library_download_success">Download abgeschlossen! Neustart…</string>

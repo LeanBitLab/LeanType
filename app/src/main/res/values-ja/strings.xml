@@ -263,7 +263,6 @@
     <string name="clipboard_empty_text">項目が見つかりません</string>
     <string name="clipboard_item_deleted">項目を削除しました</string>
     <string name="clipboard_no_search_results">結果が見つかりません</string>
-    <string name="clipboard_clear_all_confirmation">すべての履歴を消去しますか？</string>
     <string name="clear_all">すべて消去</string>
     <string name="clipboard_select_items">クリップを選択</string>
     <string name="clipboard_selected_count">%1$d件を選択中</string>

@@ -516,7 +516,6 @@
     <string name="clipboard_empty_text">உருப்படிகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="clipboard_item_deleted">உருப்படி நீக்கப்பட்டது</string>
     <string name="clipboard_no_search_results">முடிவுகள் எதுவும் கிடைக்கவில்லை</string>
-    <string name="clipboard_clear_all_confirmation">வரலாறு முழுவதையும் அழிக்க விரும்புகிறீர்களா?</string>
     <string name="clear_all">அனைத்தையும் அழி</string>
     <string name="clipboard_select_items">கிளிப்ஸ் தேர்ந்தெடுக்கவும்</string>
     <string name="clipboard_selected_count">%1$d தேர்ந்தெடுக்கப்பட்டது</string>

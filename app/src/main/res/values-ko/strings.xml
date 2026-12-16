@@ -265,7 +265,6 @@
     <string name="clipboard_empty_text">항목 없음</string>
     <string name="clipboard_item_deleted">항목이 삭제되었습니다</string>
     <string name="clipboard_no_search_results">검색 결과 없음</string>
-    <string name="clipboard_clear_all_confirmation">모든 기록을 삭제하시겠습니까?</string>
     <string name="clear_all">모두 삭제</string>
     <string name="clipboard_select_items">클립 선택</string>
     <string name="clipboard_selected_count">%1$d개 선택됨</string>

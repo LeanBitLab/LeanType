@@ -39,6 +39,7 @@ import kotlinx.coroutines.withContext
 sealed class ClipboardDisplayItem {
     data class Header(val count: Int, val isFolded: Boolean) : ClipboardDisplayItem()
     data class Clip(val entry: ClipboardHistoryEntry) : ClipboardDisplayItem()
+    object Undo : ClipboardDisplayItem()
 }
 
 class ClipboardAdapter(
@@ -59,6 +60,8 @@ class ClipboardAdapter(
     
     private val displayList = mutableListOf<ClipboardDisplayItem>()
     private var isPinnedFolded = true
+    private var undoEntries = emptyList<ClipboardHistoryEntry>()
+    private var undoPosition = 0
 
     var isSelectionMode = false
         private set
@@ -95,13 +98,16 @@ class ClipboardAdapter(
         }
     }
 
+    // with a payload only the check marks are bound again; a full refresh reloads every card and image
+    private fun notifySelectionChanged() = notifyItemRangeChanged(0, itemCount, PAYLOAD_SELECTION)
+
     fun toggleSelection(id: Long) {
         if (selectedEntryIds.contains(id)) {
             selectedEntryIds.remove(id)
         } else {
             selectedEntryIds.add(id)
         }
-        refresh()
+        notifySelectionChanged()
         onSelectionChangedListener?.invoke(selectedEntryIds.size, getAllClipEntries().size)
     }
 
@@ -109,13 +115,13 @@ class ClipboardAdapter(
         val all = getAllClipEntries()
         selectedEntryIds.clear()
         selectedEntryIds.addAll(all.map { it.id })
-        refresh()
+        notifySelectionChanged()
         onSelectionChangedListener?.invoke(selectedEntryIds.size, all.size)
     }
 
     fun deselectAll() {
         selectedEntryIds.clear()
-        refresh()
+        notifySelectionChanged()
         onSelectionChangedListener?.invoke(0, getAllClipEntries().size)
     }
 
@@ -147,8 +153,31 @@ class ClipboardAdapter(
         refresh()
     }
 
-    fun rebuildDisplayList() {
+    /** Shows an undo card where the first of [deleted] was. Call before the list is rebuilt without them. */
+    fun showUndo(deleted: List<ClipboardHistoryEntry>) {
+        val ids = deleted.mapTo(HashSet()) { it.id }
+        undoPosition = displayList.filter { it != ClipboardDisplayItem.Undo }
+            .indexOfFirst { it is ClipboardDisplayItem.Clip && it.entry.id in ids }
+            .coerceAtLeast(0)
+        undoEntries = deleted
+        refresh()
+    }
+
+    fun clearUndo() {
+        if (undoEntries.isEmpty()) return
+        undoEntries = emptyList()
+        refresh()
+    }
+
+    private fun rebuildDisplayList() {
         displayList.clear()
+        addClipItems()
+        if (undoEntries.isNotEmpty()) {
+            displayList.add(undoPosition.coerceAtMost(displayList.size), ClipboardDisplayItem.Undo)
+        }
+    }
+
+    private fun addClipItems() {
         val allClips = filteredList ?: clipboardHistoryManager?.getClips() ?: emptyList()
         
         if (isFiltering) {
@@ -183,12 +212,15 @@ class ClipboardAdapter(
     companion object {
         private const val VIEW_TYPE_HEADER = 0
         private const val VIEW_TYPE_CLIP = 1
+        private const val VIEW_TYPE_UNDO = 2
+        private const val PAYLOAD_SELECTION = "selection"
     }
 
     override fun getItemViewType(position: Int): Int {
         return when (displayList[position]) {
             is ClipboardDisplayItem.Header -> VIEW_TYPE_HEADER
             is ClipboardDisplayItem.Clip -> VIEW_TYPE_CLIP
+            ClipboardDisplayItem.Undo -> VIEW_TYPE_UNDO
         }
     }
 
@@ -206,6 +238,8 @@ class ClipboardAdapter(
             }
             clipboardLayoutParams.setItemProperties(textView)
             HeaderViewHolder(textView)
+        } else if (viewType == VIEW_TYPE_UNDO) {
+            UndoViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.clipboard_undo_card, parent, false))
         } else {
             val view = LayoutInflater.from(parent.context)
                     .inflate(R.layout.clipboard_entry_key, parent, false)
@@ -213,23 +247,22 @@ class ClipboardAdapter(
         }
     }
 
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (PAYLOAD_SELECTION !in payloads) super.onBindViewHolder(holder, position, payloads)
+        else (holder as? ClipViewHolder)?.bindSelection()
+    }
+
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = displayList[position]) {
             is ClipboardDisplayItem.Header -> (holder as HeaderViewHolder).bind(item)
             is ClipboardDisplayItem.Clip -> (holder as ClipViewHolder).setContent(item.entry)
+            ClipboardDisplayItem.Undo -> (holder as UndoViewHolder).bind()
         }
     }
 
     fun getItem(position: Int): ClipboardHistoryEntry? {
         val item = displayList.getOrNull(position)
         return if (item is ClipboardDisplayItem.Clip) item.entry else null
-    }
-
-    fun removeDisplayItem(position: Int): ClipboardDisplayItem? {
-        if (position in 0 until displayList.size) {
-            return displayList.removeAt(position)
-        }
-        return null
     }
 
     override fun getItemCount(): Int {
@@ -293,6 +326,31 @@ class ClipboardAdapter(
         }
     }
 
+    inner class UndoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        private val textView = view.findViewById<TextView>(R.id.clipboard_undo_text)
+
+        init {
+            view.background = createCardBackground(view)
+            view.clipToOutline = true
+            clipboardLayoutParams.setItemProperties(view)
+            textView.typeface = itemTypeFace
+            textView.setTextColor(itemTextColor)
+            view.findViewById<TextView>(R.id.clipboard_undo_button).apply {
+                setTextColor(Settings.getValues().mColors.get(ColorType.ACTION_KEY_BACKGROUND))
+                setOnClickListener {
+                    val entries = undoEntries
+                    clearUndo()
+                    entries.forEach { clipboardHistoryManager?.restoreEntry(it) }
+                }
+            }
+        }
+
+        fun bind() {
+            textView.text = if (undoEntries.size == 1) textView.context.getString(R.string.clipboard_item_deleted)
+                else textView.context.getString(R.string.clipboard_items_deleted, undoEntries.size)
+        }
+    }
+
     inner class ClipViewHolder(
             view: View
     ) : RecyclerView.ViewHolder(view), View.OnClickListener, View.OnTouchListener, View.OnLongClickListener {
@@ -349,7 +407,6 @@ class ClipboardAdapter(
         fun setContent(historyEntry: ClipboardHistoryEntry?) {
             val id = historyEntry?.id ?: 0L
             itemView.tag = id
-            val isSelected = isSelectionMode && selectedEntryIds.contains(id)
             val colors = Settings.getValues().mColors
 
             if (pinnedIconResId != 0) {
@@ -357,23 +414,7 @@ class ClipboardAdapter(
             }
             colors.setColor(pinnedIconView, ColorType.CLIPBOARD_PIN)
 
-            if (isSelectionMode) {
-                selectIconView.visibility = View.VISIBLE
-                if (isSelected) {
-                    selectIconView.setImageResource(R.drawable.ic_check_circle_filled)
-                    selectIconView.alpha = 1.0f
-                    colors.setColor(selectIconView, ColorType.ACTION_KEY_BACKGROUND)
-                    selectedOverlay?.visibility = View.VISIBLE
-                } else {
-                    selectIconView.setImageResource(R.drawable.ic_check_circle_outline)
-                    selectIconView.alpha = 0.5f
-                    colors.setColor(selectIconView, ColorType.KEY_ICON)
-                    selectedOverlay?.visibility = View.GONE
-                }
-            } else {
-                selectIconView.visibility = View.GONE
-                selectedOverlay?.visibility = View.GONE
-            }
+            bindSelection()
 
             if (historyEntry?.imageUri != null) {
                 contentView.visibility = View.GONE
@@ -400,6 +441,28 @@ class ClipboardAdapter(
                 contentView.text = historyEntry?.text?.take(1000) // truncate displayed text for performance reasons
             }
             pinnedIconView.visibility = if (historyEntry?.isPinned == true) View.VISIBLE else View.GONE
+        }
+
+        fun bindSelection() {
+            val isSelected = isSelectionMode && selectedEntryIds.contains(itemView.tag as? Long)
+            val colors = Settings.getValues().mColors
+            if (isSelectionMode) {
+                selectIconView.visibility = View.VISIBLE
+                if (isSelected) {
+                    selectIconView.setImageResource(R.drawable.ic_check_circle_filled)
+                    selectIconView.alpha = 1.0f
+                    colors.setColor(selectIconView, ColorType.ACTION_KEY_BACKGROUND)
+                    selectedOverlay?.visibility = View.VISIBLE
+                } else {
+                    selectIconView.setImageResource(R.drawable.ic_check_circle_outline)
+                    selectIconView.alpha = 0.5f
+                    colors.setColor(selectIconView, ColorType.KEY_ICON)
+                    selectedOverlay?.visibility = View.GONE
+                }
+            } else {
+                selectIconView.visibility = View.GONE
+                selectedOverlay?.visibility = View.GONE
+            }
         }
 
         @SuppressLint("ClickableViewAccessibility")

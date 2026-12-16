@@ -185,7 +185,6 @@
     <string name="clipboard_empty_text">کوئی آئٹم نہیں ملا</string>
     <string name="clipboard_item_deleted">آئٹم حذف کر دیا گیا</string>
     <string name="clipboard_no_search_results">کوئی نتیجہ نہیں ملا</string>
-    <string name="clipboard_clear_all_confirmation">کیا آپ واقعی تمام تاریخ صاف کرنا چاہتے ہیں؟</string>
     <string name="clear_all">سب صاف کریں</string>
     <string name="delete_swipe">حذف کرنے کا سوائپ</string>
     <string name="delete_swipe_summary">ڈیلیٹ کلید سے سوائپ کریں تاکہ متن کے بڑے حصوں کو ایک ساتھ منتخب اور ہٹایا جا سکے</string>

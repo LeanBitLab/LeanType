@@ -268,7 +268,6 @@
     <string name="clipboard_empty_text">موردی پیدا نشد</string>
     <string name="clipboard_item_deleted">مورد حذف شد</string>
     <string name="clipboard_no_search_results">نتیجه‌ای پیدا نشد</string>
-    <string name="clipboard_clear_all_confirmation">آیا مطمئن هستید که می‌خواهید کل سابقه را پاک کنید؟</string>
     <string name="clear_all">پاک کردن همه</string>
     <string name="clipboard_select_items">انتخاب کلیپ‌ها</string>
     <string name="clipboard_selected_count">%1$d مورد انتخاب شده</string>

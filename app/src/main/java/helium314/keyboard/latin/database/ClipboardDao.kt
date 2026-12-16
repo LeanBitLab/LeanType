@@ -25,7 +25,7 @@ import helium314.keyboard.latin.utils.Log
 class ClipboardDao private constructor(private val db: Database) {
     interface Listener {
         fun onClipInserted(position: Int)
-        fun onClipsRemoved(position: Int, count: Int)
+        fun onClipsRemoved(removed: List<ClipboardHistoryEntry>)
         fun onClipMoved(oldPosition: Int, newPosition: Int)
         fun onClipChanged(position: Int) {}
     }
@@ -178,15 +178,18 @@ class ClipboardDao private constructor(private val db: Database) {
     @Synchronized
     fun restoreClip(entry: ClipboardHistoryEntry) {
         val cv = ContentValues(5)
-        cv.put(COLUMN_ID, entry.id)
+        // ids are reused: a clip copied since the delete may hold this one
+        val idTaken = cache.any { it.id == entry.id }
+        if (!idTaken) cv.put(COLUMN_ID, entry.id)
         cv.put(COLUMN_TIMESTAMP, entry.timeStamp)
         cv.put(COLUMN_PINNED, entry.isPinned)
         cv.put(COLUMN_TEXT, entry.text)
         if (entry.imageUri != null) cv.put(COLUMN_IMAGE_URI, entry.imageUri)
-        db.writableDatabase.insertWithOnConflict(TABLE, null, cv, android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE)
-        cache.add(entry)
+        val rowId = db.writableDatabase.insert(TABLE, null, cv)
+        val restored = if (idTaken) ClipboardHistoryEntry(rowId, entry.timeStamp, entry.isPinned, entry.text, entry.imageUri) else entry
+        cache.add(restored)
         cache.sort()
-        listener?.onClipInserted(cache.indexOf(entry))
+        listener?.onClipInserted(cache.indexOf(restored))
     }
 
     @Synchronized
@@ -222,28 +225,19 @@ class ClipboardDao private constructor(private val db: Database) {
 
     @Synchronized
     fun clearNonPinned() {
-        if (listener != null) {
-            val indicesToRemove = mutableListOf<Int>()
-            cache.forEachIndexed { idx, clip ->
-                if (!clip.isPinned)
-                    indicesToRemove.add(idx)
-            }
-            if (indicesToRemove.isEmpty())
-                return // nothing to remove
-            cache.removeAll { !it.isPinned }
-            listener?.onClipsRemoved(indicesToRemove[0], indicesToRemove.size)
-        } else if (!cache.removeAll { !it.isPinned }) {
-            return // no listener, nothing to remove
-        }
+        val removed = cache.filterNot { it.isPinned }
+        if (removed.isEmpty()) return
+        cache.removeAll(removed)
+        listener?.onClipsRemoved(removed)
         db.writableDatabase.delete(TABLE, "$COLUMN_PINNED = 0", null)
     }
 
     @Synchronized
     fun clear() {
-        val size = cache.size
-        if (size == 0) return
+        if (cache.isEmpty()) return
+        val removed = cache.toList()
         cache.clear()
-        listener?.onClipsRemoved(0, size)
+        listener?.onClipsRemoved(removed)
         db.writableDatabase.delete(TABLE, null, null)
     }
 

@@ -211,6 +211,7 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
         }
         hideLoadingAnimation()
         mEmojiPalettesView?.stopCursorBlink()
+        mClipboardHistoryView?.clearUndo()
         mKeyboardView?.onHideWindow()
         if (isOcrShowing) {
             hideOcrPanels()

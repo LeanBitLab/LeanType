@@ -462,7 +462,6 @@
     <string name="clipboard_empty_text">Tidak ada item yang ditemukan</string>
     <string name="clipboard_item_deleted">Item dihapus</string>
     <string name="clipboard_no_search_results">Tidak ada hasil yang ditemukan</string>
-    <string name="clipboard_clear_all_confirmation">Apakah Anda yakin ingin menghapus semua riwayat?</string>
     <string name="clear_all">Hapus Semua</string>
     <string name="load_gesture_library_downloading">Mengunduh pustaka gestur…</string>
     <string name="load_gesture_library_download_success">Unduhan selesai! Memulai ulang…</string>

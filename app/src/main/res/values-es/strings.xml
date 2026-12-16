@@ -703,7 +703,6 @@
     <string name="clipboard_empty_text">No se encontraron elementos</string>
     <string name="clipboard_item_deleted">Elemento eliminado</string>
     <string name="clipboard_no_search_results">No se encontraron resultados</string>
-    <string name="clipboard_clear_all_confirmation">¿Estás seguro de que quieres borrar todo el historial?</string>
     <string name="clear_all">Borrar todo</string>
     <string name="load_gesture_library_downloading">Descargando biblioteca de gestos…</string>
     <string name="load_gesture_library_download_success">¡Descarga completa! Reiniciando…</string>

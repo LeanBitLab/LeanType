@@ -3,18 +3,12 @@
 package helium314.keyboard.keyboard.clipboard
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.util.AttributeSet
 import android.view.View
-import android.widget.TextView
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.ClipboardHistoryManager
-import helium314.keyboard.latin.R
-import helium314.keyboard.latin.common.ColorType
-import helium314.keyboard.latin.settings.Settings
 import androidx.core.view.isVisible
 import androidx.core.view.isInvisible
 
@@ -26,12 +20,6 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
 
     var placeholderView: View? = null
     val historyManager: ClipboardHistoryManager? get() = (adapter as? ClipboardAdapter?)?.clipboardHistoryManager
-
-    // Undo state
-    private var undoBar: View? = null
-    private val lastDeletedEntries = mutableListOf<ClipboardHistoryEntry>()
-    private val undoHandler = Handler(Looper.getMainLooper())
-    private val undoDismissRunnable = Runnable { dismissUndoBar() }
 
     @Suppress("unused")
     private val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
@@ -60,9 +48,7 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
                     if (dir == ItemTouchHelper.LEFT) {
                         val deletedEntry = historyManager?.removeEntry(cacheIndex)
                         if (deletedEntry != null) {
-                            (adapter as? ClipboardAdapter)?.removeDisplayItem(position)
-                            adapter?.notifyItemRemoved(position)
-                            showUndoBar(deletedEntry)
+                            (adapter as? ClipboardAdapter)?.showUndo(listOf(deletedEntry))
                         }
                         return
                     } else if (dir == ItemTouchHelper.RIGHT) {
@@ -83,58 +69,6 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
             view = (view as? android.view.View)?.parent
         }
         (view as? ClipboardHistoryView)?.startEditMode(entry)
-    }
-
-    fun showUndoBar(entries: List<ClipboardHistoryEntry>) {
-        if (entries.isEmpty()) return
-        // Cancel any pending dismiss from a previous undo
-        undoHandler.removeCallbacks(undoDismissRunnable)
-        lastDeletedEntries.clear()
-        lastDeletedEntries.addAll(entries)
-
-        // Dismiss confirmation bar if active
-        (parent as? View)?.findViewById<View>(R.id.clipboard_confirmation_bar)?.visibility = View.GONE
-
-        // Find the undo bar from our parent hierarchy (it's a sibling in the FrameLayout)
-        val bar = undoBar ?: (parent as? View)?.findViewById<View>(R.id.clipboard_undo_bar)
-        undoBar = bar ?: return
-
-        // Apply theme colors
-        try {
-            val colors = Settings.getValues().mColors
-            colors.setBackground(bar, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
-            bar.findViewById<TextView>(R.id.clipboard_undo_text)?.setTextColor(colors.get(ColorType.KEY_TEXT))
-            bar.findViewById<TextView>(R.id.clipboard_undo_button)?.setTextColor(colors.get(ColorType.ACTION_KEY_BACKGROUND))
-        } catch (_: Exception) { /* colors may not be available */ }
-
-        bar.findViewById<TextView>(R.id.clipboard_undo_text)?.text = if (entries.size == 1) {
-            context.getString(R.string.clipboard_item_deleted)
-        } else {
-            context.getString(R.string.clipboard_items_deleted, entries.size)
-        }
-
-        bar.visibility = View.VISIBLE
-
-        bar.findViewById<View>(R.id.clipboard_undo_button)?.setOnClickListener {
-            lastDeletedEntries.forEach { deletedEntry ->
-                historyManager?.restoreEntry(deletedEntry)
-                // The listener in the DAO will trigger onClipInserted, which notifies the adapter
-            }
-            dismissUndoBar()
-        }
-
-        // Auto-dismiss after 5 seconds
-        undoHandler.postDelayed(undoDismissRunnable, 5000)
-    }
-
-    fun showUndoBar(entry: ClipboardHistoryEntry) {
-        showUndoBar(listOf(entry))
-    }
-
-    fun dismissUndoBar() {
-        undoHandler.removeCallbacks(undoDismissRunnable)
-        undoBar?.visibility = View.GONE
-        lastDeletedEntries.clear()
     }
 
     private val adapterDataObserver: AdapterDataObserver = object : AdapterDataObserver() {

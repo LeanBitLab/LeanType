@@ -456,7 +456,6 @@
     <string name="clipboard_empty_text">Элементы не знойдзены</string>
     <string name="clipboard_item_deleted">Элемент выдалены</string>
     <string name="clipboard_no_search_results">Нічога не знойдзена</string>
-    <string name="clipboard_clear_all_confirmation">Вы ўпэўнены, што хочаце ачысціць усю гісторыю?</string>
     <string name="clear_all">Ачысціць усё</string>
     <string name="load_gesture_library_downloading">Спампоўка бібліятэкі жэстаў…</string>
     <string name="load_gesture_library_download_success">Спампоўка завершана! Перазапуск…</string>

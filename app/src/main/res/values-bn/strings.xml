@@ -517,7 +517,6 @@
     <string name="clipboard_empty_text">কোনো আইটেম পাওয়া যায়নি</string>
     <string name="clipboard_item_deleted">আইটেম মুছে ফেলা হয়েছে</string>
     <string name="clipboard_no_search_results">কোনো ফলাফল পাওয়া যায়নি</string>
-    <string name="clipboard_clear_all_confirmation">আপনি কি সব ইতিহাস মুছে ফেলার বিষয়ে নিশ্চিত?</string>
     <string name="clear_all">সব মুছুন</string>
     <string name="clipboard_select_items">ক্লিপ নির্বাচন করুন</string>
     <string name="clipboard_selected_count">%1$dটি নির্বাচিত</string>
