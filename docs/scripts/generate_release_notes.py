@@ -203,14 +203,10 @@ def main():
     with open(source_path, 'r', encoding='utf-8') as sf:
         content = sf.read()
 
-    # Dynamically inject build number into beta header if applicable
+    # Betas share the notes of their stable version: name the beta in the heading and APK names
     if is_beta:
-        header_build = build_num if 'build_num' in locals() and build_num else "2"
-        content = re.sub(
-            r'## 🧪 LeanType [^\n]+ Beta.*',
-            f'## 🧪 LeanType {clean_version} Beta (Build {header_build})',
-            content
-        )
+        content = content.replace(f'## LeanType {clean_version}\n', f'## LeanType {clean_version}-{build_suffix}\n')
+        content = content.replace(f'LeanType_{clean_version}-', f'LeanType_{clean_version}-{build_suffix}-')
 
     # 5. Scan built APK sizes and dynamically inject into release notes
     apk_sizes = get_apk_sizes(project_root)

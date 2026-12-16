@@ -16,6 +16,10 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
 
+// "-beta2" for CI builds of a beta-444-2 tag, used in About and APK names: versionName stays the stable one
+val betaSuffix = Regex("beta-\\d+-(\\d+)").matchEntire(providers.environmentVariable("GITHUB_REF_NAME").orNull ?: "")
+    ?.let { "-beta" + it.groupValues[1] } ?: ""
+
 android {
     compileSdk = 36
 
@@ -23,9 +27,7 @@ android {
         applicationId = "com.leanbitlab.leantype"
         // the lite release APKs are the ones built with -PenglishOnly
         buildConfigField("boolean", "LITE", providers.gradleProperty("englishOnly").isPresent.toString())
-        // "-beta2" for CI builds of a beta-444-2 tag, shown in About only: versionName stays the stable one
-        val beta = Regex("beta-\\d+-(\\d+)").matchEntire(providers.environmentVariable("GITHUB_REF_NAME").orNull ?: "")
-        buildConfigField("String", "BETA_SUFFIX", "\"${beta?.let { "-beta" + it.groupValues[1] } ?: ""}\"")
+        buildConfigField("String", "BETA_SUFFIX", "\"$betaSuffix\"")
         minSdk = 23
         targetSdk = 35
         // ponytail: release version 4.3.3
@@ -117,7 +119,7 @@ android {
         if (number.isNotEmpty()) {
             outputs.all {
                 val output = this as? com.android.build.gradle.api.ApkVariantOutput
-                output?.outputFileName = "$number-LeanType_${defaultConfig.versionName}-${flavor}-${buildType.name}.apk"
+                output?.outputFileName = "$number-LeanType_${defaultConfig.versionName}$betaSuffix-${flavor}-${buildType.name}.apk"
             }
         }
     }
