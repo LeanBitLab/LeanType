@@ -45,7 +45,6 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.common.decodeBase36
-import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
@@ -118,8 +117,8 @@ fun ColorThemePickerDialog(
         cancelButtonText = null,
         onConfirmed = {
             // the editor it opens has a field to rename the theme
+            KeyboardTheme.copyTheme(selectedColor, newName, ctx, isNight) // also stores the new theme
             prefs.edit { putString(setting.key, newName) }
-            KeyboardTheme.writeUserMoreColors(prefs, newName, Defaults.PREF_USER_MORE_COLORS) // write sth so theme is stored
             SettingsDestination.navigateTo(targetScreen + newName)
             KeyboardSwitcher.getInstance().setThemeNeedsReload()
         },
