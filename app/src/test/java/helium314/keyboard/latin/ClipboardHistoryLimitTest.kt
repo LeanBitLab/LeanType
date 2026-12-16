@@ -76,7 +76,7 @@ class ClipboardHistoryLimitTest {
         setLimit(10)
         dao.listener = object : ClipboardDao.Listener {
             override fun onClipInserted(position: Int) {}
-            override fun onClipsRemoved(position: Int, count: Int) {}
+            override fun onClipsRemoved(removed: List<ClipboardHistoryEntry>) {}
             override fun onClipMoved(oldPosition: Int, newPosition: Int) {}
         }
         add(12)
@@ -84,5 +84,15 @@ class ClipboardHistoryLimitTest {
         dao.listener = null
         dao.clearOldClips(true)
         assertEquals(10, dao.count())
+    }
+
+    @Test
+    fun undoKeepsAClipThatReusedTheId() {
+        add(2)
+        val deleted = dao.deleteClipById(dao.getClips().first { it.text == "clip 2" }.id)!!
+        dao.addClip(System.currentTimeMillis() + 10, false, "newer")
+        dao.restoreClip(deleted)
+        assertEquals(setOf("clip 1", "clip 2", "newer"), texts())
+        assertEquals(3, dao.getClips().map { it.id }.toSet().size)
     }
 }
