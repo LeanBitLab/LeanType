@@ -27,7 +27,6 @@ import helium314.keyboard.settings.screens.AboutScreen
 import helium314.keyboard.settings.screens.AdvancedSettingsScreen
 import helium314.keyboard.settings.screens.AppearanceScreen
 import helium314.keyboard.settings.screens.ThemeScreen
-import helium314.keyboard.settings.screens.KeyBordersScreen
 import helium314.keyboard.settings.screens.SizeLayoutScreen
 import helium314.keyboard.settings.screens.EmojiSettingsScreen
 import helium314.keyboard.settings.screens.FoldableScreen
@@ -180,9 +179,6 @@ fun SettingsNavHost(
         composable(SettingsDestination.AppearanceTheme) {
             ThemeScreen(onClickBack = ::goBack)
         }
-        composable(SettingsDestination.AppearanceBorders) {
-            KeyBordersScreen(onClickBack = ::goBack)
-        }
         composable(SettingsDestination.AppearanceSize) {
             SizeLayoutScreen(onClickBack = ::goBack)
         }
@@ -286,7 +282,6 @@ object SettingsDestination {
     const val Debug = "debug"
     const val Appearance = "appearance"
     const val AppearanceTheme = "appearance_theme"
-    const val AppearanceBorders = "appearance_borders"
     const val AppearanceSize = "appearance_size"
     const val AppearanceEmoji = "appearance_emoji"
     const val AppearanceFoldable = "appearance_foldable"

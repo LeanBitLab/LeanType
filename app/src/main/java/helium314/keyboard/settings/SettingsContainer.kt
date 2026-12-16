@@ -181,7 +181,7 @@ private val modules = listOf(
     SettingsModule(SettingsWithoutKey.SCREEN_NAV_PREFERENCES, SettingsDestination.Preferences, R.string.settings_screen_preferences, iconRes = R.drawable.ic_settings_preferences, provider = ::createPreferencesSettings),
     SettingsModule(SettingsWithoutKey.SCREEN_NAV_APPEARANCE, SettingsDestination.Appearance, R.string.settings_screen_appearance, iconRes = R.drawable.ic_settings_appearance, provider = ::createAppearanceSettings),
     SettingsModule(SettingsWithoutKey.SCREEN_APPEARANCE_THEME, SettingsDestination.AppearanceTheme, R.string.settings_screen_theme, provider = ::createThemeSettings, hasNavigationRow = false),
-    SettingsModule(SettingsWithoutKey.SCREEN_APPEARANCE_BORDERS, SettingsDestination.AppearanceBorders, R.string.key_borders, provider = ::createKeyBorderSettings, hasNavigationRow = false),
+    SettingsModule(SettingsWithoutKey.SCREEN_APPEARANCE_BORDERS, SettingsDestination.AppearanceTheme, R.string.key_borders, provider = ::createKeyBorderSettings, hasNavigationRow = false),
     SettingsModule(SettingsWithoutKey.SCREEN_APPEARANCE_SIZE, SettingsDestination.AppearanceSize, R.string.settings_category_size_layout_fonts, provider = ::createSizeLayoutSettings, hasNavigationRow = false),
     SettingsModule(SettingsWithoutKey.SCREEN_APPEARANCE_EMOJI, SettingsDestination.AppearanceEmoji, R.string.subtype_emoji, provider = ::createEmojiSettings, hasNavigationRow = false),
     SettingsModule(SettingsWithoutKey.SCREEN_APPEARANCE_FOLDABLE, SettingsDestination.AppearanceFoldable, R.string.fine_tune_foldable_title, provider = ::createFoldableSettings, hasNavigationRow = false),

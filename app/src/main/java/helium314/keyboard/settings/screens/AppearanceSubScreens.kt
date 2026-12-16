@@ -27,16 +27,24 @@ fun ThemeScreen(onClickBack: () -> Unit) {
     val prefChanged = ((ctx.getActivity() as? SettingsActivity)?.prefChanged ?: MutableStateFlow(0)).collectAsState()
     if (prefChanged.value < 0) return
     val dayNightMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
+    val borders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
     val items = listOf(
-        Settings.PREF_THEME_STYLE,
-        Settings.PREF_THEME_COLORS,
+        R.string.theme_colors,
+        // above the colors, as it decides whether there is a second set for the night
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Settings.PREF_THEME_DAY_NIGHT else null,
+        Settings.PREF_THEME_COLORS,
         if (dayNightMode) Settings.PREF_THEME_COLORS_NIGHT else null,
+        Settings.PREF_NAVBAR_COLOR,
         SettingsWithoutKey.BACKGROUND_IMAGE,
         SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE,
-        Settings.PREF_BACKGROUND_BLUR_AMOUNT,
         Settings.PREF_USE_SYSTEM_WALLPAPER,
-        Settings.PREF_NAVBAR_COLOR,
+        Settings.PREF_BACKGROUND_BLUR_AMOUNT,
+        R.string.theme_style,
+        Settings.PREF_THEME_STYLE,
+        Settings.PREF_THEME_KEY_BORDERS,
+        if (borders) Settings.PREF_KEY_BORDER_RADIUS else null,
+        if (borders) Settings.PREF_KEY_BORDER_RADIUS_FUNCTIONAL else null,
+        if (borders) Settings.PREF_KEY_BORDER_RADIUS_ACTION else null,
         Settings.PREF_ICON_STYLE,
         Settings.PREF_CUSTOM_ICON_NAMES,
         Settings.PREF_CLEAR_CLIPBOARD_ICON,
@@ -44,27 +52,6 @@ fun ThemeScreen(onClickBack: () -> Unit) {
     SearchSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_theme),
-        settings = items
-    )
-}
-
-@Composable
-fun KeyBordersScreen(onClickBack: () -> Unit) {
-    val ctx = LocalContext.current
-    val prefs = ctx.prefs()
-    // recompose when a setting changes, some rows depend on others
-    val prefChanged = ((ctx.getActivity() as? SettingsActivity)?.prefChanged ?: MutableStateFlow(0)).collectAsState()
-    if (prefChanged.value < 0) return
-    val borders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
-    val items = listOf(
-        Settings.PREF_THEME_KEY_BORDERS,
-        if (borders) Settings.PREF_KEY_BORDER_RADIUS else null,
-        if (borders) Settings.PREF_KEY_BORDER_RADIUS_FUNCTIONAL else null,
-        if (borders) Settings.PREF_KEY_BORDER_RADIUS_ACTION else null,
-    )
-    SearchSettingsScreen(
-        onClickBack = onClickBack,
-        title = stringResource(R.string.key_borders),
         settings = items
     )
 }
