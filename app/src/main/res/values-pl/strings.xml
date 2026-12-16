@@ -1788,6 +1788,4 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="auto">Automatyczny</string>
     <string name="layout_handwriting_bottom_row">Dolny rząd pisma ręcznego</string>
     <string name="layout_handwriting_bottom_row_with_action">Dolny rząd pisma ręcznego z klawiszem akcji</string>
-    <string name="color_level_main">Główny</string>
-    <string name="color_level_more">Więcej</string>
 </resources>

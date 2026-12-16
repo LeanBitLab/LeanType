@@ -1791,6 +1791,4 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Handschrift onderste rij</string>
     <string name="layout_handwriting_bottom_row_with_action">Handschrift onderste rij met actietoets</string>
-    <string name="color_level_main">Hoofd</string>
-    <string name="color_level_more">Meer</string>
 </resources>

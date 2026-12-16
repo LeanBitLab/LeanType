@@ -1757,6 +1757,4 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="auto">Automático</string>
     <string name="layout_handwriting_bottom_row">Fila inferior de escritura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Fila inferior de escritura a mano con tecla de acción</string>
-    <string name="color_level_main">Principal</string>
-    <string name="color_level_more">Más</string>
 </resources>
