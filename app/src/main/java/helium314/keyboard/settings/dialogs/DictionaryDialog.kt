@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.latin.BuildConfig
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import helium314.keyboard.latin.dictionary.LeanTypeDictionaries
 import helium314.keyboard.latin.dictionary.MainDictChoice
 import helium314.keyboard.latin.dictionary.DictPackInstaller
@@ -154,15 +157,27 @@ fun DictionaryDialog(
                     style = MaterialTheme.typography.titleSmall
                 )
                 val hasLeanType = LeanTypeDictionarySection(locale, refreshTrigger) { refreshTrigger++ }
+                // folded when there is a LeanType dictionary. The offline flavor can't tell, so it shows the list
+                val foldable = hasLeanType && BuildConfig.FLAVOR != "offline"
+                var showHeliBoard by remember { mutableStateOf(false) }
                 if (hasLeanType && (knownDicts.isNotEmpty() || !dictString.isNullOrEmpty()))
-                    DictionarySourceName("HeliBoard")
-                knownDicts.forEach { (desc, link) ->
-                    DownloadableDictionaryRow(locale, desc, link, refreshTrigger) {
-                        refreshTrigger++
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                            .clickable(enabled = foldable) { showHeliBoard = !showHeliBoard }
+                    ) {
+                        Box(Modifier.weight(1f)) { DictionarySourceName("HeliBoard") }
+                        if (foldable) ExpandButton { showHeliBoard = !showHeliBoard }
                     }
+                if (!foldable || showHeliBoard) {
+                    knownDicts.forEach { (desc, link) ->
+                        DownloadableDictionaryRow(locale, desc, link, refreshTrigger) {
+                            refreshTrigger++
+                        }
+                    }
+                    if (!dictString.isNullOrEmpty())
+                        Text(dictString, style = LocalTextStyle.current.merge(lineHeight = 1.8.em))
                 }
-                if (!dictString.isNullOrEmpty())
-                    Text(dictString, style = LocalTextStyle.current.merge(lineHeight = 1.8.em))
             }
         },
         scrollContent = true
