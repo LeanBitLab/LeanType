@@ -318,9 +318,7 @@
     <string name="theme_name_holo_white" tools:keep="@string/theme_name_holo_white">Holo Branco</string>
     <string name="theme_name_indigo" tools:keep="@string/theme_name_indigo">Índigo</string>
     <string name="select_color_spacebar_background">Fundo da barra de espaços</string>
-    <string name="more_colors">Mostrar mais cores</string>
     <string name="theme_name_light" tools:keep="@string/theme_name_light">Claro</string>
-    <string name="main_colors">Mostrar apenas cores principais</string>
     <string name="theme_style">Estilo</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Arredondado</string>
     <string name="theme_colors">Cores</string>
@@ -334,7 +332,6 @@
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Areia</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violeta</string>
     <string name="auto_user_color">Escolher cor automaticamente</string>
-    <string name="all_colors">Mostrar todas as cores</string>
     <string name="select_color_background">Fundo do teclado</string>
     <string name="select_color_key">Texto da tecla</string>
     <string name="select_color_suggestion">Texto da linha de sugestões</string>
@@ -1751,4 +1748,6 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="auto">Automático</string>
     <string name="layout_handwriting_bottom_row">Linha inferior de escrita à mão</string>
     <string name="layout_handwriting_bottom_row_with_action">Linha inferior de escrita à mão com tecla de ação</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Mais</string>
 </resources>

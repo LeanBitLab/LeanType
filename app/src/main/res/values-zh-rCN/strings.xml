@@ -250,7 +250,6 @@
     <string name="user_dict_word_already_present">此字词已存在于 %s 用户字典中。请再输入一个。</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">圆形</string>
     <string name="auto_user_color">自动选择颜色</string>
-    <string name="main_colors">仅显示主要颜色</string>
     <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">蓝灰色</string>
     <string name="theme_name_brown" tools:keep="@string/theme_name_brown">棕色</string>
     <string name="theme_name_chocolate" tools:keep="@string/theme_name_chocolate">巧克力色</string>
@@ -283,8 +282,6 @@
     <string name="layout_symbols" tools:keep="@string/layout_symbols">符号</string>
     <string name="select_color_background">键盘背景</string>
     <string name="select_color_key">按键文本</string>
-    <string name="more_colors">显示更多颜色</string>
-    <string name="all_colors">显示所有颜色</string>
     <string name="all_colors_warning">此设置显示内部使用的所有颜色。颜色列表可能随时更改。默认颜色基于常规颜色，名称不会被翻译。</string>
     <string name="customize_background_image">设置背景图片</string>
     <string name="day_or_night_image">为日间或夜间模式设置图片？</string>
@@ -1748,4 +1745,6 @@
     <string name="auto">自动</string>
     <string name="layout_handwriting_bottom_row">手写底部行</string>
     <string name="layout_handwriting_bottom_row_with_action">带操作键的手写底部行</string>
+    <string name="color_level_main">主要</string>
+    <string name="color_level_more">更多</string>
 </resources>

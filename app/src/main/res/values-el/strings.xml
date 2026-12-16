@@ -547,9 +547,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Ανοιχτό</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Σκούρο</string>
     <string name="auto_user_color">Αυτόματη επιλογή χρώματος</string>
-    <string name="main_colors">Εμφάνιση μόνο κύριων χρωμάτων</string>
-    <string name="more_colors">Εμφάνιση περισσότερων χρωμάτων</string>
-    <string name="all_colors">Εμφάνιση όλων των χρωμάτων</string>
     <string name="all_colors_warning">Αυτή η ρύθμιση αποκαλύπτει όλα τα χρώματα που χρησιμοποιούνται εσωτερικά. Η λίστα των χρωμάτων μπορεί να αλλάξει ανά πάσα στιγμή. Η προεπιλογή προέρχεται από τα κανονικά χρώματα και τα ονόματα δεν θα μεταφραστούν.</string>
     <string name="select_color_background">Φόντο πληκτρολογίου</string>
     <string name="select_color_key">Κείμενο πλήκτρου</string>
@@ -1794,4 +1791,6 @@
     <string name="auto">Αυτόματο</string>
     <string name="layout_handwriting_bottom_row">Κάτω σειρά χειρόγραφης εισαγωγής</string>
     <string name="layout_handwriting_bottom_row_with_action">Κάτω σειρά χειρόγραφης εισαγωγής με πλήκτρο ενέργειας</string>
+    <string name="color_level_main">Κύρια</string>
+    <string name="color_level_more">Περισσότερα</string>
 </resources>

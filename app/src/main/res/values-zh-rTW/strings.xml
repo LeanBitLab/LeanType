@@ -741,9 +741,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab 淺色</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab 深色</string>
     <string name="auto_user_color">自動選擇顏色</string>
-    <string name="main_colors">僅顯示主要顏色</string>
-    <string name="more_colors">顯示更多顏色</string>
-    <string name="all_colors">顯示所有顏色</string>
     <string name="all_colors_warning">此設定會顯示內部使用的所有顏色。顏色清單可能隨時變更。預設值衍生自一般顏色，名稱將不予翻譯。</string>
     <string name="select_color_background">鍵盤背景</string>
     <string name="select_color_key">按鍵文字</string>
@@ -1708,4 +1705,6 @@
     <string name="auto">自動</string>
     <string name="layout_handwriting_bottom_row">手寫底列</string>
     <string name="layout_handwriting_bottom_row_with_action">含功能鍵的手寫底列</string>
+    <string name="color_level_main">主要</string>
+    <string name="color_level_more">更多</string>
 </resources>

@@ -256,8 +256,6 @@
     <string name="dialog_close">Затвори</string>
     <string name="theme_navbar">Цветна лента за навигация</string>
     <string name="auto_user_color">Изберете цвят автоматично</string>
-    <string name="main_colors">Показване само на основните цветове</string>
-    <string name="all_colors">Покажи всички цветове</string>
     <string name="all_colors_warning">Тази настройка показва всички цветове, които се използват вътрешно. Списъкът с цветове може да се промени по всяко време. Стойността по подразбиране е извлечена от нормалните цветове и имената им няма да бъдат преведени.</string>
     <string name="action_none">Няма</string>
     <string name="space_swipe_move_cursor_entry">Преместване на курсора</string>
@@ -303,7 +301,6 @@
     <string name="available_dictionary_experimental">%s (експериментално)</string>
     <string name="day_night_mode_summary">Външният вид ще следва системните настройки</string>
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">Розово</string>
-    <string name="more_colors">Покажи още цветове</string>
     <string name="theme_name_indigo" tools:keep="@string/theme_name_indigo">Индиго</string>
     <string name="label_tab_key" tools:keep="@string/label_tab_key">Раздел</string>
     <string name="label_enter_key" tools:keep="@string/label_enter_key">Въвеждане</string>
@@ -1781,4 +1778,6 @@
     <string name="auto">Автоматично</string>
     <string name="layout_handwriting_bottom_row">Ръкописен долен ред</string>
     <string name="layout_handwriting_bottom_row_with_action">Ръкописен долен ред с клавиш за действие</string>
+    <string name="color_level_main">Основен</string>
+    <string name="color_level_more">Допълнителен</string>
 </resources>

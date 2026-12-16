@@ -300,7 +300,6 @@
     <string name="action_none">Cap</string>
     <string name="key_code">Codi de tecla</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Arrodonit</string>
-    <string name="main_colors">Mostra només els colors principals</string>
     <string name="all_colors_warning">Aquesta configuració exposa tots els colors que s\'utilitzen internament. La llista de colors pot canviar en qualsevol moment. El color predeterminat és derivat dels colors normals i els noms no es traduiran.</string>
     <string name="hidden_features_title">Descripció de les característiques ocultes</string>
     <string name="add_dictionary">Seleccioneu un diccionari per afegir. Els diccionaris en format .dict es poden baixar %s.</string>
@@ -316,8 +315,6 @@
     <string name="theme_name_brown" tools:keep="@string/theme_name_brown">Marró</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Definit per l\'usuari</string>
     <string name="auto_user_color">Tria el color automàticament</string>
-    <string name="more_colors">Mostra més colors</string>
-    <string name="all_colors">Mostra tots els colors</string>
     <string name="select_color_key_hint">Text de la pista de la tecla</string>
     <string name="select_color_suggestion">Text de la tira de suggeriments</string>
     <string name="select_color_key_background">Fons de la tecla</string>

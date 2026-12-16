@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.Arrangement
 import helium314.keyboard.settings.keyCornerShape
 import androidx.compose.material3.OutlinedTextField
 import android.app.Activity
@@ -135,7 +142,40 @@ fun ColorsScreen(
         val uri = result.data?.data ?: return@rememberLauncherForActivityResult
         ctx.getActivity()?.contentResolver?.openOutputStream(uri)?.writer()?.use { it.write(getColorString(prefs, newThemeName.text)) }
     }
+    // the real keyboard is the preview: it opens with the screen, and again after the color dialog or a change
+    var previewText by remember { mutableStateOf("") }
+    val softKeyboard = LocalSoftwareKeyboardController.current
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    val previewFocus = remember { FocusRequester() }
     SearchScreen(
+        headerContent = {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(R.string.color_level_main, R.string.color_level_more, R.string.label_all).forEachIndexed { level, label ->
+                        FilterChip(
+                            selected = moreColors == level,
+                            onClick = { KeyboardTheme.writeUserMoreColors(prefs, newThemeName.text, level) },
+                            label = { Text(stringResource(label)) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = previewText,
+                    onValueChange = { previewText = it },
+                    modifier = Modifier.fillMaxWidth().focusRequester(previewFocus),
+                    shape = keyCornerShape(),
+                    placeholder = { Text(stringResource(R.string.settings_group_keyboard)) },
+                    textStyle = contentTextDirectionStyle,
+                )
+                // redrawing the theme closes the keyboard
+                LaunchedEffect(windowFocused, b?.value) {
+                    if (windowFocused) {
+                        previewFocus.requestFocus()
+                        softKeyboard?.show()
+                    }
+                }
+            }
+        },
         title = {
             var nameValid by rememberSaveable { mutableStateOf(true) }
             var nameField by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(newThemeName) }
@@ -158,9 +198,6 @@ fun ColorsScreen(
             )
         },
         menu = listOf(
-            stringResource(R.string.main_colors) to { KeyboardTheme.writeUserMoreColors(prefs, newThemeName.text, 0) },
-            stringResource(R.string.more_colors) to { KeyboardTheme.writeUserMoreColors(prefs, newThemeName.text, 1) },
-            stringResource(R.string.all_colors) to { KeyboardTheme.writeUserMoreColors(prefs, newThemeName.text, 2) },
             stringResource(R.string.button_save_file) to {
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)

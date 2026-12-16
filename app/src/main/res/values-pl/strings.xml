@@ -130,7 +130,6 @@
     <string name="prefs_always_show_suggestions">Zawsze pokazuj sugestie</string>
     <string name="internal_dictionary_summary">Główny słownik wewnętrzny</string>
     <string name="theme_name_dark" tools:keep="@string/theme_name_dark">Ciemne</string>
-    <string name="main_colors">Pokaż tylko główne kolory</string>
     <string name="up" tools:keep="@string/up">W górę</string>
     <string name="voice" tools:keep="@string/voice">Pisanie głosowe</string>
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">Dynamiczne kolory</string>
@@ -248,7 +247,6 @@
     <string name="hidden_features_summary">Pokaż funkcje, które mogą zostać niezauważone</string>
     <string name="theme_colors_night">Kolory (tryb nocny)</string>
     <string name="left" tools:keep="@string/left">W lewo</string>
-    <string name="all_colors">Pokaż wszystkie kolory</string>
     <string name="delete_layout">Na pewno chcesz usunąć układ %s?</string>
     <string name="dictionary_settings_category">Słowniki</string>
     <string name="button_title_add_custom_layout">Dodaj własny układ</string>
@@ -316,7 +314,6 @@
     <string name="clipboard_toolbar_keys">Wybierz klawisze paska narzędzi w schowku</string>
     <string name="subtype_generic_extended">%s (rozszerzony)</string>
     <string name="subtype_mns">mansyjski</string>
-    <string name="more_colors">Pokaż więcej kolorów</string>
     <string name="all_colors_warning">To ustawienie wyświetla wszystkie kolory używane wewnętrznie. Lista kolorów może w każdej chwili ulec zmianie. Domyślne kolory pochodzą ze standardowych kolorów, a nazwy nie zostaną przetłumaczone.</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Klawisze funkcyjne</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Klawisze funkcyjne (dodatkowe symbole)</string>
@@ -1791,4 +1788,6 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="auto">Automatyczny</string>
     <string name="layout_handwriting_bottom_row">Dolny rząd pisma ręcznego</string>
     <string name="layout_handwriting_bottom_row_with_action">Dolny rząd pisma ręcznego z klawiszem akcji</string>
+    <string name="color_level_main">Główny</string>
+    <string name="color_level_more">Więcej</string>
 </resources>

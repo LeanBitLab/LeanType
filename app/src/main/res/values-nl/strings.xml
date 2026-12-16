@@ -245,9 +245,6 @@
     <string name="theme_name_forest" tools:keep="@string/theme_name_forest">Bos</string>
     <string name="theme_navbar">Navigatiebalk kleuren</string>
     <string name="auto_user_color">Kleuren automatisch kiezen</string>
-    <string name="main_colors">Alleen hoofdkleuren weergeven</string>
-    <string name="more_colors">Meer kleuren tonen</string>
-    <string name="all_colors">Alle kleuren tonen</string>
     <string name="all_colors_warning">Deze instelling toont alle kleuren bloot die intern worden gebruikt. De lijst met kleuren kan op elk moment veranderen. De standaard is afgeleid van de normale kleuren en de namen worden niet vertaald.</string>
     <string name="select_color_background">Toetsenbord-achtergrond</string>
     <string name="select_color_key">Toetstekst</string>
@@ -1794,4 +1791,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Handschrift onderste rij</string>
     <string name="layout_handwriting_bottom_row_with_action">Handschrift onderste rij met actietoets</string>
+    <string name="color_level_main">Hoofd</string>
+    <string name="color_level_more">Meer</string>
 </resources>

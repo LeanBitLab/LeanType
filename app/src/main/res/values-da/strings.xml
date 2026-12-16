@@ -263,13 +263,10 @@
     <string name="license">Open source-licenser</string>
     <string name="delete_confirmation">Slet %s?</string>
     <string name="auto_user_color">Vælg farve automatisk</string>
-    <string name="main_colors">Vis kun hovedfarver</string>
-    <string name="all_colors">Vis alle farver</string>
     <string name="select_color_background">Tastaturbaggrund</string>
     <string name="select_color_key_hint">Tekst til tastehint</string>
     <string name="theme_name_indigo" tools:keep="@string/theme_name_indigo">Indigo</string>
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Sand</string>
-    <string name="more_colors">Vis flere farver</string>
     <string name="select_color_key_background">Tastebaggrund</string>
     <string name="select_color_functional_key_background">Baggrund til funktionelle taster</string>
     <string name="select_color_spacebar_background">Baggrund for mellemrumstast</string>

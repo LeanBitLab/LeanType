@@ -234,8 +234,6 @@
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">Rosa</string>
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Arena</string>
     <string name="auto_user_color">Escoger colores automáticamente</string>
-    <string name="main_colors">Mostrar sólo los colores principales</string>
-    <string name="all_colors">Mostrar todos los colores</string>
     <string name="select_color_background">Fondo del teclado</string>
     <string name="select_color_suggestion">Texto de la tira de sugerencias</string>
     <string name="select_color_key_background">Fondo de la tecla</string>
@@ -281,7 +279,6 @@
     <string name="clipboard_toolbar_keys">Seleccionar teclas de la barra de herramientas del portapapeles</string>
     <string name="subtype_generic_extended">%s (Extendido)</string>
     <string name="subtype_mns">Mansi</string>
-    <string name="more_colors">Mostrar más colores</string>
     <string name="all_colors_warning">Esta configuración muestra todos los colores que se utilizan internamente. La lista de colores puede cambiar en cualquier momento. El color predeterminado es aleatorio, y los nombres no se traducirán.</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Teclas funcionales</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Teclas funcionales (Más símbolos)</string>
@@ -1760,4 +1757,6 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="auto">Automático</string>
     <string name="layout_handwriting_bottom_row">Fila inferior de escritura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Fila inferior de escritura a mano con tecla de acción</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Más</string>
 </resources>

@@ -121,8 +121,6 @@
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violeta</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Persoal</string>
     <string name="auto_user_color">Elixir cor automáticamente</string>
-    <string name="main_colors">Mostrar só cores principais</string>
-    <string name="all_colors">Mostrar todas as cores</string>
     <string name="select_color_background">Fodo do teclado</string>
     <string name="select_color_key">Texto da tecla</string>
     <string name="select_color_key_hint">Suxestión da tecla</string>
@@ -282,7 +280,6 @@
     <string name="close_history" tools:keep="@string/close_history">Pechar historial do portapapeis</string>
     <string name="subtype_generic_extended">%s (Extendido)</string>
     <string name="subtype_mns">Mansi</string>
-    <string name="more_colors">Mostrar máis cores</string>
     <string name="all_colors_warning">Este axuste expón todas as cores que se usan internamente. A lista de cores pode cambiar en calquera momento. O valor por defecto deriva das cores normais, e os nomes non estarán traduciddos.</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Teclas función</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Teclas función (Máis símbolos)</string>

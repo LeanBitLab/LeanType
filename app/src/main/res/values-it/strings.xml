@@ -191,7 +191,6 @@
     <string name="day_or_night_night">Scuro</string>
     <string name="prefs_bottom_padding_scale">Spaziatura dal bordo inferiore</string>
     <string name="theme_name_dark" tools:keep="@string/theme_name_dark">Scuro</string>
-    <string name="main_colors">Mostra solo i colori principali</string>
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">Colori dinamici</string>
     <string name="settings_screen_appearance">Aspetto</string>
     <string name="select_color_key_background">Sfondo dei tasti principali</string>
@@ -234,7 +233,6 @@
     <string name="theme_style">Stile dei tasti</string>
     <string name="hidden_features_summary">Mostra le funzionalità che potrebbero passare inosservate</string>
     <string name="theme_colors_night">Tema scuro</string>
-    <string name="all_colors">Mostra tutti i colori</string>
     <string name="select_color_key_hint">Testo degli indicatori di popup</string>
     <string name="theme_name_brown" tools:keep="@string/theme_name_brown">Marrone</string>
     <string name="replace_dictionary_message">Vuoi davvero sostituire il dizionario aggiunto dall\'utente \"%1$s\"?
@@ -292,7 +290,6 @@
     <string name="center_suggestion_text_to_enter_summary">All\'aggiunta di uno spazio o di un segno di punteggiatura, il suggerimento centrale è inserito automaticamente</string>
     <string name="toast_msg_clipboard_copy">Testo copiato</string>
     <string name="subtype_mns">Mansi</string>
-    <string name="more_colors">Mostra i colori estesi</string>
     <string name="all_colors_warning">Nella lista completa, i colori sono elencati come stringhe di sistema che non possono essere rinominate o tradotte (e potrebbero essere soggette a variazioni in versioni future).</string>
     <string name="emoji" tools:keep="@string/emoji">Emoji</string>
     <string name="gesture_fast_typing_cooldown">Attesa per l\'inserimento gestuale</string>
@@ -1760,4 +1757,6 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="auto">Automatico</string>
     <string name="layout_handwriting_bottom_row">Riga inferiore scrittura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Riga inferiore scrittura a mano con tasto azione</string>
+    <string name="color_level_main">Principale</string>
+    <string name="color_level_more">Altro</string>
 </resources>

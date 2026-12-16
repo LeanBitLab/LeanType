@@ -247,8 +247,6 @@
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">Ружовы</string>
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Пясок</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Віялета</string>
-    <string name="main_colors">Паказваць толькі асноўныя колеры</string>
-    <string name="all_colors">Паказваць ўсе колеры</string>
     <string name="select_color_suggestion">Тэкст паласы прапаноў</string>
     <string name="space_swipe_move_cursor_entry">Перамяшчэнне курсора</string>
     <string name="dictionary_settings_category">Слоўнікі</string>
@@ -286,7 +284,6 @@
     <string name="pinned_toolbar_keys">Выбраць замацаваныя клавішы панэлі інструментаў</string>
     <string name="settings_screen_toolbar">Панэль інструментаў</string>
     <string name="subtype_mns">Мансійская</string>
-    <string name="more_colors">Паказаць больш колераў</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Функцыянальныя клавішы</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Функцыянальныя клавішы (Сімвалы)</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Функцыянальныя клавішы (Дадатковыя сімвалы)</string>
@@ -1781,4 +1778,6 @@
     <string name="auto">Аўта</string>
     <string name="layout_handwriting_bottom_row">Ніжні радок рукапісу</string>
     <string name="layout_handwriting_bottom_row_with_action">Ніжні радок рукапісу з клавішай дзеяння</string>
+    <string name="color_level_main">Асноўная</string>
+    <string name="color_level_more">Дадаткова</string>
 </resources>

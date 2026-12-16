@@ -239,8 +239,6 @@
     <string name="action_none">Tidak ada</string>
     <string name="space_swipe_move_cursor_entry">Gerakkan Kursor</string>
     <string name="auto_user_color">Pilih warna secara otomatis</string>
-    <string name="main_colors">Tampilkan warna utama saja</string>
-    <string name="all_colors">Tampilkan semua warna</string>
     <string name="select_color_background">Latar belakang papan ketik</string>
     <string name="select_color_key">Tombol teks</string>
     <string name="select_color_key_hint">Tombol teks petunjuk</string>
@@ -272,7 +270,6 @@
     <string name="emoji" tools:keep="@string/emoji">Emoji</string>
     <string name="subtype_probhat_bn_BD">%s (Probhat)</string>
     <string name="subtype_mns">Mansi</string>
-    <string name="more_colors">Tampilkan lebih banyak warna</string>
     <string name="gesture_fast_typing_cooldown">Pendinginan pengetikan cepat</string>
     <string name="gesture_fast_typing_cooldown_instant">Selalu mulai secara instan</string>
     <string name="gesture_floating_preview_static">Pratinjau mengambang</string>
@@ -1744,4 +1741,6 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="auto">Otomatis</string>
     <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
     <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan tombol aksi</string>
+    <string name="color_level_main">Utama</string>
+    <string name="color_level_more">Lainnya</string>
 </resources>

@@ -154,9 +154,6 @@
     <string name="backup_restored">အရန်သိမ်းဆည်းထားသောအချက်အလက်များကို LeanType စနစ်ထံ ပြန်လည်ထည့်သွင်းခြင်းလုပ်ငန်းအောင်မြင်သည်</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">အသုံးပြုသူ သတ်မှတ်သည့်အတိုင်း</string>
     <string name="auto_user_color">အလိုလျောက်အရောင်ရွေးချယ်ရန်</string>
-    <string name="main_colors">အဓိကအရောင်များကိုသာကြည့်မည်</string>
-    <string name="more_colors">အခြားအရောင်များကိုကြည့်မည်</string>
-    <string name="all_colors">အရောင်အားလုံးကိုကြည့်မည်</string>
     <string name="about_github_link">GitHub တွင်ကြည့်ပါ</string>
     <string name="save_log">အဖြစ်အပျက်မှတ်တမ်းများကိုသိမ်းမည်</string>
     <string name="license">လွတ်လပ်သောရင်းမြစ်လိုင်စင်</string>

@@ -156,8 +156,6 @@
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Sand</string>
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">Rosa</string>
     <string name="auto_user_color">Velge farge automatisk</string>
-    <string name="main_colors">Vi bare hovedfarger</string>
-    <string name="all_colors">Vis alle farger</string>
     <string name="settings_screen_about">Om</string>
     <string name="text_tap_languages">Trykk på språket for å åpne innstillingene</string>
     <string name="settings_screen_appearance">Utseende</string>

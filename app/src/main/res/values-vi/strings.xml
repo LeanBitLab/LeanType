@@ -111,8 +111,6 @@
     <string name="vibrate_in_dnd_mode">Rung trong chế độ không làm phiền</string>
     <string name="settings_category_suggestions">Gợi ý</string>
     <string name="delete_confirmation">Bạn có chắc muốn xoá %s?</string>
-    <string name="more_colors">Hiển thị màu khác</string>
-    <string name="all_colors">Hiển thị tất cả màu sắc</string>
     <string name="left" tools:keep="@string/left">Trái</string>
     <string name="hidden_features_title">Mô tả tính năng ẩn</string>
     <string name="label_bin" tools:keep="@string/label_bin">Thùng rác</string>
@@ -158,7 +156,6 @@
     <string name="button_backup">Lưu trữ</string>
     <string name="theme_colors">Màu sắc</string>
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">Hồng</string>
-    <string name="main_colors">Chỉ hiển thị màu chính</string>
     <string name="get_colors_message">Bạn có thể tìm và chia sẻ màu sắc tại %s.</string>
     <string name="label_resize_onehanded_key" tools:keep="@string/label_resize_onehanded_key">Thay đổi kích thước chế độ 1 tay</string>
     <string name="add_new_dictionary_title">Thêm từ điển từ file</string>
@@ -1681,4 +1678,6 @@ Từ điển mới:
     <string name="auto">Tự động</string>
     <string name="layout_handwriting_bottom_row">Hàng dưới cùng của chữ viết tay</string>
     <string name="layout_handwriting_bottom_row_with_action">Hàng dưới cùng của chữ viết tay có phím hành động</string>
+    <string name="color_level_main">Chính</string>
+    <string name="color_level_more">Thêm</string>
 </resources>

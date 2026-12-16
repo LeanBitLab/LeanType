@@ -546,9 +546,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab روشن</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab گہرا</string>
     <string name="auto_user_color">خود بخود رنگ منتخب کریں</string>
-    <string name="main_colors">صرف مرکزی رنگ دکھائیں</string>
-    <string name="more_colors">مزید رنگ دکھائیں</string>
-    <string name="all_colors">تمام رنگ دکھائیں</string>
     <string name="all_colors_warning">یہ ترتیب ان تمام رنگوں کو ظاہر کرتی ہے جو اندرونی طور پر استعمال ہوتے ہیں۔ رنگوں کی فہرست کسی بھی وقت تبدیل ہو سکتی ہے۔ طے شدہ عام رنگوں سے اخذ کیا گیا ہے، اور ناموں کا ترجمہ نہیں کیا جائے گا۔</string>
     <string name="select_color_background">کی بورڈ کا پس منظر</string>
     <string name="select_color_key">کلید کا متن</string>
@@ -1785,4 +1782,6 @@
     <string name="auto">خودکار</string>
     <string name="layout_handwriting_bottom_row">ہینڈ رائٹنگ کی نچلی قطار</string>
     <string name="layout_handwriting_bottom_row_with_action">ایکشن کلید کے ساتھ ہینڈ رائٹنگ کی نچلی قطار</string>
+    <string name="color_level_main">مرکزی</string>
+    <string name="color_level_more">مزید</string>
 </resources>
