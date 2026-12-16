@@ -990,7 +990,6 @@
     <string name="openai_omit_temperature_summary">عدم ارسال پارامتر دما (لازم برای مدل‌های جدیدتر Claude و مدل‌های استدلالی)</string>
     <string name="image_pasting_not_supported">این برنامه از جای‌گذاری تصویر پشتیبانی نمی‌کند</string>
     <string name="clear_emoji_history_title">پاک کردن تاریخچه اموجی‌ها</string>
-    <string name="clear_emoji_history_message">آیا مطمئن هستید که می‌خواهید اموجی‌های اخیراً استفاده‌شده را پاک کنید؟</string>
     <string name="floating_keyboard_drag_handle">برای جابجایی صفحه‌کلید بکشید</string>
     <string name="floating_keyboard_resize_handle">برای تغییر اندازه صفحه‌کلید بکشید</string>
     <string name="floating_keyboard_dock_handle">اتصال صفحه‌کلید به لبه</string>

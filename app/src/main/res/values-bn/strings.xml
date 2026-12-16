@@ -875,7 +875,6 @@
     <string name="openai_omit_temperature_summary">তাপমাত্রা প্যারামিটার পাঠাবেন না (নতুন ক্লড এবং রিজনিং মডেলগুলোর জন্য আবশ্যক)</string>
     <string name="image_pasting_not_supported">এই অ্যাপে ছবি পেস্ট করা সমর্থিত নয়</string>
     <string name="clear_emoji_history_title">ইমোজি ইতিহাস মুছে ফেলুন</string>
-    <string name="clear_emoji_history_message">আপনি কি সম্প্রতি ব্যবহৃত ইমোজি মুছে ফেলতে নিশ্চিত?</string>
     <string name="floating_keyboard_drag_handle">কিবোর্ড সরাতে টানুন</string>
     <string name="floating_keyboard_resize_handle">কিবোর্ডের আকার পরিবর্তন করতে টানুন</string>
     <string name="floating_keyboard_dock_handle">কিবোর্ড ডক করুন</string>

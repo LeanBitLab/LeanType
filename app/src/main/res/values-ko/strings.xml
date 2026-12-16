@@ -986,7 +986,6 @@
     <string name="openai_omit_temperature_summary">temperature 매개변수를 전송하지 않습니다(최신 Claude 및 추론 모델에 필요)</string>
     <string name="image_pasting_not_supported">이 앱은 이미지 붙여넣기를 지원하지 않습니다</string>
     <string name="clear_emoji_history_title">이모지 기록 삭제</string>
-    <string name="clear_emoji_history_message">최근 사용한 이모지를 삭제하시겠습니까?</string>
     <string name="floating_keyboard_drag_handle">드래그하여 키보드 이동</string>
     <string name="floating_keyboard_resize_handle">드래그하여 키보드 크기 조절</string>
     <string name="floating_keyboard_dock_handle">키보드 고정</string>

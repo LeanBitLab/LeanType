@@ -811,7 +811,6 @@
     <string name="cloud_ai_max_tokens_custom_desc">Kustom (%1$d token)</string>
     <string name="image_pasting_not_supported">Aplikasi ini tidak mendukung penempelan gambar</string>
     <string name="clear_emoji_history_title">Hapus riwayat emoji</string>
-    <string name="clear_emoji_history_message">Apakah Anda yakin ingin menghapus emoji yang baru saja Anda gunakan?</string>
     <string name="floating_keyboard_drag_handle">Seret untuk memindahkan keyboard</string>
     <string name="floating_keyboard_resize_handle">Seret untuk mengubah ukuran keyboard</string>
     <string name="floating_keyboard_dock_handle">Sandarkan keyboard</string>

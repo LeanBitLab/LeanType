@@ -1308,7 +1308,6 @@
     <string name="offline_show_thinking_summary">यदि मॉडल उन्हें उत्पन्न करता है तो तर्क प्रक्रिया और आंतरिक सोच टोकन प्रदर्शित करें</string>
     <string name="image_pasting_not_supported">यह ऐप छवि चिपकाने का समर्थन नहीं करता है</string>
     <string name="clear_emoji_history_title">इमोजी इतिहास साफ़ करें</string>
-    <string name="clear_emoji_history_message">क्या आप वाकई अपने हाल ही में उपयोग किए गए इमोजी को साफ़ करना चाहते हैं?</string>
     <string name="floating_keyboard_drag_handle">कीबोर्ड को स्थानांतरित करने के लिए खींचें</string>
     <string name="floating_keyboard_resize_handle">कीबोर्ड का आकार बदलने के लिए खींचें</string>
     <string name="persist_text_edit_mode_title">पाठ संपादन मोड जारी रखें</string>

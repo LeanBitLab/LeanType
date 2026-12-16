@@ -426,7 +426,6 @@
     <string name="translate_model_summary">Выберите модель AI для перевода. Оставьте пустым, чтобы использовать модель для проверки текста.</string>
 	<string name="clipboard_empty_text">Пусто</string>
 	<string name="clear_emoji_history_title">Очистить историю эмодзи</string>
-    <string name="clear_emoji_history_message">Очистить историю недавно использованных эмодзи?</string>
     <string name="gemini_api_key_title">Ключ API Gemini</string>
 	<string name="get_api_key">Получить API-ключ</string>
     <string name="gemini_model_title">Модель Gemini</string>

@@ -840,7 +840,6 @@
     <string name="cloud_ai_max_tokens_custom_desc">Kohandatud (%1$d tokenit)</string>
     <string name="image_pasting_not_supported">See rakendus ei toeta piltide kleepimist</string>
     <string name="clear_emoji_history_title">Tühjenda emoji ajalugu</string>
-    <string name="clear_emoji_history_message">Kas olete kindel, et soovite oma hiljuti kasutatud emojid kustutada?</string>
     <string name="floating_keyboard_drag_handle">Lohista klaviatuuri liigutamiseks</string>
     <string name="floating_keyboard_resize_handle">Lohista klaviatuuri suuruse muutmiseks</string>
     <string name="floating_keyboard_dock_handle">Dokkimisklahv</string>

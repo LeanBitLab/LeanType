@@ -1718,7 +1718,6 @@ New dictionary:
     <!-- Toast message shown when image pasting is not supported by the app -->
     <string name="image_pasting_not_supported">This app does not support image pasting</string>
     <string name="clear_emoji_history_title">Clear emoji history</string>
-    <string name="clear_emoji_history_message">Are you sure you want to clear your recently used emojis?</string>
     <string name="floating_keyboard_drag_handle">Drag to move keyboard</string>
     <string name="floating_keyboard_resize_handle">Drag to resize keyboard</string>
     <string name="floating_keyboard_dock_handle">Dock keyboard</string>

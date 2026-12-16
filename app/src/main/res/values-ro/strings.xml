@@ -840,7 +840,6 @@
     <string name="cloud_ai_max_tokens_custom_desc">Personalizat (%1$d tokeni)</string>
     <string name="image_pasting_not_supported">Această aplicație nu acceptă lipirea imaginilor</string>
     <string name="clear_emoji_history_title">Șterge istoricul emoji-urilor</string>
-    <string name="clear_emoji_history_message">Ești sigur că vrei să ștergi emoji-urile utilizate recent?</string>
     <string name="floating_keyboard_drag_handle">Trage pentru a muta tastatura</string>
     <string name="floating_keyboard_resize_handle">Trage pentru a redimensiona tastatura</string>
     <string name="floating_keyboard_dock_handle">Andochează tastatura</string>
