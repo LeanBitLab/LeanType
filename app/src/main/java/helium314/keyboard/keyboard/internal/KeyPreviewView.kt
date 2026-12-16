@@ -58,6 +58,11 @@ open class KeyPreviewView @JvmOverloads constructor(
         setTextAndScaleX(key.previewLabel, contentWidth)
     }
 
+    fun setSwipeLabel(label: String?) {
+        setCompoundDrawables(null, null, null, null)
+        setTextAndScaleX(label, width - paddingLeft - paddingRight)
+    }
+
     private fun setTextAndScaleX(text: String?, contentWidth: Int = -1) {
         setTextScaleX(1.0f)
         setText(text)
