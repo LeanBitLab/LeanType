@@ -1937,6 +1937,7 @@ class InputLogic(
                 setComposingTextInternal(getTextWithUnderline(typedWord), 1)
                 if (TextExpanderUtils.isEnabled(mLatinIME)
                     && TextExpanderUtils.isImmediateEnabled(mLatinIME)
+                    && !TextExpanderUtils.isSuggestionsOnly(mLatinIME)
                 ) {
                     val textBefore = mConnection.getTextBeforeCursor(50, 0)
                     if (textBefore != null) {

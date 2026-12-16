@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.utils
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import helium314.keyboard.latin.SuggestedWords
+import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
+import helium314.keyboard.latin.dictionary.Dictionary
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class TextExpanderAuditTest {
+    private val context = RuntimeEnvironment.getApplication()
+
+    private fun shortcuts(vararg entries: Pair<String, String>) {
+        context.prefs().edit()
+            .putBoolean(TextExpanderUtils.PREF_ENABLED, true)
+            .putBoolean(TextExpanderUtils.PREF_SUGGESTIONS, true)
+            .commit()
+        TextExpanderUtils.saveShortcuts(context, entries.associate { (key, template) ->
+            key to TextExpanderUtils.ShortcutEntry(template = template, prefix = "")
+        })
+    }
+
+    @Test
+    fun regexMatchingTheEndOfAWordKeepsItsStart() {
+        shortcuts(TextExpanderUtils.REGEX_PREFIX + "tion" to "X")
+        val expanded = TextExpanderUtils.getExpandedWordForTyped("nation", "nation", context)!!
+        assertEquals("naX", expanded.expandedText)
+        assertEquals("nation", expanded.matchedString)
+        assertEquals(0, expanded.prefixLength)
+        val offer = TextExpanderUtils.getMatchingSuggestions("nation", "nation", context).single()
+        assertEquals("naX", offer.template)
+        assertEquals("X", offer.previewLabel)
+        assertEquals(0, offer.prefixLength)
+    }
+
+    @Test
+    fun regexOfferUsesItsGroupsAndCoversTextBeforeTheWord() {
+        shortcuts(TextExpanderUtils.REGEX_PREFIX + "(\\d+) eur" to "$1 Euro")
+        val offer = TextExpanderUtils.getMatchingSuggestions("eur", "10 eur", context).single()
+        assertEquals("10 Euro", offer.template)
+        assertEquals(3, offer.prefixLength)
+    }
+
+    @Test
+    fun clipboardTextIsNotSearchedForPlaceholders() {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("t", "%year% %day%"))
+        assertEquals("%year% %day%", TextExpanderUtils.expand("%clipboard%", context))
+    }
+
+    @Test
+    fun olderSuggestionsLeaveOutExpanderOffers() {
+        fun info(word: String, kind: Int, label: String?) = SuggestedWordInfo(word, "", 1, kind,
+            Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, label)
+        val typed = info("adq", SuggestedWordInfo.KIND_TYPED, null)
+        val previous = SuggestedWords(arrayListOf(typed, info("Billing address", SuggestedWordInfo.KIND_SHORTCUT, "Billing"),
+            info("add", SuggestedWordInfo.KIND_CORRECTION, null)), null, typed, false, false, false,
+            SuggestedWords.INPUT_STYLE_TYPING, SuggestedWords.NOT_A_SEQUENCE_NUMBER)
+        val kept = SuggestedWords.getTypedWordAndPreviousSuggestions(info("adqz", SuggestedWordInfo.KIND_TYPED, null), previous)
+        assertEquals(listOf("adqz", "add"), kept.map { it.mWord })
+    }
+}
