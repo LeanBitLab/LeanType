@@ -106,7 +106,7 @@ fun PreferenceDialogContent(
                             }
                         }
                         if (showCloseButton) {
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(16.dp))
                             IconButton(
                                 onClick = onDismissRequest,
                                 modifier = Modifier
