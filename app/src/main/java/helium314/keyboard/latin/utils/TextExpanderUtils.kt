@@ -460,21 +460,6 @@ object TextExpanderUtils {
             result = result.replace("%time%", timeStr)
         }
 
-        // Resolve %clipboard_clean% / %clipboard_nocite% aliases
-        if (result.contains("%clipboard_clean%") || result.contains("%clipboard_nocite%")) {
-            val cleanClip = cleanCitations(getClipboardText(context))
-            result = result.replace("%clipboard_clean%", cleanClip).replace("%clipboard_nocite%", cleanClip)
-        }
-
-        // Resolve %clipboard[:modifiers]%
-        if (result.contains("%clipboard")) {
-            result = CLIPBOARD_REGEX.replace(result) { match ->
-                val mods = match.groups[1]?.value
-                val rawClip = getClipboardText(context)
-                if (mods != null) applyModifiers(rawClip, mods) else rawClip
-            }
-        }
-
         // Resolve %day%
         if (result.contains("%day%")) {
             val dayStr = SimpleDateFormat("EEEE", Locale.getDefault()).format(Date())
@@ -579,6 +564,22 @@ object TextExpanderUtils {
             }
         }
 
+        // Clipboard text goes in last, so it isn't searched for placeholders
+        // Resolve %clipboard_clean% / %clipboard_nocite% aliases
+        if (result.contains("%clipboard_clean%") || result.contains("%clipboard_nocite%")) {
+            val cleanClip = cleanCitations(getClipboardText(context))
+            result = result.replace("%clipboard_clean%", cleanClip).replace("%clipboard_nocite%", cleanClip)
+        }
+
+        // Resolve %clipboard[:modifiers]%
+        if (result.contains("%clipboard")) {
+            result = CLIPBOARD_REGEX.replace(result) { match ->
+                val mods = match.groups[1]?.value
+                val rawClip = getClipboardText(context)
+                if (mods != null) applyModifiers(rawClip, mods) else rawClip
+            }
+        }
+
         return result
     }
 
@@ -628,6 +629,11 @@ object TextExpanderUtils {
                     if (match != null && match.value.isNotEmpty()) {
                         val matchedString = match.value
                         val replaced = regex.replace(matchedString, entry.template)
+                        // a match on only the end of the word keeps the start, as the whole word gets replaced
+                        if (word != null && word.length > matchedString.length) {
+                            val head = word.dropLast(matchedString.length)
+                            return ExpandedResult(head + expand(replaced, context), 0, word, entry.imageUri?.takeIf { it.isNotBlank() })
+                        }
                         val extraPrefix = if (word != null && matchedString.endsWith(word, ignoreCase = true)) {
                             matchedString.length - word.length
                         } else 0
@@ -698,14 +704,18 @@ object TextExpanderUtils {
                         val label = if (isImage) {
                             if (entry.template.isNotBlank()) formatPreview(entry.template) else ""
                         } else {
-                            formatPreview(entry.template)
+                            formatPreview(regex.replace(match.value, entry.template))
                         }
+                        // picking replaces the typed word: keep what's before the match, and remove what's before the word
+                        val head = if (isImage) "" else typedWord.dropLast(match.value.length)
+                        val template = if (isImage) entry.template else head + regex.replace(match.value, entry.template)
+                        val prefixLength = maxOf(0, match.value.length - typedWord.length)
                         matches.add(
                             RankedSuggestion(
                                 isExact = true,
                                 specificity = match.value.length,
                                 shortcutLength = item.cleanKey.length,
-                                match = SuggestionMatch(entry.template, label, 0, item.cleanKey, entry.imageUri?.takeIf { it.isNotBlank() })
+                                match = SuggestionMatch(template, label, prefixLength, item.cleanKey, entry.imageUri?.takeIf { it.isNotBlank() })
                             )
                         )
                     }
