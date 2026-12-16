@@ -127,7 +127,8 @@ object ProofreadHelper {
             return
         }
 
-        if (!NetworkUtils.isNetworkAvailable(context)) {
+        // on-device translation works without network, a fallback to AI reports its own error
+        if (!skipApiKeyCheck && !NetworkUtils.isNetworkAvailable(context)) {
             mainHandler.post {
                 KeyboardSwitcher.getInstance().showToast(
                     context.getString(R.string.voice_no_internet_warning),
