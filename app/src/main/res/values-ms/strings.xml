@@ -774,9 +774,6 @@ Kamus baharu:
     <string name="theme_name_leanbitlab_light">LeanBitLab Cerah</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Gelap</string>
     <string name="auto_user_color">Pilih warna secara automatik</string>
-    <string name="main_colors">Tunjukkan warna utama sahaja</string>
-    <string name="more_colors">Tunjukkan lebih banyak warna</string>
-    <string name="all_colors">Tunjukkan semua warna</string>
     <string name="all_colors_warning">Tetapan ini mendedahkan semua warna yang digunakan secara dalaman. Senarai warna boleh berubah pada bila-bila masa. Nilai lalai diperoleh daripada warna biasa, dan nama tidak akan diterjemahkan.</string>
     <string name="select_color_background">Latar belakang papan kekunci</string>
     <string name="select_color_key">Teks kekunci</string>
@@ -1683,4 +1680,6 @@ Kamus baharu:
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
     <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan kekunci tindakan</string>
+    <string name="color_level_main">Utama</string>
+    <string name="color_level_more">Lagi</string>
 </resources>

@@ -1342,12 +1342,11 @@ New dictionary:
     <!-- Text when determining color automatically -->
     <string name="auto_user_color">Choose color automatically</string>
     <!-- Menu item for showing fewer colors -->
-    <string name="main_colors">Show main colors only</string>
     <!-- Menu item for showing more colors -->
-    <string name="more_colors">Show more colors</string>
     <!-- Menu item for showing all colors -->
-    <string name="all_colors">Show all colors</string>
     <!-- Warning message displayed when showing all colors -->
+    <string name="color_level_main">Main</string>
+    <string name="color_level_more">More</string>
     <string name="all_colors_warning">This setting exposes all colors that are used internally. The list of colors may change at any time. The default is derived from the normal colors, and the names will not be translated.</string>
     <!-- Selection: background color. -->
     <string name="select_color_background">Keyboard background</string>

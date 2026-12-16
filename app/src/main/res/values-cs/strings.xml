@@ -270,8 +270,6 @@
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Fialový</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Uživatelsky definovaný</string>
     <string name="auto_user_color">Vybrat barvu automaticky</string>
-    <string name="main_colors">Zobrazit pouze hlavní barvy</string>
-    <string name="all_colors">Zobrazit všechny barvy</string>
     <string name="subtype_generic_student">%s (Student)</string>
     <string name="language_switch_key_behavior">Chování klávesy pro přepínání jazyků</string>
     <string name="vibrate_in_dnd_mode">Vibrace v režimu nerušit</string>
@@ -324,7 +322,6 @@
     <string name="subtype_baishakhi_bn_IN">%s (Baishakhi)</string>
     <string name="label_stop_onehanded_mode_key" tools:keep="@string/label_stop_onehanded_mode_key">Ukončit režim jedné ruky</string>
     <string name="prefs_space_bar_text">Vlastní text na mezerníku</string>
-    <string name="more_colors">Zobrazit další barvy</string>
     <string name="load">Načíst</string>
     <string name="emoji" tools:keep="@string/emoji">Emodži</string>
     <string name="label_shortcut_key_disabled" tools:keep="@string/label_shortcut_key_disabled">Hlasový vstup zakázán</string>
@@ -1746,4 +1743,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="auto">Automaticky</string>
     <string name="layout_handwriting_bottom_row">Spodní řada rukopisu</string>
     <string name="layout_handwriting_bottom_row_with_action">Spodní řada rukopisu s akční klávesou</string>
+    <string name="color_level_main">Hlavní</string>
+    <string name="color_level_more">Další</string>
 </resources>

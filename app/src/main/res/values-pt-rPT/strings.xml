@@ -202,7 +202,6 @@
     <string name="theme_name_dark" tools:keep="@string/theme_name_dark">Escuro</string>
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">Cores dinâmicas</string>
     <string name="theme_name_indigo" tools:keep="@string/theme_name_indigo">Índigo</string>
-    <string name="main_colors">Mostrar apenas cores principais</string>
     <string name="day_or_night_night">Noturno</string>
     <string name="layout_number" tools:keep="@string/layout_number">Números</string>
     <string name="theme_style">Estilo</string>
@@ -300,7 +299,6 @@
     <string name="auto_show_toolbar_summary">Mostrar a barra de ferramentas se a entrada começar ou o texto for selecionado</string>
     <string name="delete_confirmation">Apagar mesmo %s?</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Definido pelo utilizador</string>
-    <string name="all_colors">Mostrar todas as cores</string>
     <string name="auto_hide_toolbar">Ocultar barra de ferramentas automaticamente</string>
     <string name="auto_hide_toolbar_summary">Ocultar barra de ferramentas quando sugestões ficam disponíveis</string>
     <string name="voice" tools:keep="@string/voice">Entrada de voz</string>
@@ -352,7 +350,6 @@
     <string name="space_swipe_toggle_numpad_entry">Mudar para teclado numérico</string>
     <string name="customize_icons">Personalizar ícones</string>
     <string name="name_invalid">Nome inválido</string>
-    <string name="more_colors">Mostrar mais cores</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Teclas funcionais</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Teclas funcionais (Símbolos)</string>
     <string name="label_enter_key" tools:keep="@string/label_enter_key">Enter</string>
@@ -1690,4 +1687,6 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="auto">Automático</string>
     <string name="layout_handwriting_bottom_row">Linha inferior de escrita manual</string>
     <string name="layout_handwriting_bottom_row_with_action">Linha inferior de escrita manual com tecla de ação</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Mais</string>
 </resources>

@@ -215,7 +215,6 @@
     <string name="dictionary_file_wrong_script">שגיאה: הכתב אינו תואם למקלדת זו</string>
     <string name="dictionary_load_error">שגיאה בטעינת קובץ מילון</string>
     <string name="auto_user_color">בחירת צבע אוטומטית</string>
-    <string name="main_colors">הצגת צבעים ראשיים בלבד</string>
     <string name="show_horizontal_space_swipe">מחוות החלקה אופקית על מקש רווח</string>
     <string name="show_vertical_space_swipe">מחוות החלקה אנכית על מקש הרווח</string>
     <string name="button_restore">שחזור</string>
@@ -264,7 +263,6 @@
     <string name="hint_source">בחירת מקור הרמזים</string>
     <string name="popup_order">בחירת סדר המקשים בחלונית הקופצת</string>
     <string name="customize_background_image">הגדרת תמונת רקע</string>
-    <string name="all_colors">הצגת כל הצבעים</string>
     <string name="select_color_background">רקע המקלדת</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">מעוגל</string>
     <string name="save_log">שמירת יומן הרישום (לוג)</string>
@@ -296,7 +294,6 @@
     <string name="theme_name_indigo" tools:keep="@string/theme_name_indigo">אינדיגו</string>
     <string name="hidden_features_text">אחסון מוגן של המכשיר</string>
     <string name="hidden_features_summary">הצגת תכונות שעשויות לחמוק מתשומת הלב</string>
-    <string name="more_colors">הצגת יותר צבעים</string>
     <string name="select_color_key_hint">מלל רמז המקש</string>
     <string name="select_color_suggestion">מלל סרגל ההצעות</string>
     <string name="select_color_key_background">רקע המקשים</string>
@@ -1752,4 +1749,6 @@
     <string name="auto">אוטומטי</string>
     <string name="layout_handwriting_bottom_row">שורה תחתונה של כתיבת יד</string>
     <string name="layout_handwriting_bottom_row_with_action">שורה תחתונה של כתיבת יד עם מקש פעולה</string>
+    <string name="color_level_main">ראשי</string>
+    <string name="color_level_more">נוסף</string>
 </resources>

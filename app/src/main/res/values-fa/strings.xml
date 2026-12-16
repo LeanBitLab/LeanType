@@ -776,9 +776,6 @@
     <string name="theme_name_leanbitlab_light">روشن LeanBitLab</string>
     <string name="theme_name_leanbitlab_dark">تیره LeanBitLab</string>
     <string name="auto_user_color">انتخاب خودکار رنگ</string>
-    <string name="main_colors">فقط نمایش رنگ‌های اصلی</string>
-    <string name="more_colors">نمایش رنگ‌های بیشتر</string>
-    <string name="all_colors">نمایش همه رنگ‌ها</string>
     <string name="all_colors_warning">این تنظیم تمام رنگ‌هایی را که در بخش‌های داخلی استفاده می‌شوند نشان می‌دهد. فهرست رنگ‌ها ممکن است در هر زمان تغییر کند. پیش‌فرض از رنگ‌های عادی گرفته شده و نام‌ها ترجمه نخواهند شد.</string>
     <string name="select_color_background">پس‌زمینه صفحه‌کلید</string>
     <string name="select_color_key">متن کلید</string>
@@ -1686,4 +1683,6 @@
     <string name="auto">خودکار</string>
     <string name="layout_handwriting_bottom_row">ردیف پایینی دست‌نویسی</string>
     <string name="layout_handwriting_bottom_row_with_action">ردیف پایینی دست‌نویسی با کلید عملیات</string>
+    <string name="color_level_main">اصلی</string>
+    <string name="color_level_more">بیشتر</string>
 </resources>

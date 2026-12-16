@@ -171,7 +171,6 @@
     <string name="label_wait_key">Ждать</string>
     <string name="prefs_always_show_suggestions">Всегда показывать подсказки</string>
     <string name="internal_dictionary_summary">Внутренний основной словарь</string>
-    <string name="main_colors">Показывать только основные цвета</string>
     <string name="voice" tools:keep="@string/voice">Голосовой ввод</string>
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">Динамические цвета</string>
     <string name="show_popup_hints">Показать функциональные подсказки</string>
@@ -207,7 +206,6 @@
     <string name="show_popup_hints_summary">Показывать подсказки, если долгое нажатие на клавишу вызывает дополнительные функции</string>
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Песок</string>
     <string name="select_word" tools:keep="@string/select_word">Выбрать слово</string>
-    <string name="all_colors">Показывать все цвета</string>
     <string name="delete_layout">Вы действительно хотите удалить пользовательскую раскладку %s?</string>
     <string name="dictionary_settings_category">Словари</string>
     <string name="button_title_add_custom_layout">Добавить собственную раскладку</string>
@@ -283,7 +281,6 @@
     <string name="auto_hide_toolbar_summary">Скрывать панель инструментов при появлении подсказок</string>
     <string name="settings_screen_toolbar">Панель инструментов</string>
     <string name="auto_show_toolbar_summary">Показывать панель инструментов при начале ввода или выделении текста</string>
-    <string name="more_colors">Показать больше цветов</string>
     <string name="all_colors_warning">Эта настройка предоставляет доступ ко всем цветам, используемым внутри приложения. Список цветов может быть изменен в любой момент. Значения по умолчанию формируются на основе стандартных цветов, а их названия не переводятся.</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Функциональные клавиши (Дополнительные символы)</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Функциональные клавиши</string>
@@ -1753,4 +1750,6 @@
     <string name="auto">Авто</string>
     <string name="layout_handwriting_bottom_row">Нижний ряд рукописного ввода</string>
     <string name="layout_handwriting_bottom_row_with_action">Нижний ряд рукописного ввода с клавишей действия</string>
+    <string name="color_level_main">Основной</string>
+    <string name="color_level_more">Дополнительно</string>
 </resources>

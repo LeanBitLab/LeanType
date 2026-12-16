@@ -180,8 +180,6 @@
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">Color dinámico</string>
     <string name="theme_name_brown" tools:keep="@string/theme_name_brown">Marrón</string>
     <string name="auto_user_color">Elegir color automáticamente</string>
-    <string name="main_colors">Ver solo colores principales</string>
-    <string name="all_colors">Ver todos los colores</string>
     <string name="select_color_background">Fondo de teclado</string>
     <string name="settings_screen_about">Acerca de</string>
     <string name="version">Versión</string>
@@ -284,7 +282,6 @@
     <string name="select_color_key_background">Fondo de tecla</string>
     <string name="select_color_functional_key_background">Fondo de tecla funcional</string>
     <string name="select_color_spacebar_background">Fondo de la barra espaciadora</string>
-    <string name="more_colors">Mostrar más colores</string>
     <string name="no_dictionary_message">"Sin un diccionario, solo obtendrás sugerencias para el texto que hayas introducido anteriormente.&lt;br&gt;\n        Puedes descargar diccionarios %1$s, o comprobar si un diccionario para «%2$s» se puede descargar directamente %3$s."</string>
     <string name="gesture_floating_preview_static">Vista previa flotante</string>
     <string name="gesture_floating_preview_static_summary">Muestra la palabra sugerida mientras escribes con gestos</string>
@@ -1743,4 +1740,6 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="auto">Automático</string>
     <string name="layout_handwriting_bottom_row">Fila inferior de escritura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Fila inferior de escritura a mano con tecla de acción</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Más</string>
 </resources>

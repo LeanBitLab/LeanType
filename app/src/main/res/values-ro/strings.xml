@@ -210,7 +210,6 @@
     <string name="day_night_mode_summary">Aspectul va urma setările sistemului</string>
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">Roz</string>
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Nisip</string>
-    <string name="all_colors">Afișează toate culorile</string>
     <string name="auto_user_color">Alege culoarea automat</string>
     <string name="gnu_gpl">Licență GNU General Public v3.0</string>
     <string name="layout_error">Eroare de aspect: %s</string>
@@ -226,7 +225,6 @@
     <string name="hidden_features_text">stocarea protejată a dispozitivului</string>
     <string name="replace_dictionary_message">Înlocuiești cu adevărat dicționarul adăugat de utilizator „%1$s”? \n \nDicționarul curent: \n%2$s \n \nDicționarul nou: \n%3$s</string>
     <string name="theme_name_darker" tools:keep="@string/theme_name_darker">Mai întunecată</string>
-    <string name="main_colors">Afișează numai culorile principale</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Rotunjit</string>
     <string name="theme_style">Stil</string>
     <string name="select_color_gesture">Introducere prin gesturi</string>
@@ -321,7 +319,6 @@
     <string name="show_popup_keys_main">Adaugă variante foarte comune (implicit)</string>
     <string name="remove_redundant_popups">Elimină ferestrele pop-up redundante</string>
     <string name="subtype_mns">Mansi</string>
-    <string name="more_colors">Arată mai multe culori</string>
     <string name="all_colors_warning">Această setare expune toate culorile care sunt utilizate intern. Lista de culori se poate schimba în orice moment. Culoarea implicită este aleatorie, iar numele nu vor fi traduse.</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Taste funcționale</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Taste funcționale (Simboluri)</string>
@@ -1781,4 +1778,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Rândul de jos al scrisului de mână</string>
     <string name="layout_handwriting_bottom_row_with_action">Rândul de jos al scrisului de mână cu tasta de acțiune</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Mai multe</string>
 </resources>

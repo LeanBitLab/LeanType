@@ -347,9 +347,6 @@
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Ljubičasto</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Korisnički definirano</string>
     <string name="auto_user_color">Odaberi boju automatski</string>
-    <string name="main_colors">Prikaži samo glavne boje</string>
-    <string name="more_colors">Prikaži više boja</string>
-    <string name="all_colors">Prikaži sve boje</string>
     <string name="all_colors_warning">Ova postavka izlaže sve boje koje se koriste interno. Popis boja može se mijenjati kroz vrijeme. Zadani izbor proizlazi iz običnih boja i njihovi nazivi neće biti prevedeni.</string>
     <string name="select_color_background">Pozadina tipkovnice</string>
     <string name="select_color_key">Tekst tipki</string>
@@ -1744,4 +1741,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Donji red rukopisa</string>
     <string name="layout_handwriting_bottom_row_with_action">Donji red rukopisa s tipkom radnje</string>
+    <string name="color_level_main">Glavno</string>
+    <string name="color_level_more">Više</string>
 </resources>

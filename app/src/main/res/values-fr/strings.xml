@@ -191,8 +191,6 @@ Nouveau dictionnaire:
     <string name="theme_name_violette">Violette</string>
     <string name="theme_name_user">Personnalisé</string>
     <string name="auto_user_color">Choix automatique de la couleur</string>
-    <string name="main_colors">Afficher les couleurs principales</string>
-    <string name="all_colors">Afficher toutes les couleurs</string>
     <string name="select_color_background">Arrière-plan du clavier</string>
     <string name="select_color_key">Texte des touches</string>
     <string name="select_color_key_hint">Indice des touches</string>
@@ -278,7 +276,6 @@ Nouveau dictionnaire:
     <string name="clipboard_toolbar_keys">Sélectionner les touches de la barre d\'outils du presse-papiers</string>
     <string name="subtype_generic_extended">%s (Étendu)</string>
     <string name="subtype_mns">Mansi</string>
-    <string name="more_colors">Afficher plus de couleurs</string>
     <string name="all_colors_warning">Ce paramètre expose toutes les couleurs utilisées en interne. La liste des couleurs peut être modifiée à tout moment. La couleur par défaut est issue des couleurs normales et les noms ne seront pas traduits.</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Touches fonctionnelles</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Touches fonctionnelles (Plus de symboles)</string>
@@ -1749,4 +1746,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Rangée inférieure de l\'écriture manuscrite</string>
     <string name="layout_handwriting_bottom_row_with_action">Rangée inférieure de l\'écriture manuscrite avec touche d\'action</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Plus</string>
 </resources>

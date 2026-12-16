@@ -243,8 +243,6 @@
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violeta</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Configurado pelo usuário</string>
     <string name="auto_user_color">Escolher cor automaticamente</string>
-    <string name="main_colors">Mostrar somente cores principais</string>
-    <string name="all_colors">Mostrar todas as cores</string>
     <string name="select_color_key_hint">Texto da dica da tecla</string>
     <string name="select_color_suggestion">Texto da faixa de sugestão</string>
     <string name="select_color_key_background">Fundo da tecla</string>
@@ -306,7 +304,6 @@
     <string name="suggest_clipboard_content_summary">Mostrar conteúdo recentemente copiado da área de transferência como uma sugestão</string>
     <string name="page_up" tools:keep="@string/page_up">Página para cima</string>
     <string name="subtype_mns">Mansi</string>
-    <string name="more_colors">Mostrar mais cores</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Teclas funcionais</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Teclas funcionais (Símbolos)</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Teclas funcionais (Mais símbolos)</string>
@@ -1699,4 +1696,6 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="auto">Automático</string>
     <string name="layout_handwriting_bottom_row">Linha inferior da escrita à mão</string>
     <string name="layout_handwriting_bottom_row_with_action">Linha inferior da escrita à mão com tecla de ação</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Mais</string>
 </resources>

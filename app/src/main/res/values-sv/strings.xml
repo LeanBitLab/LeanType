@@ -159,7 +159,6 @@
     <string name="backup_restore_message">Spara till eller ladda från fil. Varning: Återställning kommer att skriva över befintliga data</string>
     <string name="switch_language">Byt språk</string>
     <string name="prefs_always_show_suggestions_summary">Ignorera andra appars begäran om att inaktivera förslag (kan orsaka problem)</string>
-    <string name="all_colors">Visa alla färger</string>
     <string name="more_autocorrect_summary">Autokorrigera även när det inte uttryckligen begärs av inmatningsfältet</string>
     <string name="text_tap_languages">Tryck på språket för att öppna inställningar</string>
     <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">Blågrått</string>
@@ -184,7 +183,6 @@
     <string name="prefs_narrow_key_gaps">Smala tangentmellanrum</string>
     <string name="prefs_bottom_padding_scale">Skala för avstånd till nederkant</string>
     <string name="split_spacer_scale">Delningsavstånd</string>
-    <string name="main_colors">Visa endast huvudfärger</string>
     <string name="theme_navbar">Färga navigeringsfält</string>
     <string name="internal_dictionary_summary">Intern huvudordlista</string>
     <string name="popup_order">Välj ordning på popup-tangenter</string>

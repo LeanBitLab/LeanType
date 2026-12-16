@@ -244,7 +244,6 @@
     <string name="dictionary_link_text">тут</string>
     <string name="available_dictionary_experimental">%s (експериментальний)</string>
     <string name="dictionary_file_error">Помилка: вибраний файл не є коректним словником</string>
-    <string name="all_colors">Показувати усі кольори</string>
     <string name="select_color_suggestion">Текст смуги пропозицій</string>
     <string name="hidden_features_text">сховище, захищене пристроєм</string>
     <string name="dictionary_settings_category">Словники</string>
@@ -265,7 +264,6 @@
     <string name="show_vertical_space_swipe">Вертикальний свайп по пробілу</string>
     <string name="action_none">Бездіяльність</string>
     <string name="space_swipe_move_cursor_entry">Перемістити курсор</string>
-    <string name="main_colors">Показувати лише основні кольори</string>
     <string name="replace_dictionary_message">Замінити словник користувача «%1$s»?\n\nПоточний словник:\n%2$s\n\nНовий словник:\n%3$s</string>
     <string name="no_dictionary_message">"Без словника ви отримуватимете пропозиції лише для попередньо введеного тексту.&lt;br&gt;\n        Ви можете завантажити словники %1$s або перевірити, чи може словник для «%2$s» завантажити безпосередньо %3$s."</string>
     <string name="pinned_toolbar_keys">Вибрати закріплені клавіші панелі інструментів</string>
@@ -307,7 +305,6 @@
     <string name="subtype_mns">Мансійська</string>
     <string name="subtype_generic_extended">%s (Розширена)</string>
     <string name="all_colors_warning">Ця установка показує всі кольори, які використовуються всередині програми. Список кольорів може змінюватись. Стандартний колір є випадковим, і імена не будуть переведені.</string>
-    <string name="more_colors">Показати більше кольорів</string>
     <string name="remove_redundant_popups">Видалити зайві спливні вікна</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Функціональні клавіші</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Функціональні клавіші (Символи)</string>
@@ -1747,4 +1744,6 @@
     <string name="auto">Авто</string>
     <string name="layout_handwriting_bottom_row">Нижній ряд рукописного введення</string>
     <string name="layout_handwriting_bottom_row_with_action">Нижній ряд рукописного введення з клавішею дії</string>
+    <string name="color_level_main">Основні</string>
+    <string name="color_level_more">Додаткові</string>
 </resources>

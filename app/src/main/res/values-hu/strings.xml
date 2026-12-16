@@ -240,8 +240,6 @@
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Homok</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Ibolya</string>
     <string name="auto_user_color">Szín automatikus kiválasztása</string>
-    <string name="main_colors">Csak a fő színek megjelenítése</string>
-    <string name="all_colors">Minden szín megjelenítése</string>
     <string name="select_color_background">Billentyűzet háttere</string>
     <string name="select_color_key">Billentyűfelirat</string>
     <string name="select_color_key_hint">Billentyűtippszöveg</string>
@@ -287,7 +285,6 @@
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Funkcióbillentyűk</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Funkcióbillentyűk (Több szimbólum)</string>
     <string name="prefs_key_emoji_max_sdk">Emodzsiverzió felülírása</string>
-    <string name="more_colors">Több szín megjelenítése</string>
     <string name="discussion_section_link">vita rész</string>
     <string name="label_tab_key" tools:keep="@string/label_tab_key">Tab</string>
     <string name="label_bin" tools:keep="@string/label_bin">Törlés</string>
@@ -1744,4 +1741,6 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="auto">Automatikus</string>
     <string name="layout_handwriting_bottom_row">Kézíráskarakter-sor alja</string>
     <string name="layout_handwriting_bottom_row_with_action">Kézíráskarakter-sor alja műveletgombbal</string>
+    <string name="color_level_main">Fő</string>
+    <string name="color_level_more">További</string>
 </resources>

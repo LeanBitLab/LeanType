@@ -775,9 +775,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab ライト</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab ダーク</string>
     <string name="auto_user_color">色を自動で選択</string>
-    <string name="main_colors">主要な色のみ表示</string>
-    <string name="more_colors">さらに多くの色を表示</string>
-    <string name="all_colors">すべての色を表示</string>
     <string name="all_colors_warning">この設定では、内部で使用されているすべての色が表示されます。色の一覧は予告なく変更される場合があります。デフォルト値は通常の色から算出され、名前は翻訳されません。</string>
     <string name="select_color_background">キーボードの背景</string>
     <string name="select_color_key">キーの文字</string>
@@ -1684,4 +1681,6 @@
     <string name="auto">自動</string>
     <string name="layout_handwriting_bottom_row">手書きの下段行</string>
     <string name="layout_handwriting_bottom_row_with_action">アクションキー付きの手書きの下段行</string>
+    <string name="color_level_main">メイン</string>
+    <string name="color_level_more">その他</string>
 </resources>
