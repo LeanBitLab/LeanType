@@ -105,7 +105,7 @@ The features most people use, each with the section that explains it. Everything
 | **Native IME Floating Window** | Moveable floating keyboard window with touch-passthrough, bottom dock bar, resize handle, zero dead space, and persistent memory. | Toolbar > Floating Keyboard / `Preferences > Window & floating modes > Remember floating mode` |
 | **Per-App Profiles & Quirks** | Fine-tune composing behavior per app (Tasker symbol composing, web editor compatibility, auto-incognito, and Enter action overrides). | `Advanced > App Profiles` |
 | **Hardware Keyboard Support** | Full predictive suggestions, auto-correction, candidate shortcuts (`Alt` + number by default), and D-PAD emoji navigation for external keyboards. | `Advanced` (Physical keyboards and experimental) / Auto-detected |
-| **Appearance & Key Ergonomics** | Independent key corner radius sliders, adjustable key gaps, customizable padding scales, and distinct Shift/Caps visual indicators. | `Appearance > Key borders` / `Theme` |
+| **Appearance & Key Ergonomics** | Independent key corner radius sliders, adjustable key gaps, customizable padding scales, and distinct Shift/Caps visual indicators. | `Appearance > Theme` |
 | **Split Toolbar & Suggestions** | Separates suggestions from the toolbar into a dual-row view. | `Toolbar > Configuration > Split toolbar` |
 | **Versatile Text Expander** | Expand shortcuts with dynamic variables, citation stripper (`%clipboard:clean%`), bulk plain-text editor, and modifiers. | `Text Expander` |
 | **Clipboard History & Inline Edit** | Search history, swipe-right to edit inline, swipe-left to delete with undo, and fold pinned clips. | Clipboard Toolbar > Search / Swipe items |
@@ -723,7 +723,7 @@ LeanType provides a premium, fully-integrated experience for external Bluetooth 
 Go beyond simple color themes with granular, user-level control over the keyboard's physical geometry, border radiuses, and visual feedback:
 
 ### 🎨 Ergonomic & Appearance Controls
-- **Independent Corner Radii**: Independent sliders to control the corner rounding of **Normal Keys**, **Functional Keys** (Shift / Backspace / Symbols), and **Action Keys** (Enter / Search / Go) when key borders are active (**Settings → Appearance → Key borders**).
+- **Independent Corner Radii**: Independent sliders to control the corner rounding of **Normal Keys**, **Functional Keys** (Shift / Backspace / Symbols), and **Action Keys** (Enter / Search / Go) when key borders are active (**Settings → Appearance → Theme → Key borders**).
 - **Dynamic Key Gaps & Padding**: Adjust horizontal and vertical key gaps, as well as independent side and bottom padding scales to match your hand ergonomics and screen dimensions.
 - **Shift & Caps State Distinction**: Enhanced visual clarity through three distinct icon states for the Shift key:
   - **Outline Arrow**: Inactive / lowercase.
@@ -1246,7 +1246,6 @@ graph LR
   n_Dictionaries --> n_LearnedWords["LearnedWords"]
   g0 --> n_Appearance["Appearance"]
   n_Appearance --> n_AppearanceTheme["Theme"]
-  n_Appearance --> n_AppearanceBorders["Key borders"]
   n_Appearance --> n_AppearanceSize["Size, layout & fonts"]
   n_Appearance --> n_AppearanceEmoji["Emoji"]
   n_Appearance --> n_AppearanceFoldable["Foldable & large display"]
@@ -1299,19 +1298,14 @@ graph LR
 - **Settings → Languages & Layouts → Dictionaries → Personal dictionary**
 - **Settings → Languages & Layouts → Dictionaries → Blocked words**
 - **Settings → Languages & Layouts → Dictionaries → LearnedWords**
-<details><summary><b>Settings → Appearance</b> (7)</summary>
+<details><summary><b>Settings → Appearance</b> (6)</summary>
 
-- Theme, Key borders, Size, layout & fonts, Emoji, Foldable & large display, Key appearance & hints, Key popups and previews
-
-</details>
-<details><summary><b>Settings → Appearance → Theme</b> (12)</summary>
-
-- Style, Colors, Auto day/night mode, Colors (night), Set background image, Set background image (landscape), Background blur, Use system wallpaper, Color navigation bar, Icon style, Customize icons, Clear clipboard icon
+- Theme, Size, layout & fonts, Emoji, Foldable & large display, Key appearance & hints, Key popups and previews
 
 </details>
-<details><summary><b>Settings → Appearance → Key borders</b> (4)</summary>
+<details><summary><b>Settings → Appearance → Theme</b> (16)</summary>
 
-- Key borders, Key corner radius, Functional key corner radius, Action key corner radius
+- Auto day/night mode, Colors, Colors (night), Color navigation bar, Set background image, Set background image (landscape), Use system wallpaper, Background blur, Style, Key borders, Key corner radius, Functional key corner radius, Action key corner radius, Icon style, Customize icons, Clear clipboard icon
 
 </details>
 <details><summary><b>Settings → Appearance → Size, layout & fonts</b> (12)</summary>

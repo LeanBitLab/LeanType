@@ -58,7 +58,6 @@ fun AppearanceScreen(
 ) {
     val items = listOf(
         SettingsWithoutKey.SCREEN_APPEARANCE_THEME,
-        SettingsWithoutKey.SCREEN_APPEARANCE_BORDERS,
         SettingsWithoutKey.SCREEN_APPEARANCE_SIZE,
         SettingsWithoutKey.SCREEN_APPEARANCE_EMOJI,
         SettingsWithoutKey.SCREEN_APPEARANCE_FOLDABLE,
@@ -118,10 +117,6 @@ fun createAppearanceSettings(context: Context) = listOf(
     Setting(context, SettingsWithoutKey.SCREEN_APPEARANCE_THEME, R.string.settings_screen_theme) {
         Preference(name = it.title, onClick = { SettingsDestination.navigateTo(SettingsDestination.AppearanceTheme) },
             icon = R.drawable.ic_settings_appearance) { NextScreenIcon() }
-    },
-    Setting(context, SettingsWithoutKey.SCREEN_APPEARANCE_BORDERS, R.string.key_borders) {
-        Preference(name = it.title, onClick = { SettingsDestination.navigateTo(SettingsDestination.AppearanceBorders) },
-            icon = R.drawable.ic_select_all) { NextScreenIcon() }
     },
     Setting(context, SettingsWithoutKey.SCREEN_APPEARANCE_SIZE, R.string.settings_category_size_layout_fonts) {
         Preference(name = it.title, onClick = { SettingsDestination.navigateTo(SettingsDestination.AppearanceSize) },
