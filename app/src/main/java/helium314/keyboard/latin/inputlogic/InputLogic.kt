@@ -281,6 +281,7 @@ class InputLogic(
         keyboardShiftMode: Int,
         handler: LatinIME.UIHandler
     ): InputTransaction {
+        mConnection.cancelPendingSelectionAction()
         val rawText = event.textToCommit.toString()
         val text = performSpecificTldProcessingOnTextInput(rawText)
         val inputTransaction = InputTransaction(
@@ -328,6 +329,7 @@ class InputLogic(
         keyboardShiftState: Int,
         handler: LatinIME.UIHandler
     ): InputTransaction {
+        mConnection.cancelPendingSelectionAction()
         if (isInlineEmojiSearchAction()) {
             deleteTextReplacedByEmoji()
         }
@@ -484,6 +486,7 @@ class InputLogic(
         keyboardShiftMode: Int,
         handler: LatinIME.UIHandler
     ): InputTransaction {
+        mConnection.cancelPendingSelectionAction()
         val event = numberRowSlipToLetter(settingsValues, rawEvent)
         mWordBeingCorrectedByCursor = null
         mResumedWordStart = -1
@@ -914,7 +917,12 @@ class InputLogic(
             KeyCode.CLIPBOARD_COPY -> {
                 val hadSelection = mConnection.hasSelection()
                 val selEnd = maxOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd)
-                mConnection.copyText(true)
+                if (!hadSelection && inputTransaction.settingsValues.mSelectAllOnCopy) {
+                    finishInput()
+                    mConnection.selectAllThen(android.R.id.copy)
+                } else {
+                    mConnection.copyText(true)
+                }
                 if (hadSelection && selEnd >= 0) {
                     mConnection.setSelection(selEnd, selEnd)
                 }
@@ -935,6 +943,9 @@ class InputLogic(
                     )
                     handleBackspaceEvent(backspaceEvent, inputTransaction)
                     inputTransaction.setDidAffectContents()
+                } else if (inputTransaction.settingsValues.mSelectAllOnCut) {
+                    finishInput()
+                    mConnection.selectAllThen(android.R.id.cut)
                 }
                 KeyboardActionListenerImpl.deactivateSelectionMode()
             }

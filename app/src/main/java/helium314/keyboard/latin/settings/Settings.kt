@@ -348,6 +348,8 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_BACKSPACE_REVERTS_AUTOCORRECT = "backspace_reverts_autocorrect"
         const val PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS = "auto_correct_words_with_numbers"
         const val PREF_AUTO_CORRECT_INDICATOR_UNDERLINE = "auto_correct_indicator_underline"
+        const val PREF_SELECT_ALL_ON_COPY = "select_all_on_copy"
+        const val PREF_SELECT_ALL_ON_CUT = "select_all_on_cut"
         const val PREF_BACKSPACE_REPEAT_DELETES_WORDS = "backspace_repeat_deletes_words"
         const val PREF_CENTER_SUGGESTION_TEXT_TO_ENTER = "center_suggestion_text_to_enter"
         const val PREF_CENTER_TYPED_WORD = "center_typed_word"

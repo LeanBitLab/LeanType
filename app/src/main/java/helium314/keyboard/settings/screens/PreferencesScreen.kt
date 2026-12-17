@@ -125,6 +125,10 @@ fun PreferencesScreen(
             Settings.PREF_FLOATING_KEYBOARD_LANDSCAPE,
             Settings.PREF_PERSIST_TEXT_EDIT_MODE,
 
+            R.string.settings_category_clipboard_actions,
+            Settings.PREF_SELECT_ALL_ON_COPY,
+            Settings.PREF_SELECT_ALL_ON_CUT,
+
             // Clipboard history
             R.string.settings_category_clipboard_history,
             Settings.PREF_ENABLE_CLIPBOARD_HISTORY,
@@ -165,6 +169,12 @@ fun createPreferencesSettings(context: Context) = listOf(
                 checkTextValid = { text -> text.splitOnWhitespace().none { it.length > 8 } }
             )
         }
+    },
+    Setting(context, Settings.PREF_SELECT_ALL_ON_COPY, R.string.select_all_on_copy, R.string.select_all_on_copy_summary) {
+        SwitchPreference(it, Defaults.PREF_SELECT_ALL_ON_COPY)
+    },
+    Setting(context, Settings.PREF_SELECT_ALL_ON_CUT, R.string.select_all_on_cut, R.string.select_all_on_cut_summary) {
+        SwitchPreference(it, Defaults.PREF_SELECT_ALL_ON_CUT)
     },
     Setting(context, Settings.PREF_TIMESTAMP_FORMAT, R.string.timestamp_format_title) { setting ->
         TextInputPreference(setting, Defaults.PREF_TIMESTAMP_FORMAT) { checkTimestampFormat(it) }

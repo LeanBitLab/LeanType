@@ -1216,7 +1216,7 @@ class LatinIME : InputMethodService(),
             val catchingUp = newSelStart == newSelEnd && newSelStart > oldSelStart && newSelStart <= it.cursor
             if (!catchingUp && (newSelStart != it.cursor || newSelEnd != it.cursor)) dismissPhysicalKeyChoices()
         }
-        inputLogic.connection.onEditorReportedSelection(newSelStart)
+        inputLogic.connection.onEditorReportedSelection(newSelStart, newSelEnd)
         voiceInputManager?.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, composingSpanStart, composingSpanEnd)
         val cjkManager = CjkInputManager.getInstance(this)
         if (cjkManager.isCjkSubtypeActive(richImm.currentSubtype)) {

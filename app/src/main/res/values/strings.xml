@@ -49,6 +49,7 @@
     <string name="settings_category_additional_keys">Additional keys</string>
     <!-- Settings category title for Preference/Additional keys settings -->
     <string name="settings_category_clipboard_history">Clipboard history</string>
+    <string name="settings_category_clipboard_actions">Clipboard actions</string>
     <!-- Settings category title for Text correction/Corrections -->
     <string name="settings_category_correction">Corrections</string>
     <!-- Settings category title for Text correction/Space -->
@@ -2485,6 +2486,8 @@ New dictionary:
         <item>use_double_space_period|full stop dot</item>
         <item>split_keyboard|tablet landscape thumbs</item>
         <item>enable_clipboard_history|copy</item>
+        <item>select_all_on_copy|clipboard</item>
+        <item>select_all_on_cut|clipboard</item>
         <item>always_incognito_mode|private privacy history</item>
         <item>backup_restore|export import save transfer phone</item>
         <item>horizontal_space_swipe|cursor move arrow</item>
@@ -2495,4 +2498,8 @@ New dictionary:
         <item>background_image|picture photo wallpaper</item>
         <item>navbar_color|buttons</item>
     </string-array>
+    <string name="select_all_on_cut">Select all on cut</string>
+    <string name="select_all_on_cut_summary">Cut the entire text field when nothing is selected, instead of doing nothing</string>
+    <string name="select_all_on_copy">Select all on copy</string>
+    <string name="select_all_on_copy_summary">Select and copy the entire text field when nothing is selected, instead of copying it invisibly</string>
 </resources>
