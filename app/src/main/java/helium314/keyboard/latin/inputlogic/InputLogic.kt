@@ -426,9 +426,11 @@ class InputLogic(
                 val expandedText = TextExpanderUtils.expand(suggestionInfo.mWord, mLatinIME)
                 val cursorMovedBack = commitExpandedText(typedWord, expandedText)
                 resetComposingState(true)
-                if (cursorMovedBack) {
-                    mSpaceState = SpaceState.NONE
-                }
+                // same setting as for word suggestions; a trailing space or newline in the snippet already separates
+                val addSpace = !cursorMovedBack && settingsValues.mAutospaceAfterSuggestion
+                        && settingsValues.shouldInsertSpacesAutomatically() && !mConnection.hasTextAfterCursor()
+                        && expandedText.isNotEmpty() && !expandedText.last().isWhitespace()
+                mSpaceState = if (addSpace) SpaceState.PHANTOM else if (cursorMovedBack) SpaceState.NONE else mSpaceState
                 inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW)
                 return inputTransaction
             }
