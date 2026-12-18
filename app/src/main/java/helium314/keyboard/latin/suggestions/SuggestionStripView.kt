@@ -1047,7 +1047,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                         val dy = ev.rawY - swipeStartY
                         val dx = Math.abs(ev.rawX - swipeStartX)
                         val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-                        val verticalThreshold = Settings.getValues().mVerticalSwipeThreshold.dpToPx(resources)
+                        // twice the spacebar step: one slider serves both, and a toolbar swipe is a longer flick than a cursor step (#1184)
+                        val verticalThreshold = Settings.getValues().mVerticalSwipeThreshold.dpToPx(resources) * 2
                         val minDistance = Math.max(touchSlop * 2, verticalThreshold)
 
                         // distance only: a quick tap slides a little and must not count as a swipe (#1184)
