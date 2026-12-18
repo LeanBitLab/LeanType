@@ -43,7 +43,8 @@ object InlineAutofillUtils {
     fun createInlineSuggestionRequest(context: Context): InlineSuggestionsRequest {
         val colors = Settings.getValues().mColors
         val chipBgDrawableId = androidx.autofill.R.drawable.autofill_inline_suggestion_chip_background
-        val chipBgColor = colors.get(ColorType.AUTOFILL_BACKGROUND_CHIP)
+        // the chips sit inside the suggestion pill of the strip, which has the background: no second pill
+        val chipBgColor = android.graphics.Color.TRANSPARENT
         val chipTextColor = colors.get(ColorType.KEY_TEXT)
         val chipTextHintColor = colors.get(ColorType.KEY_HINT_TEXT)
 
