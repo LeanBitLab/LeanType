@@ -64,16 +64,10 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Undo card for deleted clipboard items",
-    "• Added: Keyboard preview in the color editor",
-    "• Changed: Theme settings on one grouped page",
-    "• Changed: New color themes copy the selected one",
-    "• Changed: More compact color picker",
-    "• Changed: Clear recent emojis from a pill",
-    "• Fixed: On-device translation works without internet",
-    "• Fixed: Text expander no longer deletes whole words",
-    "• Fixed: Text expander previews are no longer cut twice",
-    "• Fixed: Dialog spacing and scrolling in landscape"
+    "• Changed: Transcribe while speaking works with online voice providers",
+    "• Changed: Queued voice pieces are merged, with one retry",
+    "• Fixed: Autospace after picking a text expansion chip",
+    "• Fixed: No second pill behind password manager suggestions"
 )
 
 @Composable

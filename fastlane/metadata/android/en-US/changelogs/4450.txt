@@ -1,8 +1,4 @@
-- Added: Undo card for deleted clipboard items and clear all
-- Added: Keyboard preview in the color editor
-- Changed: Theme settings on one grouped page, key borders included
-- Changed: New color themes copy the selected one
-- Changed: More compact color picker, recent emoji clearing pill
-- Fixed: On-device translation no longer needs internet
-- Fixed: Text expander regex word loss and cut previews
-- Fixed: Dialog spacing and scrolling in landscape
+- Changed: Transcribe while speaking now works with online voice providers
+- Changed: Queued voice pieces are merged, one retry, unsent audio kept
+- Fixed: Autospace after picking a text expansion chip
+- Fixed: No second pill behind password manager suggestions
