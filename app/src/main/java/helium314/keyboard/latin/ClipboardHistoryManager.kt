@@ -354,6 +354,7 @@ class ClipboardHistoryManager(
     }
 
     override fun onPrimaryClipChanged() {
+        mainHandler.post { latinIME.keyboardSwitcher.suggestionStripView?.updateClipboardKeysDimmed() }
         // Read clipboard content if history or suggestion setting is enabled
         if (latinIME.mSettings.current.mClipboardHistoryEnabled || latinIME.mSettings.current.mSuggestClipboardContent) {
             // ponytail: ignore duplicate events where clipboard contents didn't actually change

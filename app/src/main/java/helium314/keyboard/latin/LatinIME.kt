@@ -923,6 +923,7 @@ class LatinIME : InputMethodService(),
             UnicodeStyleEngine.clearActiveLiveStyle()
             switcher.suggestionStripView?.updateToolbarButtonsActivatedState()
         }
+        switcher.suggestionStripView?.updateClipboardKeysDimmed() // the clip may have changed while the keyboard was hidden
         val isDifferentTextField = !restarting || inputTypeChanged || packageChanged
 
         val currentEditorKey = EditorKey(
@@ -1217,6 +1218,8 @@ class LatinIME : InputMethodService(),
             if (!catchingUp && (newSelStart != it.cursor || newSelEnd != it.cursor)) dismissPhysicalKeyChoices()
         }
         inputLogic.connection.onEditorReportedSelection(newSelStart)
+        // after this update has reached the input logic, so Cut and Copy read the new selection
+        if ((oldSelStart != oldSelEnd) != (newSelStart != newSelEnd)) mHandler.post { keyboardSwitcher.suggestionStripView?.updateClipboardKeysDimmed() }
         voiceInputManager?.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, composingSpanStart, composingSpanEnd)
         val cjkManager = CjkInputManager.getInstance(this)
         if (cjkManager.isCjkSubtypeActive(richImm.currentSubtype)) {
