@@ -1,4 +1,2 @@
-- Changed: Transcribe while speaking now works with online voice providers
-- Changed: Queued voice pieces are merged, one retry, unsent audio kept
-- Fixed: Autospace after picking a text expansion chip
-- Fixed: No second pill behind password manager suggestions
+- Changed: Cut, Copy and Paste toolbar keys fade when they have nothing to act on
+- Fixed: Toolbar swipes need twice the vertical swipe threshold, so the spacebar step stays usable

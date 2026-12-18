@@ -64,10 +64,8 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Changed: Transcribe while speaking works with online voice providers",
-    "• Changed: Queued voice pieces are merged, with one retry",
-    "• Fixed: Autospace after picking a text expansion chip",
-    "• Fixed: No second pill behind password manager suggestions"
+    "• Changed: Cut, Copy and Paste toolbar keys fade when they have nothing to act on",
+    "• Fixed: Toolbar swipes need twice the vertical swipe threshold, so the spacebar step stays usable"
 )
 
 @Composable
