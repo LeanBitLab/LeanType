@@ -279,6 +279,10 @@ class VoiceInputManager(
             onlineAudioBuffer.reset()
         }
 
+        if (ims.prefs().getBoolean(VoiceConstants.PREF_VOICE_TRANSCRIBE_WHILE_SPEAKING, false)) {
+            startPiecewiseRecording()
+            return
+        }
         val started = startAudioRecordingThread()
         if (started) {
             updateState(VoiceState.RECORDING)
@@ -586,12 +590,12 @@ class VoiceInputManager(
                 while (isRecording.get()) {
                     val read = audioRecord?.read(buffer, 0, buffer.size) ?: -1
                     if (read > 0) {
-                        if (isOnline) {
+                        if (piece != null) {
+                            piece.write(buffer, 0, read)
+                        } else if (isOnline) {
                             synchronized(onlineAudioBuffer) {
                                 onlineAudioBuffer.write(buffer, 0, read)
                             }
-                        } else if (piece != null) {
-                            piece.write(buffer, 0, read)
                         } else {
                             outputStream?.write(buffer, 0, read)
                             outputStream?.flush()
@@ -783,7 +787,7 @@ class VoiceInputManager(
             updateState(VoiceState.PROCESSING_FINAL)
             scheduleProcessingTimeout()
             stopAudioLoop()
-            if (isCurrentSessionOnline) {
+            if (isCurrentSessionOnline && !piecewiseActive) {
                 processOnlineTranscription()
             } else if (!piecewiseActive) {
                 pluginManager.stopSession()
@@ -805,9 +809,16 @@ class VoiceInputManager(
         }
 
         val wavBytes = AudioUtils.pcmToWav(pcmBytes, SAMPLE_RATE, 1, 16)
+        transcribeOnlineWav(wavBytes, onlineLanguageTag(), retryCount = 0)
+    }
+
+    private fun onlineErrorMessage(ex: Throwable): String =
+        if (isNetworkException(ex)) ims.getString(R.string.voice_no_internet_warning) else ex.message ?: "Transcription failed"
+
+    private fun onlineLanguageTag(): String {
         val prefLang = ims.prefs().getString(VoiceConstants.PREF_VOICE_LANGUAGE, VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD)
             ?: VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD
-        val languageTag = when (prefLang) {
+        return when (prefLang) {
             VoiceConstants.VOICE_LANG_AUTO -> "auto"
             VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD, "" -> {
                 try {
@@ -818,8 +829,6 @@ class VoiceInputManager(
             }
             else -> prefLang
         }
-
-        transcribeOnlineWav(wavBytes, languageTag, retryCount = 0)
     }
 
     private fun transcribeOnlineWav(wavBytes: ByteArray, languageTag: String, retryCount: Int) {
@@ -860,11 +869,7 @@ class VoiceInputManager(
                         updateState(VoiceState.IDLE)
                     }.onFailure { ex ->
                         val isNetworkErr = isNetworkException(ex)
-                        val err = if (isNetworkErr) {
-                            ims.getString(R.string.voice_no_internet_warning)
-                        } else {
-                            ex.message ?: "Transcription failed"
-                        }
+                        val err = onlineErrorMessage(ex)
                         Log.e(TAG, "Online transcription error (retryCount=$retryCount): $err", ex)
                         if (autoRetryEnabled && retryCount < 1 && !isNetworkErr) {
                             Log.i(TAG, "Auto-retrying online transcription in 1500ms...")
@@ -964,6 +969,8 @@ class VoiceInputManager(
     // recording goes on, one piece at a time. After stopping, only the last piece is left to transcribe.
 
     private var piecewiseActive = false
+    /** audio of the online request in flight: kept for the retry action if it fails */
+    private var inFlightPcm: ByteArray? = null
     /**
      * Counts piecewise sessions: the audio thread tags what it posts with the value it started with, so a late
      * post from a finished session cannot touch a newer one.
@@ -1024,6 +1031,10 @@ class VoiceInputManager(
         }
         val pieceId = UUID.randomUUID().toString()
         pieceInFlight = pieceId
+        if (isCurrentSessionOnline) {
+            transcribeOnlinePiece(takeMergedPieces(bytes), pieceId, retry = 0)
+            return
+        }
         schedulePieceTimeout(pieceId, processingTimeoutFor((bytes.size / BYTES_PER_MS).toLong()))
         val context = piecewiseContext.takeLast(PIECE_CONTEXT_CHARS).trim()
         val prompt = listOfNotNull(userVoicePrompt(), context.takeIf { it.isNotEmpty() }).joinToString(" ").ifBlank { null }
@@ -1039,26 +1050,7 @@ class VoiceInputManager(
             override fun onPartial(text: String?) {}
             override fun onFinal(text: String?) {
                 Log.i(TAG, "Piece recognized: ${text?.length ?: 0} chars")
-                mainHandler.post {
-                    if (pieceInFlight != pieceId) return@post
-                    val editor = ims.currentInputEditorInfo
-                    if (editorKey(editor) != piecewiseEditor || isBlockedEditor(editor)) {
-                        // another app or field meanwhile: the rest of the dictation must not end up there
-                        Log.w(TAG, "Transcribing while speaking: field changed, dropping the rest")
-                        // say so instead of silently dropping it
-                        android.widget.Toast.makeText(ims, ims.getString(R.string.voice_piecewise_field_changed), android.widget.Toast.LENGTH_LONG).show()
-                        pendingPieces.clear()
-                        pluginManager.cancelSession()
-                        cleanupSession()
-                        updateState(VoiceState.IDLE)
-                        return@post
-                    }
-                    val recognized = text.orEmpty().trim()
-                    if (recognized.isNotEmpty()) {
-                        syncRecognizedText(recognized, isFinal = true)
-                        piecewiseContext = (piecewiseContext + " " + recognized).takeLast(PIECE_CONTEXT_CHARS * 2)
-                    }
-                }
+                mainHandler.post { insertPieceText(pieceId, text) }
             }
             override fun onError(code: Int, message: String?) {
                 Log.e(TAG, "Piece error: code=$code, message='$message'")
@@ -1097,6 +1089,77 @@ class VoiceInputManager(
         }, "VoicePieceWriter").apply { isDaemon = true; start() }
     }
 
+    /** Puts the text of a recognized piece into the field, unless the user moved on to another one. */
+    private fun insertPieceText(pieceId: String, text: String?) {
+        if (pieceInFlight != pieceId) return
+        val editor = ims.currentInputEditorInfo
+        if (editorKey(editor) != piecewiseEditor || isBlockedEditor(editor)) {
+            // another app or field meanwhile: the rest of the dictation must not end up there
+            Log.w(TAG, "Transcribing while speaking: field changed, dropping the rest")
+            // say so instead of silently dropping it
+            android.widget.Toast.makeText(ims, ims.getString(R.string.voice_piecewise_field_changed), android.widget.Toast.LENGTH_LONG).show()
+            pendingPieces.clear()
+            pluginManager.cancelSession()
+            cleanupSession()
+            updateState(VoiceState.IDLE)
+            return
+        }
+        val recognized = text.orEmpty().trim()
+        if (recognized.isNotEmpty()) {
+            syncRecognizedText(recognized, isFinal = true)
+            piecewiseContext = (piecewiseContext + " " + recognized).takeLast(PIECE_CONTEXT_CHARS * 2)
+        }
+    }
+
+    /** Pieces that piled up while a request was running go out as one: fewer requests and a shorter wait after stopping. */
+    private fun takeMergedPieces(first: ByteArray): ByteArray {
+        val out = ByteArrayOutputStream().apply { write(first) }
+        while (true) {
+            val next = pendingPieces.peekFirst() ?: break
+            if (out.size() + next.size > ONLINE_MERGE_MAX_MS * BYTES_PER_MS) break
+            out.write(pendingPieces.pollFirst()!!)
+        }
+        return out.toByteArray()
+    }
+
+    private fun transcribeOnlinePiece(pcm: ByteArray, pieceId: String, retry: Int) {
+        inFlightPcm = pcm
+        schedulePieceTimeout(pieceId, processingTimeoutFor((pcm.size / BYTES_PER_MS).toLong()))
+        val wav = AudioUtils.pcmToWav(pcm, SAMPLE_RATE, 1, 16)
+        val languageTag = onlineLanguageTag()
+        val service = ProofreadService(ims)
+        Log.i(TAG, "Transcribing online piece of ${pcm.size / BYTES_PER_MS} ms, ${pendingPieces.size} waiting")
+        onlineTranscriptionJob = coroutineScope.launch(Dispatchers.IO) {
+            val result = try {
+                service.transcribeAudio(wav, languageTag)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            mainHandler.post {
+                if (pieceInFlight != pieceId) return@post
+                result.onSuccess {
+                    inFlightPcm = null
+                    insertPieceText(pieceId, it)
+                    // the field-changed case has reset the session: nothing left to continue
+                    if (pieceInFlight == pieceId) {
+                        cancelPieceTimeout()
+                        pieceInFlight = null
+                        transcribeNextPiece()
+                    }
+                }.onFailure { ex ->
+                    // a network error is not worth a second try right away, the retry action offers it later
+                    if (retry < 1 && !isNetworkException(ex) && ims.prefs().getBoolean(VoiceConstants.PREF_VOICE_AUTO_RETRY, true)) {
+                        mainHandler.postDelayed({
+                            if (pieceInFlight == pieceId) transcribeOnlinePiece(pcm, pieceId, retry + 1)
+                        }, 1500L)
+                    } else {
+                        failPiecewise(onlineErrorMessage(ex))
+                    }
+                }
+            }
+        }
+    }
+
     /** A plugin that never ends a piece's session would otherwise block all later pieces. */
     private fun schedulePieceTimeout(pieceId: String, timeoutMs: Long) {
         cancelPieceTimeout()
@@ -1118,6 +1181,14 @@ class VoiceInputManager(
     }
 
     private fun failPiecewise(message: String) {
+        if (isCurrentSessionOnline) {
+            val unsent = ByteArrayOutputStream()
+            inFlightPcm?.let { unsent.write(it) }
+            pendingPieces.forEach { unsent.write(it) }
+            if (unsent.size() > 0) {
+                lastFailedOnlineAudio = CachedVoiceAudio(AudioUtils.pcmToWav(unsent.toByteArray(), SAMPLE_RATE, 1, 16), onlineLanguageTag())
+            }
+        }
         notifyError(message)
         pluginManager.cancelSession()
         cleanupSession()
@@ -1284,6 +1355,7 @@ class VoiceInputManager(
         piecewiseActive = false
         pendingPieces.clear()
         pieceInFlight = null
+        inFlightPcm = null
         onlineTranscriptionJob?.cancel()
         onlineTranscriptionJob = null
         synchronized(onlineAudioBuffer) {
@@ -1393,6 +1465,8 @@ class VoiceInputManager(
         private const val PIECE_MIN_MS = 4000
         /** Whisper works on 30 s windows, cut before even without a pause */
         private const val PIECE_MAX_MS = 25000
+        /** online pieces waiting behind a request are sent together up to this length */
+        private const val ONLINE_MERGE_MAX_MS = 50_000
         private const val PIECE_CONTEXT_CHARS = 200
         /** a piece with less speech than this is noise, not worth transcribing */
         private const val PIECE_MIN_SPEECH_MS = 300
