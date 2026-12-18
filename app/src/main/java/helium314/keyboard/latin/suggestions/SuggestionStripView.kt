@@ -69,6 +69,7 @@ import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.latin.utils.addPinnedKey
 import helium314.keyboard.latin.utils.createToolbarKey
+import helium314.keyboard.latin.utils.setClipboardKeyDimmed
 import helium314.keyboard.latin.utils.setToolbarButtonActivatedState
 import helium314.keyboard.latin.utils.isRepeatableToolbarKey
 import helium314.keyboard.latin.utils.RepeatableKeyTouchListener
@@ -1624,6 +1625,12 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             view.setOnLongClickListener(this)
         }
         setToolbarButtonActivatedState(view)
+        setClipboardKeyDimmed(view)
+    }
+
+    fun updateClipboardKeysDimmed() {
+        toolbar.forEach { if (it is ImageButton) setClipboardKeyDimmed(it) }
+        pinnedKeys.forEach { if (it is ImageButton) setClipboardKeyDimmed(it) }
     }
 
     fun updateToolbarButtonsActivatedState() {

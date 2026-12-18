@@ -204,6 +204,16 @@ fun setToolbarButtonsActivatedStateOnPrefChange(buttonsGroup: ViewGroup, key: St
     }
 }
 
+/** Cut and Copy look inactive without a selection, Paste without a clip. The keys stay tappable. */
+fun setClipboardKeyDimmed(button: ImageButton) {
+    val usable = when (button.tag) {
+        CUT, COPY -> helium314.keyboard.keyboard.KeyboardSwitcher.getInstance().latinIME?.inputLogic?.connection?.hasSelection() ?: false
+        PASTE -> button.context.getSystemService(android.content.ClipboardManager::class.java)?.hasPrimaryClip() ?: true
+        else -> return
+    }
+    button.alpha = if (usable) 1f else 0.4f
+}
+
 fun setToolbarButtonActivatedState(button: ImageButton) {
     val isLiveStyle = button.tag == FONT_STYLE && helium314.keyboard.latin.style.UnicodeStyleEngine.isLiveStyleActive()
     val activated = when (button.tag) {
