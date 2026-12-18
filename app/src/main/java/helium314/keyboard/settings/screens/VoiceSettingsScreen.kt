@@ -861,6 +861,8 @@ fun VoiceSettingsScreen(
 
                             if (isOfflineVoiceEnabled) {
                                 cpuThreadsSetting.Preference()
+                            }
+                            if (isOfflineVoiceEnabled || isOnlineVoiceEnabled) {
                                 whileSpeakingSetting.Preference()
                             }
                             customPromptSetting.Preference()
