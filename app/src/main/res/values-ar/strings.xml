@@ -998,21 +998,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">مزيد من الاقتراحات</string>
     <string name="vertical_swipe_threshold">حد السحب العمودي</string>
     <string name="vertical_swipe_threshold_summary">المسافة المطلوبة لتفعيل إيماءات السحب العمودي على مفتاح المسافة وشريط الأدوات</string>
-    <string name="emoticon_group_classic">تقليدي</string>
-    <string name="emoticon_group_smiling">مبتسم</string>
-    <string name="emoticon_group_love">حب</string>
-    <string name="emoticon_group_hugging">عناق</string>
-    <string name="emoticon_group_cheering">تشجيع</string>
-    <string name="emoticon_group_flexing">قوة</string>
-    <string name="emoticon_group_animals">حيوانات</string>
-    <string name="emoticon_group_surprise">مفاجأة</string>
-    <string name="emoticon_group_worried">قلق</string>
-    <string name="emoticon_group_crying">بكاء</string>
-    <string name="emoticon_group_look_of_disapproval">نظرة استنكار</string>
-    <string name="emoticon_group_pointing">إشارة</string>
-    <string name="emoticon_group_dancing">رقص</string>
-    <string name="emoticon_group_shruggie">هز الكتفين</string>
-    <string name="emoticon_group_table_flip">قلب الطاولة</string>
 
     <string name="caps_control_on">مفعل</string>
     <string name="caps_control_off">معطل</string>
@@ -1749,4 +1734,6 @@
     <string name="auto">تلقائي</string>
     <string name="layout_handwriting_bottom_row">الصف السفلي لخط كتابة اليد</string>
     <string name="layout_handwriting_bottom_row_with_action">الصف السفلي لخط كتابة اليد مع مفتاح إجراء</string>
+    <string name="color_level_main">الرئيسي</string>
+    <string name="color_level_more">المزيد</string>
 </resources>

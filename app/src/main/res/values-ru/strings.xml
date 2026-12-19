@@ -991,21 +991,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Больше подсказок</string>
     <string name="vertical_swipe_threshold">Порог вертикального свайпа</string>
     <string name="vertical_swipe_threshold_summary">Расстояние, необходимое для срабатывания вертикальных жестов на пробеле и панели инструментов</string>
-    <string name="emoticon_group_classic">Классические</string>
-    <string name="emoticon_group_smiling">Улыбка</string>
-    <string name="emoticon_group_love">Любовь</string>
-    <string name="emoticon_group_hugging">Объятия</string>
-    <string name="emoticon_group_cheering">Радость</string>
-    <string name="emoticon_group_flexing">Сила</string>
-    <string name="emoticon_group_animals">Животные</string>
-    <string name="emoticon_group_surprise">Удивление</string>
-    <string name="emoticon_group_worried">Беспокойство</string>
-    <string name="emoticon_group_crying">Слёзы</string>
-    <string name="emoticon_group_look_of_disapproval">Неодобрение</string>
-    <string name="emoticon_group_pointing">Указание</string>
-    <string name="emoticon_group_dancing">Танцы</string>
-    <string name="emoticon_group_shruggie">Пожимание плечами</string>
-    <string name="emoticon_group_table_flip">Переворот стола</string>
 
     <string name="caps_control_on">Вкл.</string>
     <string name="caps_control_off">Откл.</string>
@@ -1750,4 +1735,6 @@
     <string name="auto">Авто</string>
     <string name="layout_handwriting_bottom_row">Нижний ряд рукописного ввода</string>
     <string name="layout_handwriting_bottom_row_with_action">Нижний ряд рукописного ввода с клавишей действия</string>
+    <string name="color_level_main">Основной</string>
+    <string name="color_level_more">Дополнительно</string>
 </resources>

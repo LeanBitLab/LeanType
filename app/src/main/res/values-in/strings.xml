@@ -930,21 +930,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Lebih banyak saran</string>
     <string name="vertical_swipe_threshold">Ambang batas geser vertikal</string>
     <string name="vertical_swipe_threshold_summary">Jarak yang diperlukan untuk memicu gestur vertikal pada bilah spasi dan bilah alat</string>
-    <string name="emoticon_group_classic">Klasik</string>
-    <string name="emoticon_group_smiling">Tersenyum</string>
-    <string name="emoticon_group_love">Cinta</string>
-    <string name="emoticon_group_hugging">Memeluk</string>
-    <string name="emoticon_group_cheering">Bersorak</string>
-    <string name="emoticon_group_flexing">Pamer otot</string>
-    <string name="emoticon_group_animals">Hewan</string>
-    <string name="emoticon_group_surprise">Terkejut</string>
-    <string name="emoticon_group_worried">Cemas</string>
-    <string name="emoticon_group_crying">Menangis</string>
-    <string name="emoticon_group_look_of_disapproval">Ketidaksetujuan</string>
-    <string name="emoticon_group_pointing">Menunjuk</string>
-    <string name="emoticon_group_dancing">Menari</string>
-    <string name="emoticon_group_shruggie">Mengangkat bahu</string>
-    <string name="emoticon_group_table_flip">Membalik meja</string>
 
     <string name="caps_control_on">Aktif</string>
     <string name="caps_control_off">Mati</string>
@@ -1741,4 +1726,6 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="auto">Otomatis</string>
     <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
     <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan tombol aksi</string>
+    <string name="color_level_main">Utama</string>
+    <string name="color_level_more">Lainnya</string>
 </resources>

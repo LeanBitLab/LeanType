@@ -957,21 +957,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Daha fazla öneri</string>
     <string name="vertical_swipe_threshold">Dikey kaydırma eşiği</string>
     <string name="vertical_swipe_threshold_summary">Boşluk tuşunda ve araç çubuğunda dikey kaydırma hareketlerini tetiklemek için gereken mesafe</string>
-    <string name="emoticon_group_classic">Klasik</string>
-    <string name="emoticon_group_smiling">Gülümseyen</string>
-    <string name="emoticon_group_love">Aşk</string>
-    <string name="emoticon_group_hugging">Kucaklama</string>
-    <string name="emoticon_group_cheering">Tezahürat</string>
-    <string name="emoticon_group_flexing">Güç</string>
-    <string name="emoticon_group_animals">Hayvanlar</string>
-    <string name="emoticon_group_surprise">Şaşkın</string>
-    <string name="emoticon_group_worried">Endişeli</string>
-    <string name="emoticon_group_crying">Ağlayan</string>
-    <string name="emoticon_group_look_of_disapproval">Onaylamayan bakış</string>
-    <string name="emoticon_group_pointing">İşaret etme</string>
-    <string name="emoticon_group_dancing">Dans</string>
-    <string name="emoticon_group_shruggie">Omuz silkme</string>
-    <string name="emoticon_group_table_flip">Masa devirme</string>
 
     <string name="caps_control_on">Açık</string>
     <string name="caps_control_off">Kapalı</string>
@@ -1717,4 +1702,6 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="auto">Otomatik</string>
     <string name="layout_handwriting_bottom_row">El yazısı alt satırı</string>
     <string name="layout_handwriting_bottom_row_with_action">İşlem tuşlu el yazısı alt satırı</string>
+    <string name="color_level_main">Ana</string>
+    <string name="color_level_more">Daha fazla</string>
 </resources>

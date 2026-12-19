@@ -1136,21 +1136,6 @@ Kamus baharu:
     <string name="app_quirks_use_selection_replacement">Penggantian perkataan berasaskan pilihan</string>
     <string name="app_quirks_use_selection_replacement_summary">Gantikan perkataan dengan memilih dan mengomit dan bukannya rentang penggubahan (membaiki Chrome Omnibox)</string>
     <string name="app_quirks_badge_selection_replacement">Ganti Pilihan</string>
-    <string name="emoticon_group_classic">Klasik</string>
-    <string name="emoticon_group_smiling">Tersenyum</string>
-    <string name="emoticon_group_love">Cinta</string>
-    <string name="emoticon_group_hugging">Memeluk</string>
-    <string name="emoticon_group_cheering">Bersorak</string>
-    <string name="emoticon_group_flexing">Melentur</string>
-    <string name="emoticon_group_animals">Haiwan</string>
-    <string name="emoticon_group_surprise">Terkejut</string>
-    <string name="emoticon_group_worried">Bimbang</string>
-    <string name="emoticon_group_crying">Menangis</string>
-    <string name="emoticon_group_look_of_disapproval">Pandangan tidak setuju</string>
-    <string name="emoticon_group_pointing">Menuding</string>
-    <string name="emoticon_group_dancing">Menari</string>
-    <string name="emoticon_group_shruggie">Angkat bahu</string>
-    <string name="emoticon_group_table_flip">Terbalikkan meja</string>
     <string name="welcome_tagline">Papan kekunci peribadi dan boleh disesuaikan anda</string>
     <string name="setup_step_previous">Sebelumnya</string>
     <string name="setup_step3_title_languages">Pemilihan Bahasa &amp; Input</string>
@@ -1680,4 +1665,6 @@ Kamus baharu:
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
     <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan kekunci tindakan</string>
+    <string name="color_level_main">Utama</string>
+    <string name="color_level_more">Lagi</string>
 </resources>

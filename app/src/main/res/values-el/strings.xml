@@ -1029,21 +1029,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Περισσότερες προτάσεις</string>
     <string name="vertical_swipe_threshold">Όριο κατακόρυφης σάρωσης</string>
     <string name="vertical_swipe_threshold_summary">Απόσταση που απαιτείται για την ενεργοποίηση κατακόρυφων χειρονομιών στο πλήκτρο διαστήματος και στη γραμμή εργαλείων</string>
-    <string name="emoticon_group_classic">Κλασικά</string>
-    <string name="emoticon_group_smiling">Χαμογελαστά</string>
-    <string name="emoticon_group_love">Αγάπη</string>
-    <string name="emoticon_group_hugging">Αγκαλιά</string>
-    <string name="emoticon_group_cheering">Ενθουσιασμός</string>
-    <string name="emoticon_group_flexing">Δύναμη</string>
-    <string name="emoticon_group_animals">Ζώα</string>
-    <string name="emoticon_group_surprise">Έκπληξη</string>
-    <string name="emoticon_group_worried">Ανησυχία</string>
-    <string name="emoticon_group_crying">Κλάμα</string>
-    <string name="emoticon_group_look_of_disapproval">Βλέμμα αποδοκιμασίας</string>
-    <string name="emoticon_group_pointing">Υπόδειξη</string>
-    <string name="emoticon_group_dancing">Χορός</string>
-    <string name="emoticon_group_shruggie">Ανασήκωμα ώμων</string>
-    <string name="emoticon_group_table_flip">Ανατροπή τραπεζιού</string>
 
     <string name="caps_control_on">Ενεργό</string>
     <string name="caps_control_off">Ανενεργό</string>
@@ -1791,4 +1776,6 @@
     <string name="auto">Αυτόματο</string>
     <string name="layout_handwriting_bottom_row">Κάτω σειρά χειρόγραφης εισαγωγής</string>
     <string name="layout_handwriting_bottom_row_with_action">Κάτω σειρά χειρόγραφης εισαγωγής με πλήκτρο ενέργειας</string>
+    <string name="color_level_main">Κύριο</string>
+    <string name="color_level_more">Περισσότερα</string>
 </resources>

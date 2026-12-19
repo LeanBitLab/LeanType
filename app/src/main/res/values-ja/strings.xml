@@ -1137,21 +1137,6 @@
     <string name="app_quirks_use_selection_replacement">選択範囲による単語の置換</string>
     <string name="app_quirks_use_selection_replacement_summary">変換中の範囲を使わず、選択して確定することで単語を置換します（Chromeのアドレスバーの不具合を修正）</string>
     <string name="app_quirks_badge_selection_replacement">選択置換</string>
-    <string name="emoticon_group_classic">クラシック</string>
-    <string name="emoticon_group_smiling">笑顔</string>
-    <string name="emoticon_group_love">ラブ</string>
-    <string name="emoticon_group_hugging">ハグ</string>
-    <string name="emoticon_group_cheering">応援</string>
-    <string name="emoticon_group_flexing">力こぶ</string>
-    <string name="emoticon_group_animals">動物</string>
-    <string name="emoticon_group_surprise">驚き</string>
-    <string name="emoticon_group_worried">心配</string>
-    <string name="emoticon_group_crying">泣く</string>
-    <string name="emoticon_group_look_of_disapproval">不満顔</string>
-    <string name="emoticon_group_pointing">指さし</string>
-    <string name="emoticon_group_dancing">ダンス</string>
-    <string name="emoticon_group_shruggie">肩をすくめる</string>
-    <string name="emoticon_group_table_flip">テーブルひっくり返し</string>
     <string name="welcome_tagline">プライベートでカスタマイズ可能なキーボード</string>
     <string name="setup_step_previous">戻る</string>
     <string name="setup_step3_title_languages">言語と入力の選択</string>
@@ -1681,4 +1666,6 @@
     <string name="auto">自動</string>
     <string name="layout_handwriting_bottom_row">手書きの下段行</string>
     <string name="layout_handwriting_bottom_row_with_action">アクションキー付きの手書きの下段行</string>
+    <string name="color_level_main">メイン</string>
+    <string name="color_level_more">その他</string>
 </resources>

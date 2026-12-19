@@ -1134,21 +1134,6 @@ Từ điển mới:
     <string name="app_quirks_use_selection_replacement">Thay thế từ dựa trên vùng chọn</string>
     <string name="app_quirks_use_selection_replacement_summary">Thay thế từ bằng cách chọn và nhập thay vì các dải soạn thảo (khắc phục lỗi Omnibox của Chrome)</string>
     <string name="app_quirks_badge_selection_replacement">Thay thế vùng chọn</string>
-    <string name="emoticon_group_classic">Cổ điển</string>
-    <string name="emoticon_group_smiling">Mỉm cười</string>
-    <string name="emoticon_group_love">Yêu thích</string>
-    <string name="emoticon_group_hugging">Ôm</string>
-    <string name="emoticon_group_cheering">Cổ vũ</string>
-    <string name="emoticon_group_flexing">Khoe cơ bắp</string>
-    <string name="emoticon_group_animals">Động vật</string>
-    <string name="emoticon_group_surprise">Bất ngờ</string>
-    <string name="emoticon_group_worried">Lo lắng</string>
-    <string name="emoticon_group_crying">Khóc</string>
-    <string name="emoticon_group_look_of_disapproval">Không tán thành</string>
-    <string name="emoticon_group_pointing">Chỉ tay</string>
-    <string name="emoticon_group_dancing">Nhảy múa</string>
-    <string name="emoticon_group_shruggie">Nhún vai</string>
-    <string name="emoticon_group_table_flip">Lật bàn</string>
     <string name="welcome_tagline">Bàn phím riêng tư, có thể tùy chỉnh của bạn</string>
     <string name="setup_step_previous">Trước</string>
     <string name="setup_step3_title_languages">Chọn ngôn ngữ và phương thức nhập</string>
@@ -1678,4 +1663,6 @@ Từ điển mới:
     <string name="auto">Tự động</string>
     <string name="layout_handwriting_bottom_row">Hàng dưới cùng của chữ viết tay</string>
     <string name="layout_handwriting_bottom_row_with_action">Hàng dưới cùng của chữ viết tay có phím hành động</string>
+    <string name="color_level_main">Chính</string>
+    <string name="color_level_more">Thêm</string>
 </resources>

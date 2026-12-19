@@ -1135,21 +1135,6 @@
     <string name="app_quirks_use_selection_replacement">선택 기반 단어 교체</string>
     <string name="app_quirks_use_selection_replacement_summary">조합 범위를 사용하지 않고 단어를 선택한 후 입력 확정하여 교체합니다 (Chrome 주소창 문제 해결)</string>
     <string name="app_quirks_badge_selection_replacement">선택 교체</string>
-    <string name="emoticon_group_classic">클래식</string>
-    <string name="emoticon_group_smiling">웃음</string>
-    <string name="emoticon_group_love">사랑</string>
-    <string name="emoticon_group_hugging">포옹</string>
-    <string name="emoticon_group_cheering">응원</string>
-    <string name="emoticon_group_flexing">근육 자랑</string>
-    <string name="emoticon_group_animals">동물</string>
-    <string name="emoticon_group_surprise">놀람</string>
-    <string name="emoticon_group_worried">걱정</string>
-    <string name="emoticon_group_crying">울음</string>
-    <string name="emoticon_group_look_of_disapproval">못마땅한 표정</string>
-    <string name="emoticon_group_pointing">가리키기</string>
-    <string name="emoticon_group_dancing">춤</string>
-    <string name="emoticon_group_shruggie">어깨 으쓱</string>
-    <string name="emoticon_group_table_flip">테이블 뒤집기</string>
     <string name="welcome_tagline">나만의 비공개 맞춤형 키보드</string>
     <string name="setup_step_previous">이전</string>
     <string name="setup_step3_title_languages">언어 및 입력 선택</string>
@@ -1679,4 +1664,6 @@
     <string name="auto">자동</string>
     <string name="layout_handwriting_bottom_row">핸드라이팅 하단 행</string>
     <string name="layout_handwriting_bottom_row_with_action">작업 키가 있는 핸드라이팅 하단 행</string>
+    <string name="color_level_main">메인</string>
+    <string name="color_level_more">더보기</string>
 </resources>

@@ -377,21 +377,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">अधिक सुझाव</string>
     <string name="vertical_swipe_threshold">लंबवत स्वाइप सीमा</string>
     <string name="vertical_swipe_threshold_summary">स्पेस बार और टूलबार पर लंबवत जेस्चर सक्रिय करने के लिए आवश्यक दूरी</string>
-    <string name="emoticon_group_classic">क्लासिक</string>
-    <string name="emoticon_group_smiling">मुस्कान</string>
-    <string name="emoticon_group_love">प्रेम</string>
-    <string name="emoticon_group_hugging">गले लगाना</string>
-    <string name="emoticon_group_cheering">उत्साह</string>
-    <string name="emoticon_group_flexing">ताकत</string>
-    <string name="emoticon_group_animals">जानवर</string>
-    <string name="emoticon_group_surprise">आश्चर्य</string>
-    <string name="emoticon_group_worried">चिंतित</string>
-    <string name="emoticon_group_crying">रोना</string>
-    <string name="emoticon_group_look_of_disapproval">अस्वीकृति का भाव</string>
-    <string name="emoticon_group_pointing">इशारा करना</string>
-    <string name="emoticon_group_dancing">नृत्य</string>
-    <string name="emoticon_group_shruggie">कंधे उचकाना</string>
-    <string name="emoticon_group_table_flip">मेज पलटना</string>
 
     <string name="caps_control_on">चालू</string>
     <string name="caps_control_off">बंद</string>
@@ -1781,4 +1766,6 @@
     <string name="auto">स्वतः</string>
     <string name="layout_handwriting_bottom_row">हस्तलेखन निचली पंक्ति</string>
     <string name="layout_handwriting_bottom_row_with_action">कार्रवाई कुंजी के साथ हस्तलेखन निचली पंक्ति</string>
+    <string name="color_level_main">मुख्य</string>
+    <string name="color_level_more">अधिक</string>
 </resources>

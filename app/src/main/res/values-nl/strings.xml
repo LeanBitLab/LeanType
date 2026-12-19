@@ -971,21 +971,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Meer suggesties</string>
     <string name="vertical_swipe_threshold">Drempelwaarde voor verticaal vegen</string>
     <string name="vertical_swipe_threshold_summary">Vereiste afstand om verticale veeggebaren op spatiebalk en werkbalk te activeren</string>
-    <string name="emoticon_group_classic">Klassiek</string>
-    <string name="emoticon_group_smiling">Glimlachend</string>
-    <string name="emoticon_group_love">Liefde</string>
-    <string name="emoticon_group_hugging">Knuffelen</string>
-    <string name="emoticon_group_cheering">Juichend</string>
-    <string name="emoticon_group_flexing">Spierballen</string>
-    <string name="emoticon_group_animals">Dieren</string>
-    <string name="emoticon_group_surprise">Verrast</string>
-    <string name="emoticon_group_worried">Bezorgd</string>
-    <string name="emoticon_group_crying">Huilend</string>
-    <string name="emoticon_group_look_of_disapproval">Afkeurende blik</string>
-    <string name="emoticon_group_pointing">Wijzend</string>
-    <string name="emoticon_group_dancing">Dansend</string>
-    <string name="emoticon_group_shruggie">Schouderophalen</string>
-    <string name="emoticon_group_table_flip">Tafel omgooien</string>
 
     <string name="caps_control_on">Aan</string>
     <string name="caps_control_off">Uit</string>
@@ -1791,4 +1776,6 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Handschrift onderste rij</string>
     <string name="layout_handwriting_bottom_row_with_action">Handschrift onderste rij met actietoets</string>
+    <string name="color_level_main">Hoofd</string>
+    <string name="color_level_more">Meer</string>
 </resources>

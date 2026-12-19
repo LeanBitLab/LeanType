@@ -921,21 +921,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Više prijedloga</string>
     <string name="vertical_swipe_threshold">Prag okomitog prevlačenja</string>
     <string name="vertical_swipe_threshold_summary">Udaljenost potrebna za pokretanje okomitih gesta na razmaknici i alatnoj traci</string>
-    <string name="emoticon_group_classic">Klasični</string>
-    <string name="emoticon_group_smiling">Nasmijani</string>
-    <string name="emoticon_group_love">Ljubav</string>
-    <string name="emoticon_group_hugging">Zagrljaj</string>
-    <string name="emoticon_group_cheering">Navijanje</string>
-    <string name="emoticon_group_flexing">Snaga</string>
-    <string name="emoticon_group_animals">Životinje</string>
-    <string name="emoticon_group_surprise">Iznenađenje</string>
-    <string name="emoticon_group_worried">Zabrinutost</string>
-    <string name="emoticon_group_crying">Plač</string>
-    <string name="emoticon_group_look_of_disapproval">Prijeki pogled</string>
-    <string name="emoticon_group_pointing">Pokazivanje</string>
-    <string name="emoticon_group_dancing">Ples</string>
-    <string name="emoticon_group_shruggie">Slijeganje ramenima</string>
-    <string name="emoticon_group_table_flip">Prevrnuti stol</string>
 
     <string name="caps_control_on">Uključeno</string>
     <string name="caps_control_off">Isključeno</string>
@@ -1741,4 +1726,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Donji red rukopisa</string>
     <string name="layout_handwriting_bottom_row_with_action">Donji red rukopisa s tipkom radnje</string>
+    <string name="color_level_main">Glavna</string>
+    <string name="color_level_more">Više</string>
 </resources>

@@ -927,21 +927,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">更多建议</string>
     <string name="vertical_swipe_threshold">垂直滑动阈值</string>
     <string name="vertical_swipe_threshold_summary">在空格键和工具栏上触发垂直手势所需的距离</string>
-    <string name="emoticon_group_classic">经典</string>
-    <string name="emoticon_group_smiling">微笑</string>
-    <string name="emoticon_group_love">喜爱</string>
-    <string name="emoticon_group_hugging">拥抱</string>
-    <string name="emoticon_group_cheering">欢呼</string>
-    <string name="emoticon_group_flexing">加油</string>
-    <string name="emoticon_group_animals">动物</string>
-    <string name="emoticon_group_surprise">惊讶</string>
-    <string name="emoticon_group_worried">担忧</string>
-    <string name="emoticon_group_crying">哭泣</string>
-    <string name="emoticon_group_look_of_disapproval">不赞同</string>
-    <string name="emoticon_group_pointing">指向</string>
-    <string name="emoticon_group_dancing">跳舞</string>
-    <string name="emoticon_group_shruggie">耸肩</string>
-    <string name="emoticon_group_table_flip">掀桌</string>
 
     <string name="caps_control_on">开启</string>
     <string name="caps_control_off">关闭</string>
@@ -1745,4 +1730,6 @@
     <string name="auto">自动</string>
     <string name="layout_handwriting_bottom_row">手写底部行</string>
     <string name="layout_handwriting_bottom_row_with_action">带操作键的手写底部行</string>
+    <string name="color_level_main">主要</string>
+    <string name="color_level_more">更多</string>
 </resources>

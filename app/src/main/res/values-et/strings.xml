@@ -958,21 +958,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Rohkem soovitusi</string>
     <string name="vertical_swipe_threshold">Vertikaalse viipe lävi</string>
     <string name="vertical_swipe_threshold_summary">Vahemaa, mis on vajalik vertikaalsete viibete käivitamiseks tühikul ja tööriistaribal</string>
-    <string name="emoticon_group_classic">Klassikalised</string>
-    <string name="emoticon_group_smiling">Naeratav</string>
-    <string name="emoticon_group_love">Armastus</string>
-    <string name="emoticon_group_hugging">Kallistus</string>
-    <string name="emoticon_group_cheering">Rõõm</string>
-    <string name="emoticon_group_flexing">Jõud</string>
-    <string name="emoticon_group_animals">Loomad</string>
-    <string name="emoticon_group_surprise">Üllatus</string>
-    <string name="emoticon_group_worried">Mures</string>
-    <string name="emoticon_group_crying">Nuttev</string>
-    <string name="emoticon_group_look_of_disapproval">Hukkamõistev pilk</string>
-    <string name="emoticon_group_pointing">Osutav</string>
-    <string name="emoticon_group_dancing">Tantsiv</string>
-    <string name="emoticon_group_shruggie">Õlakehitus</string>
-    <string name="emoticon_group_table_flip">Laua ümberpööramine</string>
 
     <string name="caps_control_on">Sisse lülitatud</string>
     <string name="caps_control_off">Välja lülitatud</string>
@@ -1778,4 +1763,6 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="auto">Automaatne</string>
     <string name="layout_handwriting_bottom_row">Käekirja alumine rida</string>
     <string name="layout_handwriting_bottom_row_with_action">Käekirja alumine rida tegevusklahviga</string>
+    <string name="color_level_main">Põhiline</string>
+    <string name="color_level_more">Rohkem</string>
 </resources>

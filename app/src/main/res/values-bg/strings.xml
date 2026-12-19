@@ -958,21 +958,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Още предложения</string>
     <string name="vertical_swipe_threshold">Праг за вертикално плъзгане</string>
     <string name="vertical_swipe_threshold_summary">Разстояние, необходимо за задействане на вертикални жестове върху интервала и лентата с инструменти</string>
-    <string name="emoticon_group_classic">Класически</string>
-    <string name="emoticon_group_smiling">Усмихнати</string>
-    <string name="emoticon_group_love">Любов</string>
-    <string name="emoticon_group_hugging">Прегръдка</string>
-    <string name="emoticon_group_cheering">Радост</string>
-    <string name="emoticon_group_flexing">Сила</string>
-    <string name="emoticon_group_animals">Животни</string>
-    <string name="emoticon_group_surprise">Изненада</string>
-    <string name="emoticon_group_worried">Притеснени</string>
-    <string name="emoticon_group_crying">Плачещи</string>
-    <string name="emoticon_group_look_of_disapproval">Неодобрителен поглед</string>
-    <string name="emoticon_group_pointing">Посочване</string>
-    <string name="emoticon_group_dancing">Танци</string>
-    <string name="emoticon_group_shruggie">Свиване на рамене</string>
-    <string name="emoticon_group_table_flip">Обръщане на маса</string>
 
     <string name="caps_control_on">Вкл.</string>
     <string name="caps_control_off">Изкл.</string>
@@ -1778,4 +1763,6 @@
     <string name="auto">Автоматично</string>
     <string name="layout_handwriting_bottom_row">Ръкописен долен ред</string>
     <string name="layout_handwriting_bottom_row_with_action">Ръкописен долен ред с клавиш за действие</string>
+    <string name="color_level_main">Основен</string>
+    <string name="color_level_more">Допълнителен</string>
 </resources>

@@ -922,21 +922,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Más sugerencias</string>
     <string name="vertical_swipe_threshold">Umbral de deslizamiento vertical</string>
     <string name="vertical_swipe_threshold_summary">Distancia requerida para activar gestos verticales en la barra espaciadora y barra de herramientas</string>
-    <string name="emoticon_group_classic">Clásico</string>
-    <string name="emoticon_group_smiling">Sonriente</string>
-    <string name="emoticon_group_love">Amor</string>
-    <string name="emoticon_group_hugging">Abrazo</string>
-    <string name="emoticon_group_cheering">Animando</string>
-    <string name="emoticon_group_flexing">Fuerza</string>
-    <string name="emoticon_group_animals">Animales</string>
-    <string name="emoticon_group_surprise">Sorpresa</string>
-    <string name="emoticon_group_worried">Preocupado</string>
-    <string name="emoticon_group_crying">Llorando</string>
-    <string name="emoticon_group_look_of_disapproval">Mirada de desaprobación</string>
-    <string name="emoticon_group_pointing">Señalando</string>
-    <string name="emoticon_group_dancing">Bailando</string>
-    <string name="emoticon_group_shruggie">Encogimiento de hombros</string>
-    <string name="emoticon_group_table_flip">Voltear mesa</string>
 
     <string name="caps_control_on">Activado</string>
     <string name="caps_control_off">Desactivado</string>
@@ -1740,4 +1725,6 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="auto">Automático</string>
     <string name="layout_handwriting_bottom_row">Fila inferior de escritura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Fila inferior de escritura a mano con tecla de acción</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Más</string>
 </resources>
