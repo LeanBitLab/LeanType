@@ -333,7 +333,7 @@ class ProofreadService(private val context: Context) {
     fun getVoiceHuggingFaceModel(): String = ""
     fun setVoiceHuggingFaceModel(modelName: String) { /* No-op */ }
 
-    suspend fun transcribeAudio(audioBytes: ByteArray, language: String? = null): Result<String> =
+    suspend fun transcribeAudio(audioBytes: ByteArray, language: String? = null, previousText: String? = null): Result<String> =
         Result.failure(Exception("Online voice transcription is not supported in offline flavor"))
 
     fun unloadModel() {

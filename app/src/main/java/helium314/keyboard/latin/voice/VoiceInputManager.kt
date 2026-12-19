@@ -1128,10 +1128,11 @@ class VoiceInputManager(
         val wav = AudioUtils.pcmToWav(pcm, SAMPLE_RATE, 1, 16)
         val languageTag = onlineLanguageTag()
         val service = ProofreadService(ims)
+        val previousText = piecewiseContext.takeLast(PIECE_CONTEXT_CHARS).trim()
         Log.i(TAG, "Transcribing online piece of ${pcm.size / BYTES_PER_MS} ms, ${pendingPieces.size} waiting")
         onlineTranscriptionJob = coroutineScope.launch(Dispatchers.IO) {
             val result = try {
-                service.transcribeAudio(wav, languageTag)
+                service.transcribeAudio(wav, languageTag, previousText)
             } catch (e: Exception) {
                 Result.failure(e)
             }
