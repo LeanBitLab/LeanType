@@ -35,6 +35,9 @@ object SuggestionChip {
     private const val CLOSE_LIGHTEN_ON_DARK = 0.14f
     private const val CLOSE_ICON_FRACTION = 0.5f
 
+    /** The margin between the edge of a chip and an icon or image in it, on all sides. */
+    fun contentMargin(res: Resources): Int = IMAGE_MARGIN_DP.dpToPx(res)
+
     fun height(toolbarKeySize: Int, res: Resources): Int =
         (toolbarKeySize - 2 * TOOLBAR_KEY_INSET_DP.dpToPx(res)).coerceAtLeast(1)
 
@@ -71,7 +74,7 @@ object SuggestionChip {
         val thumbnail = root.findViewById<View>(R.id.screenshot_paste_button)
         val extract = root.findViewById<View>(R.id.screenshot_extract_text_button)?.takeIf { it.visibility == View.VISIBLE }
         // no extra padding at the end, so the close button sits at the edge of the chip
-        val startExtra = if (thumbnail != null && extract == null) 4.dpToPx(res) else 0
+        val startExtra = if (thumbnail != null && extract == null) contentMargin(res) else 0 // the chip starts at the inset, so this is the left margin of the thumbnail
         root.setPaddingRelative(side + startExtra, 0, side, 0)
         thumbnail?.updateLayoutParams<LinearLayout.LayoutParams> {
             this.height = height - 2 * CLOSE_BACKGROUND_MARGIN_DP.dpToPx(res)

@@ -1519,7 +1519,7 @@ class LatinIME : InputMethodService(),
     override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
         Log.d(TAG, "onCreateInlineSuggestionsRequest called")
         if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) return null
-        return InlineAutofillUtils.createInlineSuggestionRequest(displayContext ?: this)
+        return InlineAutofillUtils.createInlineSuggestionRequest(displayContext ?: this, keyboardSwitcher.suggestionStripView?.chipHeight())
     }
 
     @RequiresApi(Build.VERSION_CODES.R)

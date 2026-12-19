@@ -20,6 +20,7 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.inputmethod.InlineSuggestion
 import android.view.inputmethod.InlineSuggestionsRequest
+import helium314.keyboard.latin.suggestions.SuggestionChip
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -40,11 +41,13 @@ import helium314.keyboard.latin.settings.Settings
 @RequiresApi(api = Build.VERSION_CODES.R)
 object InlineAutofillUtils {
 
-    fun createInlineSuggestionRequest(context: Context): InlineSuggestionsRequest {
+    /** [chipHeight] is the height of the pill the suggestions sit in (null if the strip does not exist yet). */
+    fun createInlineSuggestionRequest(context: Context, chipHeight: Int?): InlineSuggestionsRequest {
         val colors = Settings.getValues().mColors
         val chipBgDrawableId = androidx.autofill.R.drawable.autofill_inline_suggestion_chip_background
         // the chips sit inside the suggestion pill of the strip, which has the background: no second pill
         val chipBgColor = android.graphics.Color.TRANSPARENT
+        val margin = SuggestionChip.contentMargin(context.resources)
         val chipTextColor = colors.get(ColorType.KEY_TEXT)
         val chipTextHintColor = colors.get(ColorType.KEY_HINT_TEXT)
 
@@ -59,9 +62,15 @@ object InlineAutofillUtils {
             .setChipStyle(
                 ViewStyle.Builder()
                     .setBackground(Icon.createWithResource(context, chipBgDrawableId).setTint(chipBgColor))
+                    .setPadding(margin, 0, margin, 0) // the library default is much wider than the margin above and below the icon
                     .build()
             )
-            .setStartIconStyle(ImageViewStyle.Builder().setLayoutMargin(0, 0, 0, 0).build())
+            .setStartIconStyle(
+                ImageViewStyle.Builder().setLayoutMargin(0, 0, 0, 0).apply {
+                    // same margin on all sides: the icon is as high as the pill minus the margin above and below
+                    if (chipHeight != null) setMaxHeight((chipHeight - 2 * margin).coerceAtLeast(1)).setMaxWidth((chipHeight - 2 * margin).coerceAtLeast(1))
+                }.build()
+            )
             .setTitleStyle(
                 TextViewStyle.Builder()
                     .setTextColor(chipTextColor)
