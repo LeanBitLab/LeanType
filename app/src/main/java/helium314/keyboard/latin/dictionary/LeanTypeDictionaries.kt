@@ -70,6 +70,15 @@ object LeanTypeDictionaries {
         cached(context, locale)
     }
 
+    /** Deletes the LeanType dictionary in [localeDir] with its next-word and emoji data and forgets the installed version. */
+    fun uninstall(context: Context, localeDir: File) {
+        File(localeDir, MainDictChoice.LEANTYPE).deleteRecursively()
+        File(localeDir, DictPackInstaller.NGRAM_DICT).deleteRecursively()
+        File(localeDir, DictPackInstaller.EMOJI_DICT).delete()
+        context.prefs().edit { remove(versionKey(localeDir.name)) }
+        context.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION))
+    }
+
     /**
      * Blocking. Downloads, checks and installs the [tier] ("lite" or "full") dictionary for [locale], records its version
      * and reloads the dictionaries, so closing the settings dialog meanwhile loses nothing. [use] switches to it.

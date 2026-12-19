@@ -2,6 +2,9 @@
 
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.latin.BuildConfig
+import helium314.keyboard.settings.dialogs.HeliBoardSourceHeader
+import helium314.keyboard.settings.dialogs.LeanTypeDictionarySection
 import helium314.keyboard.settings.dialogs.ListButton
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
@@ -155,11 +158,14 @@ fun MissingDictionaryDialog(onDismissRequest: () -> Unit, locale: Locale) {
         content = {
             androidx.compose.foundation.layout.Column {
                 Text(annotatedString)
-                if (knownDicts.isNotEmpty()) {
-                    androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                    knownDicts.forEach { (desc, link) ->
-                        DownloadableDictionaryRow(locale = locale, desc = desc, link = link, refreshTrigger = refreshTrigger, onRefresh = { refreshTrigger++ })
-                    }
+                androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                val hasLeanType = LeanTypeDictionarySection(locale, refreshTrigger) { refreshTrigger++ }
+                // folded when there is a LeanType dictionary, like in the dictionary dialog
+                val foldable = hasLeanType && BuildConfig.FLAVOR != "offline"
+                var showHeliBoard by remember { mutableStateOf(false) }
+                if (hasLeanType && knownDicts.isNotEmpty()) HeliBoardSourceHeader(foldable) { showHeliBoard = !showHeliBoard }
+                if (!foldable || showHeliBoard) knownDicts.forEach { (desc, link) ->
+                    DownloadableDictionaryRow(locale = locale, desc = desc, link = link, refreshTrigger = refreshTrigger, onRefresh = { refreshTrigger++ })
                 }
             }
         }

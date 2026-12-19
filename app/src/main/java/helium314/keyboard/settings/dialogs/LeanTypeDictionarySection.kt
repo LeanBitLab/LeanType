@@ -4,6 +4,9 @@ package helium314.keyboard.settings.dialogs
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
 import android.content.Intent
+import helium314.keyboard.settings.ExpandButton
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,6 +51,18 @@ import kotlinx.coroutines.withContext
 fun DictionarySourceName(name: String) {
     Text(name, Modifier.padding(top = 8.dp, start = 4.dp), color = MaterialTheme.colorScheme.primary,
         style = MaterialTheme.typography.labelLarge)
+}
+
+/** Name of the HeliBoard source; with [foldable] a tap folds or unfolds the list below it. */
+@Composable
+fun HeliBoardSourceHeader(foldable: Boolean, onToggle: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clickable(enabled = foldable) { onToggle() }
+    ) {
+        Box(Modifier.weight(1f)) { DictionarySourceName("HeliBoard") }
+        if (foldable) ExpandButton { onToggle() }
+    }
 }
 
 /** Download row for the LeanType dictionary of [locale]. Returns false if there is nothing to show. */
@@ -129,6 +144,11 @@ fun LeanTypeDictionarySection(locale: Locale, refreshTrigger: Int, onRefresh: ()
             ListButton(stringResource(android.R.string.cancel)) {
                 downloadJob?.cancel()
                 progress = null
+            }
+        else if (installed != null && !hasUpdate)
+            ListButton(stringResource(R.string.delete)) {
+                LeanTypeDictionaries.uninstall(ctx, dir)
+                onRefresh()
             }
         else if (!loading)
             ListButton(stringResource(if (hasUpdate) R.string.upgrade else R.string.download)) {
