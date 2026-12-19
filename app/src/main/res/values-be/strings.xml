@@ -1762,6 +1762,4 @@
     <string name="auto">Аўта</string>
     <string name="layout_handwriting_bottom_row">Ніжні радок рукапісу</string>
     <string name="layout_handwriting_bottom_row_with_action">Ніжні радок рукапісу з клавішай дзеяння</string>
-    <string name="color_level_main">Асноўны</string>
-    <string name="color_level_more">Дадатковы</string>
 </resources>

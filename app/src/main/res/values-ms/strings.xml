@@ -1664,6 +1664,4 @@ Kamus baharu:
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
     <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan kekunci tindakan</string>
-    <string name="color_level_main">Utama</string>
-    <string name="color_level_more">Lagi</string>
 </resources>

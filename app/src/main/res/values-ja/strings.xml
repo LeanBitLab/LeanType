@@ -1665,6 +1665,4 @@
     <string name="auto">自動</string>
     <string name="layout_handwriting_bottom_row">手書きの下段行</string>
     <string name="layout_handwriting_bottom_row_with_action">アクションキー付きの手書きの下段行</string>
-    <string name="color_level_main">メイン</string>
-    <string name="color_level_more">その他</string>
 </resources>

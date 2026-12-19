@@ -1728,6 +1728,4 @@
     <string name="auto">Авто</string>
     <string name="layout_handwriting_bottom_row">Нижній ряд рукописного введення</string>
     <string name="layout_handwriting_bottom_row_with_action">Нижній ряд рукописного введення з клавішею дії</string>
-    <string name="color_level_main">Основна</string>
-    <string name="color_level_more">Більше</string>
 </resources>

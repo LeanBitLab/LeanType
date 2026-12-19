@@ -1667,6 +1667,4 @@
     <string name="auto">خودکار</string>
     <string name="layout_handwriting_bottom_row">ردیف پایینی دست‌نویسی</string>
     <string name="layout_handwriting_bottom_row_with_action">ردیف پایینی دست‌نویسی با کلید عملیات</string>
-    <string name="color_level_main">اصلی</string>
-    <string name="color_level_more">بیشتر</string>
 </resources>
