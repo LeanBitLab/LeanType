@@ -314,7 +314,6 @@
     <string name="clipboard_toolbar_keys">Wybierz klawisze paska narzędzi w schowku</string>
     <string name="subtype_generic_extended">%s (rozszerzony)</string>
     <string name="subtype_mns">mansyjski</string>
-    <string name="all_colors_warning">To ustawienie wyświetla wszystkie kolory używane wewnętrznie. Lista kolorów może w każdej chwili ulec zmianie. Domyślne kolory pochodzą ze standardowych kolorów, a nazwy nie zostaną przetłumaczone.</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Klawisze funkcyjne</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Klawisze funkcyjne (dodatkowe symbole)</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Klawisze funkcyjne (symbole)</string>

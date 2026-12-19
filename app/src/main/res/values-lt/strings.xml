@@ -344,7 +344,6 @@
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violetinė</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Naudotojo pasirinkta</string>
     <string name="auto_user_color">Pasirinkti spalvą automatiškai</string>
-    <string name="all_colors_warning">Šis nustatymas įjungia visas spalvas kurios naudojamos. Spalvų sąrašas gali betkada pasikeisti. Numatytoji spalva yra atsitiktinė ir jų pavadinimai neverčiami.</string>
     <string name="select_color_background">Klaviatūros fonas</string>
     <string name="select_color_key">Klavišo tekstas</string>
     <string name="select_color_key_hint">Klavišo patarimo tekstas</string>

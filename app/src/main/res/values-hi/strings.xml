@@ -1153,7 +1153,6 @@
     <string name="theme_name_leanbitlab_light">लीनबिटलैब लाइट</string>
     <string name="theme_name_leanbitlab_dark">लीनबिटलैब डार्क</string>
     <string name="auto_user_color">रंग स्वचालित रूप से चुनें</string>
-    <string name="all_colors_warning">यह सेटिंग आंतरिक रूप से उपयोग किए जाने वाले सभी रंगों को उजागर करती है। रंगों की सूची किसी भी समय बदल सकती है। डिफ़ॉल्ट सामान्य रंगों से लिया गया है, और नामों का अनुवाद नहीं किया जाएगा।</string>
     <string name="select_color_background">कीबोर्ड पृष्ठभूमि</string>
     <string name="select_color_key">मुख्य पाठ</string>
     <string name="select_color_key_hint">मुख्य संकेत पाठ</string>

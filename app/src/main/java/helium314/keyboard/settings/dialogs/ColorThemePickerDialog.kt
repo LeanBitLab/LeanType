@@ -265,6 +265,11 @@ private fun loadColorString(colorString: String, prefs: SharedPreferences): Bool
         val colors = that.colors.map { ColorSetting(it.key, it.value.second, it.value.first) }
         KeyboardTheme.writeUserColors(prefs, themeName, colors)
         KeyboardTheme.writeUserMoreColors(prefs, themeName, that.moreColors)
+        if (that.allColors.isNotEmpty()) {
+            val allColors = EnumMap<ColorType, Int>(ColorType::class.java)
+            that.allColors.forEach { (key, value) -> ColorType.entries.firstOrNull { it.name == key }?.let { allColors[it] = value } }
+            KeyboardTheme.writeUserAllColors(prefs, themeName, allColors)
+        }
     } catch (_: SerializationException) {
         try {
             val allColorsStringMap = Json.decodeFromString<Map<String, Int>>(colorString)

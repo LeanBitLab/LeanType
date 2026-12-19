@@ -281,7 +281,6 @@
     <string name="auto_hide_toolbar_summary">Скрывать панель инструментов при появлении подсказок</string>
     <string name="settings_screen_toolbar">Панель инструментов</string>
     <string name="auto_show_toolbar_summary">Показывать панель инструментов при начале ввода или выделении текста</string>
-    <string name="all_colors_warning">Эта настройка предоставляет доступ ко всем цветам, используемым внутри приложения. Список цветов может быть изменен в любой момент. Значения по умолчанию формируются на основе стандартных цветов, а их названия не переводятся.</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Функциональные клавиши (Дополнительные символы)</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Функциональные клавиши</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Функциональные клавиши (Символы)</string>

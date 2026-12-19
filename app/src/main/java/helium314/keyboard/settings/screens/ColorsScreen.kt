@@ -6,8 +6,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.material3.FilterChip
-import androidx.compose.foundation.layout.Arrangement
+import helium314.keyboard.settings.preferences.PreferenceCategory
+import java.util.EnumMap
 import helium314.keyboard.settings.keyCornerShape
 import androidx.compose.material3.OutlinedTextField
 import android.app.Activity
@@ -20,7 +20,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -106,31 +109,20 @@ fun ColorsScreen(
 
     val moreColors = KeyboardTheme.readUserMoreColors(prefs, newThemeName.text)
     val userColors = KeyboardTheme.readUserColors(prefs, newThemeName.text)
-    val shownColors = if (moreColors == 2) {
+    // colors that are not one of the main ones: stored on top of the main colors (and only used when the level is 2)
+    val allColorOverrides = if (moreColors == 2) KeyboardTheme.readUserAllColors(prefs, newThemeName.text, null)
+        else EnumMap(ColorType::class.java)
+    val themeColors = remember(b?.value, newThemeName.text, isNight) {
         val themeStyle = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) ?: Defaults.PREF_THEME_STYLE
-        val fallbackColors = KeyboardTheme.getThemeColors(newThemeName.text, themeStyle, ctx, prefs, isNight)
-        val allColors = KeyboardTheme.readUserAllColors(prefs, newThemeName.text, fallbackColors)
-        ColorType.entries.map { ct ->
-            val cs = ColorSetting(ct.name, null, allColors[ct] ?: ct.default())
-            val resId = colorPrefsAndResIds.firstOrNull {
-                it.first == ct.name || it.first.equals(ct.name, ignoreCase = true) || it.first.replace("_", "").equals(ct.name.replace("_", ""), ignoreCase = true)
-            }?.second
-            if (resId != null) {
-                cs.displayName = ctx.getString(resId)
-            } else {
-                cs.displayName = ct.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
-            }
-            cs
-        }
-    } else {
-        val toDisplay = colorPrefsAndResIds.map { (colorName, resId) ->
-            val cs = userColors.firstOrNull { it.name == colorName } ?: ColorSetting(colorName, true, null)
-            cs.displayName = stringResource(resId)
-            cs
-        }
-        val colorsToHide = getColorPrefsToHideInitially(prefs)
-        if (moreColors == 1) toDisplay
-        else toDisplay.filter { it.color != null || it.name !in colorsToHide }
+        KeyboardTheme.getThemeColors(newThemeName.text, themeStyle, ctx, prefs, isNight, false)
+    }
+    val mainColors = colorPrefsAndResIds.map { (colorName, resId) ->
+        val cs = userColors.firstOrNull { it.name == colorName } ?: ColorSetting(colorName, true, null)
+        cs.displayName = stringResource(resId)
+        cs
+    }
+    val otherColors = ColorType.entries.filter { ct -> mainColorTypes.none { it.second == ct } }.map { ct ->
+        ColorSetting(ct.name, null, themeColors.get(ct)).apply { displayName = ct.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() } }
     }
     fun ColorSetting.displayColor() = if (auto == true) KeyboardTheme.determineUserColor(userColors, ctx, name, isNight)
         else color ?: KeyboardTheme.determineUserColor(userColors, ctx, name, isNight)
@@ -150,15 +142,6 @@ fun ColorsScreen(
     SearchScreen(
         headerContent = {
             Column(Modifier.padding(horizontal = 16.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(R.string.color_level_main, R.string.color_level_more, R.string.label_all).forEachIndexed { level, label ->
-                        FilterChip(
-                            selected = moreColors == level,
-                            onClick = { KeyboardTheme.writeUserMoreColors(prefs, newThemeName.text, level) },
-                            label = { Text(stringResource(label)) },
-                        )
-                    }
-                }
                 OutlinedTextField(
                     value = previewText,
                     onValueChange = { previewText = it },
@@ -212,82 +195,87 @@ fun ColorsScreen(
         ),
         onClickBack = onClickBack,
         filteredItems = { search ->
-            val result = shownColors.filter { color ->
-                color.displayName.split(" ", "_").any { it.startsWith(search, true) }
+            val matches = { color: ColorSetting -> color.displayName.split(" ", "_").any { it.startsWith(search, true) } }
+            // a header and the colors of each section, drawn as one card like on the settings screens
+            val result = mutableListOf<ColorListRow>()
+            colorSections.forEach { section ->
+                val colors = (mainColors.filter { mainColorSection(it.name) == section }
+                    + otherColors.filter { ColorType.valueOf(it.name).section() == section }).filter(matches)
+                if (colors.isEmpty()) return@forEach
+                val rows = listOf(ColorListRow(ctx.getString(section), null)) + colors.map { ColorListRow(null, it) }
+                result.addAll(rows.mapIndexed { i, row -> row.copy(first = i == 0, last = i == rows.lastIndex) })
             }
-            if (moreColors == 2) result.toMutableList<ColorSetting?>().apply { add(0, null) }
-            else result
+            result
         },
-        itemContent = { colorSetting ->
-            if (colorSetting == null)
-                Text( // not a colorSetting, but still best done as part of the list
-                    stringResource(R.string.all_colors_warning),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-            else
-                androidx.compose.material3.Card(
+        itemContent = { row ->
+            val colorSetting = row.color
+            val shape = RoundedCornerShape(
+                topStart = if (row.first) 12.dp else 0.dp, topEnd = if (row.first) 12.dp else 0.dp,
+                bottomStart = if (row.last) 12.dp else 0.dp, bottomEnd = if (row.last) 12.dp else 0.dp
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = if (row.first) 8.dp else 0.dp, bottom = if (row.last) 8.dp else 0.dp)
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+            ) {
+                if (colorSetting == null) PreferenceCategory(row.header ?: "")
+                else Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    colors = androidx.compose.material3.CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
+                        .clickable { chosenColorString = Json.encodeToString(colorSetting) }
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    Spacer(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { chosenColorString = Json.encodeToString(colorSetting) }
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .background(Color(colorSetting.displayColor()), shape = CircleShape)
+                            .size(44.dp)
+                    )
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .padding(horizontal = 16.dp)
                     ) {
-                        Spacer(
-                            modifier = Modifier
-                                .background(Color(colorSetting.displayColor()), shape = CircleShape)
-                                .size(44.dp)
-                        )
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .padding(horizontal = 16.dp)
-                        ) {
-                            Text(colorSetting.displayName, style = MaterialTheme.typography.bodyLarge)
-                            if (colorSetting.auto == true)
-                                CompositionLocalProvider(
-                                    LocalTextStyle provides MaterialTheme.typography.bodyMedium,
-                                    LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
-                                ) {
-                                    Text(stringResource(R.string.auto_user_color))
-                                }
-                        }
-                        if (colorSetting.auto != null)
-                            Switch(colorSetting.auto, onCheckedChange = { checked ->
-                                val oldUserColors = KeyboardTheme.readUserColors(prefs, newThemeName.text)
-                                val newUserColors = (oldUserColors + ColorSetting(colorSetting.name, checked, colorSetting.color))
-                                    .reversed().distinctBy { it.displayName }
-                                KeyboardTheme.writeUserColors(prefs, newThemeName.text, newUserColors)
-                            })
+                        Text(colorSetting.displayName, style = MaterialTheme.typography.bodyLarge)
+                        if (colorSetting.auto == true)
+                            CompositionLocalProvider(
+                                LocalTextStyle provides MaterialTheme.typography.bodyMedium,
+                                LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
+                            ) {
+                                Text(stringResource(R.string.auto_user_color))
+                            }
                     }
+                    if (colorSetting.auto != null)
+                        Switch(colorSetting.auto, onCheckedChange = { checked ->
+                            val oldUserColors = KeyboardTheme.readUserColors(prefs, newThemeName.text)
+                            val newUserColors = (oldUserColors + ColorSetting(colorSetting.name, checked, colorSetting.color))
+                                .reversed().distinctBy { it.displayName }
+                            KeyboardTheme.writeUserColors(prefs, newThemeName.text, newUserColors)
+                        })
                 }
+            }
         }
     )
     if (chosenColor != null) {
-        val oldAllColors = KeyboardTheme.readUserAllColors(prefs, newThemeName.text, null)
+        val colorType = ColorType.entries.firstOrNull { it.name == chosenColor.name }
+        val oldAllColors = allColorOverrides
         ColorPickerDialog(
             onDismissRequest = { chosenColorString = "" },
             initialColor = chosenColor.displayColor(),
             title = chosenColor.displayName,
-            showDefault = moreColors == 2 && oldAllColors.contains(ColorType.valueOf(chosenColor.name)),
+            showDefault = colorType != null && oldAllColors.contains(colorType),
             onDefault = {
                 // clear the color
-                oldAllColors.remove(ColorType.valueOf(chosenColor.name))
+                oldAllColors.remove(colorType)
                 KeyboardTheme.writeUserAllColors(prefs, newThemeName.text, oldAllColors)
             }
         ) { color ->
-            if (moreColors == 2) {
-                oldAllColors[ColorType.valueOf(chosenColor.name)] = color
+            if (colorType != null) {
+                oldAllColors[colorType] = color
                 KeyboardTheme.writeUserAllColors(prefs, newThemeName.text, oldAllColors)
+                if (moreColors != 2) KeyboardTheme.writeUserMoreColors(prefs, newThemeName.text, 2)
             } else {
                 val oldUserColors = KeyboardTheme.readUserColors(prefs, newThemeName.text)
                 val newUserColors = (oldUserColors + ColorSetting(chosenColor.name, false, color))
@@ -300,16 +288,17 @@ fun ColorsScreen(
 
 private fun getColorString(prefs: SharedPreferences, themeName: String): String {
     val moreColors = KeyboardTheme.readUserMoreColors(prefs, themeName)
-    if (moreColors == 2) {
-        val colors = KeyboardTheme.readUserAllColors(prefs, themeName, null).map { it.key.name to it.value }
-        return Json.encodeToString((colors + (encodeBase36(themeName) to 0)).toMap()) // put theme name in here too
-    }
     val colors = KeyboardTheme.readUserColors(prefs, themeName).associate { it.name to (it.color to (it.auto == true)) }
+    if (moreColors == 2) {
+        val allColors = KeyboardTheme.readUserAllColors(prefs, themeName, null).map { it.key.name to it.value }
+        if (colors.isEmpty()) return Json.encodeToString((allColors + (encodeBase36(themeName) to 0)).toMap()) // put theme name in here too
+        return Json.encodeToString(SaveThoseColors(themeName, moreColors, colors, allColors.toMap()))
+    }
     return Json.encodeToString(SaveThoseColors(themeName, moreColors, colors))
 }
 
 @Serializable
-data class SaveThoseColors(val name: String? = null, val moreColors: Int, val colors: Map<String, Pair<Int?, Boolean>>)
+data class SaveThoseColors(val name: String? = null, val moreColors: Int, val colors: Map<String, Pair<Int?, Boolean>>, val allColors: Map<String, Int> = emptyMap())
 
 val colorPrefsAndResIds = listOf(
     KeyboardTheme.COLOR_BACKGROUND to R.string.select_color_background,
@@ -326,16 +315,50 @@ val colorPrefsAndResIds = listOf(
     KeyboardTheme.COLOR_GESTURE to R.string.select_color_gesture,
 )
 
-private fun getColorPrefsToHideInitially(prefs: SharedPreferences): List<String> {
-    return listOf(
-        KeyboardTheme.COLOR_STRIP_BACKGROUND,
-        KeyboardTheme.COLOR_TOOLBAR_KEY,
-        KeyboardTheme.COLOR_SUGGESTION_TEXT,
-        KeyboardTheme.COLOR_SPACEBAR_TEXT,
-        KeyboardTheme.COLOR_GESTURE
-    ) +
-            if (prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, false)) listOf(KeyboardTheme.COLOR_SPACEBAR_TEXT)
-            else listOf(KeyboardTheme.COLOR_FUNCTIONAL_KEYS)
+/** A row of the list: the title of a section ([color] is null) or a color; first and last row of a card */
+private data class ColorListRow(val header: String?, val color: ColorSetting?, val first: Boolean = false, val last: Boolean = false)
+
+/** The main colors that are the same as a color type, so the color is shown once, as the main color */
+private val mainColorTypes = listOf(
+    KeyboardTheme.COLOR_BACKGROUND to ColorType.MAIN_BACKGROUND,
+    KeyboardTheme.COLOR_STRIP_BACKGROUND to ColorType.STRIP_BACKGROUND,
+    KeyboardTheme.COLOR_KEYS to ColorType.KEY_BACKGROUND,
+    KeyboardTheme.COLOR_FUNCTIONAL_KEYS to ColorType.FUNCTIONAL_KEY_BACKGROUND,
+    KeyboardTheme.COLOR_SPACEBAR to ColorType.SPACE_BAR_BACKGROUND,
+    KeyboardTheme.COLOR_TEXT to ColorType.KEY_TEXT,
+    KeyboardTheme.COLOR_HINT_TEXT to ColorType.KEY_HINT_TEXT,
+    KeyboardTheme.COLOR_SPACEBAR_TEXT to ColorType.SPACE_BAR_TEXT,
+    KeyboardTheme.COLOR_TOOLBAR_KEY to ColorType.TOOL_BAR_KEY,
+    KeyboardTheme.COLOR_GESTURE to ColorType.GESTURE_TRAIL,
+)
+
+/** The sections of the list, as the title of each (strings that already name these parts of the keyboard) */
+internal val colorSections = listOf(
+    R.string.settings_group_keyboard, R.string.layout_functional_keys, R.string.settings_screen_suggestions,
+    R.string.settings_screen_toolbar, R.string.text_edit, R.string.clipboard, R.string.emoji, R.string.fine_tune_gesture_title,
+)
+
+internal fun mainColorSection(name: String): Int =
+    mainColorTypes.firstOrNull { it.first == name }?.second?.section()
+        ?: if (name == KeyboardTheme.COLOR_SUGGESTION_TEXT) R.string.settings_screen_suggestions else R.string.settings_group_keyboard // suggestion text, accent
+
+internal fun ColorType.section(): Int = when (this) {
+    ColorType.MAIN_BACKGROUND, ColorType.NAVIGATION_BAR, ColorType.KEY_BACKGROUND, ColorType.KEY_TEXT, ColorType.KEY_HINT_TEXT,
+    ColorType.KEY_ICON, ColorType.KEY_PREVIEW_BACKGROUND, ColorType.KEY_PREVIEW_TEXT, ColorType.SPACE_BAR_BACKGROUND,
+    ColorType.SPACE_BAR_TEXT, ColorType.SHIFT_KEY_ICON, ColorType.POPUP_KEYS_BACKGROUND, ColorType.POPUP_KEY_TEXT,
+    ColorType.POPUP_KEY_ICON, ColorType.ONE_HANDED_MODE_BUTTON -> R.string.settings_group_keyboard
+    ColorType.FUNCTIONAL_KEY_BACKGROUND, ColorType.FUNCTIONAL_KEY_TEXT, ColorType.ACTION_KEY_ICON, ColorType.ACTION_KEY_BACKGROUND,
+    ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND -> R.string.layout_functional_keys
+    ColorType.SUGGESTED_WORD, ColorType.SUGGESTION_AUTO_CORRECT, ColorType.SUGGESTION_TYPED_WORD, ColorType.SUGGESTION_VALID_WORD,
+    ColorType.MORE_SUGGESTIONS_HINT, ColorType.MORE_SUGGESTIONS_BACKGROUND, ColorType.MORE_SUGGESTIONS_WORD_BACKGROUND,
+    ColorType.REMOVE_SUGGESTION_ICON, ColorType.AUTOFILL_BACKGROUND_CHIP, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND -> R.string.settings_screen_suggestions
+    ColorType.STRIP_BACKGROUND, ColorType.TOOL_BAR_KEY, ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND, ColorType.TOOL_BAR_EXPAND_KEY,
+    ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND -> R.string.settings_screen_toolbar
+    ColorType.EDIT_MODE_DELETE_BACKGROUND, ColorType.EDIT_MODE_FUNC_BACKGROUND, ColorType.EDIT_MODE_ALPHA_BACKGROUND,
+    ColorType.EDIT_MODE_NAV_BACKGROUND, ColorType.EDIT_MODE_JUMP_BACKGROUND -> R.string.text_edit
+    ColorType.CLIPBOARD_PIN -> R.string.clipboard
+    ColorType.EMOJI_CATEGORY, ColorType.EMOJI_CATEGORY_SELECTED, ColorType.EMOJI_KEY_TEXT -> R.string.emoji
+    ColorType.GESTURE_TRAIL, ColorType.GESTURE_PREVIEW -> R.string.fine_tune_gesture_title
 }
 
 @Preview

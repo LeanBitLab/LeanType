@@ -133,7 +133,6 @@
     <string name="theme_navbar">Colour navigation bar</string>
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">Dynamic colours</string>
     <string name="auto_user_color">Choose colour automatically</string>
-    <string name="all_colors_warning">This setting exposes all colours that are used internally. The list of colours may change at any time. The default colour is random, and the names will not be translated.</string>
     <string name="get_colors_message">You can find and share colours in the %s.</string>
     <string name="localized_number_row">Localise number row</string>
     <string name="localized_number_row_summary">Prefer localised over latin numbers</string>

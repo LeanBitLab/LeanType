@@ -794,7 +794,6 @@ Từ điển mới:
     <string name="theme_name_user">Người dùng tự xác định</string>
     <string name="theme_name_leanbitlab_light">LeanBitLab Sáng</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Tối</string>
-    <string name="all_colors_warning">Cài đặt này hiển thị tất cả các màu được sử dụng nội bộ. Danh sách màu có thể thay đổi bất kỳ lúc nào. Giá trị mặc định được lấy từ các màu thông thường và tên sẽ không được dịch.</string>
     <string name="select_color_key">Văn bản phím</string>
     <string name="select_color_key_hint">Văn bản gợi ý phím</string>
     <string name="select_color_suggestion">Văn bản thanh gợi ý</string>

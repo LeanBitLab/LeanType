@@ -1345,9 +1345,6 @@ New dictionary:
     <!-- Menu item for showing more colors -->
     <!-- Menu item for showing all colors -->
     <!-- Warning message displayed when showing all colors -->
-    <string name="color_level_main">Main</string>
-    <string name="color_level_more">More</string>
-    <string name="all_colors_warning">This setting exposes all colors that are used internally. The list of colors may change at any time. The default is derived from the normal colors, and the names will not be translated.</string>
     <!-- Selection: background color. -->
     <string name="select_color_background">Keyboard background</string>
     <!-- Selection: key text color. -->

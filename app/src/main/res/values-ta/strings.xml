@@ -344,7 +344,6 @@
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">வயலட்</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">பயனர் வரையறுக்கப்பட்ட</string>
     <string name="auto_user_color">தானாக நிறத்தைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="all_colors_warning">இந்த அமைப்பு உள்நாட்டில் பயன்படுத்தப்படும் அனைத்து வண்ணங்களையும் வெளிப்படுத்துகிறது. வண்ணங்களின் பட்டியல் எந்த நேரத்திலும் மாறலாம். இயல்புநிலையானது சாதாரண வண்ணங்களிலிருந்து பெறப்பட்டது, மேலும் பெயர்கள் மொழிபெயர்க்கப்படாது.</string>
     <string name="select_color_background">விசைப்பலகை பின்னணி</string>
     <string name="select_color_key">முக்கிய உரை</string>
     <string name="select_color_key_hint">முக்கிய குறிப்பு உரை</string>

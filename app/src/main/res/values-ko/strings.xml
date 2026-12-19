@@ -773,7 +773,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab 라이트</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab 다크</string>
     <string name="auto_user_color">색상 자동 선택</string>
-    <string name="all_colors_warning">이 설정은 내부적으로 사용되는 모든 색상을 표시합니다. 색상 목록은 언제든지 변경될 수 있습니다. 기본값은 일반 색상에서 가져오며 이름은 번역되지 않습니다.</string>
     <string name="select_color_background">키보드 배경</string>
     <string name="select_color_key">키 텍스트</string>
     <string name="select_color_key_hint">키 힌트 텍스트</string>

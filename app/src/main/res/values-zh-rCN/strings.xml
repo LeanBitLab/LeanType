@@ -282,7 +282,6 @@
     <string name="layout_symbols" tools:keep="@string/layout_symbols">符号</string>
     <string name="select_color_background">键盘背景</string>
     <string name="select_color_key">按键文本</string>
-    <string name="all_colors_warning">此设置显示内部使用的所有颜色。颜色列表可能随时更改。默认颜色基于常规颜色，名称不会被翻译。</string>
     <string name="customize_background_image">设置背景图片</string>
     <string name="day_or_night_image">为日间或夜间模式设置图片？</string>
     <string name="day_or_night_day">日间</string>

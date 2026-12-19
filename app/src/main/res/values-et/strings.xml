@@ -340,7 +340,6 @@
 \n► Suggestions will have some tiny numbers on top showing some internal score and source dictionary (can be disabled).</string>
     <string name="subtype_xdq">Kaitagi</string>
     <string name="dialog_close">Sulge</string>
-    <string name="all_colors_warning">See seadistus näitab kõiki rakenduse sisemises töövoos kasutatavaid värve. Värvide loend võib suvalisel ajal muutuda. Vaikimisi värv tuletatakse tavavärvidest ja värvide nimed ei ole tõlgitud.</string>
     <string name="label_enter_key" tools:keep="@string/label_enter_key">Sisestusklahv</string>
     <string name="label_tab_key" tools:keep="@string/label_tab_key">Tabulaator</string>
     <string name="label_delete_key" tools:keep="@string/label_delete_key">Kustuta</string>

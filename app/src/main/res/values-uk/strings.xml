@@ -304,7 +304,6 @@
     <string name="remove_redundant_popups_summary">Видалити спливні клавіші, які є в базовій розкладці</string>
     <string name="subtype_mns">Мансійська</string>
     <string name="subtype_generic_extended">%s (Розширена)</string>
-    <string name="all_colors_warning">Ця установка показує всі кольори, які використовуються всередині програми. Список кольорів може змінюватись. Стандартний колір є випадковим, і імена не будуть переведені.</string>
     <string name="remove_redundant_popups">Видалити зайві спливні вікна</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Функціональні клавіші</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Функціональні клавіші (Символи)</string>

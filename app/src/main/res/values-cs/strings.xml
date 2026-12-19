@@ -358,7 +358,6 @@
     <string name="switch_keyboard_after">Přepnout na hlavní klávesnici po…</string>
     <string name="after_clip">Výběr záznamu v historii schránky</string>
     <string name="after_symbol_and_space">Stisknutí klávesy Enter nebo mezerníku v zobrazení znaků</string>
-    <string name="all_colors_warning">Toto nastavení odhalí všechny interně používané barvy. Seznam barev se může kdykoli změnit. Výchozí barva je vytvořená z normálních barev a názvy se nepřekládají.</string>
     <string name="subtype_mns">Mansijština</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Funkční klávesy</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Funkční klávesy (znaky)</string>
