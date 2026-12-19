@@ -1638,6 +1638,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         pinnedKeys.forEach { if (it is ImageButton) setToolbarButtonActivatedState(it) }
     }
 
+    /** Height of the pill that suggestion chips (clipboard, autofill) are drawn in. */
+    fun chipHeight(): Int = SuggestionChip.height(getEffectiveKeyDimension(), resources)
+
     private fun getEffectiveKeyDimension(): Int {
         val baseDim = keyDimension
         val isFloating = FloatingKeyboardManager.isFloatingMode(context)
