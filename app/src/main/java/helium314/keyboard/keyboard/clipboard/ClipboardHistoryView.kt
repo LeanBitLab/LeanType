@@ -827,7 +827,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             btn.contentDescription = context.getString(
                 if (allPinned) R.string.clipboard_action_unpin else R.string.clipboard_action_pin
             )
-            btn.setColorFilter(if (allPinned) colors.get(ColorType.CLIPBOARD_PIN) else colors.get(ColorType.KEY_ICON))
+            btn.setColorFilter(colors.get(ColorType.KEY_ICON))
             btn.rotation = if (allPinned) UNPIN_ICON_ROTATION else 0f
         }
 
@@ -902,13 +902,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
         // Configure Pin button
         val pinIconRes = if (pinIconId != 0) pinIconId else R.drawable.ic_clipboard_pin_rounded
         pinBtn.setImageResource(pinIconRes)
-        if (entry.isPinned) {
-            pinBtn.contentDescription = context.getString(R.string.clipboard_action_unpin)
-            colors.setColor(pinBtn, ColorType.CLIPBOARD_PIN)
-        } else {
-            pinBtn.contentDescription = context.getString(R.string.clipboard_action_pin)
-            colors.setColor(pinBtn, ColorType.KEY_ICON)
-        }
+        pinBtn.contentDescription = context.getString(if (entry.isPinned) R.string.clipboard_action_unpin else R.string.clipboard_action_pin)
+        colors.setColor(pinBtn, ColorType.KEY_ICON)
         pinBtn.rotation = if (entry.isPinned) UNPIN_ICON_ROTATION else 0f // the pin icon tilted means unpin
         pinBtn.setOnClickListener {
             dismissActionPill()
