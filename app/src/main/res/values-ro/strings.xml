@@ -319,7 +319,6 @@
     <string name="show_popup_keys_main">Adaugă variante foarte comune (implicit)</string>
     <string name="remove_redundant_popups">Elimină ferestrele pop-up redundante</string>
     <string name="subtype_mns">Mansi</string>
-    <string name="all_colors_warning">Această setare expune toate culorile care sunt utilizate intern. Lista de culori se poate schimba în orice moment. Culoarea implicită este aleatorie, iar numele nu vor fi traduse.</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Taste funcționale</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Taste funcționale (Simboluri)</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Taste funcționale (Mai multe simboluri)</string>

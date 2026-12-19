@@ -349,7 +349,6 @@
     <string name="user_dict_settings_add_weight_value">Peso:</string>
     <string name="theme_name_chocolate" tools:keep="@string/theme_name_chocolate">Chocolate</string>
     <string name="user_dict_word_already_present">Essa palavra já existe no dicionário do utilizador %s. Por favor digite outra.</string>
-    <string name="all_colors_warning">Esta definição expõe todas as cores usadas internamente. A lista de cores pode mudar a qualquer hora. O padrão provém das cores normais, e todos os nomes não serão traduzidos.</string>
     <string name="get_colors_message">Podes encontrar e partilhar cores em %s.</string>
     <string name="select_color_key_hint">Texto da dica da tecla</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Definido pelo Utilizador</string>

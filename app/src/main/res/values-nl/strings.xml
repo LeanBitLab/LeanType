@@ -245,7 +245,6 @@
     <string name="theme_name_forest" tools:keep="@string/theme_name_forest">Bos</string>
     <string name="theme_navbar">Navigatiebalk kleuren</string>
     <string name="auto_user_color">Kleuren automatisch kiezen</string>
-    <string name="all_colors_warning">Deze instelling toont alle kleuren bloot die intern worden gebruikt. De lijst met kleuren kan op elk moment veranderen. De standaard is afgeleid van de normale kleuren en de namen worden niet vertaald.</string>
     <string name="select_color_background">Toetsenbord-achtergrond</string>
     <string name="select_color_key">Toetstekst</string>
     <string name="select_color_key_background">Toets-achtergrond</string>

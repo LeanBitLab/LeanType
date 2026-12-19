@@ -283,7 +283,6 @@
     <string name="center_suggestion_text_to_enter_summary">স্পেস বা বিরামচিহ্ন চাপ দিলে মধ্যবর্তী পরামর্শ সন্নিবেশিত হবে</string>
     <string name="subtype_mns">মানসি</string>
     <string name="quick_pin_toolbar_keys_summary">পিন করা নেই এমন অন্য টুলবার বোতামের দীর্ঘচাপের কার্যাবলি নিষ্ক্রিয় করবে</string>
-    <string name="all_colors_warning">এই সেটিংস অভ্যন্তরীণভাবে ব্যবহৃত সকল রং প্রকাশ করে। রঙের তালিকা যেকোনো সময় পরিবর্তিত হতে পারে। সাধারণ রং থেকে ডিফল্ট উদ্ভূত এবং রঙের নাম অনুবাদ করা হবে না।</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">ফাংশনাল বোতাম</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">ফাংশনাল বোতাম (প্রতীক)</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">ফাংশনাল বোতাম (অধিক প্রতীক)</string>

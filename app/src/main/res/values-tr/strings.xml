@@ -303,7 +303,6 @@
     <string name="add_dictionary">Eklemek için bir sözlük seç .dict biçimindeki sözlükler %s indirilebilir.</string>
     <string name="dictionary_file_error">Hata: Seçilen dosya geçerli bir sözlük dosyası değil</string>
     <string name="dictionary_file_wrong_script">Hata: komut dosyası bu klavyeyle uyumlu değil</string>
-    <string name="all_colors_warning">Bu ayar dahili olarak kullanılan tüm renkleri ortaya çıkarır. Renk listesi herhangi bir zamanda değişebilir. Varsayılan renk rastgeledir ve adlar çevrilmeyecektir.</string>
     <string name="select_color_background">Klavye arka planı</string>
     <string name="select_color_functional_key_background">İşlevsel tuş arka planı</string>
     <string name="select_color_key">Tuş metni</string>

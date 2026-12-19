@@ -257,7 +257,6 @@
     <string name="select_color_key">Tastetekst</string>
     <string name="save_log">Gem logfil</string>
     <string name="theme_name_brown" tools:keep="@string/theme_name_brown">Brun</string>
-    <string name="all_colors_warning">Denne indstilling viser alle farver, der bruges internt. Listen over farver kan ændres når som helst. Standardfarven er tilfældig, og navnene bliver ikke oversat.</string>
     <string name="select_color_accent">Accent</string>
     <string name="settings_screen_about">Om</string>
     <string name="license">Open source-licenser</string>
