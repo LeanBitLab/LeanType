@@ -64,16 +64,10 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: a deleted clip turns into an Undo card in its place",
-    "• Added: the keyboard shows in the color editor, with Main, More and All chips",
-    "• Changed: one Theme page with Colors and Style, key borders moved into it",
-    "• Changed: a new color theme starts as a copy of the selected one",
-    "• Changed: online voice providers can transcribe while you speak",
-    "• Changed: Cut and Paste toolbar keys fade when empty, Select mode has its own icon",
-    "• Fixed: on-device translation without internet, text expander deleting words",
-    "• Fixed: Holo text editor key labels are readable again",
-    "• Fixed: installed LeanType dictionary shows Delete, missing dictionary dialog lists it first",
-    "• Fixed: words typed into settings search are no longer learned"
+    "• Changed: the color editor lists every color in sections, no more Main, More and All tabs",
+    "• Changed: emoticon and symbol emoji tabs show symbols instead of names",
+    "• Fixed: online dictation pieces continue the sentence before them (Groq, OpenAI-style, Gemini)",
+    "• Fixed: a continued sentence no longer starts with a capital letter on servers that ignore the prompt"
 )
 
 @Composable

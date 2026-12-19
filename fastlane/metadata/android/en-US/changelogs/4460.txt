@@ -1,0 +1,4 @@
+- Changed: the color editor lists every color in sections, no more Main, More and All tabs
+- Changed: emoticon and symbol emoji tabs show symbols instead of names
+- Fixed: online dictation pieces continue the sentence before them (Groq, OpenAI-style, Gemini)
+- Fixed: a continued sentence no longer starts with a capital letter on servers that ignore the prompt
