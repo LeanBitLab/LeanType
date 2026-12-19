@@ -64,8 +64,9 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Changed: Cut, Copy and Paste toolbar keys fade when they have nothing to act on",
-    "• Fixed: Toolbar swipes need twice the vertical swipe threshold, so the spacebar step stays usable"
+    "• Fixed: Copy toolbar key no longer fades, and Cut, Copy and Paste fade state follows the field",
+    "• Changed: pinned clips show a tilted pin icon as the unpin action, in the normal icon colour",
+    "• Fixed: autofill suggestion chips have the same margin around the app icon"
 )
 
 @Composable
