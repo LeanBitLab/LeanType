@@ -59,6 +59,8 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.setToolbarButtonsActivatedStateOnPrefChange
 
 @SuppressLint("CustomViewStyleable")
+private const val UNPIN_ICON_ROTATION = 45f
+
 class ClipboardHistoryView @JvmOverloads constructor(
         context: Context,
         attrs: AttributeSet?,
@@ -826,6 +828,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 if (allPinned) R.string.clipboard_action_unpin else R.string.clipboard_action_pin
             )
             btn.setColorFilter(if (allPinned) colors.get(ColorType.CLIPBOARD_PIN) else colors.get(ColorType.KEY_ICON))
+            btn.rotation = if (allPinned) UNPIN_ICON_ROTATION else 0f
         }
 
         selectionDeleteButton?.let { btn ->
@@ -906,6 +909,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             pinBtn.contentDescription = context.getString(R.string.clipboard_action_pin)
             colors.setColor(pinBtn, ColorType.KEY_ICON)
         }
+        pinBtn.rotation = if (entry.isPinned) UNPIN_ICON_ROTATION else 0f // the pin icon tilted means unpin
         pinBtn.setOnClickListener {
             dismissActionPill()
             clipboardHistoryManager.toggleClipPinned(entry.id)
