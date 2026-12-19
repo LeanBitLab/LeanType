@@ -19,6 +19,7 @@ import com.google.ai.client.generativeai.type.Content
 import com.google.ai.client.generativeai.type.BlobPart
 import com.google.ai.client.generativeai.type.TextPart
 import com.leanbitlab.leantype.voice.VoiceConstants
+import helium314.keyboard.latin.voice.transcriptionPrompt
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
@@ -861,15 +862,16 @@ class ProofreadService(private val context: Context) {
 
     // ======================== Voice Audio Transcription ========================
 
-    suspend fun transcribeAudio(audioBytes: ByteArray, language: String? = null): Result<String> = withContext(Dispatchers.IO) {
+    /** [previousText] is what was said just before this audio, for a piece of a longer dictation */
+    suspend fun transcribeAudio(audioBytes: ByteArray, language: String? = null, previousText: String? = null): Result<String> = withContext(Dispatchers.IO) {
         when (getProvider()) {
-            AIProvider.GEMINI -> geminiTranscribe(audioBytes, language)
-            AIProvider.GROQ -> groqTranscribe(audioBytes, language)
-            AIProvider.OPENAI -> openAiTranscribe(audioBytes, language)
+            AIProvider.GEMINI -> geminiTranscribe(audioBytes, language, previousText)
+            AIProvider.GROQ -> groqTranscribe(audioBytes, language, previousText)
+            AIProvider.OPENAI -> openAiTranscribe(audioBytes, language, previousText)
         }
     }
 
-    private suspend fun geminiTranscribe(audioBytes: ByteArray, language: String?): Result<String> {
+    private suspend fun geminiTranscribe(audioBytes: ByteArray, language: String?, previousText: String?): Result<String> {
         val apiKey = getApiKey()
         if (apiKey.isNullOrBlank()) {
             return Result.failure(ProofreadException(context.getString(R.string.proofread_no_api_key)))
@@ -899,7 +901,9 @@ class ProofreadService(private val context: Context) {
             } else {
                 "Generate a precise transcript of the speech in this audio in language '$language'. Output only the verbatim transcription, with proper punctuation and capitalization, and nothing else. Do not explain, describe background sounds, or summarize."
             }
-            val prompt = if (!customPrompt.isNullOrBlank()) "$basePrompt\nVocabulary hints: $customPrompt" else basePrompt
+            val withHints = if (!customPrompt.isNullOrBlank()) "$basePrompt\nVocabulary hints: $customPrompt" else basePrompt
+            val before = previousText?.trim()?.takeIf { it.isNotEmpty() }
+            val prompt = if (before != null) "$withHints\nThe speech continues directly after this text: \"$before\". Do not repeat that text, and start with a capital letter only if a new sentence begins." else withHints
 
             val inputContent = Content(
                 role = "user",
@@ -922,25 +926,25 @@ class ProofreadService(private val context: Context) {
         }
     }
 
-    private fun groqTranscribe(audioBytes: ByteArray, language: String?): Result<String> {
+    private fun groqTranscribe(audioBytes: ByteArray, language: String?, previousText: String?): Result<String> {
         val token = getGroqToken()
         if (token.isNullOrBlank()) {
             return Result.failure(ProofreadException(context.getString(R.string.huggingface_no_token)))
         }
         val model = getVoiceGroqModel().ifBlank { GroqModels.DEFAULT_VOICE_MODEL }
         val endpoint = context.getString(R.string.config_groq_audio_transcriptions_endpoint)
-        val prompt = context.prefs().getString(VoiceConstants.PREF_VOICE_CUSTOM_PROMPT, "")?.trim()
+        val prompt = transcriptionPrompt(context.prefs().getString(VoiceConstants.PREF_VOICE_CUSTOM_PROMPT, ""), previousText)
         return uploadAudioMultipart(endpoint, token, model, audioBytes, language, prompt)
     }
 
-    private fun openAiTranscribe(audioBytes: ByteArray, language: String?): Result<String> {
+    private fun openAiTranscribe(audioBytes: ByteArray, language: String?, previousText: String?): Result<String> {
         val token = getHuggingFaceToken()
         if (token.isNullOrBlank()) {
             return Result.failure(ProofreadException(context.getString(R.string.huggingface_no_token)))
         }
         val model = getVoiceHuggingFaceModel().ifBlank { DEFAULT_VOICE_HF_MODEL }
         val endpoint = getHuggingFaceAudioEndpoint()
-        val prompt = context.prefs().getString(VoiceConstants.PREF_VOICE_CUSTOM_PROMPT, "")?.trim()
+        val prompt = transcriptionPrompt(context.prefs().getString(VoiceConstants.PREF_VOICE_CUSTOM_PROMPT, ""), previousText)
         return uploadAudioMultipart(endpoint, token, model, audioBytes, language, prompt)
     }
 
