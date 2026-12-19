@@ -161,14 +161,7 @@ fun DictionaryDialog(
                 val foldable = hasLeanType && BuildConfig.FLAVOR != "offline"
                 var showHeliBoard by remember { mutableStateOf(false) }
                 if (hasLeanType && (knownDicts.isNotEmpty() || !dictString.isNullOrEmpty()))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                            .clickable(enabled = foldable) { showHeliBoard = !showHeliBoard }
-                    ) {
-                        Box(Modifier.weight(1f)) { DictionarySourceName("HeliBoard") }
-                        if (foldable) ExpandButton { showHeliBoard = !showHeliBoard }
-                    }
+                    HeliBoardSourceHeader(foldable) { showHeliBoard = !showHeliBoard }
                 if (!foldable || showHeliBoard) {
                     knownDicts.forEach { (desc, link) ->
                         DownloadableDictionaryRow(locale, desc, link, refreshTrigger) {
@@ -227,16 +220,15 @@ private fun DictionaryDetails(
                 DeleteButton(
                     tint = MaterialTheme.colorScheme.error
                 ) {
-                    dict.deleteRecursively() // the next-word dictionary is a directory
                     val dirName = dict.parentFile?.name ?: ""
-                    if (dict.name == MainDictChoice.LEANTYPE) {
-                        File(dict.parentFile, DictPackInstaller.NGRAM_DICT).deleteRecursively()
-                        File(dict.parentFile, DictPackInstaller.EMOJI_DICT).delete()
-                        ctx.prefs().edit().remove(LeanTypeDictionaries.versionKey(dirName)).apply()
-                    } else if (dict.name != MainDictChoice.IMPORTED) {
-                        ctx.prefs().edit().remove("pref_dict_download_link_${type}_${dirName.constructLocale()}").apply()
+                    if (dict.name == MainDictChoice.LEANTYPE && dict.parentFile != null) {
+                        LeanTypeDictionaries.uninstall(ctx, dict.parentFile!!)
+                    } else {
+                        dict.deleteRecursively() // the next-word dictionary is a directory
+                        if (dict.name != MainDictChoice.IMPORTED)
+                            ctx.prefs().edit().remove("pref_dict_download_link_${type}_${dirName.constructLocale()}").apply()
+                        ctx.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION))
                     }
-                    ctx.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION))
                     onDelete()
                 }
                 ExpandButton { showDetails = !showDetails }
