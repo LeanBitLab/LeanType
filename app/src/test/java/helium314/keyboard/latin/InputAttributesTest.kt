@@ -79,4 +79,19 @@ class InputAttributesTest {
         val attrs = createAttributes(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
         assertTrue(attrs.mInputTypeShouldAutoCorrect)
     }
+
+    @Test
+    fun testNoLearningPrivateImeOption() {
+        fun noLearning(privateImeOptions: String?): Boolean {
+            val editorInfo = EditorInfo().apply {
+                inputType = InputType.TYPE_CLASS_TEXT
+                packageName = "com.example.ime"
+                this.privateImeOptions = privateImeOptions
+            }
+            return InputAttributes(editorInfo, false, "com.example.ime").mNoLearning
+        }
+        assertFalse(noLearning(null))
+        assertFalse(noLearning("com.other.noLearning")) // another package's option does not count
+        assertTrue(noLearning("com.example.ime.noLearning"))
+    }
 }

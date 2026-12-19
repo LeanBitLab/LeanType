@@ -69,6 +69,12 @@ object Constants {
          * [helium314.keyboard.latin.settings.SettingsValues.mGestureFloatingPreviewTextEnabled]
          */
         const val NO_FLOATING_GESTURE_PREVIEW = "noGestureFloatingPreview"
+
+        /**
+         * The private IME option used to stop the keyboard from learning what is typed into a given
+         * text field, like the incognito mode. Set on the search fields of the settings.
+         */
+        const val NO_LEARNING = "noLearning"
     }
 
     object Subtype {
