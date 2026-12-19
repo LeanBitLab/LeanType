@@ -131,6 +131,8 @@ class SingleDictionaryFacilitator(private val dict: Dictionary) : DictionaryFaci
 
     override fun isValidSuggestionWord(word: String) = isValidSpellingWord(word)
 
+    override fun isLowercaseFormMainDictWord(word: String): Boolean = word.lowercase() != word && dict.isValidWord(word.lowercase())
+
     override fun removeWord(word: String) {}
 
     override fun reloadBlacklist() {}

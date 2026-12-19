@@ -146,6 +146,9 @@ interface DictionaryFacilitator {
 
     fun isValidSpellingWord(word: String): Boolean
 
+    /** Whether [word] has upper case letters and its lowercase form is a main dictionary word in any language ('Of' for 'of') */
+    fun isLowercaseFormMainDictWord(word: String): Boolean
+
     fun isValidSuggestionWord(word: String): Boolean
 
     fun clearUserHistoryDictionary(context: Context)
