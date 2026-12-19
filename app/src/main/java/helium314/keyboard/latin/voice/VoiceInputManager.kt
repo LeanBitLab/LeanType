@@ -1104,7 +1104,9 @@ class VoiceInputManager(
             updateState(VoiceState.IDLE)
             return
         }
-        val recognized = text.orEmpty().trim()
+        var recognized = text.orEmpty().trim()
+        // a piece after one without a sentence end continues the sentence: the server starts every piece with a capital letter
+        if (!needsCapitalStart) recognized = lowercaseContinuation(recognized) { ims.isLowercaseFormMainDictWord(it) }
         if (recognized.isNotEmpty()) {
             syncRecognizedText(recognized, isFinal = true)
             piecewiseContext = (piecewiseContext + " " + recognized).takeLast(PIECE_CONTEXT_CHARS * 2)

@@ -425,6 +425,8 @@ class LatinIME : InputMethodService(),
 
     val localeAndConfidenceInfo: String? get() = dictionaryFacilitator.localesAndConfidences()
 
+    fun isLowercaseFormMainDictWord(word: String) = dictionaryFacilitator.isLowercaseFormMainDictWord(word)
+
     override fun onDestroy() {
         if (sInstance === this) sInstance = null
         if (SwipeDecoder.available) SwipeDecoder.markStale()
