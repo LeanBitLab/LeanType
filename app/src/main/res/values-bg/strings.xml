@@ -1762,6 +1762,4 @@
     <string name="auto">Автоматично</string>
     <string name="layout_handwriting_bottom_row">Ръкописен долен ред</string>
     <string name="layout_handwriting_bottom_row_with_action">Ръкописен долен ред с клавиш за действие</string>
-    <string name="color_level_main">Основен</string>
-    <string name="color_level_more">Допълнителен</string>
 </resources>

@@ -1725,6 +1725,4 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="auto">Automatikus</string>
     <string name="layout_handwriting_bottom_row">Kézíráskarakter-sor alja</string>
     <string name="layout_handwriting_bottom_row_with_action">Kézíráskarakter-sor alja műveletgombbal</string>
-    <string name="color_level_main">Fő</string>
-    <string name="color_level_more">Továbbiak</string>
 </resources>

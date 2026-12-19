@@ -1733,6 +1733,4 @@
     <string name="auto">تلقائي</string>
     <string name="layout_handwriting_bottom_row">الصف السفلي لخط كتابة اليد</string>
     <string name="layout_handwriting_bottom_row_with_action">الصف السفلي لخط كتابة اليد مع مفتاح إجراء</string>
-    <string name="color_level_main">الرئيسي</string>
-    <string name="color_level_more">المزيد</string>
 </resources>

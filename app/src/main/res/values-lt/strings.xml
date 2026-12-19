@@ -1763,6 +1763,4 @@ Ar norite atnaujinti?</string>
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Apatinė rankraščio eilutė</string>
     <string name="layout_handwriting_bottom_row_with_action">Apatinė rankraščio eilutė su veiksmo klavišu</string>
-    <string name="color_level_main">Pagrindinė</string>
-    <string name="color_level_more">Daugiau</string>
 </resources>
