@@ -108,7 +108,7 @@ The features most people use, each with the section that explains it. Everything
 | **Appearance & Key Ergonomics** | Independent key corner radius sliders, adjustable key gaps, customizable padding scales, and distinct Shift/Caps visual indicators. | `Appearance > Theme` |
 | **Split Toolbar & Suggestions** | Separates suggestions from the toolbar into a dual-row view. | `Toolbar > Configuration > Split toolbar` |
 | **Versatile Text Expander** | Expand shortcuts with dynamic variables, citation stripper (`%clipboard:clean%`), bulk plain-text editor, and modifiers. | `Text Expander` |
-| **Clipboard History & Inline Edit** | Search history, swipe-right to edit inline, swipe-left to delete with undo, and fold pinned clips. | Clipboard Toolbar > Search / Swipe items |
+| **Clipboard History & Inline Edit** | Search history, swipe-right to edit inline, swipe-left to delete with an Undo card, and fold pinned clips. | Clipboard Toolbar > Search / Swipe items |
 | **Screenshot Suggestions** | Instant 1-tap sharing of recently taken screenshots via the suggestion strip. | `Suggestions > Smart suggestions & tools > Suggest recent screenshots` |
 | **Emoji Search** | Search emojis by name/keyword directly from the emoji palette. | `Emoji Key > Search Icon` |
 | **Blocked Words Blacklist** | Prevent unwanted words from being suggested with regex pattern matching. | `Languages & Layouts > Dictionaries > Blocked words` |
@@ -231,7 +231,7 @@ The multilingual models support 99 languages. English-only models are a little m
    - **Voice Recognition Language**: Choose **Follow keyboard language (Default)**, **Auto-detect spoken language (`auto`)**, or pick from the supported Whisper languages.
    - **Silence Timeout**: How long a pause ends the recording automatically (default 3 seconds).
    - **Max Recording Duration**: The 12 and 30 minute options need Voice Plugin v1.0.6. **Unlimited** stops after 30 minutes, because the whole recording is held in memory, unless **Transcribe while speaking** is on.
-   - **Transcribe while speaking** (off by default): Transcribes each part of a long dictation at every pause in speech, so less is left to process when you stop.
+   - **Transcribe while speaking** (off by default): Transcribes each part of a long dictation at every pause in speech, so less is left to process when you stop. Also works with the online providers (Groq, OpenAI, Gemini): the pieces are sent while you talk, queued pieces are merged and a failed piece is retried once.
    - **Keep screen on**: Prevents the screen timeout while voice typing is active.
    - **Keep Model in Memory**: Prevents model reload latency during consecutive voice typing sessions.
 6. Tap the **Microphone** icon on the toolbar to start voice typing. Tapping it again stops the recording; while the text is being processed, tapping it does not cancel it (use the cancel button on the strip for that). A waveform appears on the keyboard during voice typing.
@@ -497,7 +497,7 @@ LeanType features a comprehensive, privacy-first clipboard manager with rich ges
   - **Tap-to-Position Cursor**: Tap anywhere in the text strip to place the cursor accurately.
   - **Gesture Support in Edit Buffer**: Swipe on the spacebar to glide the cursor horizontally, or swipe left from Backspace to delete words in the edit strip.
   - **In-Place Layout Switching**: Toggle `?123` Symbols, `Shift`, and Caps Lock directly on the bottom row without losing your active edit session.
-- **🗑️ Swipe-Left to Delete with Undo**: Swipe left on any clip to remove it, backed by a 5-second timed undo bar to restore accidental deletions.
+- **🗑️ Swipe-Left to Delete with Undo**: Swipe left on any clip to remove it, backed by an `Item deleted · Undo` card that stays in its place until the keyboard closes or you delete something else. Clear all uses the same card.
 - **📌 Pin / Unpin & Folding**: Long-press a clip and tap **Pin** in the action pill. Enable **Fold pinned items by default** to keep pinned clips collapsed under an expandable `▶ Pinned (N)` header.
 - **🖼️ Image & Screenshot History**: Captures and displays copied images and screenshots with rich visual thumbnails.
 - **⏳ History Retention**: **Settings → Preferences → Clipboard history → History retention** sets, with stepped sliders, how long unpinned clips are kept (1 minute to 1 year, or no limit) and how many (5-500, no limit by default). Pinned clips are kept and don't count toward the number. The oldest clips above it are removed, but not while the clipboard is shown.
@@ -723,7 +723,7 @@ LeanType provides a premium, fully-integrated experience for external Bluetooth 
 Go beyond simple color themes with granular, user-level control over the keyboard's physical geometry, border radiuses, and visual feedback:
 
 ### 🎨 Ergonomic & Appearance Controls
-- **Independent Corner Radii**: Independent sliders to control the corner rounding of **Normal Keys**, **Functional Keys** (Shift / Backspace / Symbols), and **Action Keys** (Enter / Search / Go) when key borders are active (**Settings → Appearance → Theme → Key borders**).
+- **Independent Corner Radii**: Independent sliders to control the corner rounding of **Normal Keys**, **Functional Keys** (Shift / Backspace / Symbols), and **Action Keys** (Enter / Search / Go) when key borders are active (**Settings → Appearance → Theme → Style**).
 - **Dynamic Key Gaps & Padding**: Adjust horizontal and vertical key gaps, as well as independent side and bottom padding scales to match your hand ergonomics and screen dimensions.
 - **Shift & Caps State Distinction**: Enhanced visual clarity through three distinct icon states for the Shift key:
   - **Outline Arrow**: Inactive / lowercase.

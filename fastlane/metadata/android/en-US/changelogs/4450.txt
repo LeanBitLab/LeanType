@@ -1,3 +1,6 @@
-- Fixed: Copy toolbar key no longer fades, and Cut, Copy and Paste fade state follows the field
-- Changed: pinned clips show a tilted pin icon as the unpin action, in the normal icon colour
-- Fixed: autofill suggestion chips have the same margin around the app icon
+- Added: undo card for deleted clips, keyboard preview in the color editor
+- Changed: one Theme page, new color themes copy the selected one
+- Changed: online voice providers can transcribe while you speak
+- Changed: Cut and Paste toolbar keys fade when empty; Select mode has its own icon
+- Fixed: on-device translation without internet, text expander bugs, toolbar swipe distance
+- Fixed: Holo editor key labels, dictionary Delete button, searched words no longer learned

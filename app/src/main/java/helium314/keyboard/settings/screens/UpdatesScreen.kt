@@ -64,9 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Fixed: Copy toolbar key no longer fades, and Cut, Copy and Paste fade state follows the field",
-    "• Changed: pinned clips show a tilted pin icon as the unpin action, in the normal icon colour",
-    "• Fixed: autofill suggestion chips have the same margin around the app icon"
+    "• Added: a deleted clip turns into an Undo card in its place",
+    "• Added: the keyboard shows in the color editor, with Main, More and All chips",
+    "• Changed: one Theme page with Colors and Style, key borders moved into it",
+    "• Changed: a new color theme starts as a copy of the selected one",
+    "• Changed: online voice providers can transcribe while you speak",
+    "• Changed: Cut and Paste toolbar keys fade when empty, Select mode has its own icon",
+    "• Fixed: on-device translation without internet, text expander deleting words",
+    "• Fixed: Holo text editor key labels are readable again",
+    "• Fixed: installed LeanType dictionary shows Delete, missing dictionary dialog lists it first",
+    "• Fixed: words typed into settings search are no longer learned"
 )
 
 @Composable
