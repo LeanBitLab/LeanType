@@ -923,7 +923,6 @@ class LatinIME : InputMethodService(),
             UnicodeStyleEngine.clearActiveLiveStyle()
             switcher.suggestionStripView?.updateToolbarButtonsActivatedState()
         }
-        switcher.suggestionStripView?.updateClipboardKeysDimmed() // the clip may have changed while the keyboard was hidden
         val isDifferentTextField = !restarting || inputTypeChanged || packageChanged
 
         val currentEditorKey = EditorKey(
@@ -974,7 +973,8 @@ class LatinIME : InputMethodService(),
         } else {
             needToCallLoadKeyboardLater = false
         }
-        
+        switcher.suggestionStripView?.updateClipboardKeysDimmed() // after the selection cache is reset for this field; the clip may also have changed while hidden
+
         val isNullOrInvalidCursor = editorInfo.inputType == InputType.TYPE_NULL
             || (editorInfo.initialSelStart == -1 && editorInfo.initialSelEnd == -1)
             || isTransientFocusTypeNull(editorInfo)
