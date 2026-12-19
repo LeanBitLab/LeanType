@@ -155,7 +155,9 @@ open class KeyboardView @JvmOverloads constructor(
         keyboardViewAttr.recycle()
 
         val popupAttrs = context.obtainStyledAttributes(attrs, R.styleable.KeyboardView, R.attr.popupKeysKeyboardViewStyle, R.style.PopupKeysKeyboardView)
-        val editBg = popupAttrs.getDrawable(R.styleable.KeyboardView_keyBackground)
+        // Holo popup keys have no fill, so the tint of the text editor keys would not show and their labels (contrasting to the tint) would sit on the keyboard background
+        val editBg = if (mColors.themeStyle == KeyboardTheme.STYLE_HOLO) androidx.core.content.ContextCompat.getDrawable(context, R.drawable.btn_keyboard_key_popup_lxx_base)
+            else popupAttrs.getDrawable(R.styleable.KeyboardView_keyBackground)
         mEditModeKeyBackground = editBg?.mutate()
         mEditModeKeyBackground?.getPadding(mEditModeKeyBackgroundPadding)
         popupAttrs.recycle()
