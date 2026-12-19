@@ -3,6 +3,8 @@ package helium314.keyboard.settings
 
 import helium314.keyboard.latin.utils.getActivity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PlatformImeOptions
+import helium314.keyboard.latin.common.Constants.ImeOption
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
@@ -402,7 +404,9 @@ fun ExpandableSearchField(
             shape = androidx.compose.foundation.shape.CircleShape,
             colors = colors,
             textStyle = contentTextDirectionStyle,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+            // words searched for are not meant to be learned, e.g. when searching learned words to delete them
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search,
+                platformImeOptions = PlatformImeOptions("${LocalContext.current.packageName}.${ImeOption.NO_LEARNING}"))
         )
     }
 }

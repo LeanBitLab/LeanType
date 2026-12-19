@@ -11,6 +11,7 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import helium314.keyboard.compat.AppQuirksManager
 import helium314.keyboard.latin.common.Constants.ImeOption.NO_FLOATING_GESTURE_PREVIEW
+import helium314.keyboard.latin.common.Constants.ImeOption.NO_LEARNING
 import helium314.keyboard.latin.common.containsValueWhenSplit
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.utils.InputTypeUtils
@@ -104,7 +105,8 @@ class InputAttributes(
                     (editorInfo?.imeOptions?.and(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) ?: 0) != 0
                 } else {
                     false
-                }) || AppQuirksManager.isIncognitoApp(mTargetApplicationPackageName)
+                }) || AppQuirksManager.isIncognitoApp(mTargetApplicationPackageName) ||
+                    inPrivateImeOptions(mPackageNameForPrivateImeOptions, NO_LEARNING, editorInfo)
             }
         }
     }
