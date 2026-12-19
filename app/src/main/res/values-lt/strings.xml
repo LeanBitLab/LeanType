@@ -958,21 +958,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Daugiau pasiūlymų</string>
     <string name="vertical_swipe_threshold">Vertikalaus braukimo slenkstis</string>
     <string name="vertical_swipe_threshold_summary">Atstumas, reikalingas vertikaliems braukimo gestams suaktyvinti tarpo klaviše ir įrankių juostoje</string>
-    <string name="emoticon_group_classic">Klasikiniai</string>
-    <string name="emoticon_group_smiling">Besišypsantys</string>
-    <string name="emoticon_group_love">Meilė</string>
-    <string name="emoticon_group_hugging">Apkabinimas</string>
-    <string name="emoticon_group_cheering">Džiaugsmas</string>
-    <string name="emoticon_group_flexing">Raumenys</string>
-    <string name="emoticon_group_animals">Gyvūnai</string>
-    <string name="emoticon_group_surprise">Nuostaba</string>
-    <string name="emoticon_group_worried">Nerimas</string>
-    <string name="emoticon_group_crying">Ašaros</string>
-    <string name="emoticon_group_look_of_disapproval">Nepritariantis žvilgsnis</string>
-    <string name="emoticon_group_pointing">Rodymas</string>
-    <string name="emoticon_group_dancing">Šokiai</string>
-    <string name="emoticon_group_shruggie">Gūžčiojimas pečiais</string>
-    <string name="emoticon_group_table_flip">Stalo apvertimas</string>
 
     <string name="caps_control_on">Įjungta</string>
     <string name="caps_control_off">Išjungta</string>
@@ -1778,4 +1763,6 @@ Ar norite atnaujinti?</string>
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Apatinė rankraščio eilutė</string>
     <string name="layout_handwriting_bottom_row_with_action">Apatinė rankraščio eilutė su veiksmo klavišu</string>
+    <string name="color_level_main">Pagrindinė</string>
+    <string name="color_level_more">Daugiau</string>
 </resources>

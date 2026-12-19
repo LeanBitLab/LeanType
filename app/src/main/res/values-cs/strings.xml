@@ -922,21 +922,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Více návrhů</string>
     <string name="vertical_swipe_threshold">Práh vertikálního přejetí</string>
     <string name="vertical_swipe_threshold_summary">Vzdálenost potřebná ke spuštění vertikálních gest přejetí na mezerníku a panelu nástrojů</string>
-    <string name="emoticon_group_classic">Klasické</string>
-    <string name="emoticon_group_smiling">Úsměv</string>
-    <string name="emoticon_group_love">Láska</string>
-    <string name="emoticon_group_hugging">Objetí</string>
-    <string name="emoticon_group_cheering">Fandění</string>
-    <string name="emoticon_group_flexing">Svaly</string>
-    <string name="emoticon_group_animals">Zvířata</string>
-    <string name="emoticon_group_surprise">Překvapení</string>
-    <string name="emoticon_group_worried">Obavy</string>
-    <string name="emoticon_group_crying">Pláč</string>
-    <string name="emoticon_group_look_of_disapproval">Nesouhlasný pohled</string>
-    <string name="emoticon_group_pointing">Ukazování</string>
-    <string name="emoticon_group_dancing">Tanec</string>
-    <string name="emoticon_group_shruggie">Pokrčení rameny</string>
-    <string name="emoticon_group_table_flip">Převrácení stolu</string>
 
     <string name="caps_control_on">Zapnuto</string>
     <string name="caps_control_off">Vypnuto</string>
@@ -1742,4 +1727,6 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="auto">Automaticky</string>
     <string name="layout_handwriting_bottom_row">Spodní řada rukopisu</string>
     <string name="layout_handwriting_bottom_row_with_action">Spodní řada rukopisu s akční klávesou</string>
+    <string name="color_level_main">Hlavní</string>
+    <string name="color_level_more">Další</string>
 </resources>

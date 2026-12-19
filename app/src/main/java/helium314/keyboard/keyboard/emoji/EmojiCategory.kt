@@ -325,26 +325,35 @@ class EmojiCategory(
         private const val PREF_LAST_SHOWN_EMOTICON_GROUP = "last_shown_emoticon_group"
         private const val PREF_LAST_SHOWN_UNICODE_SYMBOL_GROUP = "last_shown_unicode_symbol_group"
 
-        fun getEmoticonGroupDisplayName(context: Context, rawName: String): String {
-            val resId = when (rawName.lowercase().replace(" ", "_")) {
-                "classic" -> R.string.emoticon_group_classic
-                "smiling" -> R.string.emoticon_group_smiling
-                "love" -> R.string.emoticon_group_love
-                "hugging" -> R.string.emoticon_group_hugging
-                "cheering" -> R.string.emoticon_group_cheering
-                "flexing" -> R.string.emoticon_group_flexing
-                "animals" -> R.string.emoticon_group_animals
-                "surprise" -> R.string.emoticon_group_surprise
-                "worried" -> R.string.emoticon_group_worried
-                "crying" -> R.string.emoticon_group_crying
-                "look_of_disapproval" -> R.string.emoticon_group_look_of_disapproval
-                "pointing" -> R.string.emoticon_group_pointing
-                "dancing" -> R.string.emoticon_group_dancing
-                "shruggie" -> R.string.emoticon_group_shruggie
-                "table_flip" -> R.string.emoticon_group_table_flip
-                else -> 0
-            }
-            return if (resId != 0) context.getString(resId) else rawName
+        /** The tab label of a group of emoticons or unicode symbols: a symbol that needs no translation, the file's name if it is not known. */
+        fun getEmoticonGroupDisplayName(rawName: String): String = when (rawName.lowercase()) {
+            // emoticons
+            "classic" -> ":-)"
+            "smiling" -> "^_^"
+            "love" -> "<3"
+            "hugging" -> "⊂(・ω・)⊃"
+            "cheering" -> "\\(^o^)/"
+            "flexing" -> "ᕦ(ò_óˇ)ᕤ"
+            "animals" -> "ʕ•ᴥ•ʔ"
+            "surprise" -> "(°o°)"
+            "worried" -> "(・・;)"
+            "crying" -> "T_T"
+            "look of disapproval" -> "ಠ_ಠ"
+            "pointing" -> "☞"
+            "dancing" -> "♪"
+            "shruggie" -> "¯\\_(ツ)_/¯"
+            "table flip" -> "(╯°□°)╯"
+            // unicode symbols
+            "math & logic" -> "∑"
+            "fractions & scripts" -> "½"
+            "arrows & pointers" -> "→"
+            "greek & letterlike" -> "Ω"
+            "currencies" -> "€"
+            "geometric & shapes" -> "◆"
+            "box & block" -> "▦"
+            "typographic & marks" -> "§"
+            "enclosed & badges" -> "①"
+            else -> rawName
         }
 
         const val ID_UNSPECIFIED = -1

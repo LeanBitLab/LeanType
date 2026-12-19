@@ -928,21 +928,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">הצעות נוספות</string>
     <string name="vertical_swipe_threshold">סף החלקה אנכית</string>
     <string name="vertical_swipe_threshold_summary">המרחק הנדרש להפעלת מחוות החלקה אנכיות במקש הרווח ובסרגל הכלים</string>
-    <string name="emoticon_group_classic">קלאסי</string>
-    <string name="emoticon_group_smiling">מחייך</string>
-    <string name="emoticon_group_love">אהבה</string>
-    <string name="emoticon_group_hugging">חיבוק</string>
-    <string name="emoticon_group_cheering">עידוד</string>
-    <string name="emoticon_group_flexing">שרירים</string>
-    <string name="emoticon_group_animals">חיות</string>
-    <string name="emoticon_group_surprise">הפתעה</string>
-    <string name="emoticon_group_worried">מודאג</string>
-    <string name="emoticon_group_crying">בוכה</string>
-    <string name="emoticon_group_look_of_disapproval">מבט של אי-הסכמה</string>
-    <string name="emoticon_group_pointing">מצביע</string>
-    <string name="emoticon_group_dancing">רוקד</string>
-    <string name="emoticon_group_shruggie">משיכת כתפיים</string>
-    <string name="emoticon_group_table_flip">הפיכת שולחן</string>
 
     <string name="caps_control_on">פועל</string>
     <string name="caps_control_off">כבוי</string>
@@ -1748,4 +1733,6 @@
     <string name="auto">אוטומטי</string>
     <string name="layout_handwriting_bottom_row">שורה תחתונה של כתיבת יד</string>
     <string name="layout_handwriting_bottom_row_with_action">שורה תחתונה של כתיבת יד עם מקש פעולה</string>
+    <string name="color_level_main">רמה ראשית</string>
+    <string name="color_level_more">עוד</string>
 </resources>

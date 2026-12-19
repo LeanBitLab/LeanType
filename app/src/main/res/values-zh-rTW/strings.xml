@@ -1084,21 +1084,6 @@
     <string name="app_quirks_use_selection_replacement">以選取方式取代字詞</string>
     <string name="app_quirks_use_selection_replacement_summary">透過選取並提交來取代字詞，而非使用組合標記 (修復 Chrome 網址列 Omnibox)</string>
     <string name="app_quirks_badge_selection_replacement">選取取代</string>
-    <string name="emoticon_group_classic">經典</string>
-    <string name="emoticon_group_smiling">微笑</string>
-    <string name="emoticon_group_love">喜愛</string>
-    <string name="emoticon_group_hugging">擁抱</string>
-    <string name="emoticon_group_cheering">歡呼</string>
-    <string name="emoticon_group_flexing">展現肌肉</string>
-    <string name="emoticon_group_animals">動物</string>
-    <string name="emoticon_group_surprise">驚訝</string>
-    <string name="emoticon_group_worried">擔憂</string>
-    <string name="emoticon_group_crying">哭泣</string>
-    <string name="emoticon_group_look_of_disapproval">不以為然</string>
-    <string name="emoticon_group_pointing">指向</string>
-    <string name="emoticon_group_dancing">跳舞</string>
-    <string name="emoticon_group_shruggie">聳肩</string>
-    <string name="emoticon_group_table_flip">翻桌</string>
     <string name="welcome_tagline">保障隱私且高度自訂的鍵盤</string>
     <string name="setup_step_previous">上一步</string>
     <string name="setup_step3_title_languages">語言與輸入法選擇</string>
@@ -1704,4 +1689,6 @@
     <string name="auto">自動</string>
     <string name="layout_handwriting_bottom_row">手寫底列</string>
     <string name="layout_handwriting_bottom_row_with_action">含功能鍵的手寫底列</string>
+    <string name="color_level_main">主要</string>
+    <string name="color_level_more">更多</string>
 </resources>

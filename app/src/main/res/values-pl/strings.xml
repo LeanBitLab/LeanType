@@ -967,21 +967,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Więcej podpowiedzi</string>
     <string name="vertical_swipe_threshold">Próg gestu pionowego</string>
     <string name="vertical_swipe_threshold_summary">Odległość wymagana do wyzwolenia pionowych gestów przesunięcia na spacji i pasku narzędzi</string>
-    <string name="emoticon_group_classic">Klasyczne</string>
-    <string name="emoticon_group_smiling">Uśmiechnięte</string>
-    <string name="emoticon_group_love">Miłość</string>
-    <string name="emoticon_group_hugging">Przytulanie</string>
-    <string name="emoticon_group_cheering">Radość</string>
-    <string name="emoticon_group_flexing">Siła</string>
-    <string name="emoticon_group_animals">Zwierzęta</string>
-    <string name="emoticon_group_surprise">Zaskoczenie</string>
-    <string name="emoticon_group_worried">Zmartwienie</string>
-    <string name="emoticon_group_crying">Płacz</string>
-    <string name="emoticon_group_look_of_disapproval">Dezaprobata</string>
-    <string name="emoticon_group_pointing">Wskazywanie</string>
-    <string name="emoticon_group_dancing">Taniec</string>
-    <string name="emoticon_group_shruggie">Wzruszenie ramionami</string>
-    <string name="emoticon_group_table_flip">Przewrócenie stołu</string>
 
     <string name="caps_control_on">Wł.</string>
     <string name="caps_control_off">Wył.</string>
@@ -1787,4 +1772,6 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="auto">Automatyczny</string>
     <string name="layout_handwriting_bottom_row">Dolny rząd pisma ręcznego</string>
     <string name="layout_handwriting_bottom_row_with_action">Dolny rząd pisma ręcznego z klawiszem akcji</string>
+    <string name="color_level_main">Główne</string>
+    <string name="color_level_more">Więcej</string>
 </resources>

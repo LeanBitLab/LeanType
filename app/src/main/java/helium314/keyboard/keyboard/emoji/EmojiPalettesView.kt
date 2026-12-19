@@ -1441,7 +1441,7 @@ class EmojiPalettesView @JvmOverloads constructor(
             strip.removeAllViews()
             groups.forEachIndexed { index, group ->
                 val tab = TextView(context).apply {
-                    text = EmojiCategory.getEmoticonGroupDisplayName(context, group.name)
+                    text = EmojiCategory.getEmoticonGroupDisplayName(group.name)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
                     maxLines = 1
                     gravity = android.view.Gravity.CENTER
@@ -1472,7 +1472,7 @@ class EmojiPalettesView @JvmOverloads constructor(
         } else {
             groups.forEachIndexed { index, group ->
                 (strip.getChildAt(index) as? TextView)?.apply {
-                    text = EmojiCategory.getEmoticonGroupDisplayName(context, group.name)
+                    text = EmojiCategory.getEmoticonGroupDisplayName(group.name)
                     setPadding(padH, 0, padH, 0)
                     setOnTouchListener(blockPagerSwipe)
                     setOnClickListener { v ->

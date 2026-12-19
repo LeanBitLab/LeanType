@@ -1017,21 +1017,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Mehr Vorschläge</string>
     <string name="vertical_swipe_threshold">Schwellenwert für vertikales Wischen</string>
     <string name="vertical_swipe_threshold_summary">Erforderliche Distanz zum Auslösen vertikaler Wischgesten auf Leertaste und Symbolleiste</string>
-    <string name="emoticon_group_classic">Klassisch</string>
-    <string name="emoticon_group_smiling">Lächelnd</string>
-    <string name="emoticon_group_love">Liebe</string>
-    <string name="emoticon_group_hugging">Umarmung</string>
-    <string name="emoticon_group_cheering">Jubelnd</string>
-    <string name="emoticon_group_flexing">Stark</string>
-    <string name="emoticon_group_animals">Tiere</string>
-    <string name="emoticon_group_surprise">Überrascht</string>
-    <string name="emoticon_group_worried">Besorgt</string>
-    <string name="emoticon_group_crying">Weinend</string>
-    <string name="emoticon_group_look_of_disapproval">Missbilligender Blick</string>
-    <string name="emoticon_group_pointing">Zeigend</string>
-    <string name="emoticon_group_dancing">Tanzend</string>
-    <string name="emoticon_group_shruggie">Achselzucken</string>
-    <string name="emoticon_group_table_flip">Tisch umwerfen</string>
 
     <string name="caps_control_on">Ein</string>
     <string name="caps_control_off">Aus</string>
@@ -1769,4 +1754,6 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="auto">Automatisch</string>
     <string name="layout_handwriting_bottom_row">Handschrift-Unterzeile</string>
     <string name="layout_handwriting_bottom_row_with_action">Handschrift-Unterzeile mit Aktionstaste</string>
+    <string name="color_level_main">Haupt</string>
+    <string name="color_level_more">Mehr</string>
 </resources>

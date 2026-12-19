@@ -957,21 +957,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Mai multe sugestii</string>
     <string name="vertical_swipe_threshold">Prag de glisare verticală</string>
     <string name="vertical_swipe_threshold_summary">Distanța necesară pentru a declanșa gesturi verticale pe bara de spațiu și bara de instrumente</string>
-    <string name="emoticon_group_classic">Clasice</string>
-    <string name="emoticon_group_smiling">Zâmbitoare</string>
-    <string name="emoticon_group_love">Dragoste</string>
-    <string name="emoticon_group_hugging">Îmbrățișare</string>
-    <string name="emoticon_group_cheering">Bucurie</string>
-    <string name="emoticon_group_flexing">Forță</string>
-    <string name="emoticon_group_animals">Animale</string>
-    <string name="emoticon_group_surprise">Surpriză</string>
-    <string name="emoticon_group_worried">Îngrijorat</string>
-    <string name="emoticon_group_crying">Plângând</string>
-    <string name="emoticon_group_look_of_disapproval">Privire dezaprobatoare</string>
-    <string name="emoticon_group_pointing">Arătând cu degetul</string>
-    <string name="emoticon_group_dancing">Dans</string>
-    <string name="emoticon_group_shruggie">Ridicând din umeri</string>
-    <string name="emoticon_group_table_flip">Răsturnare masă</string>
 
     <string name="caps_control_on">Activat</string>
     <string name="caps_control_off">Dezactivat</string>
@@ -1777,4 +1762,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Rândul de jos al scrisului de mână</string>
     <string name="layout_handwriting_bottom_row_with_action">Rândul de jos al scrisului de mână cu tasta de acțiune</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Mai multe</string>
 </resources>

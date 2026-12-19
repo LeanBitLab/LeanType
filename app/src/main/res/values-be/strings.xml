@@ -957,21 +957,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Больш падказак</string>
     <string name="vertical_swipe_threshold">Парог вертыкальнага свайпу</string>
     <string name="vertical_swipe_threshold_summary">Адлегласць, неабходная для спрацоўвання вертыкальных жэстаў на прабеле і панэлі інструментаў</string>
-    <string name="emoticon_group_classic">Класічныя</string>
-    <string name="emoticon_group_smiling">Усмешка</string>
-    <string name="emoticon_group_love">Каханне</string>
-    <string name="emoticon_group_hugging">Абдымкі</string>
-    <string name="emoticon_group_cheering">Радасць</string>
-    <string name="emoticon_group_flexing">Сіла</string>
-    <string name="emoticon_group_animals">Жывёлы</string>
-    <string name="emoticon_group_surprise">Здзіўленне</string>
-    <string name="emoticon_group_worried">Трывога</string>
-    <string name="emoticon_group_crying">Слёзы</string>
-    <string name="emoticon_group_look_of_disapproval">Няўхваленне</string>
-    <string name="emoticon_group_pointing">Указанне</string>
-    <string name="emoticon_group_dancing">Танцы</string>
-    <string name="emoticon_group_shruggie">Здзіўленае пацісканне плячыма</string>
-    <string name="emoticon_group_table_flip">Перакульванне стала</string>
 
     <string name="caps_control_on">Укл.</string>
     <string name="caps_control_off">Выкл.</string>
@@ -1777,4 +1762,6 @@
     <string name="auto">Аўта</string>
     <string name="layout_handwriting_bottom_row">Ніжні радок рукапісу</string>
     <string name="layout_handwriting_bottom_row_with_action">Ніжні радок рукапісу з клавішай дзеяння</string>
+    <string name="color_level_main">Асноўны</string>
+    <string name="color_level_more">Дадатковы</string>
 </resources>

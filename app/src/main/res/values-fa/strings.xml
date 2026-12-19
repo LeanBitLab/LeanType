@@ -1138,21 +1138,6 @@
     <string name="app_quirks_use_selection_replacement">جایگزینی کلمه مبتنی بر انتخاب</string>
     <string name="app_quirks_use_selection_replacement_summary">جایگزینی کلمات با انتخاب و ثبت به جای بازه‌های نوشتن (رفع مشکل نوار آدرس Chrome)</string>
     <string name="app_quirks_badge_selection_replacement">جایگزینی با انتخاب</string>
-    <string name="emoticon_group_classic">کلاسیک</string>
-    <string name="emoticon_group_smiling">لبخند</string>
-    <string name="emoticon_group_love">عشق</string>
-    <string name="emoticon_group_hugging">آغوش</string>
-    <string name="emoticon_group_cheering">تشویق</string>
-    <string name="emoticon_group_flexing">فیگور</string>
-    <string name="emoticon_group_animals">حیوانات</string>
-    <string name="emoticon_group_surprise">شگفت‌زده</string>
-    <string name="emoticon_group_worried">نگران</string>
-    <string name="emoticon_group_crying">گریان</string>
-    <string name="emoticon_group_look_of_disapproval">نگاه نارضایتی</string>
-    <string name="emoticon_group_pointing">اشاره کردن</string>
-    <string name="emoticon_group_dancing">رقصیدن</string>
-    <string name="emoticon_group_shruggie">شانه بالا انداختن</string>
-    <string name="emoticon_group_table_flip">پرتاب میز</string>
     <string name="welcome_tagline">صفحه‌کلید خصوصی و قابل شخصی‌سازی شما</string>
     <string name="setup_step_previous">قبلی</string>
     <string name="setup_step3_title_languages">انتخاب زبان و ورودی</string>
@@ -1682,4 +1667,6 @@
     <string name="auto">خودکار</string>
     <string name="layout_handwriting_bottom_row">ردیف پایینی دست‌نویسی</string>
     <string name="layout_handwriting_bottom_row_with_action">ردیف پایینی دست‌نویسی با کلید عملیات</string>
+    <string name="color_level_main">اصلی</string>
+    <string name="color_level_more">بیشتر</string>
 </resources>

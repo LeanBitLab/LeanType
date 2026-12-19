@@ -1021,21 +1021,6 @@
     <string name="app_quirks_use_selection_replacement">নির্বাচনভিত্তিক শব্দ প্রতিস্থাপন</string>
     <string name="app_quirks_use_selection_replacement_summary">কম্পোজিং স্প্যানের পরিবর্তে নির্বাচন এবং কমিট করে শব্দ প্রতিস্থাপন করুন (Chrome Omnibox ঠিক করে)</string>
     <string name="app_quirks_badge_selection_replacement">নির্বাচনভিত্তিক প্রতিস্থাপন</string>
-    <string name="emoticon_group_classic">ক্লাসিক</string>
-    <string name="emoticon_group_smiling">হাসিমুখ</string>
-    <string name="emoticon_group_love">ভালোবাসা</string>
-    <string name="emoticon_group_hugging">আলিঙ্গন</string>
-    <string name="emoticon_group_cheering">আনন্দধ্বনি</string>
-    <string name="emoticon_group_flexing">শক্তি প্রদর্শন</string>
-    <string name="emoticon_group_animals">পশুপাখি</string>
-    <string name="emoticon_group_surprise">বিস্ময়</string>
-    <string name="emoticon_group_worried">উদ্বিগ্ন</string>
-    <string name="emoticon_group_crying">কান্না</string>
-    <string name="emoticon_group_look_of_disapproval">অসম্মতি প্রকাশ</string>
-    <string name="emoticon_group_pointing">নির্দেশ করা</string>
-    <string name="emoticon_group_dancing">নৃত্য</string>
-    <string name="emoticon_group_shruggie">শ্রাগি (উদাসীনতা)</string>
-    <string name="emoticon_group_table_flip">টেবিল উল্টানো</string>
     <string name="welcome_tagline">আপনার ব্যক্তিগত, পছন্দসই কিবোর্ড</string>
     <string name="setup_step_previous">পূর্ববর্তী</string>
     <string name="setup_step3_title_languages">ভাষা ও ইনপুট নির্বাচন</string>
@@ -1638,4 +1623,6 @@
     <string name="auto">স্বয়ংক্রিয়</string>
     <string name="layout_handwriting_bottom_row">হাতের লেখার নিচের সারি</string>
     <string name="layout_handwriting_bottom_row_with_action">অ্যাকশন বোতামসহ হাতের লেখার নিচের সারি</string>
+    <string name="color_level_main">মূল</string>
+    <string name="color_level_more">আরও</string>
 </resources>

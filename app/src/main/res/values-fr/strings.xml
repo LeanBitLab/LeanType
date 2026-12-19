@@ -995,21 +995,6 @@ Nouveau dictionnaire:
     <string name="toolbar_swipe_more_suggestions_entry">Plus de suggestions</string>
     <string name="vertical_swipe_threshold">Seuil de glissement vertical</string>
     <string name="vertical_swipe_threshold_summary">Distance requise pour déclencher les gestes de glissement verticaux sur la barre d\'espace et la barre d\'outils</string>
-    <string name="emoticon_group_classic">Classique</string>
-    <string name="emoticon_group_smiling">Souriant</string>
-    <string name="emoticon_group_love">Amour</string>
-    <string name="emoticon_group_hugging">Câlin</string>
-    <string name="emoticon_group_cheering">Encouragement</string>
-    <string name="emoticon_group_flexing">Musclé</string>
-    <string name="emoticon_group_animals">Animaux</string>
-    <string name="emoticon_group_surprise">Surprise</string>
-    <string name="emoticon_group_worried">Inquiet</string>
-    <string name="emoticon_group_crying">En pleurs</string>
-    <string name="emoticon_group_look_of_disapproval">Regard réprobateur</string>
-    <string name="emoticon_group_pointing">Pointant</string>
-    <string name="emoticon_group_dancing">Dansant</string>
-    <string name="emoticon_group_shruggie">Haussement d\'épaules</string>
-    <string name="emoticon_group_table_flip">Table renversée</string>
 
     <string name="caps_control_on">Activé</string>
     <string name="caps_control_off">Désactivé</string>
@@ -1745,4 +1730,6 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Rangée inférieure de l\'écriture manuscrite</string>
     <string name="layout_handwriting_bottom_row_with_action">Rangée inférieure de l\'écriture manuscrite avec touche d\'action</string>
+    <string name="color_level_main">Principal</string>
+    <string name="color_level_more">Plus</string>
 </resources>

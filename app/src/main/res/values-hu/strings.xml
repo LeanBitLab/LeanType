@@ -920,21 +920,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">További javaslatok</string>
     <string name="vertical_swipe_threshold">Függőleges húzási küszöb</string>
     <string name="vertical_swipe_threshold_summary">A függőleges húzási gesztusok aktiválásához szükséges távolság a szóközön és az eszköztáron</string>
-    <string name="emoticon_group_classic">Klasszikus</string>
-    <string name="emoticon_group_smiling">Mosolygó</string>
-    <string name="emoticon_group_love">Szerelem</string>
-    <string name="emoticon_group_hugging">Ölelés</string>
-    <string name="emoticon_group_cheering">Érdeklődés</string>
-    <string name="emoticon_group_flexing">Erő</string>
-    <string name="emoticon_group_animals">Állatok</string>
-    <string name="emoticon_group_surprise">Meglepetés</string>
-    <string name="emoticon_group_worried">Aggódó</string>
-    <string name="emoticon_group_crying">Síró</string>
-    <string name="emoticon_group_look_of_disapproval">Helytelenítő pillantás</string>
-    <string name="emoticon_group_pointing">Rámutatás</string>
-    <string name="emoticon_group_dancing">Táncoló</string>
-    <string name="emoticon_group_shruggie">Vállvonogatás</string>
-    <string name="emoticon_group_table_flip">Asztalborítás</string>
 
     <string name="caps_control_on">Be</string>
     <string name="caps_control_off">Ki</string>
@@ -1740,4 +1725,6 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="auto">Automatikus</string>
     <string name="layout_handwriting_bottom_row">Kézíráskarakter-sor alja</string>
     <string name="layout_handwriting_bottom_row_with_action">Kézíráskarakter-sor alja műveletgombbal</string>
+    <string name="color_level_main">Fő</string>
+    <string name="color_level_more">Továbbiak</string>
 </resources>

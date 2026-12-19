@@ -1093,21 +1093,6 @@
     <string name="app_quirks_use_selection_replacement">தேர்வு அடிப்படையிலான சொல் மாற்றீடு</string>
     <string name="app_quirks_use_selection_replacement_summary">உருவாக்கும் வரம்புகளுக்குப் பதிலாகத் தேர்ந்தெடுத்து உறுதிப்படுத்துவதன் மூலம் சொற்களை மாற்றவும் (Chrome Omnibox-ஐச் சரிசெய்கிறது)</string>
     <string name="app_quirks_badge_selection_replacement">தேர்வு மாற்றீடு</string>
-    <string name="emoticon_group_classic">பாரம்பரியம்</string>
-    <string name="emoticon_group_smiling">புன்னகை</string>
-    <string name="emoticon_group_love">அன்பு</string>
-    <string name="emoticon_group_hugging">கட்டிப்பிடித்தல்</string>
-    <string name="emoticon_group_cheering">உற்சாகப்படுத்துதல்</string>
-    <string name="emoticon_group_flexing">தசையை நெகிழ்த்துதல்</string>
-    <string name="emoticon_group_animals">விலங்குகள்</string>
-    <string name="emoticon_group_surprise">ஆச்சரியம்</string>
-    <string name="emoticon_group_worried">கவலை</string>
-    <string name="emoticon_group_crying">அழுகை</string>
-    <string name="emoticon_group_look_of_disapproval">மறுப்பு பார்வை</string>
-    <string name="emoticon_group_pointing">சுட்டிக்காட்டுதல்</string>
-    <string name="emoticon_group_dancing">நடனம்</string>
-    <string name="emoticon_group_shruggie">தோள்பட்டை குலுக்கல்</string>
-    <string name="emoticon_group_table_flip">மேஜையைக் கவிழ்த்தல்</string>
     <string name="welcome_tagline">உங்கள் தனிப்பட்ட, விருப்பப்படி மாற்றியமைக்கக்கூடிய விசைப்பலகை</string>
     <string name="setup_step_previous">முந்தையது</string>
     <string name="setup_step3_title_languages">மொழி மற்றும் உள்ளீடு தேர்வு</string>
@@ -1637,4 +1622,6 @@
     <string name="auto">தானியங்கி</string>
     <string name="layout_handwriting_bottom_row">கையெழுத்து கீழ் வரிசை</string>
     <string name="layout_handwriting_bottom_row_with_action">செயல் விசையுடன் கையெழுத்து கீழ் வரிசை</string>
+    <string name="color_level_main">முதன்மை</string>
+    <string name="color_level_more">மேலும்</string>
 </resources>

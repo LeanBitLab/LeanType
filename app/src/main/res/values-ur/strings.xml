@@ -1028,21 +1028,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">مزید تجاویز</string>
     <string name="vertical_swipe_threshold">عمودی سوائپ کی حد</string>
     <string name="vertical_swipe_threshold_summary">اسپیس بار اور ٹول بار پر عمودی اشاروں کو متحرک کرنے کے لیے درکار فاصلہ</string>
-    <string name="emoticon_group_classic">کلاسک</string>
-    <string name="emoticon_group_smiling">مسکراہٹ</string>
-    <string name="emoticon_group_love">محبت</string>
-    <string name="emoticon_group_hugging">گلے ملنا</string>
-    <string name="emoticon_group_cheering">حوصلہ افزائی</string>
-    <string name="emoticon_group_flexing">طاقت</string>
-    <string name="emoticon_group_animals">جانور</string>
-    <string name="emoticon_group_surprise">حیرت</string>
-    <string name="emoticon_group_worried">پریشان</string>
-    <string name="emoticon_group_crying">رونا</string>
-    <string name="emoticon_group_look_of_disapproval">ناپسندیدگی</string>
-    <string name="emoticon_group_pointing">اشارہ</string>
-    <string name="emoticon_group_dancing">رقص</string>
-    <string name="emoticon_group_shruggie">کندھے اچکانا</string>
-    <string name="emoticon_group_table_flip">میز الٹنا</string>
 
     <string name="caps_control_on">آن</string>
     <string name="caps_control_off">آف</string>
@@ -1781,4 +1766,6 @@
     <string name="auto">خودکار</string>
     <string name="layout_handwriting_bottom_row">ہینڈ رائٹنگ کی نچلی قطار</string>
     <string name="layout_handwriting_bottom_row_with_action">ایکشن کلید کے ساتھ ہینڈ رائٹنگ کی نچلی قطار</string>
+    <string name="color_level_main">مرکزی</string>
+    <string name="color_level_more">مزید</string>
 </resources>

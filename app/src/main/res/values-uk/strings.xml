@@ -923,21 +923,6 @@
     <string name="toolbar_swipe_more_suggestions_entry">Більше підказок</string>
     <string name="vertical_swipe_threshold">Поріг вертикального свайпу</string>
     <string name="vertical_swipe_threshold_summary">Відстань, необхідна для спрацьовування вертикальних жестів на пробілі та панелі інструментів</string>
-    <string name="emoticon_group_classic">Класичні</string>
-    <string name="emoticon_group_smiling">Посмішка</string>
-    <string name="emoticon_group_love">Любов</string>
-    <string name="emoticon_group_hugging">Обійми</string>
-    <string name="emoticon_group_cheering">Радість</string>
-    <string name="emoticon_group_flexing">Сила</string>
-    <string name="emoticon_group_animals">Тварини</string>
-    <string name="emoticon_group_surprise">Здивування</string>
-    <string name="emoticon_group_worried">Стурбованість</string>
-    <string name="emoticon_group_crying">Сльози</string>
-    <string name="emoticon_group_look_of_disapproval">Несхвалення</string>
-    <string name="emoticon_group_pointing">Вказування</string>
-    <string name="emoticon_group_dancing">Танці</string>
-    <string name="emoticon_group_shruggie">Знизування плечима</string>
-    <string name="emoticon_group_table_flip">Перекидання столу</string>
 
     <string name="caps_control_on">Увімк.</string>
     <string name="caps_control_off">Вимк.</string>
@@ -1743,4 +1728,6 @@
     <string name="auto">Авто</string>
     <string name="layout_handwriting_bottom_row">Нижній ряд рукописного введення</string>
     <string name="layout_handwriting_bottom_row_with_action">Нижній ряд рукописного введення з клавішею дії</string>
+    <string name="color_level_main">Основна</string>
+    <string name="color_level_more">Більше</string>
 </resources>
