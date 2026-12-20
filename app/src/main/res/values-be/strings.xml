@@ -1763,5 +1763,4 @@
     <string name="layout_handwriting_bottom_row">Ніжні радок рукапісу</string>
     <string name="layout_handwriting_bottom_row_with_action">Ніжні радок рукапісу з клавішай дзеяння</string>
     <string name="fade_unavailable_toolbar_keys">Прыглушаць недаступныя клавішы</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Кнопка «Вырэзаць» прыглушаецца, калі нічога не вылучана, а «Уставіць»  -  калі ў буферы абмену няма тэксту. Клавішы заўсёды працуюць</string>
 </resources>

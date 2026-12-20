@@ -1668,5 +1668,4 @@
     <string name="layout_handwriting_bottom_row">ردیف پایینی دست‌نویسی</string>
     <string name="layout_handwriting_bottom_row_with_action">ردیف پایینی دست‌نویسی با کلید عملیات</string>
     <string name="fade_unavailable_toolbar_keys">کلیدهای در دسترس‌نبودن کم‌رنگ شوند</string>
-    <string name="fade_unavailable_toolbar_keys_summary">«برش» بدون انتخاب و «چسباندن» بدون متن در تخته‌گیره کم‌رنگ می‌شوند. این کلیدها همیشه کار می‌کنند</string>
 </resources>

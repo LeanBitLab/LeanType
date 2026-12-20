@@ -1663,5 +1663,4 @@ Từ điển mới:
     <string name="layout_handwriting_bottom_row">Hàng dưới cùng của chữ viết tay</string>
     <string name="layout_handwriting_bottom_row_with_action">Hàng dưới cùng của chữ viết tay có phím hành động</string>
     <string name="fade_unavailable_toolbar_keys">Mờ các phím không khả dụng</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Cắt sẽ bị mờ khi không có vùng chọn và Dán sẽ bị mờ khi không có văn bản trong bộ nhớ tạm. Các phím vẫn hoạt động bình thường</string>
 </resources>

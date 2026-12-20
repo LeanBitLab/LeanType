@@ -260,7 +260,7 @@ fun createToolbarSettings(context: Context): List<Setting> {
         {
             SwitchPreference(it, Defaults.PREF_REMEMBER_TOOLBAR_STATE)
         },
-        Setting(context, Settings.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS, R.string.fade_unavailable_toolbar_keys, R.string.fade_unavailable_toolbar_keys_summary)
+        Setting(context, Settings.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS, R.string.fade_unavailable_toolbar_keys)
         {
             SwitchPreference(it, Defaults.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS)
         },

@@ -1672,5 +1672,4 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="layout_handwriting_bottom_row">Linha inferior de escrita manual</string>
     <string name="layout_handwriting_bottom_row_with_action">Linha inferior de escrita manual com tecla de ação</string>
     <string name="fade_unavailable_toolbar_keys">Desvanecer teclas indisponíveis</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Recortar fica esmaecido sem seleção e Colar sem texto na área de transferência. As teclas funcionam sempre</string>
 </resources>

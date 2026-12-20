@@ -1767,5 +1767,4 @@
     <string name="layout_handwriting_bottom_row">ہینڈ رائٹنگ کی نچلی قطار</string>
     <string name="layout_handwriting_bottom_row_with_action">ایکشن کلید کے ساتھ ہینڈ رائٹنگ کی نچلی قطار</string>
     <string name="fade_unavailable_toolbar_keys">غیر دستیاب کیز کو مدھم کریں</string>
-    <string name="fade_unavailable_toolbar_keys_summary">انتخاب کے بغیر کٹ اور کلپ بورڈ پر متن نہ ہونے پر پیسٹ مدھم دکھائی دیتا ہے۔ یہ کیز ہمیشہ کام کرتی ہیں</string>
 </resources>

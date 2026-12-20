@@ -1666,5 +1666,4 @@
     <string name="layout_handwriting_bottom_row">手書きの下段行</string>
     <string name="layout_handwriting_bottom_row_with_action">アクションキー付きの手書きの下段行</string>
     <string name="fade_unavailable_toolbar_keys">使用できないキーを薄く表示</string>
-    <string name="fade_unavailable_toolbar_keys_summary">選択していない状態の「切り取り」と、クリップボードにテキストがない状態の「貼り付け」を薄く表示します。キー自体は常に使用できます</string>
 </resources>

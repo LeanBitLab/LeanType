@@ -1731,5 +1731,4 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="layout_handwriting_bottom_row">Rangée inférieure de l\'écriture manuscrite</string>
     <string name="layout_handwriting_bottom_row_with_action">Rangée inférieure de l\'écriture manuscrite avec touche d\'action</string>
     <string name="fade_unavailable_toolbar_keys">Griser les touches indisponibles</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Couper est grisé sans sélection et Coller sans texte dans le presse-papiers. Les touches fonctionnent toujours</string>
 </resources>

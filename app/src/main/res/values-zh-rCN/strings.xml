@@ -1730,5 +1730,4 @@
     <string name="layout_handwriting_bottom_row">手写底部行</string>
     <string name="layout_handwriting_bottom_row_with_action">带操作键的手写底部行</string>
     <string name="fade_unavailable_toolbar_keys">淡化不可用的按键</string>
-    <string name="fade_unavailable_toolbar_keys_summary">未选中文本时“剪切”显示为淡色，剪贴板中没有文本时“粘贴”显示为淡色。这些按键始终可用</string>
 </resources>

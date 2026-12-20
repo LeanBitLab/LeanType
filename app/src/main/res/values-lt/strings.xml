@@ -1764,5 +1764,4 @@ Ar norite atnaujinti?</string>
     <string name="layout_handwriting_bottom_row">Apatinė rankraščio eilutė</string>
     <string name="layout_handwriting_bottom_row_with_action">Apatinė rankraščio eilutė su veiksmo klavišu</string>
     <string name="fade_unavailable_toolbar_keys">Išblukinti nepasiekiamus klavišus</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Be pažymėto teksto „Iškirpti“ išblunka, o jei iškarpinėje nėra teksto, išblunka „Įklijuoti“. Klavišai visada veikia</string>
 </resources>

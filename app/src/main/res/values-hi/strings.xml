@@ -1766,5 +1766,4 @@
     <string name="layout_handwriting_bottom_row">हस्तलेखन निचली पंक्ति</string>
     <string name="layout_handwriting_bottom_row_with_action">कार्रवाई कुंजी के साथ हस्तलेखन निचली पंक्ति</string>
     <string name="fade_unavailable_toolbar_keys">अनुपलब्ध कुंजियाँ फीकी करें</string>
-    <string name="fade_unavailable_toolbar_keys_summary">चयन न होने पर कट फीका रहता है और क्लिपबोर्ड पर टेक्स्ट न होने पर पेस्ट। ये कुंजियाँ हमेशा काम करती हैं</string>
 </resources>
