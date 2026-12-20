@@ -279,7 +279,7 @@ object AppUpdatesManager {
             val conn = url.openConnection() as HttpURLConnection
             conn.connectTimeout = 6000
             conn.readTimeout = 6000
-            conn.setRequestProperty("User-Agent", "LeanType-Android")
+            conn.setRequestProperty("User-Agent", Links.USER_AGENT)
             conn.connect()
             if (conn.responseCode == 200) {
                 val response = conn.inputStream.bufferedReader().use { it.readText() }

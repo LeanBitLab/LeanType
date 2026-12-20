@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.sound
 
+import helium314.keyboard.latin.common.Links
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -438,7 +439,7 @@ object SoundPackImporter {
             val connection = (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 12000
                 readTimeout = 15000
-                setRequestProperty("User-Agent", "LeanType")
+                setRequestProperty("User-Agent", Links.USER_AGENT)
             }
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
                 Log.e(TAG, "Download failed with HTTP ${connection.responseCode}")

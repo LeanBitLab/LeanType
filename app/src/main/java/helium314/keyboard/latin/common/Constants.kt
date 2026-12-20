@@ -10,7 +10,8 @@ object Links {
     const val DICTIONARY_NORMAL_SUFFIX = "dictionaries/"
     const val DICTIONARY_EXPERIMENTAL_SUFFIX = "dictionaries_experimental/"
     const val DICTIONARY_EMOJI_CLDR_SUFFIX = "emoji_cldr_signal_dictionaries/"
-    val USER_AGENT = "HeliboardL/${BuildConfig.VERSION_NAME} (Android)"
+    // beta builds add their suffix (-beta1) so a server can tell them from the stable release
+    val USER_AGENT = "LeanType/${BuildConfig.VERSION_NAME}${BuildConfig.BETA_SUFFIX} (Android)"
     // LeanBitBoard fork repo
     const val GITHUB = "https://github.com/LeanBitLab/LeanType"
     const val LICENSE = "$GITHUB/blob/main/LICENSE"

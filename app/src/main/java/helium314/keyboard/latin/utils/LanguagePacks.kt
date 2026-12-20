@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.latin.common.Links
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -147,7 +148,7 @@ object LanguagePacks {
             val url = "$RELEASES_URL/download/$tag/$locale.apk"
             try {
                 val conn = URL(url).openConnection() as HttpURLConnection
-                conn.setRequestProperty("User-Agent", "LeanType")
+                conn.setRequestProperty("User-Agent", Links.USER_AGENT)
                 if (conn.responseCode != HttpURLConnection.HTTP_OK) {
                     Log.i(TAG, "no pack at $url (${conn.responseCode})")
                     conn.disconnect()

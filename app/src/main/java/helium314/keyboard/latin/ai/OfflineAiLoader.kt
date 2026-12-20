@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.ai
 
+import helium314.keyboard.latin.common.Links
 import android.content.Context
 import android.net.Uri
 import dalvik.system.DexClassLoader
@@ -54,7 +55,7 @@ object OfflineAiLoader {
                 val url = java.net.URL(urlStr)
                 val conn = url.openConnection() as java.net.HttpURLConnection
                 conn.instanceFollowRedirects = true
-                conn.setRequestProperty("User-Agent", "HeliboardL")
+                conn.setRequestProperty("User-Agent", Links.USER_AGENT)
                 conn.connect()
 
                 var redirectConn = conn
@@ -67,7 +68,7 @@ object OfflineAiLoader {
                     // the downloaded code runs inside the keyboard, never fetch it unencrypted
                     if (nextUrl.protocol != "https") throw java.io.IOException("Insecure redirect")
                     redirectConn = nextUrl.openConnection() as java.net.HttpURLConnection
-                    redirectConn.setRequestProperty("User-Agent", "HeliboardL")
+                    redirectConn.setRequestProperty("User-Agent", Links.USER_AGENT)
                     redirectConn.connect()
                     status = redirectConn.responseCode
                     redirectCount++

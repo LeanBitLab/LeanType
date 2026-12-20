@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import helium314.keyboard.latin.common.Links
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.SupervisorJob
@@ -112,7 +113,7 @@ object VoiceDownloadDispatcher {
             var currentUrl = URL(model.downloadUrl)
             var conn = currentUrl.openConnection() as HttpURLConnection
             conn.instanceFollowRedirects = true
-            conn.setRequestProperty("User-Agent", "LeanType-Android")
+            conn.setRequestProperty("User-Agent", Links.USER_AGENT)
             conn.connectTimeout = 15000
             conn.readTimeout = 60000
             conn.connect()
@@ -126,7 +127,7 @@ object VoiceDownloadDispatcher {
                 conn.disconnect()
                 conn = currentUrl.openConnection() as HttpURLConnection
                 conn.instanceFollowRedirects = true
-                conn.setRequestProperty("User-Agent", "LeanType-Android")
+                conn.setRequestProperty("User-Agent", Links.USER_AGENT)
                 conn.connectTimeout = 15000
                 conn.readTimeout = 60000
                 conn.connect()
