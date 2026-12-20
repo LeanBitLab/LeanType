@@ -108,6 +108,7 @@ fun ToolbarScreen(
                 Settings.PREF_AUTO_HIDE_PINNED_KEYS else null,
             if (toolbarMode == ToolbarMode.EXPANDABLE)
                 Settings.PREF_REMEMBER_TOOLBAR_STATE else null,
+            Settings.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS,
             Settings.PREF_TOOLBAR_LONG_PRESS_HINT,
             if (toolbarMode != ToolbarMode.HIDDEN)
                 Settings.PREF_SHOW_ONLY_TOOLBAR_WITH_HARDWARE_KEYBOARD else null,
@@ -258,6 +259,10 @@ fun createToolbarSettings(context: Context): List<Setting> {
         Setting(context, Settings.PREF_REMEMBER_TOOLBAR_STATE, R.string.remember_toolbar_state, R.string.remember_toolbar_state_summary)
         {
             SwitchPreference(it, Defaults.PREF_REMEMBER_TOOLBAR_STATE)
+        },
+        Setting(context, Settings.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS, R.string.fade_unavailable_toolbar_keys, R.string.fade_unavailable_toolbar_keys_summary)
+        {
+            SwitchPreference(it, Defaults.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS)
         },
         Setting(context, Settings.PREF_SHOW_ONLY_TOOLBAR_WITH_HARDWARE_KEYBOARD,
             R.string.toolbar_only_with_hw_keyboard, R.string.toolbar_only_with_hw_keyboard_summary)

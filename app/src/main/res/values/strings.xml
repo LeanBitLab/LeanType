@@ -1648,6 +1648,9 @@ New dictionary:
     <string name="auto_hide_pinned_keys_summary">Hide pinned keys when the toolbar is expanded</string>
     <string name="remember_toolbar_state">Remember toolbar state</string>
     <string name="remember_toolbar_state_summary">Keep the toolbar expanded or collapsed between sessions and while typing</string>
+    <!-- Title of the setting to fade the Cut and Paste toolbar keys when they have nothing to act on -->
+    <string name="fade_unavailable_toolbar_keys">Fade unavailable keys</string>
+    <string name="fade_unavailable_toolbar_keys_summary">Cut is faded without a selection and Paste without text on the clipboard. The keys always work</string>
     <!-- Content description for the close button in translate language selector -->
     <string name="close_translate_language_selector">Close language selector</string>
     <!-- Toast message shown when content is copied to the clipboard -->

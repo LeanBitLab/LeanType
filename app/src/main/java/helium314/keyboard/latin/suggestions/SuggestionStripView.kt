@@ -533,6 +533,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val settingsValues = Settings.getValues()
         rebuildToolbarKeys()
         updateKeys()
+        // the scroll offset is toolbar state too: without "remember toolbar state" it starts at the first key
+        if (!settingsValues.mRememberToolbarState) toolbarContainer.scrollTo(0, 0)
         val split = settingsValues.mSplitToolbar
         if (split) {
             updateSplitToolbarState()
@@ -949,7 +951,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         if (key == Settings.PREF_PINNED_TOOLBAR_KEYS 
             || key == Settings.PREF_TOOLBAR_KEYS 
             || key == Settings.PREF_QUICK_PIN_TOOLBAR_KEYS 
-            || key == Settings.PREF_AUTO_HIDE_PINNED_KEYS 
+            || key == Settings.PREF_AUTO_HIDE_PINNED_KEYS
+            || key == Settings.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS
             || key == Settings.PREF_AUTO_SPAN_TOOLBAR_KEYS
             || key == Settings.PREF_TOOLBAR_KEYS_ALIGNMENT
             || key == Settings.PREF_CLIPBOARD_KEYS_ALIGNMENT

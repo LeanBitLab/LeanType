@@ -1733,4 +1733,6 @@
     <string name="auto">تلقائي</string>
     <string name="layout_handwriting_bottom_row">الصف السفلي لخط كتابة اليد</string>
     <string name="layout_handwriting_bottom_row_with_action">الصف السفلي لخط كتابة اليد مع مفتاح إجراء</string>
+    <string name="fade_unavailable_toolbar_keys">إخفاء المفاتيح غير المتاحة</string>
+    <string name="fade_unavailable_toolbar_keys_summary">يظهر مفتاح القص باهتًا عند عدم وجود تحديد، ومفتاح اللصق عند عدم وجود نص في الحافظة. تعمل المفاتيح دائمًا</string>
 </resources>

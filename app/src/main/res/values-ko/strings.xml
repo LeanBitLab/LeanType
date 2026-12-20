@@ -1663,4 +1663,6 @@
     <string name="auto">자동</string>
     <string name="layout_handwriting_bottom_row">핸드라이팅 하단 행</string>
     <string name="layout_handwriting_bottom_row_with_action">작업 키가 있는 핸드라이팅 하단 행</string>
+    <string name="fade_unavailable_toolbar_keys">자주 사용하지 않는 키 흐리게 표시</string>
+    <string name="fade_unavailable_toolbar_keys_summary">선택 영역이 없으면 잘라내기, 클립보드에 텍스트가 없으면 붙여넣기가 흐리게 표시됩니다. 해당 키는 항상 작동합니다</string>
 </resources>

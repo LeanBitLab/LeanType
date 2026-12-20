@@ -188,6 +188,7 @@ open class SettingsValues(
     val mToolbarSwipeDownDismiss: Boolean
     val mAutoHidePinnedKeys: Boolean
     val mRememberToolbarState: Boolean
+    val mFadeUnavailableToolbarKeys: Boolean
     val mAlphaAfterEmojiInEmojiView: Boolean
     val mAlphaAfterClipHistoryEntry: Boolean
     val mAlphaAfterSymbolAndSpace: Boolean
@@ -515,6 +516,7 @@ open class SettingsValues(
         mToolbarSwipeDownDismiss = mToolbarSwipeDown == KeyboardActionListener.SWIPE_HIDE_KEYBOARD
         mAutoHidePinnedKeys = mToolbarMode == ToolbarMode.EXPANDABLE && !mSplitToolbar && prefs.getBoolean(Settings.PREF_AUTO_HIDE_PINNED_KEYS, Defaults.PREF_AUTO_HIDE_PINNED_KEYS)
         mRememberToolbarState = prefs.getBoolean(Settings.PREF_REMEMBER_TOOLBAR_STATE, Defaults.PREF_REMEMBER_TOOLBAR_STATE)
+        mFadeUnavailableToolbarKeys = prefs.getBoolean(Settings.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS, Defaults.PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS)
 
         if (!prefs.contains(Settings.PREF_AUTO_HIDE_PINNED_KEYS)) {
             prefs.edit().putBoolean(Settings.PREF_AUTO_HIDE_PINNED_KEYS, Defaults.PREF_AUTO_HIDE_PINNED_KEYS).apply()

@@ -1701,4 +1701,6 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="auto">Otomatik</string>
     <string name="layout_handwriting_bottom_row">El yazısı alt satırı</string>
     <string name="layout_handwriting_bottom_row_with_action">İşlem tuşlu el yazısı alt satırı</string>
+    <string name="fade_unavailable_toolbar_keys">Kullanılamayan tuşları soluklaştır</string>
+    <string name="fade_unavailable_toolbar_keys_summary">Seçim yokken Kes ve panoda metin yokken Yapıştır soluk görünür. Tuşlar her zaman çalışır</string>
 </resources>

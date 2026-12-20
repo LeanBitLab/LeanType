@@ -272,6 +272,7 @@ object Defaults {
     const val PREF_TOOLBAR_SWIPE_DOWN_GESTURE = "none"
     const val PREF_AUTO_HIDE_PINNED_KEYS = true
     const val PREF_REMEMBER_TOOLBAR_STATE = false
+    const val PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS = true
     const val PREF_TOOLBAR_EXPANDED = false
     val PREF_CLIPBOARD_TOOLBAR_KEYS = defaultClipboardToolbarPref
     const val PREF_ABC_AFTER_EMOJI = false
