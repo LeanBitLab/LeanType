@@ -1735,5 +1735,4 @@
     <string name="layout_handwriting_bottom_row">Нижний ряд рукописного ввода</string>
     <string name="layout_handwriting_bottom_row_with_action">Нижний ряд рукописного ввода с клавишей действия</string>
     <string name="fade_unavailable_toolbar_keys">Блокировать недоступные клавиши</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Кнопка «Вырезать» неактивна без выделения, а «Вставить»  -  если в буфере обмена нет текста. Сами клавиши всегда работают</string>
 </resources>

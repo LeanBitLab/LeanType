@@ -1623,5 +1623,4 @@
     <string name="layout_handwriting_bottom_row">கையெழுத்து கீழ் வரிசை</string>
     <string name="layout_handwriting_bottom_row_with_action">செயல் விசையுடன் கையெழுத்து கீழ் வரிசை</string>
     <string name="fade_unavailable_toolbar_keys">கிடைக்காத விசைகளை மங்கலாக்கு</string>
-    <string name="fade_unavailable_toolbar_keys_summary">தேர்வு இல்லாதபோது வெட்டு (Cut) விசையும், கிளிப்போர்டில் உரை இல்லாதபோது ஒட்டு (Paste) விசையும் மங்கலாகக் காட்டப்படும். இந்த விசைகள் எப்போதும் வேலை செய்யும்</string>
 </resources>

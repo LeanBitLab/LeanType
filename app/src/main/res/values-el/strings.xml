@@ -1776,5 +1776,4 @@
     <string name="layout_handwriting_bottom_row">Κάτω σειρά χειρόγραφης εισαγωγής</string>
     <string name="layout_handwriting_bottom_row_with_action">Κάτω σειρά χειρόγραφης εισαγωγής με πλήκτρο ενέργειας</string>
     <string name="fade_unavailable_toolbar_keys">Αχνοπροβολή μη διαθέσιμων πλήκτρων</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Το «Αποκοπή» εμφανίζεται αχνό χωρίς επιλογή και το «Επικόλληση» χωρίς κείμενο στο πρόχειρο. Τα πλήκτρα λειτουργούν πάντα</string>
 </resources>

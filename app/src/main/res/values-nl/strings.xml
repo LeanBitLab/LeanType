@@ -1776,5 +1776,4 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="layout_handwriting_bottom_row">Handschrift onderste rij</string>
     <string name="layout_handwriting_bottom_row_with_action">Handschrift onderste rij met actietoets</string>
     <string name="fade_unavailable_toolbar_keys">Onbeschikbare toetsen vervagen</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Knippen is vervaagd zonder selectie en plakken zonder tekst op het klembord. De toetsen werken altijd</string>
 </resources>

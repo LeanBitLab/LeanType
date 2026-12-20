@@ -1742,5 +1742,4 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="layout_handwriting_bottom_row">Riga inferiore scrittura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Riga inferiore scrittura a mano con tasto azione</string>
     <string name="fade_unavailable_toolbar_keys">Attenua i tasti non disponibili</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Taglia è attenuato senza una selezione e Incolla senza testo negli appunti. I tasti funzionano sempre</string>
 </resources>

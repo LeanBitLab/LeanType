@@ -1763,5 +1763,4 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="layout_handwriting_bottom_row">Käekirja alumine rida</string>
     <string name="layout_handwriting_bottom_row_with_action">Käekirja alumine rida tegevusklahviga</string>
     <string name="fade_unavailable_toolbar_keys">Hägusta kättesaamatud klahvid</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Lõика on hägune, kui valikut pole, ja Kleebi on hägune, kui lõikelaual pole teksti. Klahvid töötavad alati</string>
 </resources>

@@ -1725,5 +1725,4 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="layout_handwriting_bottom_row">Fila inferior de escritura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Fila inferior de escritura a mano con tecla de acción</string>
     <string name="fade_unavailable_toolbar_keys">Atenuar teclas no disponibles</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Cortar aparece atenuado sin selección y Pegar sin texto en el portapapeles. Las teclas siempre funcionan</string>
 </resources>

@@ -1728,5 +1728,4 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="layout_handwriting_bottom_row">Spodní řada rukopisu</string>
     <string name="layout_handwriting_bottom_row_with_action">Spodní řada rukopisu s akční klávesou</string>
     <string name="fade_unavailable_toolbar_keys">Ztlumit nedostupné klávesy</string>
-    <string name="fade_unavailable_toolbar_keys_summary">Vyjmout je ztlumeno bez výběru a Vložit bez textu ve schránce. Klávesy jsou vždy funkční</string>
 </resources>
