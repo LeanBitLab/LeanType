@@ -156,7 +156,7 @@ fun createPreferencesSettings(context: Context) = listOf(
             val prefs = LocalContext.current.prefs()
             TextInputDialog(
                 onDismissRequest = { showDialog = false },
-                textInputLabel = { Text(stringResource(R.string.customize_currencies_detail)) },
+                description = { Text(stringResource(R.string.customize_currencies_detail)) },
                 initialText = prefs.getString(setting.key, Defaults.PREF_CUSTOM_CURRENCY_KEY) ?: Defaults.PREF_CUSTOM_CURRENCY_KEY,
                 onConfirmed = { prefs.edit { putString(setting.key, it) }; KeyboardLayoutSet.onSystemLocaleChanged() },
                 title = { Text(stringResource(R.string.customize_currencies)) },

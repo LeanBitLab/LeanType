@@ -46,6 +46,8 @@ fun TextInputDialog(
     confirmButtonText: String = stringResource(android.R.string.ok),
     initialText: String = "",
     textInputLabel: @Composable (() -> Unit)? = null,
+    /** Text above the field, for an explanation too long for the one-line [textInputLabel]. */
+    description: @Composable (() -> Unit)? = null,
     singleLine: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Unspecified,
     properties: DialogProperties = DialogProperties(),
@@ -82,6 +84,10 @@ fun TextInputDialog(
         content = {
             val focusRequester = remember { FocusRequester() }
             Column {
+                if (description != null) {
+                    description()
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
+                }
                 OutlinedTextField(
                     shape = keyCornerShape(),
                     value = value,

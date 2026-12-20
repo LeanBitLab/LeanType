@@ -681,7 +681,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         if (showCustomDialog) {
             TextInputDialog(
                 onDismissRequest = { showCustomDialog = false },
-                textInputLabel = { Text(stringResource(R.string.translation_custom_language_label)) },
+                description = { Text(stringResource(R.string.translation_custom_language_label)) },
                 initialText = "",
                 onConfirmed = { customLang ->
                     val trimmed = customLang.trim()
@@ -836,7 +836,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
         if (showCustomDialog) {
             TextInputDialog(
                 onDismissRequest = { showCustomDialog = false },
-                textInputLabel = { Text(stringResource(R.string.translation_custom_language_label)) },
+                description = { Text(stringResource(R.string.translation_custom_language_label)) },
                 initialText = "",
                 onConfirmed = { customLang ->
                     val trimmed = customLang.trim()
