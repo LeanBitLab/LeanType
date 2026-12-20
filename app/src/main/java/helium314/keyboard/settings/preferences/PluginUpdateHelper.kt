@@ -1,5 +1,6 @@
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.latin.common.Links
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -30,7 +31,7 @@ object PluginUpdateHelper {
         try {
             val url = URL("https://api.github.com/repos/$repoName/releases/latest")
             val conn = url.openConnection() as HttpURLConnection
-            conn.setRequestProperty("User-Agent", "HeliboardL")
+            conn.setRequestProperty("User-Agent", Links.USER_AGENT)
             conn.connectTimeout = 5000
             conn.readTimeout = 5000
             conn.connect()

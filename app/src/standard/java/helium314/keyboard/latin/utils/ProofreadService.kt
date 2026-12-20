@@ -4,6 +4,7 @@
  */
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.latin.common.Links
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
@@ -143,7 +144,7 @@ class ProofreadService(private val context: Context) {
             connection.connectTimeout = 5000
             connection.readTimeout = 5000
             connection.requestMethod = "GET"
-            connection.setRequestProperty("User-Agent", "LeanType/1.0")
+            connection.setRequestProperty("User-Agent", Links.USER_AGENT)
             connection.connect()
             if (connection.responseCode == 200) {
                 val response = connection.inputStream.bufferedReader().use { it.readText() }
@@ -176,7 +177,7 @@ class ProofreadService(private val context: Context) {
             connection.readTimeout = 5000
             connection.requestMethod = "GET"
             connection.setRequestProperty("Authorization", "Bearer $token")
-            connection.setRequestProperty("User-Agent", "LeanType/1.0")
+            connection.setRequestProperty("User-Agent", Links.USER_AGENT)
             connection.connect()
             if (connection.responseCode == 200) {
                 val response = connection.inputStream.bufferedReader().use { it.readText() }
@@ -732,7 +733,7 @@ class ProofreadService(private val context: Context) {
             connection.requestMethod = "POST"
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Authorization", "Bearer $token")
-            connection.setRequestProperty("User-Agent", "LeanType/1.0")
+            connection.setRequestProperty("User-Agent", Links.USER_AGENT)
             connection.doOutput = true
             connection.connectTimeout = 30000
             connection.readTimeout = 60000
@@ -986,7 +987,7 @@ class ProofreadService(private val context: Context) {
             connection.useCaches = false
             connection.requestMethod = "POST"
             connection.setRequestProperty("Connection", "Keep-Alive")
-            connection.setRequestProperty("User-Agent", "LeanType/1.0")
+            connection.setRequestProperty("User-Agent", Links.USER_AGENT)
             connection.setRequestProperty("Authorization", "Bearer $token")
             connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
 

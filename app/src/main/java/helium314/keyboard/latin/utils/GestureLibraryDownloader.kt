@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.latin.common.Links
 import android.content.Context
 import android.os.Build
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +18,6 @@ import java.net.URL
  */
 object GestureLibraryDownloader {
     private const val TAG = "GestureLibraryDownloader"
-    private const val USER_AGENT = "LeanType/1.0"
     private const val CONNECT_TIMEOUT_MS = 30_000
     private const val READ_TIMEOUT_MS = 60_000
     
@@ -61,7 +61,7 @@ object GestureLibraryDownloader {
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 requestMethod = "GET"
-                setRequestProperty("User-Agent", USER_AGENT)
+                setRequestProperty("User-Agent", Links.USER_AGENT)
                 instanceFollowRedirects = true
             }
             

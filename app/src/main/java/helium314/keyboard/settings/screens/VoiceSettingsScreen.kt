@@ -151,7 +151,7 @@ fun VoiceSettingsScreen(
             try {
                 val url = URL(Links.VOICE_PLUGIN_RELEASES_API)
                 val conn = url.openConnection() as HttpURLConnection
-                conn.setRequestProperty("User-Agent", "HeliboardL")
+                conn.setRequestProperty("User-Agent", Links.USER_AGENT)
                 conn.connectTimeout = 8000
                 conn.readTimeout = 8000
                 conn.connect()

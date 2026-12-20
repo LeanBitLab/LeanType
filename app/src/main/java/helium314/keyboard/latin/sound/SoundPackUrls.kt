@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.sound
 
+import helium314.keyboard.latin.common.Links
 import android.util.Log
 import kotlinx.serialization.json.Json
 import java.net.HttpURLConnection
@@ -241,7 +242,7 @@ object SoundPackUrls {
                 readTimeout = 8000
                 requestMethod = "GET"
                 setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "LeanType")
+                setRequestProperty("User-Agent", Links.USER_AGENT)
             }
             if (connection.responseCode == HttpURLConnection.HTTP_OK) {
                 val body = connection.inputStream.bufferedReader().use { it.readText() }
