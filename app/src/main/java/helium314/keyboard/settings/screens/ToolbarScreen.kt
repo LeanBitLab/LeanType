@@ -81,6 +81,7 @@ fun ToolbarScreen(
             R.string.settings_category_configuration,
             if (!isSplitToolbar) Settings.PREF_TOOLBAR_MODE else null,
             Settings.PREF_SPLIT_TOOLBAR,
+            if (isSplitToolbar) Settings.PREF_SPLIT_TOOLBAR_EMOJI_RECENTS_TAB else null,
             Settings.PREF_TOOLBAR_KEYS,
             Settings.PREF_PINNED_TOOLBAR_KEYS,
             Settings.PREF_CLIPBOARD_TOOLBAR_KEYS,
@@ -289,6 +290,11 @@ fun createToolbarSettings(context: Context): List<Setting> {
                 }
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()
             }
+        },
+        Setting(context, Settings.PREF_SPLIT_TOOLBAR_EMOJI_RECENTS_TAB,
+            R.string.split_toolbar_emoji_recents_tab, R.string.split_toolbar_emoji_recents_tab_summary)
+        {
+            SwitchPreference(it, Defaults.PREF_SPLIT_TOOLBAR_EMOJI_RECENTS_TAB)
         },
         if (BuildConfig.FLAVOR == "standard" || BuildConfig.FLAVOR == "standardfull") {
             Setting(

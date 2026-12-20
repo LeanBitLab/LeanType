@@ -360,8 +360,15 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             KeyCode.TOGGLE_TOUCHPAD_MODE -> {
                 PointerTracker.sPersistentTouchpadModeActive = !PointerTracker.sPersistentTouchpadModeActive
                 if (PointerTracker.sPersistentTouchpadModeActive) {
+                    // selection mode is kept: the touchpad selects while it is on, as the arrow keys do
+                    val keepSelectionMode = sPersistentSelectionModeActive
                     sPersistentTextEditModeActive = false
                     keyboardSwitcher.hideTextEditView()
+                    if (keepSelectionMode) {
+                        sPersistentSelectionModeActive = true
+                        keyboardSwitcher.mainKeyboardView?.invalidateAllKeys()
+                        keyboardSwitcher.suggestionStripView?.updateToolbarButtonsActivatedState()
+                    }
                     
                     val touchpadView = keyboardSwitcher.touchpadView
                     if (touchpadView != null) {

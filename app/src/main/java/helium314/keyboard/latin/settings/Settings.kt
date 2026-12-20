@@ -571,6 +571,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_TOOLBAR_MODE = "toolbar_mode"
         const val PREF_TOOLBAR_HIDING_GLOBAL = "toolbar_hiding_global"
         const val PREF_SPLIT_TOOLBAR = "split_toolbar"
+        const val PREF_SPLIT_TOOLBAR_EMOJI_RECENTS_TAB = "split_toolbar_emoji_recents_tab"
         const val PREF_AUTO_SPAN_TOOLBAR_KEYS = "auto_span_toolbar_keys"
         const val PREF_TOOLBAR_KEYS_ALIGNMENT = "toolbar_keys_alignment"
         const val PREF_CLIPBOARD_KEYS_ALIGNMENT = "clipboard_keys_alignment"

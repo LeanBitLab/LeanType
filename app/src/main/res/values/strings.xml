@@ -675,6 +675,8 @@
     <string name="ai_provider_gemini">Google Gemini</string>
     <string name="split_toolbar">Split toolbar</string>
     <string name="split_toolbar_summary">Separate suggestions from toolbar</string>
+    <string name="split_toolbar_emoji_recents_tab">Recent emojis in a tab</string>
+    <string name="split_toolbar_emoji_recents_tab_summary">Show recent emojis in their own tab instead of the suggestion strip</string>
     <string name="auto_span_toolbar_keys">Auto-span toolbar keys</string>
     <string name="auto_span_toolbar_keys_summary">Expand toolbar keys to fill available free space</string>
     <string name="show_download_button_in_toolbar">Show download button in toolbar</string>

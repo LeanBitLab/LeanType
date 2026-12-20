@@ -158,7 +158,7 @@ class EmojiCategory(
     fun initialize() {
         mShownCategories.clear()
         val defaultCategoryId = ID_SMILEYS_EMOTION
-        if (!Settings.getValues().mSplitToolbar) {
+        if (!Settings.getValues().mEmojiRecentsInStrip) {
             addShownCategoryId(ID_RECENTS)
         }
         addShownCategoryId(ID_SMILEYS_EMOTION)

@@ -175,6 +175,8 @@ open class SettingsValues(
     val mToolbarMode: ToolbarMode
     val mToolbarHidingGlobal: Boolean
     val mSplitToolbar: Boolean
+    /** recent emojis are shown in the suggestion strip (split toolbar) instead of their own tab */
+    val mEmojiRecentsInStrip: Boolean
     val mAutoSpanToolbarKeys: Boolean
     val mToolbarKeysAlignment: String
     val mClipboardKeysAlignment: String
@@ -290,6 +292,7 @@ open class SettingsValues(
         mPhysicalKeyboardLayout = prefs.getString(Settings.PREF_PHYSICAL_KEYBOARD_LAYOUT, Defaults.PREF_PHYSICAL_KEYBOARD_LAYOUT) ?: Defaults.PREF_PHYSICAL_KEYBOARD_LAYOUT
         mToolbarHidingGlobal = prefs.getBoolean(Settings.PREF_TOOLBAR_HIDING_GLOBAL, Defaults.PREF_TOOLBAR_HIDING_GLOBAL)
         mSplitToolbar = prefs.getBoolean(Settings.PREF_SPLIT_TOOLBAR, Defaults.PREF_SPLIT_TOOLBAR)
+        mEmojiRecentsInStrip = mSplitToolbar && !prefs.getBoolean(Settings.PREF_SPLIT_TOOLBAR_EMOJI_RECENTS_TAB, Defaults.PREF_SPLIT_TOOLBAR_EMOJI_RECENTS_TAB)
         mAutoSpanToolbarKeys = prefs.getBoolean(Settings.PREF_AUTO_SPAN_TOOLBAR_KEYS, Defaults.PREF_AUTO_SPAN_TOOLBAR_KEYS)
         val defaultAlign = Defaults.PREF_TOOLBAR_KEYS_ALIGNMENT
         val fallbackAlign = prefs.getString(Settings.PREF_CLIPBOARD_KEYS_ALIGNMENT, defaultAlign) ?: defaultAlign

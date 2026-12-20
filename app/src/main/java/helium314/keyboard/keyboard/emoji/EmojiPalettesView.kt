@@ -453,9 +453,9 @@ class EmojiPalettesView @JvmOverloads constructor(
         tabStrip.removeAllViews()
         if (Settings.getValues().mSecondaryStripVisible) {
             addTab(tabStrip, ID_SEARCH_TAB)
-            val splitToolbar = Settings.getValues().mSplitToolbar
+            val recentsInStrip = Settings.getValues().mEmojiRecentsInStrip
             for (properties in mEmojiCategory.getShownCategories()) {
-                if (splitToolbar && properties.mCategoryId == EmojiCategory.ID_RECENTS) continue
+                if (recentsInStrip && properties.mCategoryId == EmojiCategory.ID_RECENTS) continue
                 addTab(tabStrip, properties.mCategoryId)
             }
             tabStrip.findViewWithTag<View>(mEmojiCategory.getCurrentCategoryId().toLong())?.let {
@@ -1044,13 +1044,14 @@ class EmojiPalettesView @JvmOverloads constructor(
         mEmojiLayoutParams.updateDimensions(context)
         mPager?.let { mEmojiLayoutParams.setEmojiListProperties(it) }
         val splitToolbar = Settings.getValues().mSplitToolbar
+        val recentsInStrip = Settings.getValues().mEmojiRecentsInStrip
         val isRecentsShown = mEmojiCategory.getShownCategories().any { it.mCategoryId == EmojiCategory.ID_RECENTS }
-        if (splitToolbar == isRecentsShown) {
+        if (recentsInStrip == isRecentsShown) {
             mEmojiCategory.initialize()
             setupCategoryTabs()
             mPager?.adapter?.notifyDataSetChanged()
         }
-        if (splitToolbar && mEmojiCategory.getCurrentCategoryId() == EmojiCategory.ID_RECENTS) {
+        if (recentsInStrip && mEmojiCategory.getCurrentCategoryId() == EmojiCategory.ID_RECENTS) {
             setCurrentCategoryId(EmojiCategory.ID_SMILEYS_EMOTION, true)
         }
         updateColors()
@@ -1151,7 +1152,7 @@ class EmojiPalettesView @JvmOverloads constructor(
 
     private fun addRecentKey(key: Key) {
         if (Settings.getValues().mIncognitoModeEnabled) return
-        val split = Settings.getValues().mSplitToolbar
+        val split = Settings.getValues().mEmojiRecentsInStrip
         if (mEmojiCategory.isInRecentTab() && !split) {
             getRecentsKeyboard().addPendingKey(key)
             return
@@ -1169,7 +1170,7 @@ class EmojiPalettesView @JvmOverloads constructor(
         if (Settings.getValues().mIncognitoModeEnabled || emoji.isNullOrEmpty()) {
             return
         }
-        val split = Settings.getValues().mSplitToolbar
+        val split = Settings.getValues().mEmojiRecentsInStrip
         if (mEmojiCategory.isInRecentTab() && !split) {
             getRecentsKeyboard().addPendingStringKey(emoji)
             return
@@ -1222,6 +1223,11 @@ class EmojiPalettesView @JvmOverloads constructor(
 
     private fun populateSuggestionBarWithRecents() {
         val stripView = KeyboardSwitcher.getInstance().suggestionStripView ?: return
+        if (!Settings.getValues().mEmojiRecentsInStrip) {
+            // recent emojis have their own tab, the strip only shows search results
+            pushEmojisToSuggestionBar(emptyList())
+            return
+        }
 
         val recentEmojis = ArrayList<String>()
         val seen = HashSet<String>()
