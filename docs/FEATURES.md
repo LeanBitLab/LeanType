@@ -1346,10 +1346,10 @@ graph LR
 - Sound on keypress, Keypress sound volume, Sound Pack, Keypress sound style, Active Pack Info, Acoustics & Playback, Pitch Shift, Random pitch variation, Spatial stereo panning, Dynamic typing velocity, Key Sound Balance, Spacebar volume, Backspace volume, Enter key volume, Modifiers volume (Shift & Symbols), System & Profiles, Mute in silent/vibrate mode, Mute in Do Not Disturb, Play custom sounds over Bluetooth
 
 </details>
-<details><summary><b>Settings → Toolbar</b> (21)</summary>
+<details><summary><b>Settings → Toolbar</b> (22)</summary>
 
 - **Configuration**: Toolbar mode, Split toolbar, Select toolbar keys, Select pinned toolbar keys, Select clipboard toolbar keys, Custom text styles, Show download button in toolbar, Customize toolbar key codes, Auto-span toolbar keys, Toolbar keys alignment, Variable toolbar direction
-- **Toolbar behavior**: Pin toolbar key on long press, Auto show toolbar on open, Auto show toolbar on select, Auto hide toolbar, Auto show toolbar when no suggestions, Auto hide pinned keys, Remember toolbar state, Show long-press hint pills, Show only toolbar with physical keyboard, Hide clipboard and emoji toolbars too
+- **Toolbar behavior**: Pin toolbar key on long press, Auto show toolbar on open, Auto show toolbar on select, Auto hide toolbar, Auto show toolbar when no suggestions, Auto hide pinned keys, Remember toolbar state, Fade unavailable keys, Show long-press hint pills, Show only toolbar with physical keyboard, Hide clipboard and emoji toolbars too
 
 </details>
 <details><summary><b>Settings → Gestures & swipes</b> (23)</summary>

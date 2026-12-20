@@ -1725,4 +1725,6 @@ Memungkinkan inferensi GGUF / llama.cpp di perangkat untuk koreksi teks dan penu
     <string name="auto">Otomatis</string>
     <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
     <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan tombol aksi</string>
+    <string name="fade_unavailable_toolbar_keys">Redupkan tombol yang tidak tersedia</string>
+    <string name="fade_unavailable_toolbar_keys_summary">Cut diredupkan tanpa pilihan dan Paste diredupkan jika tidak ada teks di papan klip. Tombol tetap selalu berfungsi</string>
 </resources>

@@ -1623,4 +1623,6 @@
     <string name="auto">স্বয়ংক্রিয়</string>
     <string name="layout_handwriting_bottom_row">হাতের লেখার নিচের সারি</string>
     <string name="layout_handwriting_bottom_row_with_action">অ্যাকশন বোতামসহ হাতের লেখার নিচের সারি</string>
+    <string name="fade_unavailable_toolbar_keys">অনুপলব্ধ বোতাম ম্লান করুন</string>
+    <string name="fade_unavailable_toolbar_keys_summary">নির্বাচন না থাকলে কাট এবং ক্লিপবোর্ডে টেক্সট না থাকলে পেস্ট ম্লান দেখানো হবে। বোতামগুলো সবসময় কাজ করবে</string>
 </resources>

@@ -1664,4 +1664,6 @@ Kamus baharu:
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
     <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan kekunci tindakan</string>
+    <string name="fade_unavailable_toolbar_keys">Pudarkan kekunci yang tidak tersedia</string>
+    <string name="fade_unavailable_toolbar_keys_summary">Potong dipudarkan tanpa pilihan dan Tampal tanpa teks pada papan klip. Kekunci sentiasa berfungsi</string>
 </resources>

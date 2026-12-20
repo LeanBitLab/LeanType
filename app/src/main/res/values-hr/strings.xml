@@ -1725,4 +1725,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="auto">Auto</string>
     <string name="layout_handwriting_bottom_row">Donji red rukopisa</string>
     <string name="layout_handwriting_bottom_row_with_action">Donji red rukopisa s tipkom radnje</string>
+    <string name="fade_unavailable_toolbar_keys">Zatamni nedostupne tipke</string>
+    <string name="fade_unavailable_toolbar_keys_summary">Izrezi je zatamnjen bez odabira, a Zalijepi bez teksta u međuspremniku. Tipke uvijek rade</string>
 </resources>

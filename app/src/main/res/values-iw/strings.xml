@@ -1733,4 +1733,6 @@
     <string name="auto">אוטומטי</string>
     <string name="layout_handwriting_bottom_row">שורה תחתונה של כתיבת יד</string>
     <string name="layout_handwriting_bottom_row_with_action">שורה תחתונה של כתיבת יד עם מקש פעולה</string>
+    <string name="fade_unavailable_toolbar_keys">הסתר מקשים לא זמינים</string>
+    <string name="fade_unavailable_toolbar_keys_summary">הגזירה מוצגת כמעומעמת ללא בחירה, והדבקה מוצגת כמעומעמת ללא טקסט בלוח ההעתקה. המקשים תמיד פועלים</string>
 </resources>

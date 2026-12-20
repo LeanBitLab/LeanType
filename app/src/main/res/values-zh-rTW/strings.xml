@@ -1689,4 +1689,6 @@
     <string name="auto">自動</string>
     <string name="layout_handwriting_bottom_row">手寫底列</string>
     <string name="layout_handwriting_bottom_row_with_action">含功能鍵的手寫底列</string>
+    <string name="fade_unavailable_toolbar_keys">淡化無法使用的按鍵</string>
+    <string name="fade_unavailable_toolbar_keys_summary">未選取文字時淡化「剪下」，剪貼簿無文字時淡化「貼上」。這些按鍵仍可正常使用</string>
 </resources>

@@ -1728,4 +1728,6 @@
     <string name="auto">Авто</string>
     <string name="layout_handwriting_bottom_row">Нижній ряд рукописного введення</string>
     <string name="layout_handwriting_bottom_row_with_action">Нижній ряд рукописного введення з клавішею дії</string>
+    <string name="fade_unavailable_toolbar_keys">Приглушувати недоступні клавіші</string>
+    <string name="fade_unavailable_toolbar_keys_summary">«Вирізати» приглушується без виділення, а «Вставити»  -  коли в буфері обміну немає тексту. Клавіші завжди працюють</string>
 </resources>

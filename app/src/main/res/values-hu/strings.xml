@@ -1725,4 +1725,6 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="auto">Automatikus</string>
     <string name="layout_handwriting_bottom_row">Kézíráskarakter-sor alja</string>
     <string name="layout_handwriting_bottom_row_with_action">Kézíráskarakter-sor alja műveletgombbal</string>
+    <string name="fade_unavailable_toolbar_keys">Nem elérhető gombok halványítása</string>
+    <string name="fade_unavailable_toolbar_keys_summary">A Kivágás halvány, ha nincs kijelölés, a Beillesztés pedig halvány, ha nincs szöveg a vágólapon. A gombok mindig működnek</string>
 </resources>

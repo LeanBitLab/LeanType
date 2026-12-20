@@ -556,6 +556,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_TOOLBAR_SWIPE_DOWN_GESTURE = "toolbar_swipe_down_gesture"
         const val PREF_AUTO_HIDE_PINNED_KEYS = "auto_hide_pinned_keys"
         const val PREF_REMEMBER_TOOLBAR_STATE = "remember_toolbar_state"
+        const val PREF_FADE_UNAVAILABLE_TOOLBAR_KEYS = "fade_unavailable_toolbar_keys"
         const val PREF_TOOLBAR_EXPANDED = "toolbar_expanded"
         const val PREF_CLIPBOARD_TOOLBAR_KEYS = "clipboard_toolbar_keys"
         const val PREF_ABC_AFTER_EMOJI = "abc_after_emoji"

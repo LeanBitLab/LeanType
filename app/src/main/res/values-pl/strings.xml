@@ -1772,4 +1772,6 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="auto">Automatyczny</string>
     <string name="layout_handwriting_bottom_row">Dolny rząd pisma ręcznego</string>
     <string name="layout_handwriting_bottom_row_with_action">Dolny rząd pisma ręcznego z klawiszem akcji</string>
+    <string name="fade_unavailable_toolbar_keys">Wyszarzaj niedostępne klawisze</string>
+    <string name="fade_unavailable_toolbar_keys_summary">Wytnij jest wyszarzony bez zaznaczenia, a Wklej bez tekstu w schowku. Klawisze zawsze działają</string>
 </resources>
