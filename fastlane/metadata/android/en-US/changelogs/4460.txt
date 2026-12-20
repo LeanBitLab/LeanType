@@ -1,4 +1,3 @@
-- Changed: the color editor lists every color in sections, no more Main, More and All tabs
-- Changed: emoticon and symbol emoji tabs show symbols instead of names
-- Fixed: online dictation pieces continue the sentence before them (Groq, OpenAI-style, Gemini)
-- Fixed: a continued sentence no longer starts with a capital letter on servers that ignore the prompt
+- Added: Settings > Toolbar > "Fade unavailable keys" switch, off keeps Cut and Paste looking active
+- Changed: every network request sends one User-Agent with the app version and beta number
+- Fixed: the toolbar starts at its first key when the keyboard opens, unless "Remember toolbar state" is on
