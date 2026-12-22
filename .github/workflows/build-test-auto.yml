@@ -72,6 +72,7 @@ jobs:
           --tests helium314.keyboard.latin.gesture.SwipePluginLoaderTest
           --tests helium314.keyboard.latin.handwriting.HandwritingLoaderTest
           --tests helium314.keyboard.latin.ClipboardHistoryLimitTest
+          --tests helium314.keyboard.latin.ClipboardDeleteTest
           --tests helium314.keyboard.latin.LocalHostTest
           --tests helium314.keyboard.latin.voice.VoiceModelChecksumTest
 
