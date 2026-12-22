@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import kotlin.test.assertNull
 import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
@@ -65,7 +66,13 @@ class VoicePluginManagerTest {
     fun setup() {
         val app = ApplicationProvider.getApplicationContext<Context>()
         fakeContext = FakeBindContext(app)
-        manager = VoicePluginManager(fakeContext)
+        manager = VoicePluginManager(fakeContext, checkSignature = false)
+    }
+
+    @Test
+    fun aPluginThatFailsTheSignatureCheckIsNotBound() {
+        assertFalse(VoicePluginManager(fakeContext, checkSignature = true).bindIfNeeded())
+        assertNull(fakeContext.lastConn)
     }
 
     @Test
