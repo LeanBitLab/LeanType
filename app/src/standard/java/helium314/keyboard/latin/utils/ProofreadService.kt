@@ -764,6 +764,9 @@ class ProofreadService(private val context: Context) {
         }
     }
 
+    /** A JSON null is no text, optString would give the word "null" for it. */
+    private fun JSONObject.textOrEmpty(name: String) = if (isNull(name)) "" else optString(name, "")
+
     private fun parseOpenAIResponse(response: String, showThinking: Boolean): Result<String> {
         return try {
             // OpenAI-compatible format: {"choices": [{"message": {"content": "..."}}]}
@@ -791,8 +794,8 @@ class ProofreadService(private val context: Context) {
                                 is String -> if (part.isNotBlank()) parts.add(part)
                                 is JSONObject -> {
                                     val type = part.optString("type", "")
-                                    val text = part.optString("text", "").ifBlank {
-                                        part.optString("content", "")
+                                    val text = part.textOrEmpty("text").ifBlank {
+                                        part.textOrEmpty("content")
                                     }
                                     if (text.isNotBlank() && (showThinking || type != "reasoning")) {
                                         parts.add(text)
@@ -805,14 +808,14 @@ class ProofreadService(private val context: Context) {
 
                     content = content.trim()
                     if (content.isBlank() && showThinking) {
-                        content = message.optString("reasoning_content", "").trim().ifBlank {
-                            message.optString("reasoning", "").trim()
+                        content = message.textOrEmpty("reasoning_content").trim().ifBlank {
+                            message.textOrEmpty("reasoning").trim()
                         }
                     }
                 }
 
                 if (content.isBlank()) {
-                    content = firstChoice.optString("text", "").trim()
+                    content = firstChoice.textOrEmpty("text").trim()
                 }
                 
                 if (!showThinking && content.isNotBlank()) {
