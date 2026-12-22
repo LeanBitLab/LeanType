@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.settings.ImportingDialog
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -80,6 +81,8 @@ fun TranslationModelDownloadDialog(
     var isLoadingList by remember { mutableStateOf(true) }
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
 
+    var importing by remember { mutableStateOf(false) }
+    if (importing) ImportingDialog()
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
             pendingImportUri = uri
@@ -114,9 +117,11 @@ fun TranslationModelDownloadDialog(
             onConfirmed = {
                 val lang = selectedLanguage
                 if (lang != null) {
+                    importing = true
                     scope.launch(Dispatchers.IO) {
                         val importedModel = TranslationModelImporter.importForLanguageFromUri(context, uri, lang.code)
                         withContext(Dispatchers.Main) {
+                            importing = false
                             if (importedModel != null) {
                                 downloadedMap[lang.code] = true
                                 Toast.makeText(context, context.getString(R.string.translation_imported_model, lang.displayName), Toast.LENGTH_SHORT).show()

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.importFilePicker
+import helium314.keyboard.settings.importScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
@@ -43,7 +45,6 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.ai.OfflineAiLoader
 import helium314.keyboard.settings.FeedbackManager
 import helium314.keyboard.settings.dialogs.PreferenceDialog
-import helium314.keyboard.settings.filePicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -93,20 +94,22 @@ fun LoadOfflineAiPluginPreference(
         }
     }
 
-    val launcher = filePicker { uri ->
+    val launcher = importFilePicker { uri ->
         val success = OfflineAiLoader.loadPlugin(ctx, uri)
-        if (success) {
-            if (restartOnSuccess) FeedbackManager.message(ctx, R.string.offline_ai_plugin_loaded_restarting)
-            onSuccess?.invoke()
-            showDialog = false
-            if (restartOnSuccess) {
-                scope.launch {
-                    delay(2000)
-                    Runtime.getRuntime().exit(0)
+        return@importFilePicker {
+            if (success) {
+                if (restartOnSuccess) FeedbackManager.message(ctx, R.string.offline_ai_plugin_loaded_restarting)
+                onSuccess?.invoke()
+                showDialog = false
+                if (restartOnSuccess) {
+                    importScope.launch {
+                        delay(2000)
+                        Runtime.getRuntime().exit(0)
+                    }
                 }
+            } else {
+                FeedbackManager.message(ctx, R.string.load_offline_ai_plugin_failed)
             }
-        } else {
-            FeedbackManager.message(ctx, R.string.load_offline_ai_plugin_failed)
         }
     }
 
@@ -160,7 +163,7 @@ fun LoadOfflineAiPluginPreference(
                         onSuccess?.invoke()
                         showDialog = false
                         if (restartOnSuccess) {
-                            scope.launch {
+                            importScope.launch {
                                 delay(2000)
                                 Runtime.getRuntime().exit(0)
                             }
@@ -268,7 +271,7 @@ fun LoadOfflineAiPluginPreference(
                                     onSuccess?.invoke()
                                     showDialog = false
                                     if (restartOnSuccess) {
-                                        scope.launch {
+                                        importScope.launch {
                                             delay(2000)
                                             Runtime.getRuntime().exit(0)
                                         }

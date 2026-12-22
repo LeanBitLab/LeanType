@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import androidx.compose.runtime.remember
+import helium314.keyboard.settings.ImportingDialog
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -51,14 +53,18 @@ fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
         if (!dayNightPref) isNight = false
     }
     val scope = rememberCoroutineScope()
+    var importing by remember { mutableStateOf(false) }
+    if (importing) ImportingDialog()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
         val uri = result.data?.data ?: return@rememberLauncherForActivityResult
         showSelectionDialog = false
         showDayNightDialog = false
+        importing = true
         scope.launch(Dispatchers.IO) {
             val success = setBackgroundImage(ctx, uri, isNight, isLandscape)
             withContext(Dispatchers.Main) {
+                importing = false
                 Settings.adjustNavBarColorForWallpaper(ctx, success)
                 // rebuilds the keyboard views, so main thread only
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()

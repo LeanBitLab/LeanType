@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.settings.ImportingDialog
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
 import android.content.Intent
@@ -93,6 +94,8 @@ fun HandwritingModelDownloadDialog(
         }
     }
 
+    var importing by remember { mutableStateOf(false) }
+    if (importing) ImportingDialog()
     val currentUris = pendingImportUris
     if (currentUris != null) {
         val uris = currentUris
@@ -121,10 +124,12 @@ fun HandwritingModelDownloadDialog(
             onConfirmed = {
                 val lang = selectedLanguage
                 if (lang != null) {
+                    importing = true
                     scope.launch(Dispatchers.IO) {
                         val ok = HandwritingModelImporter.importMultipleUrisForLanguage(context, lang.code, uris)
                         val newStatus = HandwritingModelImporter.getComponentsStatus(context, lang.code)
                         withContext(Dispatchers.Main) {
+                            importing = false
                             val canonical = HandwritingModelImporter.canonicalTagKey(lang.code)
                             statusMap[lang.code] = newStatus
                             statusMap[canonical] = newStatus

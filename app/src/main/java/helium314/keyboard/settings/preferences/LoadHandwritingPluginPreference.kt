@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.importFilePicker
+import helium314.keyboard.settings.importScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
@@ -45,7 +47,6 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.handwriting.HandwritingLoader
 import helium314.keyboard.settings.FeedbackManager
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
-import helium314.keyboard.settings.filePicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -97,20 +98,22 @@ fun LoadHandwritingPluginPreference(
         }
     }
 
-    val launcher = filePicker { uri ->
+    val launcher = importFilePicker { uri ->
         val success = HandwritingLoader.importPlugin(ctx, uri)
-        showDialog = false
-        if (success) {
-            FeedbackManager.message(ctx, R.string.handwriting_plugin_loaded_restarting)
-            onSuccess?.invoke()
-            if (restartOnSuccess) {
-                scope.launch {
-                    delay(2000)
-                    Runtime.getRuntime().exit(0)
+        return@importFilePicker {
+            showDialog = false
+            if (success) {
+                FeedbackManager.message(ctx, R.string.handwriting_plugin_loaded_restarting)
+                onSuccess?.invoke()
+                if (restartOnSuccess) {
+                    importScope.launch {
+                        delay(2000)
+                        Runtime.getRuntime().exit(0)
+                    }
                 }
+            } else {
+                FeedbackManager.message(ctx, R.string.load_handwriting_plugin_failed)
             }
-        } else {
-            FeedbackManager.message(ctx, R.string.load_handwriting_plugin_failed)
         }
     }
 
@@ -162,7 +165,7 @@ fun LoadHandwritingPluginPreference(
                         onSuccess?.invoke()
                         showDialog = false
                         if (restartOnSuccess) {
-                            scope.launch {
+                            importScope.launch {
                                 delay(2000)
                                 Runtime.getRuntime().exit(0)
                             }
@@ -270,7 +273,7 @@ fun LoadHandwritingPluginPreference(
                                     onSuccess?.invoke()
                                     showDialog = false
                                     if (restartOnSuccess) {
-                                        scope.launch {
+                                        importScope.launch {
                                             delay(2000)
                                             Runtime.getRuntime().exit(0)
                                         }

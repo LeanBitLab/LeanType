@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.settings.ImportingDialog
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
 import android.content.Intent
@@ -100,21 +101,28 @@ fun SoundPackDownloadDialog(
         }
     }
 
+    var importing by remember { mutableStateOf(false) }
+    if (importing) ImportingDialog()
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
+            importing = true
             scope.launch(Dispatchers.IO) {
-                val importedId = SoundPackImporter.importFromUri(context, uri)
-                withContext(Dispatchers.Main) {
-                    if (importedId != null) {
-                        refreshCustomPacks()
-                        currentSelectedStyle = importedId
-                        prefs.edit().putString(Settings.PREF_KEYPRESS_SOUND_STYLE, importedId).apply()
-                        CustomSoundManager.getInstance(context).setSoundPack(importedId)
-                        CustomSoundManager.getInstance(context).previewSound(importedId)
-                        Toast.makeText(context, context.getString(R.string.sound_pack_imported_success), Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, context.getString(R.string.sound_pack_import_failed), Toast.LENGTH_LONG).show()
+                try {
+                    val importedId = SoundPackImporter.importFromUri(context, uri)
+                    withContext(Dispatchers.Main) {
+                        if (importedId != null) {
+                            refreshCustomPacks()
+                            currentSelectedStyle = importedId
+                            prefs.edit().putString(Settings.PREF_KEYPRESS_SOUND_STYLE, importedId).apply()
+                            CustomSoundManager.getInstance(context).setSoundPack(importedId)
+                            CustomSoundManager.getInstance(context).previewSound(importedId)
+                            Toast.makeText(context, context.getString(R.string.sound_pack_imported_success), Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, context.getString(R.string.sound_pack_import_failed), Toast.LENGTH_LONG).show()
+                        }
                     }
+                } finally {
+                    importing = false
                 }
             }
         }

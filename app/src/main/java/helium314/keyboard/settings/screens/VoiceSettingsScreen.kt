@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import helium314.keyboard.settings.ImportingDialog
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -264,7 +265,10 @@ fun VoiceSettingsScreen(
         }
     }
 
+    var importing by remember { mutableStateOf(false) }
+    if (importing) ImportingDialog()
     val whisperPicker = filePicker { uri ->
+        importing = true
         scope.launch(Dispatchers.IO) {
             try {
                 val pfd = context.contentResolver.openFileDescriptor(uri, "r")
@@ -295,6 +299,7 @@ fun VoiceSettingsScreen(
                     Toast.makeText(context, context.getString(R.string.voice_model_import_failed_format, e.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
                 }
             }
+            importing = false
         }
     }
 

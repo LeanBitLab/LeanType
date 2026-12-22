@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.importFilePicker
+import helium314.keyboard.settings.importScope
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
 import kotlinx.coroutines.Job
@@ -59,7 +61,6 @@ import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.settings.FeedbackManager
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
-import helium314.keyboard.settings.filePicker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
@@ -130,7 +131,7 @@ fun LoadGestureLibPreference(
         isDownloading = false
         showDialog = false
         if (restartOnSuccess) {
-            scope.launch {
+            importScope.launch {
                 FeedbackManager.message(ctx, R.string.gesture_lib_loaded_restarting)
                 delay(3000)
                 Runtime.getRuntime().exit(0)
@@ -138,9 +139,9 @@ fun LoadGestureLibPreference(
         }
     }
 
-    fun installPlugin(file: File) {
+    fun pluginInstallDone(installed: Boolean) {
         isDownloading = false
-        if (SwipeDecoder.installPlugin(ctx, file)) {
+        if (installed) {
             removeGestureLib(ctx) // one engine at a time: the plugin replaces a supplied library
             showDialog = false
             onSuccess?.invoke()
@@ -161,7 +162,7 @@ fun LoadGestureLibPreference(
                 else GestureLibraryDownloader.downloadLibrary(ctx, onProgress = onProgress)
             result.fold(
                 onSuccess = { downloadedFile ->
-                    if (plugin) installPlugin(downloadedFile)
+                    if (plugin) pluginInstallDone(SwipeDecoder.installPlugin(ctx, downloadedFile))
                     else renameToLibFileAndRestart(downloadedFile, ChecksumCalculator.checksum(downloadedFile) ?: "")
                 },
                 onFailure = { error ->
@@ -176,27 +177,33 @@ fun LoadGestureLibPreference(
 
     var tempFilePath: String? by rememberSaveable { mutableStateOf(null) }
     // one import button for both engines: an APK (zip) is the swipe plugin, an ELF file is a gesture library
-    val launcher = filePicker { uri ->
+    val launcher = importFilePicker { uri ->
         val tmpfile = File(ctx.filesDir, "tmplib")
         try {
             FileUtils.copyContentUriToNewFile(uri, ctx, tmpfile)
             val magic = tmpfile.inputStream().use { input -> ByteArray(4).also { input.read(it) } }
             when {
-                magic.contentEquals(byteArrayOf('P'.code.toByte(), 'K'.code.toByte(), 3, 4)) -> installPlugin(tmpfile)
+                magic.contentEquals(byteArrayOf('P'.code.toByte(), 'K'.code.toByte(), 3, 4)) -> {
+                    val installed = SwipeDecoder.installPlugin(ctx, tmpfile)
+                    return@importFilePicker { pluginInstallDone(installed) }
+                }
                 magic.contentEquals(byteArrayOf(0x7f, 'E'.code.toByte(), 'L'.code.toByte(), 'F'.code.toByte())) -> {
                     val checksum = ChecksumCalculator.checksum(tmpfile) ?: ""
-                    if (checksum == JniUtils.expectedDefaultChecksum()) renameToLibFileAndRestart(tmpfile, checksum)
-                    else tempFilePath = tmpfile.absolutePath
+                    return@importFilePicker {
+                        if (checksum == JniUtils.expectedDefaultChecksum()) renameToLibFileAndRestart(tmpfile, checksum)
+                        else tempFilePath = tmpfile.absolutePath
+                    }
                 }
                 else -> {
                     tmpfile.delete()
-                    FeedbackManager.message(ctx, R.string.file_read_error)
+                    return@importFilePicker { FeedbackManager.message(ctx, R.string.file_read_error) }
                 }
             }
         } catch (e: IOException) {
             tmpfile.delete()
-            FeedbackManager.message(ctx, R.string.file_read_error)
+            return@importFilePicker { FeedbackManager.message(ctx, R.string.file_read_error) }
         }
+        return@importFilePicker {}
     }
 
     val pluginInstalled = SwipeDecoder.isInstalled(ctx)
@@ -310,7 +317,7 @@ fun LoadGestureLibPreference(
                         onSuccess?.invoke()
                         showDialog = false
                         if (restartOnSuccess) {
-                            scope.launch {
+                            importScope.launch {
                                 FeedbackManager.message(ctx, R.string.gesture_lib_removed_restarting)
                                 delay(3000)
                                 Runtime.getRuntime().exit(0)
