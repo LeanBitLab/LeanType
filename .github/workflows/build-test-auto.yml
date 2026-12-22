@@ -76,7 +76,8 @@ jobs:
           --tests helium314.keyboard.latin.AudioEndpointTest
           --tests helium314.keyboard.latin.voice.VoicePluginManagerTest
           --tests helium314.keyboard.latin.LocalHostTest
-          --tests helium314.keyboard.latin.voice.VoiceModelChecksumTest
+          --tests helium314.keyboard.latin.voice.VoiceModelChecksumTest \
+          --tests helium314.keyboard.AnimatorAndScrollLifecycleTest
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4

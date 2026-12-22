@@ -128,6 +128,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val outlineColor = OutlinedTextView.outlineColor(colors)
             val word = if (outlineColor != null) OutlinedTextView(context, outlineColor)
                 else TextView(context, null, R.attr.suggestionWordStyle)
+            // a word may be measured and then not fit, setting its text crashes if it has no params by then
+            word.layoutParams = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT)
             word.contentDescription = resources.getString(R.string.spoken_empty_suggestion)
             word.setOnClickListener(this)
             word.setOnLongClickListener(this)
