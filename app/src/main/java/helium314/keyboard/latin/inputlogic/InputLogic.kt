@@ -694,27 +694,23 @@ class InputLogic(
     }
 
     /** The text an AI action works on: the selection, or else the whole text. It is not selected for that. */
-    private fun readAiInput(hasSelection: Boolean): String {
+    /** The text for an AI action, or null if the whole text of the field can't be read. */
+    private fun readAiInput(hasSelection: Boolean): String? {
         if (hasSelection) return mConnection.getSelectedText(0)?.toString() ?: ""
         val maxChars = 60000
-        var textBefore: CharSequence? = null
-        var textAfter: CharSequence? = null
+        val textBefore: CharSequence?
+        val textAfter: CharSequence?
         try {
             textBefore = mConnection.getTextBeforeCursor(maxChars, 0)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to get text before cursor: $e")
-        }
-        try {
             textAfter = mConnection.getTextAfterCursor(maxChars, 0)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to get text after cursor: $e")
-            try {
-                textAfter = mConnection.getTextAfterCursor(2048, 0)
-            } catch (e2: Exception) {
-                Log.e(TAG, "Failed to get text after cursor (retry): $e2")
-            }
+            Log.e(TAG, "Failed to read the text of the field: $e")
+            return null
         }
-        return (textBefore?.toString() ?: "") + (textAfter?.toString() ?: "")
+        // the result replaces the whole field, so a part of the text would lose the rest
+        if (textBefore == null || textAfter == null || textBefore.length >= maxChars || textAfter.length >= maxChars)
+            return null
+        return textBefore.toString() + textAfter
     }
 
     // the AI keys send the text of the field away, which must not happen with a password
@@ -729,7 +725,10 @@ class InputLogic(
             return
         }
         val hasSelection = mConnection.hasSelection()
-        val textToProofread = readAiInput(hasSelection)
+        val textToProofread = readAiInput(hasSelection) ?: run {
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_cancelled), true)
+            return
+        }
 
         mTextBeforeProofread = textToProofread
         val targetEditorInfo = getCurrentInputEditorInfo()
@@ -781,7 +780,10 @@ class InputLogic(
             return
         }
         val hasSelection = mConnection.hasSelection()
-        val textToTranslate = readAiInput(hasSelection)
+        val textToTranslate = readAiInput(hasSelection) ?: run {
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_cancelled), true)
+            return
+        }
 
         if (textToTranslate.isBlank()) {
             KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.translate_no_text), false)
@@ -993,6 +995,7 @@ class InputLogic(
                 }
                 val isSelecting = (event.metaState and KeyEvent.META_SHIFT_MASK) != 0
                 val after = mConnection.getTextAfterCursor(1000000, 0)
+                // without the text the end is unknown, then only the key event moves the cursor
                 val textEnd = mConnection.expectedSelectionEnd + (after?.length ?: 0)
                 if (isSelecting) {
                     val anchor = mConnection.expectedSelectionStart
@@ -1002,7 +1005,7 @@ class InputLogic(
                         KeyEvent.KEYCODE_MOVE_END,
                         KeyEvent.META_CTRL_ON or event.metaState
                     )
-                    mConnection.setSelection(textEnd, textEnd)
+                    if (after != null) mConnection.setSelection(textEnd, textEnd)
                 }
             }
             KeyCode.UNDO -> sendDownUpKeyEventWithMetaState(KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON)
@@ -3473,29 +3476,10 @@ class InputLogic(
             val selectedText = mConnection.getSelectedText(0)
             textToProcess = selectedText?.toString() ?: ""
         } else {
-            val maxChars = 60000
-            var textBefore: CharSequence? = null
-            var textAfter: CharSequence? = null
-            try {
-                textBefore = mConnection.getTextBeforeCursor(maxChars, 0)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to get text before cursor: $e")
+            textToProcess = readAiInput(false) ?: run {
+                KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_cancelled), true)
+                return
             }
-
-            try {
-                textAfter = mConnection.getTextAfterCursor(maxChars, 0)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to get text after cursor: $e")
-                try {
-                    textAfter = mConnection.getTextAfterCursor(2048, 0)
-                } catch (e2: Exception) {
-                    Log.e(TAG, "Failed to get text after cursor (retry): $e2")
-                }
-            }
-
-            val before = textBefore?.toString() ?: ""
-            val after = textAfter?.toString() ?: ""
-            textToProcess = before + after
         }
         // the selection and the cursor are changed only when the result is inserted: some apps (e.g.
         // Nine Mail) hide the keyboard when the selection changes, which would cancel the request
@@ -3619,9 +3603,11 @@ class InputLogic(
             val beforeStr2 = before2?.toString() ?: ""
             val cursorPositionInFull = beforeStr2.length
 
+            // selected text is not in fullText, so a placeholder behind the selection counts from its end
             val currentSelectionEnd = mConnection.expectedSelectionEnd
-            val targetStart = currentSelectionEnd - cursorPositionInFull + bestStart
-            val targetEnd = currentSelectionEnd - cursorPositionInFull + bestEnd
+            val base = if (bestStart < cursorPositionInFull) mConnection.expectedSelectionStart else currentSelectionEnd
+            val targetStart = base - cursorPositionInFull + bestStart
+            val targetEnd = base - cursorPositionInFull + bestEnd
             if (DebugFlags.DEBUG_ENABLED) {
                 Log.d(TAG, "tryJumpToNextPlaceholder: jumping to [$targetStart,$targetEnd) currentSelEnd=$currentSelectionEnd")
             }

@@ -428,6 +428,7 @@ class LatinIME : InputMethodService(),
     fun isLowercaseFormMainDictWord(word: String) = dictionaryFacilitator.isLowercaseFormMainDictWord(word)
 
     override fun onDestroy() {
+        CjkInputManager.getInstance(this).setUiListener(null) // it holds on to this service
         if (sInstance === this) sInstance = null
         if (SwipeDecoder.available) SwipeDecoder.markStale()
         updateVoiceKeepScreenOn(VoiceInputManager.VoiceState.IDLE)

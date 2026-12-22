@@ -415,15 +415,8 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
 
         if (hasSelection()) {
             val selStart = minOf(mExpectedSelStart, mExpectedSelEnd)
-            val selEnd = maxOf(mExpectedSelStart, mExpectedSelEnd)
-            val selectionLength = selEnd - selStart
-
-            if (mComposingText.isNotEmpty()) {
-                mComposingText.setLength(0)
-            } else if (selectionLength > 0 && mCommittedTextBeforeComposingText.isNotEmpty()) {
-                val deleteFrom = maxOf(0, mCommittedTextBeforeComposingText.length - selectionLength)
-                mCommittedTextBeforeComposingText.delete(deleteFrom, mCommittedTextBeforeComposingText.length)
-            }
+            // the cached text ends where the selection starts, so nothing of it is replaced
+            mComposingText.setLength(0)
 
             mExpectedSelStart = selStart + text.length
             mExpectedSelEnd = mExpectedSelStart
@@ -887,12 +880,14 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
             mCommittedTextBeforeComposingText.setLength(len)
         }
 
-        if (mExpectedSelStart > beforeLength) {
-            mExpectedSelStart -= beforeLength
-            mExpectedSelEnd -= beforeLength
-        } else {
-            mExpectedSelEnd -= mExpectedSelStart
-            mExpectedSelStart = 0
+        if (isCursorPositionKnown()) { // an unknown position stays unknown
+            if (mExpectedSelStart > beforeLength) {
+                mExpectedSelStart -= beforeLength
+                mExpectedSelEnd -= beforeLength
+            } else {
+                mExpectedSelEnd -= mExpectedSelStart
+                mExpectedSelStart = 0
+            }
         }
 
         if (isConnected()) {

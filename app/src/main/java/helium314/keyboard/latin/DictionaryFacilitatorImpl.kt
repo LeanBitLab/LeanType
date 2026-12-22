@@ -1242,7 +1242,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 /** A group of dictionaries that work together for a single language. */
 private class DictionaryGroup(
     val locale: Locale = Locale(""),
-    private var mainDict: Dictionary? = null,
+    @Volatile private var mainDict: Dictionary? = null,
     subDicts: Map<String, ExpandableBinaryDictionary> = emptyMap(),
     private val context: Context? = null
 ) {
@@ -1479,7 +1479,7 @@ private class DictionaryGroup(
             rebuildCompiledPatterns()
         }
         val file = blacklistFile ?: return
-        scope.launch {
+        blacklistWriter.launch {
             synchronized(blacklistLock) {
                 try {
                     if (file.isDirectory) file.delete()
@@ -1506,7 +1506,7 @@ private class DictionaryGroup(
             rebuildCompiledPatterns()
         }
         val file = blacklistFile ?: return
-        scope.launch {
+        blacklistWriter.launch {
             synchronized(blacklistLock) {
                 try {
                     val files = mutableListOf(file)
@@ -1615,6 +1615,8 @@ private class DictionaryGroup(
     }
 
     companion object {
+        // outlives the group, so a change to the blacklist is still saved when the dictionaries are reset
+        private val blacklistWriter = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
         private val TAG = DictionaryGroup::class.java.simpleName
         const val MAX_CONFIDENCE = 2
     }

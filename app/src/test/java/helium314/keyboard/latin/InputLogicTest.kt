@@ -111,6 +111,15 @@ class InputLogicTest {
         ShadowLog.stream = System.out
     }
 
+    @Test fun `typing over a selection keeps the text before it`() {
+        reset()
+        setText("Hi. Bob")
+        setCursorPosition(4, 7)
+        connection.commitText("x", 1)
+        assertEquals("Hi. x", text)
+        checkConnectionConsistency()
+    }
+
     @Test fun inputCode() {
         reset()
         input('c')
