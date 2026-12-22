@@ -691,6 +691,8 @@ class EmojiPalettesView @JvmOverloads constructor(
                         searchBar.setSelection(maxSel + 1)
                         resetCursorBlink()
                     }
+                } else if (primaryCode == Constants.CODE_ENTER) {
+                    stopSearchMode()
                 } else if (primaryCode > 0) {
                     content.replace(minSel, maxSel, StringUtils.newSingleCodePointString(primaryCode))
                     resetCursorBlink()
@@ -702,8 +704,6 @@ class EmojiPalettesView @JvmOverloads constructor(
                             bottomRow.setKeyPreviewPopupEnabled(Settings.getValues().mKeyPreviewPopupOn)
                         }
                     }
-                } else if (primaryCode == Constants.CODE_ENTER) {
-                    stopSearchMode()
                 } else if (primaryCode == KeyCode.SYMBOL || primaryCode == KeyCode.SYMBOL_ALPHA || primaryCode == KeyCode.ALPHA) {
                     mSearchKeyboardLayoutSet?.let { layoutSet ->
                         val bottomRow = findViewById<MainKeyboardView>(R.id.bottom_row_keyboard)

@@ -301,16 +301,6 @@ class ProofreadService(private val context: Context) {
         securePrefs.edit().putString(KEY_VOICE_HF_MODEL, model.trim()).apply()
     }
 
-    fun getHuggingFaceAudioEndpoint(): String {
-        val endpoint = getHuggingFaceEndpoint()
-        return if (endpoint.contains("/chat/completions")) {
-            endpoint.replace("/chat/completions", "/audio/transcriptions")
-        } else if (endpoint.endsWith("/v1") || endpoint.endsWith("/v1/")) {
-            endpoint.trimEnd('/') + "/audio/transcriptions"
-        } else {
-            "https://api.openai.com/v1/audio/transcriptions"
-        }
-    }
 
     // HuggingFace API endpoint
     fun getHuggingFaceEndpoint(): String {
@@ -659,7 +649,7 @@ class ProofreadService(private val context: Context) {
                     val retryResult = executeOpenAiRequest(endpoint, token, allowInsecure, requestBody)
                     responseCode = retryResult.first
                     responseText = retryResult.second
-                } else if (responseCode == 400 && useMaxCompletion && responseText.contains("max_tokens", ignoreCase = true) &&
+                } else if (responseCode == 400 && useMaxCompletion && responseText.contains("max_completion_tokens", ignoreCase = true) &&
                         responseText.contains("unrecognized", ignoreCase = true)) {
                     Log.i("ProofreadService", "Retrying with legacy max_tokens parameter")
                     useMaxCompletion = false
@@ -944,7 +934,11 @@ class ProofreadService(private val context: Context) {
             return Result.failure(ProofreadException(context.getString(R.string.huggingface_no_token)))
         }
         val model = getVoiceHuggingFaceModel().ifBlank { DEFAULT_VOICE_HF_MODEL }
-        val endpoint = getHuggingFaceAudioEndpoint()
+        val chatEndpoint = getHuggingFaceEndpoint()
+        // no guessing: the token and the recording belong to the server the user entered, and to no other
+        val endpoint = NetworkUtils.audioEndpointFor(chatEndpoint) ?: return Result.failure(
+            ProofreadException("${context.getString(R.string.huggingface_endpoint_title)}: $chatEndpoint")
+        )
         val prompt = transcriptionPrompt(context.prefs().getString(VoiceConstants.PREF_VOICE_CUSTOM_PROMPT, ""), previousText)
         return uploadAudioMultipart(endpoint, token, model, audioBytes, language, prompt)
     }

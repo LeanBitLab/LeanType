@@ -717,7 +717,11 @@ class InputLogic(
         return (textBefore?.toString() ?: "") + (textAfter?.toString() ?: "")
     }
 
+    // the AI keys send the text of the field away, which must not happen with a password
+    private fun isPasswordField() = Settings.getValues().mInputAttributes.mIsPasswordField
+
     private fun handleProofread() {
+        if (isPasswordField()) return
         Log.i(TAG, "handleProofread() called")
         if (ProofreadHelper.isOperationInProgress) {
             Log.i(TAG, "Cancelling current proofreading operation")
@@ -769,6 +773,7 @@ class InputLogic(
     }
 
     private fun handleTranslate() {
+        if (isPasswordField()) return
         // a second tap while the AI is working cancels it
         if (ProofreadHelper.isOperationInProgress) {
             ProofreadHelper.cancelCurrentOperation()
@@ -1316,6 +1321,7 @@ class InputLogic(
                                     mConnection.deleteTextBeforeCursor(result.prefixLength)
                                 }
                                 dispatchExpandedImage(result.imageUri)
+                                resetComposingState(true)
                             } else {
                                 if (result.prefixLength > 0) {
                                     mConnection.commitText("", 1)
@@ -3396,6 +3402,7 @@ class InputLogic(
     }
 
     private fun handleCustomAIKey(index: Int) {
+        if (isPasswordField()) return
         // a second tap while the AI is working cancels it
         if (ProofreadHelper.isOperationInProgress) {
             ProofreadHelper.cancelCurrentOperation()
