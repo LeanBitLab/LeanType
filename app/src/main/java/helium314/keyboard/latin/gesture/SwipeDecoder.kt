@@ -18,6 +18,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.ByteBuffer
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
@@ -178,11 +179,12 @@ object SwipeDecoder {
     /** Builds the engine from the saved lists, if the one of the main language exists. */
     private fun publishSaved(context: Context, area: Area, facilitator: DictionaryFacilitator) {
         if (!wordsFile(context, area.locale).exists()) return
-        val words = ByteArrayOutputStream()
-        area.locales.map { wordsFile(context, it) }.filter { it.exists() }.forEach { words.write(it.readBytes()) }
-        words.write(personalWords(facilitator, area.locale, Dictionary.TYPE_USER_HISTORY))
-        words.write(personalWords(facilitator, area.locale, Dictionary.TYPE_USER))
-        publish(context, area, words.toByteArray())
+        val parts = area.locales.map { wordsFile(context, it) }.filter { it.exists() }.map { it.readBytes() } +
+            listOf(Dictionary.TYPE_USER_HISTORY, Dictionary.TYPE_USER).map { personalWords(facilitator, area.locale, it) }
+        // sized up front: a list can be over 20 MB, and a growing stream holds it several times
+        val words = ByteBuffer.allocate(parts.sumOf { it.size })
+        parts.forEach { words.put(it) }
+        publish(context, area, words.array())
     }
 
     /** Saves the word lists of [locales] ahead of time, so a language swipes the first time it is switched to. */

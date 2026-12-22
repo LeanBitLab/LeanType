@@ -89,6 +89,9 @@ class InputLogicHandler(
                     && nonUIThreadHandler.hasMessages(MSG_GET_SUGGESTED_WORDS)) return
             inputLogic.wordComposer.setBatchInputPointers(batchPointers)
             getSuggestedWords {
+                // the final result came in while this preview waited: it would read the same whole path first
+                if (!isTailBatchInput && !SwipeDecoder.libraryDecides()
+                        && nonUIThreadHandler.hasMessages(MSG_GET_SUGGESTED_WORDS)) return@getSuggestedWords
                 inputLogic.getSuggestedWords(
                     if (isTailBatchInput) SuggestedWords.INPUT_STYLE_TAIL_BATCH else SuggestedWords.INPUT_STYLE_UPDATE_BATCH,
                     sequenceNumber,
