@@ -80,6 +80,7 @@ jobs:
           --tests helium314.keyboard.latin.voice.VoiceModelChecksumTest
           --tests helium314.keyboard.AnimatorAndScrollLifecycleTest
           --tests helium314.keyboard.latin.inputlogic.InputLogicHandlerTest
+          --tests helium314.keyboard.latin.AppUpgradeTest
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4
