@@ -368,12 +368,6 @@ private fun restoreLauncher(
                                 if (it.name.startsWith("custom_background_image")) it.delete()
                             }
                         }
-                        if (replaced.contains(BackupCategory.CLIPBOARD)) {
-                            ClipboardDao.closeInstance()
-                            Database.closeInstance()
-                            ctx.deleteDatabase(Database.NAME)
-                        }
-
                         LayoutUtilsCustom.onLayoutFileChanged()
                         Settings.getInstance().stopListener()
                         while (entry != null) {
@@ -435,6 +429,10 @@ private fun restoreLauncher(
                     }
                 }
                 if (replaced.contains(BackupCategory.CLIPBOARD)) {
+                    // only now: a restore that failed above keeps the current clips
+                    ClipboardDao.closeInstance()
+                    Database.closeInstance()
+                    ctx.deleteDatabase(Database.NAME)
                     Database.copyFromDb(restoredDb, ctx)
                 }
                 Handler(Looper.getMainLooper()).post {

@@ -48,7 +48,23 @@ object NetworkUtils {
         return true
     }
 
-    /** Hosts of built-in AI providers, their certificate is checked even if insecure connections are allowed */
-    fun isPublicProviderHost(host: String): Boolean =
-        host.trimEnd('.').lowercase() in setOf("api.openai.com", "api.groq.com", "generativelanguage.googleapis.com")
+    /**
+     * A server on this device or network: only there may certificate errors be ignored. A public host with a
+     * self-signed certificate needs its CA installed on the device, user certificates are trusted.
+     */
+    fun isLocalHost(host: String): Boolean {
+        val name = host.trim('[', ']').trimEnd('.').lowercase()
+        if (':' in name) // IPv6: loopback, unique local, link local
+            return name == "::1" || Regex("^(f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):.*").matches(name)
+        val ip = name.split('.').mapNotNull { it.toIntOrNull()?.takeIf { n -> n in 0..255 } }
+        if (ip.size == 4 && name.count { it == '.' } == 3) {
+            val (a, b) = ip
+            // 100.64/10 is what VPNs like Tailscale hand out
+            return a == 10 || a == 127 || (a == 192 && b == 168) || (a == 172 && b in 16..31)
+                || (a == 169 && b == 254) || (a == 100 && b in 64..127)
+        }
+        // a single word is a LAN name, but not a number, which would be an IP address written differently
+        if ('.' !in name) return name.isNotEmpty() && !name[0].isDigit()
+        return listOf(".local", ".lan", ".home", ".home.arpa", ".internal", ".fritz.box").any { name.endsWith(it) }
+    }
 }

@@ -6,6 +6,7 @@ import android.os.Build
 import dalvik.system.DexClassLoader
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.PluginTrust
+import helium314.keyboard.latin.utils.replaceFile
 import java.io.File
 import java.util.zip.ZipFile
 
@@ -68,20 +69,17 @@ object SwipePluginLoader {
     /** Takes over [file] as the plugin if it loads, and deletes it otherwise. */
     @Synchronized
     fun install(context: Context, file: File): Boolean {
-        val target = apkFile(context)
-        val old = target.takeIf { it.exists() }?.readBytes()
-        target.setWritable(true)
-        // an APK must be read-only before it is loaded (Android 14)
-        file.copyTo(target, overwrite = true)
-        target.setReadOnly()
-        file.delete()
-        engine = null
-        val ok = getEngine(context) != null
-        if (!ok) {
-            target.setWritable(true)
-            if (old != null) target.writeBytes(old).also { target.setReadOnly() } else target.delete()
+        // keeps the working plugin if copying or loading the new one fails
+        val ok = replaceFile(apkFile(context), write = {
+            file.copyTo(it, overwrite = true)
+            // an APK must be read-only before it is loaded (Android 14)
+            it.setReadOnly()
+        }) {
             engine = null
+            getEngine(context) != null
         }
+        file.delete()
+        if (!ok) engine = null
         return ok
     }
 
