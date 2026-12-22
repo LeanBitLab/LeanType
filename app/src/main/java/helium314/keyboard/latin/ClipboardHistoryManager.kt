@@ -338,7 +338,9 @@ class ClipboardHistoryManager(
             val validUris = (clipboardDao?.getClips() ?: return).mapNotNull { it.imageUri }.toSet()
             for (base in listOf(latinIME.filesDir, latinIME.cacheDir)) {
                 java.io.File(base, "clipboard_images").listFiles()?.forEach { file ->
-                    if (!validUris.contains(file.absolutePath)) file.delete()
+                    // a young temp file is still being written
+                    val inProgress = file.name.endsWith(".tmp") && System.currentTimeMillis() - file.lastModified() < 60_000
+                    if (!inProgress && !validUris.contains(file.absolutePath)) file.delete()
                 }
             }
         } catch (e: Exception) {
@@ -471,8 +473,8 @@ class ClipboardHistoryManager(
             if (file.exists() && file.length() > 0) {
                 return file.absolutePath
             }
-            // left behind by a failed copy, the next cleanup removes it
-            val tempFile = java.io.File(cacheDir, "${file.name}.tmp")
+            // unique, as two copies of one image can run at once. Cleanup removes what a failed one leaves
+            val tempFile = java.io.File.createTempFile(file.name, ".tmp", cacheDir)
             
             if (!latinIME.mSettings.current.mCompressScreenshots) {
                 resolver.openInputStream(uri)?.use { input ->

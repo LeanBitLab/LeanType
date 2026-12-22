@@ -48,6 +48,13 @@ object NetworkUtils {
         return true
     }
 
+    /** The transcription address of the server with this chat endpoint, or null if it can't be told. */
+    fun audioEndpointFor(endpoint: String): String? = when {
+        "/chat/completions" in endpoint -> endpoint.replace("/chat/completions", "/audio/transcriptions")
+        endpoint.trimEnd('/').endsWith("/v1") -> endpoint.trimEnd('/') + "/audio/transcriptions"
+        else -> null
+    }
+
     /**
      * A server on this device or network: only there may certificate errors be ignored. A public host with a
      * self-signed certificate needs its CA installed on the device, user certificates are trusted.

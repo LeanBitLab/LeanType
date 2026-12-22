@@ -334,7 +334,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 }
                 synchronized(this@DictionaryFacilitatorImpl) {
                     dictGroupsWithNewMainDict.forEach { (dictGroup, mainDict) ->
-                        dictGroup.setMainDict(mainDict)
+                        // the languages may have changed during the load, then nothing would ever close it
+                        if (dictGroup in dictionaryGroups) dictGroup.setMainDict(mainDict) else mainDict.close()
                     }
                     refreshMainDictionaryReadinessState()
                 }
