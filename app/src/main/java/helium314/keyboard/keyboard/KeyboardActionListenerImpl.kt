@@ -361,7 +361,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 PointerTracker.sPersistentTouchpadModeActive = !PointerTracker.sPersistentTouchpadModeActive
                 if (PointerTracker.sPersistentTouchpadModeActive) {
                     sPersistentTextEditModeActive = false
-                    keyboardSwitcher.hideTextEditView()
+                    // the touchpad selects while select mode is on, as the arrow keys do
+                    keyboardSwitcher.hideTextEditView(keepSelectionMode = true)
                     
                     val touchpadView = keyboardSwitcher.touchpadView
                     if (touchpadView != null) {
@@ -369,6 +370,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                         keyboardSwitcher.showTouchpadView()
                     }
                 } else {
+                    deactivateSelectionMode()
                     keyboardSwitcher.hideTouchpadView()
                 }
                 return
@@ -1384,6 +1386,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             }
             override fun onClose() {
                 PointerTracker.sPersistentTouchpadModeActive = false
+                deactivateSelectionMode()
                 keyboardSwitcher.hideTouchpadView()
             }
             override fun onStartDragging() {

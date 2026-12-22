@@ -1136,8 +1136,9 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
         mSuggestionStripView?.updateSplitToolbarState()
     }
 
-    fun hideTextEditView() {
-        KeyboardActionListenerImpl.sPersistentSelectionModeActive = false
+    fun hideTextEditView(keepSelectionMode: Boolean = false) {
+        // also refreshes the select mode toolbar key, so it does not show an outdated state
+        if (!keepSelectionMode) KeyboardActionListenerImpl.deactivateSelectionMode()
         KeyboardActionListenerImpl.sPersistentTextEditModeActive = false
         setAlphabetKeyboard()
         mSuggestionStripView?.updateSplitToolbarState()
