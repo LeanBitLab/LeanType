@@ -30,6 +30,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 object VoiceDownloadDispatcher {
     private const val TAG = "VoiceDownloadDispatcher"
@@ -140,6 +141,7 @@ object VoiceDownloadDispatcher {
 
             val totalBytes = conn.contentLengthLongCompat()
             var downloadedBytes = 0L
+            val digest = MessageDigest.getInstance("SHA-256")
 
             conn.inputStream.use { input ->
                 FileOutputStream(tempFile).use { output ->
@@ -147,6 +149,7 @@ object VoiceDownloadDispatcher {
                     var bytesRead: Int
                     while (input.read(buffer).also { bytesRead = it } != -1) {
                         output.write(buffer, 0, bytesRead)
+                        digest.update(buffer, 0, bytesRead)
                         downloadedBytes += bytesRead
                         if (totalBytes > 0L) {
                             val prog = (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
@@ -155,6 +158,12 @@ object VoiceDownloadDispatcher {
                         }
                     }
                 }
+            }
+
+            if (!checksumMatches(model.sha256, digest.digest())) {
+                // the catch below deletes the file and reports the failure
+                Log.e(TAG, "Checksum mismatch for ${model.id}")
+                throw Exception(context.getString(R.string.download_failed))
             }
 
             Log.i(TAG, "Download complete (${tempFile.length()} bytes). Dispatching import to voice plugin...")
@@ -213,6 +222,10 @@ object VoiceDownloadDispatcher {
             downloadProgress.floatValue = 0f
         }
     }
+
+    /** True if [expected] (hex) is the SHA-256 [actual] */
+    internal fun checksumMatches(expected: String, actual: ByteArray): Boolean =
+        actual.joinToString("") { "%02x".format(it) }.equals(expected, ignoreCase = true)
 
     fun fallbackToBrowser(context: Context, model: VoiceModelItem) {
         try {
