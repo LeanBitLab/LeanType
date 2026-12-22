@@ -645,7 +645,9 @@ class ProofreadService(private val context: Context) {
                         responseText.contains("max_tokens is not supported", ignoreCase = true))) {
                     Log.i("ProofreadService", "Retrying with max_completion_tokens parameter")
                     useMaxCompletion = true
-                    requestBody = buildOpenAiRequestBody(modelName, messagesArray, maxTokens, true)
+                    // changed in place, an earlier retry may have removed a parameter the server rejects
+                    requestBody.remove("max_tokens")
+                    requestBody.put("max_completion_tokens", maxTokens)
                     val retryResult = executeOpenAiRequest(endpoint, token, allowInsecure, requestBody)
                     responseCode = retryResult.first
                     responseText = retryResult.second
@@ -653,7 +655,9 @@ class ProofreadService(private val context: Context) {
                         responseText.contains("unrecognized", ignoreCase = true)) {
                     Log.i("ProofreadService", "Retrying with legacy max_tokens parameter")
                     useMaxCompletion = false
-                    requestBody = buildOpenAiRequestBody(modelName, messagesArray, maxTokens, false)
+                    // changed in place, an earlier retry may have removed a parameter the server rejects
+                    requestBody.remove("max_completion_tokens")
+                    requestBody.put("max_tokens", maxTokens)
                     val retryResult = executeOpenAiRequest(endpoint, token, allowInsecure, requestBody)
                     responseCode = retryResult.first
                     responseText = retryResult.second

@@ -178,7 +178,7 @@ class EmojiPalettesView @JvmOverloads constructor(
             val offset = recyclerView.computeVerticalScrollOffset()
             val extent = recyclerView.computeVerticalScrollExtent()
             val range = recyclerView.computeVerticalScrollRange()
-            val percentage = offset / (range - extent).toFloat()
+            val percentage = if (range > extent) offset / (range - extent).toFloat() else 0f
 
             val currentCategorySize = mEmojiCategory.getCurrentCategoryPageCount()
             val a = (percentage * currentCategorySize).toInt()
@@ -1691,7 +1691,7 @@ class EmojiPalettesView @JvmOverloads constructor(
                     Toast.makeText(context, context.getString(R.string.emoji_dict_download_failed), Toast.LENGTH_SHORT).show()
                     mIsDownloadingEmojiDict = false
                     if (mInSearchMode) {
-                        stopSearchMode()
+                        stopSearchMode(returnToKeyboard = false)
                         startSearchMode()
                     }
                 }

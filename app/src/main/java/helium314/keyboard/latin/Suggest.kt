@@ -1110,7 +1110,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
 
             // for each suggestion, check whether the word was already typed in this ngram context (i.e. is nextWordSuggestion)
             for (suggestion in suggestionsContainer) {
-                if (suggestion.mScore < pseudoTypedWordInfo.mScore * 0.90) break // we only want reasonably good suggestions
+                if (suggestion.mScore < pseudoTypedWordInfo.mScore * 0.90) continue // we only want reasonably good suggestions
                 if (suggestion === rejected) continue  // ignore rejected suggestions
                 for (nextWordSuggestion in nextWordSuggestions) {
                     if (!nextWordSuggestion.mWord.equals(suggestion.mWord, ignoreCase = true)) continue
