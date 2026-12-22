@@ -596,7 +596,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Açık</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Koyu</string>
     <string name="sponsor_dialog_title">Bu projeye sponsor olun</string>
-    <string name="sponsor_dialog_message">Bu proje tamamen topluluk tarafından yürütülmektedir ve geliştirmeyi sürdürebilmek için bağışlara dayanmaktadır. Bu klavyeyi yararlı buluyorsanız lütfen sponsor olmayı düşünün!</string>
     <string name="sponsor_dialog_never_show_again">Bir daha gösterme</string>
     <string name="sponsor_dialog_not_now">Şimdi değil</string>
     <string name="about_features_link">FEATURES.md\'ye git</string>
@@ -1702,4 +1701,5 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="layout_handwriting_bottom_row">El yazısı alt satırı</string>
     <string name="layout_handwriting_bottom_row_with_action">İşlem tuşlu el yazısı alt satırı</string>
     <string name="fade_unavailable_toolbar_keys">Kullanılamayan tuşları soluklaştır</string>
+    <string name="sponsor_dialog_monthly_message">LeanType reklamsız ve izleme yapmadan ücretsizdir. Ayda 5 dolar bağışta bulunan 25 kişi, uygulamanın aktif olarak geliştirilmesini sağlayabilir. Onlardan biri olmak ister misiniz?</string>
 </resources>

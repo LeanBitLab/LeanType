@@ -616,7 +616,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab فاتح</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab داكن</string>
     <string name="sponsor_dialog_title">رعاية هذا المشروع</string>
-    <string name="sponsor_dialog_message">هذا المشروع مجتمعي بالكامل ويعتمد على التبرعات لاستمرار التطوير. إذا وجدت لوحة المفاتيح هذه مفيدة، يرجى التفكير في الرعاية!</string>
     <string name="sponsor_dialog_never_show_again">عدم الإظهار مرة أخرى</string>
     <string name="sponsor_dialog_not_now">ليس الآن</string>
     <string name="about_features_link">الانتقال إلى FEATURES.md</string>
@@ -1734,4 +1733,5 @@
     <string name="layout_handwriting_bottom_row">الصف السفلي لخط كتابة اليد</string>
     <string name="layout_handwriting_bottom_row_with_action">الصف السفلي لخط كتابة اليد مع مفتاح إجراء</string>
     <string name="fade_unavailable_toolbar_keys">إخفاء المفاتيح غير المتاحة</string>
+    <string name="sponsor_dialog_monthly_message">LeanType مجاني وبلا إعلانات أو تتبّع. إذا تبرّع 25 شخصًا بمبلغ 5 دولارات شهريًا، فسيظل التطوير نشطًا. هل ستكون واحدًا منهم؟</string>
 </resources>

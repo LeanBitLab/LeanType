@@ -1383,7 +1383,7 @@ New dictionary:
     <string name="about_github_link">View on GitHub</string>
     <!-- sponsor dialog -->
     <string name="sponsor_dialog_title">Sponsor this project</string>
-    <string name="sponsor_dialog_message">This project is completely community-driven and relies on donations to keep development alive. If you find this keyboard useful, please consider sponsoring!</string>
+    <string name="sponsor_dialog_monthly_message">LeanType is free, with no ads or tracking. 25 people giving $5 a month would keep it actively developed. Will you be one of them?</string>
     <string name="sponsor_dialog_never_show_again">Never show again</string>
     <string name="sponsor_dialog_not_now">Not now</string>
     <!-- link to features.md for about screen -->

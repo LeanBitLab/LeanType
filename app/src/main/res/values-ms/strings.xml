@@ -793,7 +793,6 @@ Kamus baharu:
     <string name="version">Versi</string>
     <string name="about_github_link">Lihat di GitHub</string>
     <string name="sponsor_dialog_title">Taja projek ini</string>
-    <string name="sponsor_dialog_message">Projek ini dipacu sepenuhnya oleh komuniti dan bergantung pada sumbangan untuk meneruskan pembangunan. Jika anda mendapati papan kekunci ini berguna, sila pertimbangkan untuk menaja!</string>
     <string name="sponsor_dialog_never_show_again">Jangan tunjukkan lagi</string>
     <string name="sponsor_dialog_not_now">Bukan sekarang</string>
     <string name="about_features_link">Pergi ke FEATURES.md</string>
@@ -1665,4 +1664,5 @@ Kamus baharu:
     <string name="layout_handwriting_bottom_row">Baris bawah tulisan tangan</string>
     <string name="layout_handwriting_bottom_row_with_action">Baris bawah tulisan tangan dengan kekunci tindakan</string>
     <string name="fade_unavailable_toolbar_keys">Pudarkan kekunci yang tidak tersedia</string>
+    <string name="sponsor_dialog_monthly_message">LeanType adalah percuma, tanpa iklan atau penjejakan. 25 orang yang menderma $5 sebulan akan memastikan ia terus dibangunkan secara aktif. Adakah anda akan menjadi salah seorang daripada mereka?</string>
 </resources>

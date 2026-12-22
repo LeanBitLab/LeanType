@@ -758,7 +758,6 @@
     <string name="discussion_section_link">\"討論區\"</string>
     <string name="about_github_link">在 GitHub 上查看</string>
     <string name="sponsor_dialog_title">贊助此專案</string>
-    <string name="sponsor_dialog_message">本專案完全由社群推動，仰賴贊助以維持開發。如果你覺得這個鍵盤好用，請考慮贊助支持！</string>
     <string name="sponsor_dialog_never_show_again">不再顯示</string>
     <string name="sponsor_dialog_not_now">稍後再說</string>
     <string name="about_features_link">前往 FEATURES.md</string>
@@ -1690,4 +1689,5 @@
     <string name="layout_handwriting_bottom_row">手寫底列</string>
     <string name="layout_handwriting_bottom_row_with_action">含功能鍵的手寫底列</string>
     <string name="fade_unavailable_toolbar_keys">淡化無法使用的按鍵</string>
+    <string name="sponsor_dialog_monthly_message">LeanType 免費使用，沒有廣告，也不追蹤使用者。每月 25 位使用者各捐助 5 美元，就能讓它持續積極開發。您願意成為其中一位嗎？</string>
 </resources>

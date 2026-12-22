@@ -795,7 +795,6 @@
     <string name="version">نسخه</string>
     <string name="about_github_link">مشاهده در GitHub</string>
     <string name="sponsor_dialog_title">حمایت مالی از این پروژه</string>
-    <string name="sponsor_dialog_message">این پروژه کاملاً متکی به جامعه است و برای زنده نگه‌داشتن توسعه به کمک‌های مالی تکیه دارد. اگر این صفحه‌کلید برای شما مفید است، لطفاً از آن حمایت کنید!</string>
     <string name="sponsor_dialog_never_show_again">دیگر نشان داده نشود</string>
     <string name="sponsor_dialog_not_now">اکنون نه</string>
     <string name="about_features_link">رفتن به FEATURES.md</string>
@@ -1668,4 +1667,5 @@
     <string name="layout_handwriting_bottom_row">ردیف پایینی دست‌نویسی</string>
     <string name="layout_handwriting_bottom_row_with_action">ردیف پایینی دست‌نویسی با کلید عملیات</string>
     <string name="fade_unavailable_toolbar_keys">کلیدهای در دسترس‌نبودن کم‌رنگ شوند</string>
+    <string name="sponsor_dialog_monthly_message">LeanType رایگان است و تبلیغات یا ردیابی ندارد. ۲۵ نفر که ماهی ۵ دلار کمک کنند، توسعه‌ی فعال آن را ادامه می‌دهند. شما هم یکی از آن‌ها خواهید بود؟</string>
 </resources>

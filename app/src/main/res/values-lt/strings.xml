@@ -716,7 +716,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab šviesi</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab tamsi</string>
     <string name="sponsor_dialog_title">Remti šį projektą</string>
-    <string name="sponsor_dialog_message">Šis projektas yra visiškai bendruomenės valdomas ir priklauso nuo aukų, kad kūrimas išliktų gyvas. Jei ši klaviatūra jums naudinga, apsvarstykite galimybę paremti!</string>
     <string name="sponsor_dialog_never_show_again">Daugiau nerodyti</string>
     <string name="sponsor_dialog_not_now">Ne dabar</string>
     <string name="about_features_link">Eiti į FEATURES.md</string>
@@ -1764,4 +1763,5 @@ Ar norite atnaujinti?</string>
     <string name="layout_handwriting_bottom_row">Apatinė rankraščio eilutė</string>
     <string name="layout_handwriting_bottom_row_with_action">Apatinė rankraščio eilutė su veiksmo klavišu</string>
     <string name="fade_unavailable_toolbar_keys">Išblukinti nepasiekiamus klavišus</string>
+    <string name="sponsor_dialog_monthly_message">LeanType yra nemokama, be skelbimų ir sekimo. 25 žmonės, kas mėnesį aukojantys po 5 USD, padėtų jai toliau aktyviai tobulėti. Ar prisijungsite prie jų?</string>
 </resources>

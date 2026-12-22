@@ -807,7 +807,6 @@ Từ điển mới:
     <string name="select_color_toolbar_key">Biểu tượng thanh công cụ</string>
     <string name="discussion_section_link">\"mục thảo luận\"</string>
     <string name="sponsor_dialog_title">Tài trợ dự án này</string>
-    <string name="sponsor_dialog_message">Dự án này hoàn toàn do cộng đồng thúc đẩy và dựa vào sự đóng góp để duy trì phát triển. Nếu bạn thấy bàn phím này hữu ích, hãy cân nhắc tài trợ!</string>
     <string name="sponsor_dialog_never_show_again">Không bao giờ hiển thị lại</string>
     <string name="sponsor_dialog_not_now">Không phải bây giờ</string>
     <string name="about_features_link">Đi tới FEATURES.md</string>
@@ -1663,4 +1662,5 @@ Từ điển mới:
     <string name="layout_handwriting_bottom_row">Hàng dưới cùng của chữ viết tay</string>
     <string name="layout_handwriting_bottom_row_with_action">Hàng dưới cùng của chữ viết tay có phím hành động</string>
     <string name="fade_unavailable_toolbar_keys">Mờ các phím không khả dụng</string>
+    <string name="sponsor_dialog_monthly_message">LeanType miễn phí, không có quảng cáo hay theo dõi. 25 người mỗi người đóng góp 5 USD mỗi tháng sẽ giúp ứng dụng tiếp tục được phát triển tích cực. Bạn có muốn là một trong số họ không?</string>
 </resources>

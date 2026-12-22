@@ -769,7 +769,6 @@
     <string name="select_color_strip_background">টুলবার ব্যাকগ্রাউন্ড</string>
     <string name="select_color_toolbar_key">টুলবার আইকন</string>
     <string name="sponsor_dialog_title">এই প্রজেক্ট স্পনসর করুন</string>
-    <string name="sponsor_dialog_message">এই প্রকল্পটি সম্পূর্ণ কমিউনিটি-চালিত এবং এর উন্নয়ন অব্যাহত রাখতে অনুদানের ওপর নির্ভরশীল। এই কিবোর্ডটি আপনার কাজে লাগলে অনুগ্রহ করে স্পনসর করার কথা বিবেচনা করুন!</string>
     <string name="sponsor_dialog_never_show_again">আর কখনো দেখাবেন না</string>
     <string name="sponsor_dialog_not_now">এখন নয়</string>
     <string name="about_features_link">FEATURES.md-এ যান</string>
@@ -1624,4 +1623,5 @@
     <string name="layout_handwriting_bottom_row">হাতের লেখার নিচের সারি</string>
     <string name="layout_handwriting_bottom_row_with_action">অ্যাকশন বোতামসহ হাতের লেখার নিচের সারি</string>
     <string name="fade_unavailable_toolbar_keys">অনুপলব্ধ বোতাম ম্লান করুন</string>
+    <string name="sponsor_dialog_monthly_message">LeanType বিজ্ঞাপন ও ট্র্যাকিং ছাড়া বিনামূল্যে। মাসিক ৫ ডলার করে দেওয়া ২৫ জন মানুষ এটিকে সক্রিয়ভাবে উন্নত রাখতে পারবেন। আপনিও কি তাদের একজন হবেন?</string>
 </resources>

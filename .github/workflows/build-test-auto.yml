@@ -68,6 +68,7 @@ jobs:
           --tests helium314.keyboard.latin.ImportSafetyTest
           --tests helium314.keyboard.settings.BackupContentsTest
           --tests helium314.keyboard.settings.BackupPreferencesTest
+          --tests helium314.keyboard.settings.screens.SponsorDialogTimingTest
           --tests helium314.keyboard.latin.dictionary.DictPackInstallerTest
           --tests helium314.keyboard.latin.gesture.SwipePluginLoaderTest
           --tests helium314.keyboard.latin.handwriting.HandwritingLoaderTest

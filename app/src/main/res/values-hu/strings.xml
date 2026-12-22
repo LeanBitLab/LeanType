@@ -720,7 +720,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Light</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Dark</string>
     <string name="sponsor_dialog_title">Szponzorálja ezt a projektet</string>
-    <string name="sponsor_dialog_message">Ezt a projektet teljes mértékben a közösség vezeti, és adományokból tartja fenn a fejlesztést. Ha hasznosnak találja ezt a billentyűzetet, kérjük, fontolja meg a szponzorálást!</string>
     <string name="sponsor_dialog_never_show_again">Soha többé ne jelenjen meg</string>
     <string name="sponsor_dialog_not_now">Most nem</string>
     <string name="about_features_link">Ugrás a FEATURES.md fájlhoz</string>
@@ -1726,4 +1725,5 @@ Lehetővé teszi az eszközön futó GGUF / llama.cpp következtetést a javít�
     <string name="layout_handwriting_bottom_row">Kézíráskarakter-sor alja</string>
     <string name="layout_handwriting_bottom_row_with_action">Kézíráskarakter-sor alja műveletgombbal</string>
     <string name="fade_unavailable_toolbar_keys">Nem elérhető gombok halványítása</string>
+    <string name="sponsor_dialog_monthly_message">A LeanType ingyenes, nincs benne hirdetés vagy követés. Havi 5 dollárt adó 25 ember elegendő lenne ahhoz, hogy a fejlesztés aktív maradjon. Te is csatlakozol hozzájuk?</string>
 </resources>

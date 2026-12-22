@@ -451,7 +451,6 @@
 	<string name="clipboard_item_deleted">Объект удален</string>
 	<string name="clipboard_fold_pinned">Сворачивать закреплённые по умолчанию</string>
 	<string name="sponsor_dialog_title">Поддержать проект</string>
-    <string name="sponsor_dialog_message">Этот проект полностью развивается силами сообщества и существует благодаря пожертвованиям. Если вам нравится эта клавиатура, пожалуйста, поддержите её разработку!</string>
     <string name="sponsor_dialog_never_show_again">Больше не показывать</string>
     <string name="sponsor_dialog_not_now">Не сейчас</string>
     <string name="clear_all">Очистить всё</string>
@@ -1735,4 +1734,5 @@
     <string name="layout_handwriting_bottom_row">Нижний ряд рукописного ввода</string>
     <string name="layout_handwriting_bottom_row_with_action">Нижний ряд рукописного ввода с клавишей действия</string>
     <string name="fade_unavailable_toolbar_keys">Блокировать недоступные клавиши</string>
+    <string name="sponsor_dialog_monthly_message">LeanType бесплатен и не содержит рекламы или отслеживания. 25 человек, которые жертвуют по 5 долларов в месяц, помогут поддерживать активную разработку. Присоединитесь к ним?</string>
 </resources>

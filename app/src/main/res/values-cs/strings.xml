@@ -722,7 +722,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Light</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Dark</string>
     <string name="sponsor_dialog_title">Sponzorovat tento projekt</string>
-    <string name="sponsor_dialog_message">Tento projekt je zcela řízen komunitou a spoléhá na dary, aby udržel vývoj při životě. Pokud vám tato klávesnice přijde užitečná, zvažte prosím sponzorování!</string>
     <string name="sponsor_dialog_never_show_again">Už nikdy nezobrazovat</string>
     <string name="sponsor_dialog_not_now">Teď ne</string>
     <string name="about_features_link">Přejít na FEATURES.md</string>
@@ -1728,4 +1727,5 @@ Umožňuje lokální inferenci GGUF / llama.cpp na zařízení pro korektury a p
     <string name="layout_handwriting_bottom_row">Spodní řada rukopisu</string>
     <string name="layout_handwriting_bottom_row_with_action">Spodní řada rukopisu s akční klávesou</string>
     <string name="fade_unavailable_toolbar_keys">Ztlumit nedostupné klávesy</string>
+    <string name="sponsor_dialog_monthly_message">LeanType je zdarma, bez reklam a sledování. 25 lidí, kteří přispívají 5 dolary měsíčně, by zajistilo jeho aktivní vývoj. Budete jedním z nich?</string>
 </resources>

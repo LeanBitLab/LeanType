@@ -757,7 +757,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Light</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Dark</string>
     <string name="sponsor_dialog_title">Toeta seda projekti</string>
-    <string name="sponsor_dialog_message">See projekt on täielikult kogukonna juhitud ja sõltub arenduse elushoidmiseks annetustest. Kui leiate, et see klaviatuur on kasulik, kaaluge toetamist!</string>
     <string name="sponsor_dialog_never_show_again">Ära enam kunagi näita</string>
     <string name="sponsor_dialog_not_now">Mitte praegu</string>
     <string name="about_features_link">Mine FEATURES.md juurde</string>
@@ -1763,4 +1762,5 @@ Võimaldab seadmesisese GGUF / llama.cpp järelduse korrektuuri ja ümbersõnast
     <string name="layout_handwriting_bottom_row">Käekirja alumine rida</string>
     <string name="layout_handwriting_bottom_row_with_action">Käekirja alumine rida tegevusklahviga</string>
     <string name="fade_unavailable_toolbar_keys">Hägusta kättesaamatud klahvid</string>
+    <string name="sponsor_dialog_monthly_message">LeanType on tasuta, ilma reklaamide ja jälgimiseta. 25 inimest, kes annavad kuus 5 dollarit, hoiaksid selle aktiivses arenduses. Kas sina oled üks neist?</string>
 </resources>

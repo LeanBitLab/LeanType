@@ -115,11 +115,7 @@ fun MainSettingsScreen(
         }
         val updateTrigger by AppUpdatesManager.updateState.collectAsState()
         val hasAnyUpdate = remember(updateTrigger) { AppUpdatesManager.hasAnyUpdate(ctx) }
-        val sixDaysMs = 6L * 24 * 60 * 60 * 1000
-        val shouldShow = !neverShowAgain && (
-            (lastShown == 0L && settingsOpenCount >= 2) ||
-            (lastShown > 0L && System.currentTimeMillis() - lastShown >= sixDaysMs)
-        )
+        val shouldShow = !neverShowAgain && isSponsorDialogDue(lastShown, settingsOpenCount, System.currentTimeMillis())
         var showSponsorDialog by rememberSaveable { mutableStateOf(false) }
         
         // what's new takes precedence, the sponsor dialog then shows on a later settings open
@@ -134,8 +130,8 @@ fun MainSettingsScreen(
             WhatsNewDialog(
                 changelogItems = currentChangelogItems,
                 onDismissRequest = { showWhatsNew = false },
-                onSponsorGitHub = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Links.SPONSOR.toUri())) },
-                onSponsorOpenCollective = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Links.OPEN_COLLECTIVE.toUri())) }
+                onSponsorGitHub = { ctx.openSupportPage(Links.SPONSOR) },
+                onSponsorOpenCollective = { ctx.openSupportPage(Links.OPEN_COLLECTIVE) }
             )
         }
         
@@ -146,16 +142,12 @@ fun MainSettingsScreen(
             SponsorDialog(
                 onDismissRequest = { showSponsorDialog = false },
                 onSponsorGitHub = {
-                    val intent = Intent()
-                    intent.data = Links.SPONSOR.toUri()
-                    intent.action = Intent.ACTION_VIEW
-                    ctx.startActivity(intent)
+                    showSponsorDialog = false
+                    ctx.openSupportPage(Links.SPONSOR)
                 },
                 onSponsorOpenCollective = {
-                    val intent = Intent()
-                    intent.data = Links.OPEN_COLLECTIVE.toUri()
-                    intent.action = Intent.ACTION_VIEW
-                    ctx.startActivity(intent)
+                    showSponsorDialog = false
+                    ctx.openSupportPage(Links.OPEN_COLLECTIVE)
                 },
                 prefs = prefs
             )
@@ -352,4 +344,20 @@ private fun PreviewScreen() {
             MainSettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
         }
     }
+}
+
+private const val DAY_MS = 24L * 60 * 60 * 1000
+private const val SPONSOR_DIALOG_INTERVAL_MS = 6 * DAY_MS
+private const val SPONSOR_DIALOG_PAUSE_MS = 90 * DAY_MS
+
+internal fun isSponsorDialogDue(lastShown: Long, settingsOpenCount: Int, now: Long) =
+    if (lastShown == 0L) settingsOpenCount >= 2
+    else now - lastShown >= SPONSOR_DIALOG_INTERVAL_MS
+
+/** The "last shown" time that keeps the sponsor dialog away for 90 days after a support page was opened. */
+internal fun lastShownAfterSupport(now: Long) = now + SPONSOR_DIALOG_PAUSE_MS - SPONSOR_DIALOG_INTERVAL_MS
+
+internal fun Context.openSupportPage(url: String) {
+    startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    prefs().edit { putLong(Settings.PREF_LAST_SPONSOR_DIALOG_SHOWN, lastShownAfterSupport(System.currentTimeMillis())) }
 }

@@ -792,7 +792,6 @@
     <string name="version">버전</string>
     <string name="about_github_link">GitHub에서 보기</string>
     <string name="sponsor_dialog_title">이 프로젝트 후원하기</string>
-    <string name="sponsor_dialog_message">이 프로젝트는 전적으로 커뮤니티 주도로 운영되며, 개발을 이어가기 위해 후원금에 의존하고 있습니다. 이 키보드가 유용하다면 후원을 고려해 주세요!</string>
     <string name="sponsor_dialog_never_show_again">다시 표시하지 않음</string>
     <string name="sponsor_dialog_not_now">나중에</string>
     <string name="about_features_link">FEATURES.md로 이동</string>
@@ -1664,4 +1663,5 @@
     <string name="layout_handwriting_bottom_row">핸드라이팅 하단 행</string>
     <string name="layout_handwriting_bottom_row_with_action">작업 키가 있는 핸드라이팅 하단 행</string>
     <string name="fade_unavailable_toolbar_keys">자주 사용하지 않는 키 흐리게 표시</string>
+    <string name="sponsor_dialog_monthly_message">LeanType은 광고와 추적 없이 무료로 제공됩니다. 매달 5달러씩 후원하는 25명이 있다면 활발한 개발을 계속할 수 있습니다. 여러분도 그중 한 명이 되어 주시겠어요?</string>
 </resources>
