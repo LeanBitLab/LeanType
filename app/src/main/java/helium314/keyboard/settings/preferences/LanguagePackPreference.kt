@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.importFilePicker
+import helium314.keyboard.settings.importScope
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
@@ -34,7 +36,6 @@ import helium314.keyboard.latin.utils.LanguagePacks
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.settings.FeedbackManager
 import helium314.keyboard.settings.dialogs.PreferenceDialog
-import helium314.keyboard.settings.filePicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,11 +66,9 @@ fun LanguagePackPreference() {
         }
     }
 
-    val launcher = filePicker { uri ->
-        scope.launch {
-            val result = withContext(Dispatchers.IO) { LanguagePacks.importFromUri(ctx, uri) }
-            finish(result)
-        }
+    val launcher = importFilePicker { uri ->
+        val result = LanguagePacks.importFromUri(ctx, uri)
+        return@importFilePicker { importScope.launch { finish(result) } }
     }
 
     Preference(

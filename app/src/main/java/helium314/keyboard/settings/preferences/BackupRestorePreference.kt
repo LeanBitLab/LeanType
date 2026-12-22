@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.ImportingDialog
 import android.content.Intent
 import android.content.Context
 import android.content.SharedPreferences
@@ -322,7 +323,10 @@ private fun restoreLauncher(
     onError: (String) -> Unit
 ): ManagedActivityResultLauncher<Intent, ActivityResult> {
     val ctx = LocalContext.current
+    var restoring by remember { mutableStateOf(false) }
+    if (restoring) ImportingDialog()
     return filePicker { uri ->
+        restoring = true
         val restoredDb = ctx.getDatabasePath(Database.NAME + "_restored")
         ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
             try {
@@ -455,6 +459,8 @@ private fun restoreLauncher(
                     onError("r" + t.message)
                 }
                 Log.w("AdvancedScreen", "error during restore", t)
+            } finally {
+                restoring = false
             }
         }
     }

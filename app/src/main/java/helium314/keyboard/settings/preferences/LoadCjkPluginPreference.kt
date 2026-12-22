@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.importFilePicker
+import helium314.keyboard.settings.importScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
@@ -38,7 +40,6 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.cjk.CjkPluginLoader
 import helium314.keyboard.settings.FeedbackManager
 import helium314.keyboard.settings.dialogs.PreferenceDialog
-import helium314.keyboard.settings.filePicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -102,21 +103,23 @@ fun LoadCjkPluginPreference(
         }
     }
 
-    val launcher = filePicker { uri ->
+    val launcher = importFilePicker { uri ->
         val success = CjkPluginLoader.loadPluginFromUri(ctx, uri)
-        showDialog = false
-        if (success) {
-            FeedbackManager.message(ctx, R.string.cjk_plugin_loaded_restarting)
-            hasPlugin = true
-            onSuccess?.invoke()
-            if (restartOnSuccess) {
-                scope.launch {
-                    delay(2000)
-                    Runtime.getRuntime().exit(0)
+        return@importFilePicker {
+            showDialog = false
+            if (success) {
+                FeedbackManager.message(ctx, R.string.cjk_plugin_loaded_restarting)
+                hasPlugin = true
+                onSuccess?.invoke()
+                if (restartOnSuccess) {
+                    importScope.launch {
+                        delay(2000)
+                        Runtime.getRuntime().exit(0)
+                    }
                 }
+            } else {
+                FeedbackManager.message(ctx, R.string.load_cjk_plugin_failed)
             }
-        } else {
-            FeedbackManager.message(ctx, R.string.load_cjk_plugin_failed)
         }
     }
 
@@ -163,7 +166,7 @@ fun LoadCjkPluginPreference(
                         FeedbackManager.message(ctx, R.string.load_cjk_plugin_success)
                         onSuccess?.invoke()
                         if (restartOnSuccess) {
-                            scope.launch {
+                            importScope.launch {
                                 delay(2000)
                                 Runtime.getRuntime().exit(0)
                             }
@@ -275,7 +278,7 @@ fun LoadCjkPluginPreference(
                                     onSuccess?.invoke()
                                     showDialog = false
                                     if (restartOnSuccess) {
-                                        scope.launch {
+                                        importScope.launch {
                                             delay(2000)
                                             Runtime.getRuntime().exit(0)
                                         }

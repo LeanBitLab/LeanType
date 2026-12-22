@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.ImportingDialog
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
 import kotlinx.coroutines.Job
@@ -155,8 +156,11 @@ fun LoadEmojiLibPreference(
     }
 
 
+    var importing by remember { mutableStateOf(false) }
+    if (importing) ImportingDialog()
     val launcher = filePicker { uri ->
         if (cachePath != null) scope.launch {
+            importing = true
             try {
                 withContext(Dispatchers.IO) { // the file can be large, or come from a cloud provider
                     writeViaTempFile(File(cachePath, dictName), File.createTempFile(TMP_NAME, null, ctx.filesDir)) {
@@ -170,6 +174,8 @@ fun LoadEmojiLibPreference(
                 throw e
             } catch (e: Exception) { // a provider can also throw SecurityException and others
                 Toast.makeText(ctx, ctx.getString(R.string.emoji_dict_load_failed), Toast.LENGTH_SHORT).show()
+            } finally {
+                importing = false
             }
         }
     }
