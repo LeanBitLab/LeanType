@@ -650,8 +650,9 @@ object AppUpgrade {
             }
         }
         // switching by other apps used to be always on, whoever updates may rely on it
-        if (oldVersion in 1..4460 && !prefs.contains(Settings.PREF_AUTOMATION_BROADCASTS)) {
-            prefs.edit { putBoolean(Settings.PREF_AUTOMATION_BROADCASTS, true) }
+        // a new install (version 0) saves "off", so its next update does not switch it on
+        if (oldVersion <= 4460 && !prefs.contains(Settings.PREF_AUTOMATION_BROADCASTS)) {
+            prefs.edit { putBoolean(Settings.PREF_AUTOMATION_BROADCASTS, oldVersion > 0) }
         }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure

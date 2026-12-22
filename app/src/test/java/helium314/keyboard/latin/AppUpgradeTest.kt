@@ -116,4 +116,23 @@ class AppUpgradeTest {
         // bg/main.dict should NOT be deleted because it has a different size
         assertTrue("bg/main.dict should not be deleted since size is different", bgMain.exists())
     }
+
+    @Test
+    fun switchingByOtherAppsStaysOffForNewInstalls() {
+        val prefs = context.prefs()
+        prefs.edit { clear() } // a new install has no version code
+        AppUpgrade.checkVersionUpgrade(context)
+        prefs.edit { putInt(Settings.PREF_VERSION_CODE, 4460) } // and updates later
+        AppUpgrade.checkVersionUpgrade(context)
+
+        assertFalse(prefs.getBoolean(Settings.PREF_AUTOMATION_BROADCASTS, true))
+    }
+
+    @Test
+    fun switchingByOtherAppsStaysOnForUpdaters() {
+        context.prefs().edit { putInt(Settings.PREF_VERSION_CODE, 4450) }
+        AppUpgrade.checkVersionUpgrade(context)
+
+        assertTrue(context.prefs().getBoolean(Settings.PREF_AUTOMATION_BROADCASTS, false))
+    }
 }
