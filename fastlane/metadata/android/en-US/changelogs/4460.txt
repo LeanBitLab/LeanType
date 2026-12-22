@@ -1,3 +1,8 @@
-- Added: Settings > Toolbar > "Fade unavailable keys" switch, off keeps Cut and Paste looking active
-- Changed: every network request sends one User-Agent with the app version and beta number
-- Fixed: the toolbar starts at its first key when the keyboard opens, unless "Remember toolbar state" is on
+- Added: Advanced > "Allow switching by other apps", off on new installs
+- 4.4.6 beta users of Tasker/ADB: turn that switch on
+- Fixed: crash with a text expander preview in the strip
+- Fixed: late swiped words on slow phones
+- Fixed: select mode stays on with the touchpad open
+- Fixed: AI actions no longer replace text with only a part of it
+- Fixed: clipboard, import, restore, GIF and voice typing bugs
+- Changed: AI keys off in password fields, stricter certificate checks

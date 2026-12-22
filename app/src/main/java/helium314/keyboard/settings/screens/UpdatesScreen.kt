@@ -64,9 +64,15 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: Settings > Toolbar > \"Fade unavailable keys\" switch, off keeps Cut and Paste looking active",
-    "• Changed: every network request sends one User-Agent with the app version and beta number",
-    "• Fixed: the toolbar starts at its first key when the keyboard opens, unless \"Remember toolbar state\" is on"
+    "• Added: Advanced > \"Allow switching by other apps\", off for new installs (4.4.6 beta users of Tasker/ADB: turn it on)",
+    "• Fixed: crash when a word did not fit beside a text expander preview",
+    "• Fixed: swiped word arriving one decode late on slow phones",
+    "• Fixed: select mode stays on while the touchpad is open",
+    "• Fixed: AI actions no longer replace a field with only part of its text",
+    "• Fixed: clipboard, import, restore, GIF and voice typing bugs",
+    "• Changed: certificate errors are ignored only for local network AI servers",
+    "• Changed: AI keys do nothing in password fields",
+    "• Changed: in-app Whisper model downloads are verified"
 )
 
 @Composable
