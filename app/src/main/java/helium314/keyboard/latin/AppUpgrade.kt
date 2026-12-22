@@ -649,6 +649,10 @@ object AppUpgrade {
                 prefs.edit { remove(Settings.PREF_POPUP_KEYS_ORDER) }
             }
         }
+        // switching by other apps used to be always on, whoever updates may rely on it
+        if (oldVersion in 1..4460 && !prefs.contains(Settings.PREF_AUTOMATION_BROADCASTS)) {
+            prefs.edit { putBoolean(Settings.PREF_AUTOMATION_BROADCASTS, true) }
+        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
