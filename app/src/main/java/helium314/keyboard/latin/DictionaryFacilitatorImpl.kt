@@ -1252,7 +1252,6 @@ private class DictionaryGroup(
     // `synchronized(this)` inside an `apply { }` and `scope.launch { }` block, which
     // re-bound `this` to the inner receiver (the HashSet / CoroutineScope). Two
     // concurrent blacklist operations could then run without mutual exclusion.
-    private val blacklistLock = Any()
 
     /**
      * Whether any case variant of [word] is in the main dictionary. Blacklist matching ignores case,
@@ -1616,6 +1615,7 @@ private class DictionaryGroup(
 
     companion object {
         // outlives the group, so a change to the blacklist is still saved when the dictionaries are reset
+        private val blacklistLock = Any() // shared, as an old group may still be writing the file
         private val blacklistWriter = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
         private val TAG = DictionaryGroup::class.java.simpleName
         const val MAX_CONFIDENCE = 2
