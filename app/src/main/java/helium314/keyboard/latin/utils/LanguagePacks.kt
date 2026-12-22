@@ -184,8 +184,10 @@ object LanguagePacks {
             return result.first
         }
         val dir = packsDir(context).apply { mkdirs() }
-        file.copyTo(File(dir, "${result.second}.apk"), overwrite = true)
+        // the old pack is memory mapped while loaded, so it must not be overwritten in place
+        val installed = replaceFile(File(dir, "${result.second}.apk"), { file.copyTo(it) }) { true }
         file.delete()
+        if (!installed) return Result.INVALID
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) reload(context)
         return Result.OK
     }
@@ -287,7 +289,13 @@ object LanguagePacks {
                     return@mapNotNull null
                 }
                 Log.i(TAG, "loading ${pack.name}")
-                ParcelFileDescriptor.open(pack, ParcelFileDescriptor.MODE_READ_ONLY).use { ResourcesProvider.loadFromApk(it) }
+                try {
+                    ParcelFileDescriptor.open(pack, ParcelFileDescriptor.MODE_READ_ONLY).use { ResourcesProvider.loadFromApk(it) }
+                } catch (e: Exception) {
+                    // this runs at app start, a broken pack must not keep the keyboard from starting
+                    Log.e(TAG, "can't load ${pack.name}", e)
+                    null
+                }
             }
         // replaced providers are not closed: resources may still reference them until they are rebuilt
         packLoader.setProviders(providers)

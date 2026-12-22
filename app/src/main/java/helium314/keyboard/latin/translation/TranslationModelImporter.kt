@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.translation
 
+import helium314.keyboard.latin.utils.replaceFile
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -237,7 +238,8 @@ object TranslationModelImporter {
             } else { // a bare model file
                 val filename = if (filenameHint.isNotBlank()) filenameHint.substringAfterLast("/") else "model"
                 targetDirZero.mkdirs()
-                tempZip.copyTo(File(targetDirZero, filename), overwrite = true)
+                // keeps the working model if the copy fails
+                check(replaceFile(File(targetDirZero, filename), { tempZip.copyTo(it) }) { true }) { "could not install $filename" }
             }
 
             Log.i(TAG, "Successfully imported translation model $modelName into $targetDir and $targetDirZero")
