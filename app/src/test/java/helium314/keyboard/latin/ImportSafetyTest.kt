@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import helium314.keyboard.latin.handwriting.HandwritingModelImporter
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.sound.SoundPackImporter
 import helium314.keyboard.latin.translation.TranslationModelImporter
@@ -45,4 +46,18 @@ class ImportSafetyTest {
             assertTrue(other.exists())
         }
     }
+
+    @Test fun `a zipped handwriting model is unpacked even without its name`() {
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use {
+            it.putNextEntry(ZipEntry("recospec"))
+            it.write(1)
+        }
+
+        HandwritingModelImporter.importForLanguageFromStream(context, "fr", bytes.toByteArray().inputStream(), "document")
+
+        val dir = File(context.noBackupFilesDir, "com.google.mlkit.models")
+        assertTrue(dir.walkTopDown().any { it.name == "recospec" })
+    }
+
 }

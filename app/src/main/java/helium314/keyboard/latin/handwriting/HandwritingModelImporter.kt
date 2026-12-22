@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.handwriting
 
+import helium314.keyboard.latin.utils.replaceFile
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -312,8 +313,13 @@ object HandwritingModelImporter {
         tempExtractDir.mkdirs()
 
         return try {
-            if (filenameHint.endsWith(".zip", ignoreCase = true)) {
-                ZipInputStream(inputStream.buffered()).use { zipIn ->
+            val input = inputStream.buffered()
+            input.mark(2)
+            // shared files don't always have their name, so look at the content too
+            val isZip = input.read() == 'P'.code && input.read() == 'K'.code
+            input.reset()
+            if (isZip || filenameHint.endsWith(".zip", ignoreCase = true)) {
+                ZipInputStream(input).use { zipIn ->
                     var entry = zipIn.nextEntry
                     while (entry != null) {
                         if (!entry.isDirectory) {
@@ -344,7 +350,7 @@ object HandwritingModelImporter {
                 }
                 val destFile = File(tempExtractDir, destName)
                 FileOutputStream(destFile).use { out ->
-                    inputStream.copyTo(out)
+                    input.copyTo(out)
                 }
             }
 
@@ -357,7 +363,8 @@ object HandwritingModelImporter {
             targetDir.mkdirs()
             for (file in extractedFiles) {
                 val targetFile = File(targetDir, file.name)
-                file.copyTo(targetFile, overwrite = true)
+                // keeps the working model if the copy fails, e.g. when the storage is full
+                check(replaceFile(targetFile, { file.copyTo(it) }) { true }) { "could not install ${file.name}" }
             }
             Log.i(TAG, "Successfully imported handwriting model files for $languageTag (files: ${extractedFiles.map { it.name }} -> $canonicalTag)")
             migrateLegacyModels(context)
