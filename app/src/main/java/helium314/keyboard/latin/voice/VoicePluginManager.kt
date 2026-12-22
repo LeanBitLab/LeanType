@@ -29,7 +29,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient {
+class VoicePluginManager(
+    private val context: Context,
+    // the plugin hears what is dictated: release builds only use the official one. A parameter for tests
+    private val checkSignature: Boolean = !BuildConfig.DEBUG,
+) : IBinder.DeathRecipient {
 
     interface PluginConnectionListener {
         fun onPluginConnected(info: VoiceEngineInfo?)
@@ -147,8 +151,7 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
         if (isConnecting) return true
 
         val component = resolveServiceComponent()
-        // the plugin hears what is dictated: release builds only use the official one
-        if (!BuildConfig.DEBUG) {
+        if (checkSignature) {
             // empty if the plugin is not installed
             val certificates = SigningCerts.sha256Digests(context.packageManager, component.packageName)
             if (VOICE_PLUGIN_CERTIFICATE !in certificates) {

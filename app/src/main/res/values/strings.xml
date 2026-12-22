@@ -699,7 +699,7 @@
     <string name="huggingface_endpoint_hint">https://api.groq.com/openai/v1/chat/completions</string>
     <string name="insecure_connection_blocked">Insecure HTTP connection blocked. Enable \'Allow Insecure Connections\' in AI settings.</string>
     <string name="ai_allow_insecure_connections_title">Allow insecure connections</string>
-    <string name="ai_allow_insecure_connections_summary">Allow HTTP connections and ignore SSL certificate errors. Warning: exposes input to local network eavesdropping.</string>
+    <string name="ai_allow_insecure_connections_summary">Allow HTTP connections, and ignore SSL certificate errors of servers on the local network. Warning: exposes input to local network eavesdropping.</string>
     <string name="backup_category_layouts">Layouts</string>
     <string name="backup_category_theme">Theme &amp; Custom Backgrounds</string>
     <string name="backup_category_dictionaries">Dictionaries</string>

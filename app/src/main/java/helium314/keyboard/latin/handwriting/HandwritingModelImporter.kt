@@ -197,58 +197,6 @@ object HandwritingModelImporter {
         return null
     }
 
-    fun importAutoDetectedUris(context: Context, uris: List<Uri>): Set<String> {
-        val importedTags = mutableSetOf<String>()
-        val pendingSharedModels = mutableListOf<Pair<Uri, String>>()
-
-        for (uri in uris) {
-            val filename = getFilename(context, uri) ?: uri.lastPathSegment ?: ""
-            val detectedTag = detectLanguageTag(filename)
-            if (detectedTag != null && detectedTag != "latin") {
-                try {
-                    context.contentResolver.openInputStream(uri)?.use { stream ->
-                        val ok = importForLanguageFromStream(context, detectedTag, stream, filename)
-                        if (ok) importedTags.add(detectedTag)
-                    }
-                } catch (e: Throwable) {
-                    Log.e(TAG, "Failed auto import for $detectedTag from $uri", e)
-                }
-            } else {
-                pendingSharedModels.add(Pair(uri, filename))
-            }
-        }
-
-        if (importedTags.isNotEmpty()) {
-            for ((uri, filename) in pendingSharedModels) {
-                for (tag in importedTags) {
-                    try {
-                        context.contentResolver.openInputStream(uri)?.use { stream ->
-                            importForLanguageFromStream(context, tag, stream, filename)
-                        }
-                    } catch (_: Throwable) {}
-                }
-            }
-        } else if (pendingSharedModels.isNotEmpty()) {
-            val enabledSubtypes = helium314.keyboard.latin.utils.SubtypeSettings.getEnabledSubtypes(true)
-            for (sub in enabledSubtypes) {
-                val tag = sub.locale().toLanguageTag()
-                for ((uri, filename) in pendingSharedModels) {
-                    try {
-                        context.contentResolver.openInputStream(uri)?.use { stream ->
-                            val ok = importForLanguageFromStream(context, tag, stream, filename)
-                            if (ok) importedTags.add(tag)
-                        }
-                    } catch (_: Throwable) {}
-                }
-            }
-        }
-
-        if (importedTags.isNotEmpty()) {
-            HandwritingLoader.resetRecognizer()
-        }
-        return importedTags
-    }
-
     fun importForLanguage(context: Context, languageTag: String, uri: Uri): Boolean {
         return importMultipleUrisForLanguage(context, languageTag, listOf(uri))
     }

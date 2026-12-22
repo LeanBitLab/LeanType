@@ -1926,8 +1926,8 @@ class InputLogic(
                 }
                 mWordComposer.reset()
                 mWordComposer.setRejectedBatchModeSuggestion(rejectedSuggestion)
-                if (!TextUtils.isEmpty(rejectedSuggestion)) {
-                    unlearnWord(rejectedSuggestion, inputTransaction.settingsValues, Constants.EVENT_REJECTION)
+                if (rejectedPlain.isNotEmpty()) { // the history has the plain word
+                    unlearnWord(rejectedPlain, inputTransaction.settingsValues, Constants.EVENT_REJECTION)
                 }
                 StatsUtils.onBackspaceWordDelete(rejectedSuggestion.length)
             } else {
