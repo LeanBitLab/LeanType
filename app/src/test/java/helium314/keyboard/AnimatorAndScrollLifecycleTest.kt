@@ -15,6 +15,10 @@ import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.ocr.OcrCameraView
 import helium314.keyboard.latin.suggestions.SuggestionStripView
+import helium314.keyboard.latin.SuggestedWords
+import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.suggestions.VoiceVisualizerView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +32,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
@@ -45,6 +50,28 @@ class AnimatorAndScrollLifecycleTest {
         hostRoot = FrameLayout(latinIme)
         activity.setContentView(hostRoot)
         shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    // a word measured behind an expander preview may not fit and stays out of the strip
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text widths, so that a word can be too wide
+    fun suggestionStripSurvivesAWordThatDoesNotFitAfterAPreview() {
+        // its prompt replaces the normal layout
+        latinIme.prefs().edit().putBoolean(Settings.PREF_SHOW_DOWNLOAD_BUTTON_IN_TOOLBAR, false).commit()
+        val strip = SuggestionStripView(latinIme, null)
+        hostRoot.addView(strip, FrameLayout.LayoutParams(400, 60))
+        shadowOf(Looper.getMainLooper()).idle()
+        fun info(word: String, kind: Int, label: String? = null) = SuggestedWords.SuggestedWordInfo(
+            word, "", SuggestedWords.SuggestedWordInfo.MAX_SCORE, kind, Dictionary.DICTIONARY_USER_TYPED,
+            SuggestedWords.SuggestedWordInfo.NOT_AN_INDEX, SuggestedWords.SuggestedWordInfo.NOT_A_CONFIDENCE, label
+        )
+        val typed = info("ad", SuggestedWords.SuggestedWordInfo.KIND_TYPED)
+        val words = arrayListOf(typed, info("Testing", SuggestedWords.SuggestedWordInfo.KIND_SHORTCUT, "ad: " + "Testing ".repeat(20)))
+        repeat(4) { words.add(info("w".repeat(500) + it, SuggestedWords.SuggestedWordInfo.KIND_CORRECTION)) }
+        val suggestions = SuggestedWords(words, null, typed, false, false, false,
+            SuggestedWords.INPUT_STYLE_TYPING, SuggestedWords.NOT_A_SEQUENCE_NUMBER)
+
+        repeat(3) { strip.setSuggestions(suggestions, false) }
     }
 
     @Test
