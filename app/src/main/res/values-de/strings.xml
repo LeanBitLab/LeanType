@@ -1692,6 +1692,7 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="ocr_camera_failed">Kamera konnte nicht gestartet werden. Zum erneuten Versuch tippen.</string>
     <string name="handwriting_not_recognized">Die Handschrift konnte nicht erkannt werden. Versuchen Sie es erneut.</string>
     <string-array name="settings_search_keywords">
+        <item>automation_broadcasts|intent broadcast</item>
         <item>theme_colors|design thema dunkel hell aussehen look</item>
         <item>theme_colors_night|design thema dunkel aussehen</item>
         <item>theme_style|design aussehen form rund</item>
@@ -1755,4 +1756,6 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="layout_handwriting_bottom_row">Handschrift-Unterzeile</string>
     <string name="layout_handwriting_bottom_row_with_action">Handschrift-Unterzeile mit Aktionstaste</string>
     <string name="fade_unavailable_toolbar_keys">Nicht verfügbare Tasten ausgrauen</string>
+    <string name="automation_broadcasts">Umschalten durch andere Apps erlauben</string>
+    <string name="automation_broadcasts_summary">Automatisierungs-Apps (Tasker, MacroDroid, ADB) dürfen Sprache, Layout oder Ansicht umschalten, z. B. auf die Zwischenablage. Eingeschaltet kann das jede installierte App</string>
 </resources>
