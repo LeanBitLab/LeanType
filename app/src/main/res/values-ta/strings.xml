@@ -833,7 +833,6 @@
     <string name="select_color_strip_background">கருவிப்பட்டி பின்னணி</string>
     <string name="select_color_toolbar_key">கருவிப்பட்டி படவுருக்கள்</string>
     <string name="sponsor_dialog_title">இந்த திட்டத்திற்கு நிதியளிக்கவும்</string>
-    <string name="sponsor_dialog_message">இந்த திட்டம் முழுவதும் சமூகத்தால் இயக்கப்படுகிறது, மேம்பாட்டைத் தொடர நன்கொடைகளை நம்பியுள்ளது. இந்த விசைப்பலகை பயனுள்ளதாக இருந்தால், நிதியளிக்கப் பரிசீலிக்கவும்!</string>
     <string name="sponsor_dialog_never_show_again">மீண்டும் காட்டாதே</string>
     <string name="sponsor_dialog_not_now">இப்போது வேண்டாம்</string>
     <string name="about_features_link">FEATURES.md க்குச் செல்</string>
@@ -1623,4 +1622,5 @@
     <string name="layout_handwriting_bottom_row">கையெழுத்து கீழ் வரிசை</string>
     <string name="layout_handwriting_bottom_row_with_action">செயல் விசையுடன் கையெழுத்து கீழ் வரிசை</string>
     <string name="fade_unavailable_toolbar_keys">கிடைக்காத விசைகளை மங்கலாக்கு</string>
+    <string name="sponsor_dialog_monthly_message">LeanType இலவசமானது, விளம்பரங்களோ கண்காணிப்போ இல்லாதது. மாதம் $5 வழங்கும் 25 பேர் இருந்தால் அது தொடர்ந்து தீவிரமாக மேம்படுத்தப்படும். அவர்களில் ஒருவராக நீங்கள் இருப்பீர்களா?</string>
 </resources>

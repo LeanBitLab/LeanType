@@ -752,7 +752,6 @@
     <string name="social_x">X</string>
     <string name="social_youtube">YouTube</string>
     <string name="sponsor_dialog_title">Sponsor dit project</string>
-    <string name="sponsor_dialog_message">Dit project is volledig community-gedreven en vertrouwt op donaties om de ontwikkeling levend te houden. Als u dit toetsenbord nuttig vindt, overweeg dan om te sponsoren!</string>
     <string name="sponsor_dialog_never_show_again">Nooit meer tonen</string>
     <string name="sponsor_dialog_not_now">Niet nu</string>
     <string name="about_features_link">Ga naar FEATURES.md</string>
@@ -1776,4 +1775,5 @@ Maakt GGUF / llama.cpp-inferentie op het apparaat mogelijk voor proeflezen en he
     <string name="layout_handwriting_bottom_row">Handschrift onderste rij</string>
     <string name="layout_handwriting_bottom_row_with_action">Handschrift onderste rij met actietoets</string>
     <string name="fade_unavailable_toolbar_keys">Onbeschikbare toetsen vervagen</string>
+    <string name="sponsor_dialog_monthly_message">LeanType is gratis, zonder advertenties of tracking. 25 mensen die elk $5 per maand geven, zorgen ervoor dat het actief ontwikkeld kan blijven. Word jij een van hen?</string>
 </resources>

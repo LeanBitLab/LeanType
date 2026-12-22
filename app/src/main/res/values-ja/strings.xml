@@ -794,7 +794,6 @@
     <string name="version">バージョン</string>
     <string name="about_github_link">GitHubで表示</string>
     <string name="sponsor_dialog_title">このプロジェクトを支援する</string>
-    <string name="sponsor_dialog_message">このプロジェクトは完全にコミュニティ主導で、開発を続けるために寄付に支えられています。このキーボードが役に立ったら、ぜひご支援をご検討ください。</string>
     <string name="sponsor_dialog_never_show_again">今後表示しない</string>
     <string name="sponsor_dialog_not_now">今はしない</string>
     <string name="about_features_link">FEATURES.mdを開く</string>
@@ -1666,4 +1665,5 @@
     <string name="layout_handwriting_bottom_row">手書きの下段行</string>
     <string name="layout_handwriting_bottom_row_with_action">アクションキー付きの手書きの下段行</string>
     <string name="fade_unavailable_toolbar_keys">使用できないキーを薄く表示</string>
+    <string name="sponsor_dialog_monthly_message">LeanTypeは広告もトラッキングもない無料のソフトウェアです。月5ドルを寄付してくれる人が25人いれば、開発を継続できます。あなたも参加しませんか？</string>
 </resources>

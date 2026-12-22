@@ -157,7 +157,7 @@ fun SponsorDialog(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = stringResource(R.string.sponsor_dialog_message),
+                text = stringResource(R.string.sponsor_dialog_monthly_message),
                 style = MaterialTheme.typography.bodyMedium,
                 lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.25f,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -719,7 +719,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Light</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Dark</string>
     <string name="sponsor_dialog_title">Падтрымаць гэты праект</string>
-    <string name="sponsor_dialog_message">Гэты праект цалкам кіруецца супольнасцю і залежыць ад ахвяраванняў для падтрымання распрацоўкі. Калі вам падабаецца гэтая клавіятура, калі ласка, падумайце аб падтрымцы!</string>
     <string name="sponsor_dialog_never_show_again">Больш не паказваць</string>
     <string name="sponsor_dialog_not_now">Не зараз</string>
     <string name="about_features_link">Перайсці да FEATURES.md</string>
@@ -1763,4 +1762,5 @@
     <string name="layout_handwriting_bottom_row">Ніжні радок рукапісу</string>
     <string name="layout_handwriting_bottom_row_with_action">Ніжні радок рукапісу з клавішай дзеяння</string>
     <string name="fade_unavailable_toolbar_keys">Прыглушаць недаступныя клавішы</string>
+    <string name="sponsor_dialog_monthly_message">LeanType бясплатная, без рэкламы і адсочвання. 25 чалавек, якія ахвяруюць па $5 у месяц, дапаможуць падтрымліваць актыўную распрацоўку. Ці будзеце вы адным з іх?</string>
 </resources>

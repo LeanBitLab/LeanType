@@ -1155,7 +1155,6 @@
     <string name="version">संस्करण</string>
     <string name="about_github_link">GitHub पर देखें</string>
     <string name="sponsor_dialog_title">इस परियोजना को प्रायोजित करें</string>
-    <string name="sponsor_dialog_message">यह परियोजना पूरी तरह से समुदाय-संचालित है और विकास को जीवित रखने के लिए दान पर निर्भर है। यदि आपको यह कीबोर्ड उपयोगी लगता है, तो कृपया प्रायोजन पर विचार करें!</string>
     <string name="sponsor_dialog_never_show_again">फिर कभी दिखाई मत देना</string>
     <string name="sponsor_dialog_not_now">अभी नहीं</string>
     <string name="about_features_link">फीचर्स.एमडी पर जाएं</string>
@@ -1766,4 +1765,5 @@
     <string name="layout_handwriting_bottom_row">हस्तलेखन निचली पंक्ति</string>
     <string name="layout_handwriting_bottom_row_with_action">कार्रवाई कुंजी के साथ हस्तलेखन निचली पंक्ति</string>
     <string name="fade_unavailable_toolbar_keys">अनुपलब्ध कुंजियाँ फीकी करें</string>
+    <string name="sponsor_dialog_monthly_message">LeanType मुफ़्त है, इसमें कोई विज्ञापन या ट्रैकिंग नहीं है। हर महीने $5 देने वाले 25 लोग इसे सक्रिय रूप से विकसित रखेंगे। क्या आप भी उनमें से एक बनेंगे?</string>
 </resources>

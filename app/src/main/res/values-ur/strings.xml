@@ -563,7 +563,6 @@
     <string name="version">ورژن</string>
     <string name="about_github_link">GitHub پر دیکھیں</string>
     <string name="sponsor_dialog_title">اس منصوبے کو سپانسر کریں</string>
-    <string name="sponsor_dialog_message">یہ منصوبہ مکمل طور پر کمیونٹی پر مبنی ہے اور ترقی کو جاری رکھنے کے لیے عطیات پر انحصار کرتا ہے۔ اگر آپ کو یہ کی بورڈ مفید لگتا ہے تو براہ کرم سپانسر کرنے پر غور کریں!</string>
     <string name="sponsor_dialog_never_show_again">دوبارہ کبھی نہ دکھائیں</string>
     <string name="sponsor_dialog_not_now">ابھی نہیں</string>
     <string name="about_features_link">FEATURES.md پر جائیں</string>
@@ -1767,4 +1766,5 @@
     <string name="layout_handwriting_bottom_row">ہینڈ رائٹنگ کی نچلی قطار</string>
     <string name="layout_handwriting_bottom_row_with_action">ایکشن کلید کے ساتھ ہینڈ رائٹنگ کی نچلی قطار</string>
     <string name="fade_unavailable_toolbar_keys">غیر دستیاب کیز کو مدھم کریں</string>
+    <string name="sponsor_dialog_monthly_message">LeanType مفت ہے، اس میں کوئی اشتہار یا ٹریکنگ نہیں ہے۔ ہر ماہ 5 ڈالر دینے والے 25 لوگ اسے فعال طور پر تیار رکھ سکتے ہیں۔ کیا آپ ان میں سے ایک بنیں گے؟</string>
 </resources>

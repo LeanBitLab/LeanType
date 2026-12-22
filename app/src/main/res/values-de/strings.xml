@@ -612,7 +612,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Hell</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Dunkel</string>
     <string name="sponsor_dialog_title">Dieses Projekt sponsern</string>
-    <string name="sponsor_dialog_message">Dieses Projekt ist vollständig community-getrieben und auf Spenden angewiesen, um die Entwicklung am Leben zu erhalten. Wenn Sie diese Tastatur nützlich finden, denken Sie bitte über eine Unterstützung nach!</string>
     <string name="sponsor_dialog_never_show_again">Nicht mehr anzeigen</string>
     <string name="sponsor_dialog_not_now">Jetzt nicht</string>
     <string name="about_features_link">Zu FEATURES.md</string>
@@ -1758,4 +1757,5 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="fade_unavailable_toolbar_keys">Nicht verfügbare Tasten ausgrauen</string>
     <string name="automation_broadcasts">Umschalten durch andere Apps erlauben</string>
     <string name="automation_broadcasts_summary">Automatisierungs-Apps (Tasker, MacroDroid, ADB) dürfen Sprache, Layout oder Ansicht umschalten, z. B. auf die Zwischenablage. Eingeschaltet kann das jede installierte App</string>
+    <string name="sponsor_dialog_monthly_message">LeanType ist kostenlos, ohne Werbung und ohne Tracking. 25 Personen, die jeweils 5 $ im Monat spenden, würden die aktive Weiterentwicklung sicherstellen. Gehören Sie dazu?</string>
 </resources>

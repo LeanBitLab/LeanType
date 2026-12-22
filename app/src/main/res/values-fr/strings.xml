@@ -614,7 +614,6 @@ Nouveau dictionnaire:
     <string name="theme_name_leanbitlab_light">LeanBitLab Light</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Dark</string>
     <string name="sponsor_dialog_title">Sponsoriser ce projet</string>
-    <string name="sponsor_dialog_message">Ce projet est entièrement piloté par la communauté et repose sur des dons pour maintenir le développement. Si vous trouvez ce clavier utile, merci d\'envisager de le sponsoriser !</string>
     <string name="sponsor_dialog_never_show_again">Ne plus montrer</string>
     <string name="sponsor_dialog_not_now">Pas maintenant</string>
     <string name="about_features_link">Aller à FEATURES.md</string>
@@ -1731,4 +1730,5 @@ Permet l\'inférence GGUF / llama.cpp sur l\'appareil pour la correction et la r
     <string name="layout_handwriting_bottom_row">Rangée inférieure de l\'écriture manuscrite</string>
     <string name="layout_handwriting_bottom_row_with_action">Rangée inférieure de l\'écriture manuscrite avec touche d\'action</string>
     <string name="fade_unavailable_toolbar_keys">Griser les touches indisponibles</string>
+    <string name="sponsor_dialog_monthly_message">LeanType est gratuit, sans publicité ni suivi. 25 personnes donnant 5 $ par mois permettraient de maintenir son développement actif. Voulez-vous être l\'une d\'elles ?</string>
 </resources>

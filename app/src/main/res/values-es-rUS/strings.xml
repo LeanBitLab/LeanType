@@ -606,7 +606,6 @@
     <string name="get_layouts_message">Puedes encontrar y compartir diseños en la %s.</string>
     <string name="discussion_section_link">sección de discusión</string>
     <string name="sponsor_dialog_title">Patrocinar este proyecto</string>
-    <string name="sponsor_dialog_message">Este proyecto es completamente impulsado por la comunidad y depende de donaciones para mantener el desarrollo. Si encuentras útil este teclado, ¡por favor considera patrocinar!</string>
     <string name="sponsor_dialog_never_show_again">No mostrar de nuevo</string>
     <string name="sponsor_dialog_not_now">Ahora no</string>
     <string name="about_features_link">Ir a FEATURES.md</string>
@@ -1742,4 +1741,5 @@ Permite la inferencia GGUF / llama.cpp en el dispositivo para corrección y rees
     <string name="layout_handwriting_bottom_row">Fila inferior de escritura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Fila inferior de escritura a mano con tecla de acción</string>
     <string name="fade_unavailable_toolbar_keys">Atenuar teclas no disponibles</string>
+    <string name="sponsor_dialog_monthly_message">LeanType es gratuito, sin anuncios ni rastreo. Si 25 personas aportaran 5 $ al mes, podría seguir desarrollándose activamente. ¿Serás una de ellas?</string>
 </resources>

@@ -15,8 +15,8 @@ object Links {
     // LeanBitBoard fork repo
     const val GITHUB = "https://github.com/LeanBitLab/LeanType"
     const val LICENSE = "$GITHUB/blob/main/LICENSE"
-    const val SPONSOR = "https://github.com/sponsors/LeanBitLab"
-    const val OPEN_COLLECTIVE = "https://opencollective.com/leanbitlab-org"
+    const val SPONSOR = "https://github.com/sponsors/LeanBitLab?frequency=recurring"
+    const val OPEN_COLLECTIVE = "https://opencollective.com/leanbitlab-org/donate/5/month"
     const val GITHUB_RELEASES_API = "https://api.github.com/repos/LeanBitLab/LeanType/releases/latest"
     const val GITHUB_RELEASES_PAGE = "$GITHUB/releases"
     const val FEATURES_URL = "$GITHUB/blob/main/docs/FEATURES.md"

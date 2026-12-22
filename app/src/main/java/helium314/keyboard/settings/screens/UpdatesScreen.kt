@@ -238,20 +238,14 @@ fun UpdatesScreen(
                             name = stringResource(R.string.updates_github_sponsor_title),
                             description = stringResource(R.string.updates_github_sponsor_desc),
                             icon = R.drawable.ic_settings_about_github,
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_VIEW, Links.SPONSOR.toUri())
-                                context.startActivity(intent)
-                            }
+                            onClick = { context.openSupportPage(Links.SPONSOR) }
                         )
 
                         Preference(
                             name = stringResource(R.string.updates_opencollective_title),
                             description = stringResource(R.string.updates_opencollective_desc),
                             icon = R.drawable.ic_opencollective,
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_VIEW, Links.OPEN_COLLECTIVE.toUri())
-                                context.startActivity(intent)
-                            }
+                            onClick = { context.openSupportPage(Links.OPEN_COLLECTIVE) }
                         )
                     }
                 }

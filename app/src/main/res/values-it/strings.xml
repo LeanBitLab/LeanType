@@ -616,7 +616,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Chiaro</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Scuro</string>
     <string name="sponsor_dialog_title">Sponsorizza questo progetto</string>
-    <string name="sponsor_dialog_message">Questo progetto è completamente guidato dalla comunità e si basa sulle donazioni per mantenere vivo lo sviluppo. Se trovi utile questa tastiera, per favore considera di sponsorizzarlo!</string>
     <string name="sponsor_dialog_never_show_again">Non mostrare più</string>
     <string name="sponsor_dialog_not_now">Non ora</string>
     <string name="about_features_link">Vai a FEATURES.md</string>
@@ -1742,4 +1741,5 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="layout_handwriting_bottom_row">Riga inferiore scrittura a mano</string>
     <string name="layout_handwriting_bottom_row_with_action">Riga inferiore scrittura a mano con tasto azione</string>
     <string name="fade_unavailable_toolbar_keys">Attenua i tasti non disponibili</string>
+    <string name="sponsor_dialog_monthly_message">LeanType è gratuito, senza pubblicità né tracciamento. 25 persone che donano 5 $ al mese permetterebbero di continuarne lo sviluppo attivo. Ne farai parte?</string>
 </resources>

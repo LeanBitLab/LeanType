@@ -725,7 +725,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab 浅色</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab 深色</string>
     <string name="sponsor_dialog_title">赞助此项目</string>
-    <string name="sponsor_dialog_message">此项目完全由社区驱动，并依靠捐赠来维持开发。如果您觉得此键盘有用，请考虑赞助！</string>
     <string name="sponsor_dialog_never_show_again">不再显示</string>
     <string name="sponsor_dialog_not_now">暂不</string>
     <string name="about_features_link">前往 FEATURES.md</string>
@@ -1730,4 +1729,5 @@
     <string name="layout_handwriting_bottom_row">手写底部行</string>
     <string name="layout_handwriting_bottom_row_with_action">带操作键的手写底部行</string>
     <string name="fade_unavailable_toolbar_keys">淡化不可用的按键</string>
+    <string name="sponsor_dialog_monthly_message">LeanType 免费使用，没有广告，也不进行追踪。如果有 25 人每月捐助 5 美元，它就能持续积极开发。您愿意成为其中一员吗？</string>
 </resources>

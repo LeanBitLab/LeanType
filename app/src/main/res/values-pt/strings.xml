@@ -608,7 +608,6 @@
     <string name="theme_name_leanbitlab_light">LeanBitLab Claro</string>
     <string name="theme_name_leanbitlab_dark">LeanBitLab Escuro</string>
     <string name="sponsor_dialog_title">Patrocinar este projeto</string>
-    <string name="sponsor_dialog_message">Este projeto é totalmente conduzido pela comunidade e depende de doações para manter o desenvolvimento ativo. Se achar este teclado útil, por favor considere patrocinar!</string>
     <string name="sponsor_dialog_never_show_again">Nunca mostrar novamente</string>
     <string name="sponsor_dialog_not_now">Agora não</string>
     <string name="about_features_link">Ir para FEATURES.md</string>
@@ -1733,4 +1732,5 @@ Habilita inferência GGUF / llama.cpp no dispositivo para revisão e reescrita.<
     <string name="layout_handwriting_bottom_row">Linha inferior de escrita à mão</string>
     <string name="layout_handwriting_bottom_row_with_action">Linha inferior de escrita à mão com tecla de ação</string>
     <string name="fade_unavailable_toolbar_keys">Desativar teclas indisponíveis</string>
+    <string name="sponsor_dialog_monthly_message">O LeanType é gratuito, sem anúncios nem rastreamento. 25 pessoas doando 5 dólares por mês manteriam o desenvolvimento ativo. Você será uma delas?</string>
 </resources>
