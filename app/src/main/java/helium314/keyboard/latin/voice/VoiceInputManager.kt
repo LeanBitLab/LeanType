@@ -783,7 +783,11 @@ class VoiceInputManager(
 
     fun stopVoice() {
         Log.i(TAG, "stopVoice() called, state=$state, isOnline=$isCurrentSessionOnline")
-        if (state == VoiceState.RECORDING || state == VoiceState.STARTING_SESSION || state == VoiceState.CONNECTING_PLUGIN) {
+        if (state == VoiceState.CONNECTING_PLUGIN) {
+            cancelVoice() // nothing was recorded yet, waiting for a result would only run into the timeout
+            return
+        }
+        if (state == VoiceState.RECORDING || state == VoiceState.STARTING_SESSION) {
             updateState(VoiceState.PROCESSING_FINAL)
             scheduleProcessingTimeout()
             stopAudioLoop()
@@ -874,7 +878,8 @@ class VoiceInputManager(
                         if (autoRetryEnabled && retryCount < 1 && !isNetworkErr) {
                             Log.i(TAG, "Auto-retrying online transcription in 1500ms...")
                             mainHandler.postDelayed({
-                                if (state == VoiceState.PROCESSING_FINAL) {
+                                // not after a cancel: a newer dictation may be waiting for its own result by now
+                                if (activeSessionId == sessionId && state == VoiceState.PROCESSING_FINAL) {
                                     transcribeOnlineWav(wavBytes, languageTag, retryCount + 1)
                                 }
                             }, 1500L)

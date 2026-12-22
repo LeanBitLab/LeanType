@@ -931,6 +931,7 @@ class GifPickerView @JvmOverloads constructor(
                         context.getString(R.string.gif_search_clear)
                     ) {
                         query.clear()
+                        cursorPos = 0
                         renderQuery()
                         reload(debounce = false)
                     }
@@ -1149,6 +1150,9 @@ class GifPickerView @JvmOverloads constructor(
                 val pfdPair = try {
                     withTimeout(12_000) { d.await() }
                 } catch (e: Exception) {
+                    // a file that arrives from now on is closed by the callback, one that already arrived is closed here
+                    d.cancel() // does nothing if it already completed
+                    if (!d.isCancelled) runCatching { d.getCompleted().first.close() }
                     runCatching { manager.call { it.cancel(id) } }
                     Toast.makeText(context.applicationContext, context.getString(R.string.gif_error_timeout), Toast.LENGTH_SHORT).show()
                     return@launch
