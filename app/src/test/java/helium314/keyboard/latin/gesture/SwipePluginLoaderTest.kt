@@ -38,4 +38,16 @@ class SwipePluginLoaderTest {
 
         assertFalse(SwipePluginLoader.isInstalled(context))
     }
+
+    @Test fun `a file that cannot be copied is refused and the earlier plugin stays`() {
+        val before = byteArrayOf(1, 2, 3)
+        installed.setWritable(true)
+        installed.writeBytes(before)
+        installed.setReadOnly()
+
+        assertFalse(SwipePluginLoader.install(context, File(context.cacheDir, "missing.apk")))
+
+        assertArrayEquals(before, installed.readBytes())
+    }
+
 }

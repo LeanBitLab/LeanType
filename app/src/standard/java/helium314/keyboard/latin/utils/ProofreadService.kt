@@ -726,7 +726,7 @@ class ProofreadService(private val context: Context) {
     ): Pair<Int, String> {
         val url = URL(endpoint)
         val connection = url.openConnection() as HttpURLConnection
-        if (allowInsecure && connection is javax.net.ssl.HttpsURLConnection && !NetworkUtils.isPublicProviderHost(url.host)) {
+        if (allowInsecure && connection is javax.net.ssl.HttpsURLConnection && NetworkUtils.isLocalHost(url.host)) {
             bypassSSLVerification(connection)
         }
         try {
@@ -975,7 +975,7 @@ class ProofreadService(private val context: Context) {
         } catch (e: Exception) {
             return Result.failure(ProofreadException("Request failed: ${e.message}"))
         }
-        if (allowInsecure && connection is javax.net.ssl.HttpsURLConnection && !NetworkUtils.isPublicProviderHost(url.host)) {
+        if (allowInsecure && connection is javax.net.ssl.HttpsURLConnection && NetworkUtils.isLocalHost(url.host)) {
             bypassSSLVerification(connection)
         }
 
