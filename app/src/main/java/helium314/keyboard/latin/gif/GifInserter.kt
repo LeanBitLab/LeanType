@@ -238,7 +238,7 @@ object GifInserter {
             val h = options.outHeight
             if (w <= 0 || h <= 0) return false
 
-            if (w == 512 && h == 512 && inputFile.length() <= 100 * 1024) {
+            if (w == 512 && h == 512 && inputFile.length() <= 100 * 1024 && options.outMimeType == "image/webp") {
                 inputFile.copyTo(outputFile, overwrite = true)
                 return true
             }

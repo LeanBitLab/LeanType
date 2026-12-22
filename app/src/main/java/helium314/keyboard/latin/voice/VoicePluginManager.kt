@@ -360,7 +360,8 @@ class VoicePluginManager(private val context: Context) : IBinder.DeathRecipient 
 
     /** The bind state belongs to the main thread, the import runs on IO. */
     private fun scheduleIdleUnbindAfterImport() {
-        mainHandler.post { unbindAfterDelay(IMPORT_UNBIND_DELAY_MS) }
+        // waits while dictating, a dictation may have started during the import
+        mainHandler.post { unbindAfterDelay(IMPORT_UNBIND_DELAY_MS, canUnbind = { !isBoosted }) }
     }
 
     suspend fun bindAndImport(request: ModelImportRequest): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
