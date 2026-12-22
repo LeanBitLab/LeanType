@@ -335,7 +335,7 @@ class ClipboardHistoryManager(
     // images live in filesDir: cache cleaners wipe cacheDir and would blank pinned images (#1094); cacheDir is the old location
     private fun cleanUpImageCache() {
         try {
-            val validUris = clipboardDao?.getClips()?.mapNotNull { it.imageUri }?.toSet() ?: emptySet()
+            val validUris = (clipboardDao?.getClips() ?: return).mapNotNull { it.imageUri }.toSet()
             for (base in listOf(latinIME.filesDir, latinIME.cacheDir)) {
                 java.io.File(base, "clipboard_images").listFiles()?.forEach { file ->
                     if (!validUris.contains(file.absolutePath)) file.delete()
@@ -465,21 +465,21 @@ class ClipboardHistoryManager(
             val cacheDir = java.io.File(latinIME.filesDir, "clipboard_images")
             if (!cacheDir.exists()) cacheDir.mkdirs()
             
-            val md = java.security.MessageDigest.getInstance("MD5")
-            val digest = md.digest(uri.toString().toByteArray())
-            val hash = digest.joinToString("") { "%02x".format(it) }
+            val hash = md5(uri)
             val suffix = if (latinIME.mSettings.current.mCompressScreenshots) "_compressed" else ""
             val file = java.io.File(cacheDir, "img_${hash}${suffix}.jpg")
             if (file.exists() && file.length() > 0) {
                 return file.absolutePath
             }
+            // left behind by a failed copy, the next cleanup removes it
+            val tempFile = java.io.File(cacheDir, "${file.name}.tmp")
             
             if (!latinIME.mSettings.current.mCompressScreenshots) {
                 resolver.openInputStream(uri)?.use { input ->
-                    file.outputStream().use { output ->
+                    tempFile.outputStream().use { output ->
                         input.copyTo(output)
                     }
-                    return file.absolutePath
+                    return file.absolutePath.takeIf { tempFile.renameTo(file) }
                 }
                 return null
             }
@@ -507,11 +507,11 @@ class ClipboardHistoryManager(
                     }
                     val bitmap = android.graphics.BitmapFactory.decodeStream(actualInput, null, decodeOptions)
                     if (bitmap != null) {
-                        file.outputStream().use { output ->
+                        tempFile.outputStream().use { output ->
                             bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, output)
                         }
                         bitmap.recycle()
-                        return file.absolutePath
+                        return file.absolutePath.takeIf { tempFile.renameTo(file) }
                     }
                 }
             }
@@ -559,14 +559,7 @@ class ClipboardHistoryManager(
             if (entry.imageUri != null) {
                 markScreenshotDeleted(entry.imageUri)
             }
-            try {
-                val primaryText = retrieveClipboardContent().toString()
-                if (primaryText == entry.text || (entry.text == "[Screenshot]" && entry.imageUri != null)) {
-                    ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
-                }
-            } catch (e: Exception) {
-                // Ignore
-            }
+            clearPrimaryClipIfDeleted(entry)
         }
         return entry
     }
@@ -576,14 +569,25 @@ class ClipboardHistoryManager(
         if (entry.imageUri != null) {
             markScreenshotDeleted(entry.imageUri)
         }
-        try {
-            val primaryText = retrieveClipboardContent().toString()
-            if (primaryText == entry.text || (entry.text == "[Screenshot]" && entry.imageUri != null)) {
-                ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
-            }
-        } catch (_: Exception) {}
+        clearPrimaryClipIfDeleted(entry)
         return entry
     }
+
+    private fun clearPrimaryClipIfDeleted(entry: ClipboardHistoryEntry) {
+        try {
+            val uri = clipboardManager.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+            // a cached image is named after the uri it was copied from
+            val isImage = uri != null && entry.imageUri?.contains("img_${md5(uri)}") == true
+            if (isImage || retrieveClipboardContent().toString() == entry.text) {
+                ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
+            }
+        } catch (_: Exception) {
+            // the system may deny reading the clipboard, then there is nothing to compare
+        }
+    }
+
+    private fun md5(uri: android.net.Uri) = java.security.MessageDigest.getInstance("MD5")
+        .digest(uri.toString().toByteArray()).joinToString("") { "%02x".format(it) }
 
     fun deleteEntries(ids: Collection<Long>): List<ClipboardHistoryEntry> {
         return ids.mapNotNull { deleteEntryById(it) }
@@ -650,7 +654,11 @@ class ClipboardHistoryManager(
         var textClipContent: CharSequence? = null
         var textClipTimestamp: Long = 0L
         if (suggestText) {
-            val clipData = clipboardManager.primaryClip
+            val clipData = try {
+                clipboardManager.primaryClip
+            } catch (e: Exception) {
+                null // the system may deny reading the clipboard
+            }
             if (clipData != null && clipData.itemCount > 0 && clipData.description?.hasMimeType("text/*") != false) {
                 val clipItem = clipData.getItemAt(0)
                 val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
@@ -787,9 +795,7 @@ class ClipboardHistoryManager(
                 ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
                     val cachedPath = cacheImage(contentUri)
                     if (cachedPath != null) {
-                        mainHandler.post {
-                            clipboardDao?.addClip(System.currentTimeMillis(), false, "[Screenshot]", cachedPath)
-                        }
+                        clipboardDao?.addClip(System.currentTimeMillis(), false, "[Screenshot]", cachedPath)
                     }
                 }
             }
