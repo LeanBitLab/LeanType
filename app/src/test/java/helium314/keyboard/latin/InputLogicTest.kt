@@ -56,6 +56,7 @@ import helium314.keyboard.latin.utils.setToolbarButtonActivatedState
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import helium314.keyboard.latin.utils.getTimestampFormatter
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.event.HapticEvent
 import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.robolectric.Robolectric
@@ -2533,6 +2534,68 @@ class InputLogicTest {
         latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("en_US".constructLocale())
             .first { it.languageTag == "en-US" })
         setText("") // (re)sets selection and composing word for the English subtype
+    }
+
+    @Test fun `typing over a selection after a digit replaces the selection`() {
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS, true) }
+        setText("buy 3 old")
+        setCursorPosition(5, 9)
+        input('x')
+        assertEquals("buy 3x", text)
+    }
+
+    @Test fun `rotation keeps the cursor inside the word`() {
+        reset()
+        chainInput("hello")
+        setCursorPosition(2)
+        assertTrue(composer.isComposingWord())
+        inputLogic.onOrientationChange(settingsValues)
+        assertEquals("hello", text)
+        assertEquals(2, selectionStart)
+        assertEquals("", composingText)
+        assertFalse(composer.isComposingWord())
+    }
+
+    @Test fun `an email address is recognized in a web editor`() {
+        reset()
+        currentInputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+        setText("")
+        // a page that changes its text without telling the keyboard
+        text = "write me@example."
+        selectionStart = text.length
+        selectionEnd = text.length
+        assertTrue(connection.wordBeforeCursorMayBeEmail())
+        text = "me@example.com ok"
+        selectionStart = text.length
+        selectionEnd = text.length
+        assertFalse(connection.wordBeforeCursorMayBeEmail())
+    }
+
+    @Test fun `a locked Ctrl key locks again after a reset`() {
+        reset()
+        val listener = latinIME.mKeyboardActionListener as KeyboardActionListenerImpl
+        val state = KeyboardActionListenerImpl::class.java.getDeclaredField("metaState").apply { isAccessible = true }
+        listener.onPressKey(KeyCode.CTRL_LOCK, 0, true, HapticEvent.NO_HAPTICS)
+        listener.onReleaseKey(KeyCode.CTRL_LOCK, false)
+        assertTrue(state.getInt(listener) != 0)
+        listener.resetMetaState()
+        assertEquals(0, state.getInt(listener))
+        listener.onPressKey(KeyCode.CTRL_LOCK, 0, true, HapticEvent.NO_HAPTICS)
+        listener.onReleaseKey(KeyCode.CTRL_LOCK, false)
+        assertTrue(state.getInt(listener) != 0)
+    }
+
+    @Test @Config(qualifiers = "land") fun `docking a landscape floating keyboard lasts until it is shown again`() {
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_FLOATING_KEYBOARD_LANDSCAPE, true) }
+        val floating = FloatingKeyboardManager(latinIME, latinIME)
+        assertTrue(floating.isFloatingMode())
+        FloatingKeyboardManager::class.java.getDeclaredField("isFloating").apply { isAccessible = true }.setBoolean(floating, true)
+        floating.hide(showDockedKeyboard = true)
+        assertFalse(floating.isFloatingMode())
+        floating.forgetDocking()
+        assertTrue(floating.isFloatingMode())
     }
 
     @Test fun `a single digit before a letter joins the word with auto-correction of numbers`() {

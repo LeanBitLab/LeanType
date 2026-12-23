@@ -58,6 +58,11 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
      * @param keyboard The keyboard that is being set to the keyboard view.
      */
     fun setKeyboard(keyboard: Keyboard?) {
+        if (keyboard !== mKeyboard) {
+            // the ids are positions in the old keyboard
+            mAccessibilityFocusedView = UNDEFINED
+            mHoveringNodeId = UNDEFINED
+        }
         mKeyboard = keyboard
     }
 
@@ -154,12 +159,12 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
             return null
         }
         val keyboard = mKeyboard ?: return null
+        updateParentLocation() // a floating keyboard moves
         if (virtualViewId == View.NO_ID) {
             // We are requested to create an AccessibilityNodeInfo describing
             // this View, i.e. the root of the virtual sub-tree.
             val rootInfo = AccessibilityNodeInfoCompat.obtain(mKeyboardView)
             ViewCompat.onInitializeAccessibilityNodeInfo(mKeyboardView, rootInfo)
-            updateParentLocation()
             // Add the virtual children of the root View.
             val sortedKeys = keyboard.sortedKeys
             val size = sortedKeys.size

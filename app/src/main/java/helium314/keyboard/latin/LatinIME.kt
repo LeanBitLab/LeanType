@@ -497,6 +497,7 @@ class LatinIME : InputMethodService(),
         if (oldSettingsValues.mDisplayOrientation != conf.orientation) {
             handler.startOrientationChanging()
             inputLogic.onOrientationChange(settings.current)
+            floatingKeyboardManager?.forgetDocking() // shown again below
         }
         
         if (oldSettingsValues.mHasHardwareKeyboard != Settings.readHasHardwareKeyboard(conf)) {
@@ -949,6 +950,7 @@ class LatinIME : InputMethodService(),
 
         StatsUtils.onStartInputView(editorInfo.inputType, Settings.getValues().mDisplayOrientation, !isDifferentTextField)
         
+        floatingKeyboardManager?.forgetDocking() // a landscape floating keyboard is shown again below
         updateFullscreenMode()
         
         if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(resources.configuration)) {

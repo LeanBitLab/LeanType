@@ -178,7 +178,15 @@ class InputLogic(
         if (mWordComposer.isComposingWord()) {
             mConnection.beginBatchEdit()
             try {
-                commitTyped(settingsValues, LastComposedWord.NOT_A_SEPARATOR)
+                if (mWordComposer.isCursorFrontOrMiddleOfComposingWord()) {
+                    // committing the word would move the cursor to its end
+                    mConnection.finishComposingText()
+                    resetComposingState(true)
+                    mSuggestedWords = SuggestedWords.getEmptyInstance()
+                    mSuggestionStripViewAccessor.setNeutralSuggestionStrip()
+                } else {
+                    commitTyped(settingsValues, LastComposedWord.NOT_A_SEPARATOR)
+                }
             } finally {
                 mConnection.endBatchEdit()
             }
@@ -1243,7 +1251,7 @@ class InputLogic(
         mWordComposer.unsetBatchMode()
 
         if (settingsValues.mUrlDetectionEnabled && settingsValues.needsToLookupSuggestions()
-            && !isComposingWord && SpaceState.NONE == inputTransaction.spaceState
+            && !isComposingWord && !mConnection.hasSelection() && SpaceState.NONE == inputTransaction.spaceState
             && settingsValues.mSpacingAndPunctuations.isSometimesWordConnector(mConnection.codePointBeforeCursor)
             && !settingsValues.mSpacingAndPunctuations.isSometimesWordConnector(mConnection.charBeforeBeforeCursor)
             && mConnection.hasLetterBeforeLastSpaceBeforeCursor()
@@ -1405,7 +1413,7 @@ class InputLogic(
     // once a letter follows a single digit, take the digit into the word so it can be auto-corrected
     private fun adoptLeadingDigit(settingsValues: SettingsValues, codePoint: Int, shiftState: Int) {
         if (!settingsValues.mAutoCorrectEnabled || !settingsValues.mAutoCorrectWordsWithNumbers
-            || !Character.isLetter(codePoint)
+            || !Character.isLetter(codePoint) || mConnection.hasSelection()
         ) return
         val before = mConnection.getTextBeforeCursor(2, 0) ?: return
         val digit = before.lastOrNull() ?: return

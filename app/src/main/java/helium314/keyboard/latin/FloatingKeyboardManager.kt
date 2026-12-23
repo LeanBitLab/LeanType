@@ -73,7 +73,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
                     if (fkm.isAutoLandscapeFloating && !isLandscape) return false
                     return true
                 }
-                if (sv.mFloatingKeyboardLandscape && isLandscape) return true
+                if (sv.mFloatingKeyboardLandscape && isLandscape && !fkm.isDockedInLandscape) return true
                 if (sv.mRememberFloatingKeyboard && fkm.wasFloatingLastTime()) return true
             } else {
                 if (sv.mFloatingKeyboardLandscape && isLandscape) return true
@@ -119,6 +119,13 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
     var isAutoLandscapeFloating = false
         private set
 
+    /** the user docked the keyboard in landscape although it floats there by default, until it is shown again */
+    private var isDockedInLandscape = false
+
+    fun forgetDocking() {
+        isDockedInLandscape = false
+    }
+
     fun isFloatingMode(res: Resources? = null): Boolean {
         if (ResourceUtils.getFloatingKeyboardWidth() > 0) return true
         val isLandscape = (res ?: context.resources).configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -127,7 +134,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
             if (isAutoLandscapeFloating && !isLandscape) return false
             return true
         }
-        if (sv.mFloatingKeyboardLandscape && isLandscape) return true
+        if (sv.mFloatingKeyboardLandscape && isLandscape && !isDockedInLandscape) return true
         if (sv.mRememberFloatingKeyboard && wasFloatingLastTime()) return true
         return false
     }
@@ -199,6 +206,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         // Set floating state and geometry overrides FIRST before view hierarchy layout passes
         isFloating = true
         isAutoLandscapeFloating = isAutoLandscape
+        isDockedInLandscape = false
         if (!isAutoLandscape && Settings.getValues().mRememberFloatingKeyboard) {
             prefs.edit().putBoolean(PREF_IS_ACTIVE, true).apply()
         }
@@ -296,6 +304,7 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
             prefs.edit().putBoolean(PREF_IS_ACTIVE, false).apply()
         }
 
+        isDockedInLandscape = showDockedKeyboard && isLandscape()
         isFloating = false
         isAutoLandscapeFloating = false
         isDragging = false

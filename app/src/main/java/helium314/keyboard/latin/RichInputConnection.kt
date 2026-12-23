@@ -1599,8 +1599,12 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
     }
 
     fun wordBeforeCursorMayBeEmail(): Boolean {
-        return mCommittedTextBeforeComposingText.lastIndexOf(" ") <
-                mCommittedTextBeforeComposingText.lastIndexOf("@")
+        val text = if (InputTypeUtils.isWebEditor(mParent.currentInputEditorInfo)) {
+            getTextBeforeCursor(64, 0) ?: ""
+        } else {
+            mCommittedTextBeforeComposingText
+        }
+        return text.lastIndexOf(" ") < text.lastIndexOf("@")
     }
 
     fun textBeforeCursorUntilLastWhitespaceOrDoubleSlash(): CharSequence {
