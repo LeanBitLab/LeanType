@@ -346,7 +346,7 @@ fun UpdatesScreen(
                                 for (pluginStatus in pluginStatuses) {
                                     val pluginName = stringResource(pluginStatus.plugin.nameRes)
                                     val desc = if (pluginStatus.isUpdateAvailable && pluginStatus.latestVersion != null) {
-                                        stringResource(R.string.updates_plugin_update_available, pluginStatus.latestVersion)
+                                        stringResource(R.string.updates_plugin_update_available, pluginStatus.latestVersion.removePrefix("plugin-"))
                                     } else {
                                         "v${pluginStatus.installedVersion}"
                                     }
