@@ -7,6 +7,8 @@ import android.os.SystemClock
 import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
+import java.io.File
+import java.io.IOException
 
 /*
  possible extension for later: allow non-text
@@ -59,8 +61,8 @@ class ClipboardDao private constructor(private val db: Database) {
     }
 
     @Synchronized
-    fun addClip(timestamp: Long, pinned: Boolean, text: String, imageUri: String? = null) {
-        clearOldClips()
+    fun addClip(timestamp: Long, pinned: Boolean, text: String, imageUri: String? = null, cleanUp: Boolean = true) {
+        if (cleanUp) clearOldClips()
         val existingIndex = cache.indexOfFirst { it.text == text && it.imageUri == imageUri }
         if (existingIndex >= 0 && cache[existingIndex].timeStamp == timestamp)
             return // nothing to do
@@ -69,6 +71,7 @@ class ClipboardDao private constructor(private val db: Database) {
             return
         }
         insertNewEntry(timestamp, pinned, text, imageUri)
+        if (cleanUp) trimToMaxEntries()
     }
 
     @Synchronized
@@ -84,7 +87,6 @@ class ClipboardDao private constructor(private val db: Database) {
         cache.add(entry)
         cache.sort()
         listener?.onClipInserted(cache.indexOf(entry))
-        trimToMaxEntries()
     }
 
     @Synchronized
@@ -274,6 +276,23 @@ class ClipboardDao private constructor(private val db: Database) {
                     Log.e(TAG, "can't create ClipboardDao", e)
                 }
             return instance
+        }
+
+        /** Copies the database to [target], with the changes that are only in its write-ahead log. */
+        @Synchronized
+        fun copyDatabase(context: Context, target: File) {
+            val file = context.getDatabasePath(Database.NAME)
+            val dao = getInstance(context)
+            if (dao == null) {
+                file.copyTo(target, overwrite = true)
+                return
+            }
+            synchronized(dao) { // no changes meanwhile
+                dao.db.writableDatabase.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use {
+                    if (it.moveToFirst() && it.getInt(0) != 0) throw IOException("clipboard database is busy")
+                }
+                file.copyTo(target, overwrite = true)
+            }
         }
 
         @Synchronized
