@@ -1269,11 +1269,16 @@ class PointerTracker private constructor(
         cancelBatchInput()
         cancelAllPointerTrackers()
         sPointerTrackerQueue.releaseAllPointers(eventTime)
-        onCancelEventInternal()
+        // the system cancels all fingers at once, the swiping one may be another
+        sTrackers.forEach { it.onCancelEventInternal() }
     }
 
     private fun onCancelEventInternal() {
-        if (mSelectingBySwipe) sListener.onEndSpaceSwipe()
+        if (mSelectingBySwipe || mInHorizontalSwipe || mInVerticalSwipe) sListener.onEndSpaceSwipe()
+        if (mKeySwipeAllowed) {
+            mKeySwipeAllowed = false
+            sInKeySwipe = false
+        }
         mSelectingBySwipe = false
         mFullSwipeStarted = false
         mInHorizontalSwipe = false

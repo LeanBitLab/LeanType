@@ -1071,6 +1071,11 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun resetMetaState() {
         metaState = 0
+        // a lock left here would show as locked without working, and the next press would only unlock it
+        metaPressStates.forEach { key, value ->
+            if (value != MetaPressState.UNSET) keyboardSwitcher.mainKeyboardView?.updateLockState(key, false)
+        }
+        metaPressStates.clear()
         mConsumedPhysicalKeys.clear()
         deleteSwipeInitialText = ""
         deleteSwipeInitialEnd = -1
