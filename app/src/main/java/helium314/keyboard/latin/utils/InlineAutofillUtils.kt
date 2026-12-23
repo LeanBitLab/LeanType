@@ -20,7 +20,6 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.inputmethod.InlineSuggestion
 import android.view.inputmethod.InlineSuggestionsRequest
-import helium314.keyboard.latin.suggestions.SuggestionChip
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -47,7 +46,9 @@ object InlineAutofillUtils {
         val chipBgDrawableId = androidx.autofill.R.drawable.autofill_inline_suggestion_chip_background
         // the chips sit inside the suggestion pill of the strip, which has the background: no second pill
         val chipBgColor = android.graphics.Color.TRANSPARENT
-        val margin = SuggestionChip.contentMargin(context.resources)
+        // the start icon keeps the size of the library, its margin at the side is the same as above and below it
+        val iconSize = context.resources.getDimensionPixelSize(androidx.autofill.R.dimen.autofill_inline_suggestion_icon_size)
+        val sidePadding = chipHeight?.let { ((it - iconSize) / 2).coerceAtLeast(0) }
         val chipTextColor = colors.get(ColorType.KEY_TEXT)
         val chipTextHintColor = colors.get(ColorType.KEY_HINT_TEXT)
 
@@ -62,15 +63,10 @@ object InlineAutofillUtils {
             .setChipStyle(
                 ViewStyle.Builder()
                     .setBackground(Icon.createWithResource(context, chipBgDrawableId).setTint(chipBgColor))
-                    .setPadding(margin, 0, margin, 0) // the library default is much wider than the margin above and below the icon
+                    .apply { if (sidePadding != null) setPadding(sidePadding, 0, sidePadding, 0) }
                     .build()
             )
-            .setStartIconStyle(
-                ImageViewStyle.Builder().setLayoutMargin(0, 0, 0, 0).apply {
-                    // same margin on all sides: the icon is as high as the pill minus the margin above and below
-                    if (chipHeight != null) setMaxHeight((chipHeight - 2 * margin).coerceAtLeast(1)).setMaxWidth((chipHeight - 2 * margin).coerceAtLeast(1))
-                }.build()
-            )
+            .setStartIconStyle(ImageViewStyle.Builder().setLayoutMargin(0, 0, 0, 0).build())
             .setTitleStyle(
                 TextViewStyle.Builder()
                     .setTextColor(chipTextColor)
