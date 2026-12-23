@@ -248,6 +248,11 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             }
         }
 
+        clearSpellingCaches()
+    }
+
+    /** To be called when words were removed. The history removes them in the background, a word checked before that stays valid. */
+    private fun clearSpellingCaches() {
         mValidSpellingWordWriteCache?.evictAll()
         mValidSpellingWordReadCache?.evictAll()
     }
@@ -344,8 +349,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             } catch (e: Throwable) {
                 Log.e(TAG, "could not initialize main dictionaries for $locales", e)
             } finally {
-                pendingMainDictionaryLoad.set(false)
-                refreshMainDictionaryReadinessState()
+                synchronized(this@DictionaryFacilitatorImpl) {
+                    // a newer load may still be running
+                    if (mLatchForWaitingLoadingMainDictionaries === latchForWaitingLoadingMainDictionary)
+                        pendingMainDictionaryLoad.set(false)
+                    refreshMainDictionaryReadinessState()
+                }
                 latchForWaitingLoadingMainDictionary.countDown()
             }
         }
@@ -358,6 +367,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             dictionaryGroupsToClose = dictionaryGroups
             dictionaryGroups = listOf(DictionaryGroup())
             pendingMainDictionaryLoad.set(false)
+            mLatchForWaitingLoadingMainDictionaries.countDown()
             refreshMainDictionaryReadinessState()
         }
         for (dictionaryGroup in dictionaryGroupsToClose) {
@@ -611,12 +621,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             for (group in dictionaryGroups) {
                 group.getSubDict(Dictionary.TYPE_USER_HISTORY)?.removeUnigramEntryDynamically(word)
             }
+            clearSpellingCaches()
         }
         sessionWordBoost?.removeWord(word)
-
-        // Update the spelling cache after unlearning. Words that are removed from user history
-        // and appear in no other language model are not considered valid.
-        putWordIntoValidSpellingWordCache("unlearnFromUserHistory", word.lowercase(Locale.getDefault()))
     }
 
     override fun getAllMainDictionaryWordsWithFrequency(): Map<String, Int> {
@@ -1056,12 +1063,14 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.removeWord(word, block)
         }
+        clearSpellingCaches()
     }
 
     override fun reloadBlacklist() {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.reloadBlacklist()
         }
+        clearSpellingCaches()
     }
 
     // also with personalized suggestions off, when the history is kept but not loaded for typing
@@ -1084,6 +1093,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             dict.onFinishInput() // write it now, a history that is not used for typing is not flushed otherwise
         }
         sessionWordBoost?.removeWord(word)
+        clearSpellingCaches()
     }
 
     override fun clearUserHistoryDictionary(context: Context) {
@@ -1092,6 +1102,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)?.clear()
         }
+        clearSpellingCaches()
     }
 
     override fun localesAndConfidences(): String? {

@@ -533,6 +533,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     /** Refresh toolbar and suggestions visibility and keys when starting input view. */
     fun onStartInputView() {
         val settingsValues = Settings.getValues()
+        if (!isVoiceActive) isExternalSuggestionVisible = false // the ones of the previous text field
         rebuildToolbarKeys()
         updateKeys()
         // the scroll offset is toolbar state too: without "remember toolbar state" it starts at the first key
@@ -1286,7 +1287,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private fun removeSuggestion(wordView: TextView) {
-        val word = wordView.text.toString()
+        // the shown text can be shortened, have a number hint or be empty for an image
+        val index = wordView.tag as? Int ?: return
+        if (index !in 0..<suggestedWords.size()) return
+        val word = suggestedWords.getInfo(index).word
+        if (word.isEmpty()) return
         listener.removeSuggestion(word)
         moreSuggestionsView.dismissPopupKeysPanel()
         KeyboardSwitcher.getInstance().showToast(context.getString(R.string.suggestion_word_removed, word), true)
@@ -1530,8 +1535,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val count = Settings.getValues().mSuggestionsCountInStrip
             layoutHelper.setSuggestionsCountInStrip(count)
         }
-
-        isExternalSuggestionVisible = false
     }
 
     private fun getMissingDictPromptView(currentLocale: Locale, isCompact: Boolean): TextView {
@@ -2021,6 +2024,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         if (!isShowingEmojiSuggestions) return
         isShowingEmojiSuggestions = false
         suggestionsStrip.removeAllViews()
+        isExternalSuggestionVisible = false
         updateKeys()
         // Update toolbar visibility state
         val settingsValues = Settings.getValues()
