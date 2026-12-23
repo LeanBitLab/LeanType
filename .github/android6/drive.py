@@ -83,9 +83,15 @@ def crashes(name):
 
 def open_screen(route=None):
     sh(f"am force-stop {PKG}")
+    # Android selects another keyboard when the current one is force-stopped
+    sh(f"ime enable {IME}")
+    sh(f"ime set {IME}")
     extra = f"--es screen {route}" if route else ""
     sh(f"am start -W -n {SETTINGS} --ez from_ime true {extra}")
     time.sleep(2)
+    if not route and "Not now" in texts():
+        click("^Not now$")
+        time.sleep(1)
 
 
 def step(name, fn):
@@ -121,7 +127,8 @@ def typing():
     click("^Search$")
     time.sleep(3)
     shown = "mInputShown=true" in sh("dumpsys input_method")
-    check("keyboard shows", shown)
+    current = sh("settings get secure default_input_method").strip()
+    check("keyboard shows", shown and current == IME, current)
     w, h = map(int, re.findall(r"\d+", sh("wm size"))[-2:])
     win = sh("dumpsys window InputMethod")
     print("  ", re.findall(r"mGivenContentInsets=\S+|mFrame=\S+ ?\S*|touchable region=\S+", win)[:4])
@@ -143,6 +150,10 @@ def backup():
     time.sleep(3)
     shot("backup-picker")
     print("   picker:", texts()[:20])
+    if "Downloads" not in texts():
+        click("^Show roots$")
+    click("^Downloads$")
+    time.sleep(2)
     click("(?i)^save$")
     time.sleep(8)
     made = sh("find /sdcard/ -name 'LeanType*backup*.zip' -exec ls -l {} \\;").strip()
@@ -153,6 +164,10 @@ def backup():
     time.sleep(3)
     shot("restore-picker")
     print("   picker:", texts()[:20])
+    if not any(re.search("LeanType.*backup.*zip", t) for t in texts()):
+        click("^Show roots$")
+        click("^Downloads$")
+        time.sleep(2)
     picked = click("LeanType.*backup.*zip")
     time.sleep(6)
     t = texts()
@@ -186,9 +201,13 @@ def sound():
 def cjk():
     open_screen("cjk")
     print("  ", texts())
-    if click("^Download", 2):
-        time.sleep(25)
+    if click("^Load CJK companion plugin$", 2):
+        time.sleep(3)
         print("  ", texts())
+        shot("cjk-dialog")
+        if click("^Download", 2):
+            time.sleep(25)
+            print("  ", texts())
 
 
 def main():
