@@ -277,6 +277,9 @@ class GifPickerView @JvmOverloads constructor(
         cancelCurrent()
         manager.release("picker")
         adapter.submit(emptyList())
+        // the hidden list gets no layout, so it would keep the tiles and play them: this recycles them now
+        recycler.adapter = null
+        recycler.adapter = adapter
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
@@ -1154,6 +1157,7 @@ class GifPickerView @JvmOverloads constructor(
                     d.cancel() // does nothing if it already completed
                     if (!d.isCancelled) runCatching { d.getCompleted().first.close() }
                     runCatching { manager.call { it.cancel(id) } }
+                    if (e is CancellationException && e !is TimeoutCancellationException) throw e // the panel was closed
                     Toast.makeText(context.applicationContext, context.getString(R.string.gif_error_timeout), Toast.LENGTH_SHORT).show()
                     return@launch
                 }

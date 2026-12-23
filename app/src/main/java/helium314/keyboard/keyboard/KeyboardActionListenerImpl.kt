@@ -396,7 +396,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                     connection.commitText("", 1)
                     deactivateSelectionMode()
                 } else if (connection.hasTextAfterCursor()) {
-                    connection.deleteSurroundingText(0, 1)
+                    val after = connection.getTextAfterCursor(2, 0)
+                    // both halves of an emoji
+                    connection.deleteSurroundingText(0, if (after.isNullOrEmpty()) 1 else Character.charCount(Character.codePointAt(after, 0)))
                 } else {
                     val eventTime = android.os.SystemClock.uptimeMillis()
                     connection.sendKeyEvent(KeyEvent(eventTime, eventTime, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_FORWARD_DEL, 0, 0))
@@ -692,6 +694,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             return
         }
         inputLogic.finishInput()
+        if (!connection.isCursorPositionKnown()) return // nothing can be selected
         val currentEnd = connection.expectedSelectionEnd
         if (deleteSwipeInitialEnd == -1 || deleteSwipeInitialEnd != currentEnd) {
             deleteSwipeInitialEnd = currentEnd

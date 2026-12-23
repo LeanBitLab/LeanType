@@ -42,6 +42,13 @@ import helium314.keyboard.latin.utils.ResourceUtils
 class FloatingKeyboardManager(private val context: Context, private val latinIME: LatinIME) {
 
     companion object {
+        /** The least width is 220 dp, except on a display that is narrower than that. */
+        internal fun widthLimits(screenWidth: Int, density: Float, isLandscape: Boolean): IntRange {
+            val max = (screenWidth * 0.95f).toInt()
+            val min = (screenWidth * (if (isLandscape) 0.25f else 0.40f)).toInt().coerceAtLeast((220 * density).toInt())
+            return min.coerceAtMost(max)..max
+        }
+
         private const val TAG = "FloatingKeyboardManager"
         private const val PREFS_NAME = "floating_keyboard_prefs"
         private const val PREF_X = "floating_x"
@@ -183,11 +190,10 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
         val dm = (latinIME.displayContext ?: context).resources.displayMetrics
         val density = dm.density
         val isLandscape = isLandscape()
-        val minWidth = (dm.widthPixels * (if (isLandscape) 0.25f else 0.40f)).toInt().coerceAtLeast((220 * density).toInt())
-        val maxWidth = (dm.widthPixels * 0.95f).toInt()
+        val widthLimits = widthLimits(dm.widthPixels, density, isLandscape)
         val defaultWidth = (dm.widthPixels * (if (isLandscape) 0.50f else FLOATING_WIDTH_FRACTION)).toInt()
         val savedWidth = getSavedInt(PREF_WIDTH, isLandscape, -1)
-        val floatingWidth = (if (savedWidth != -1) savedWidth else defaultWidth).coerceIn(minWidth, maxWidth)
+        val floatingWidth = (if (savedWidth != -1) savedWidth else defaultWidth).coerceIn(widthLimits)
         val savedScale = getSavedFloat(PREF_SCALE, isLandscape, 1.0f).coerceIn(0.4f, 2.5f)
 
         // Set floating state and geometry overrides FIRST before view hierarchy layout passes
@@ -555,9 +561,10 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
             val screenHeight = dm.heightPixels
 
             val isLandscape = isLandscape()
-            val minWidth = (screenWidth * (if (isLandscape) 0.25f else 0.40f)).toInt().coerceAtLeast((220 * density).toInt())
-            val maxWidth = (screenWidth * 0.95f).toInt()
-            val maxHeight = (screenHeight * 0.85f).toInt()
+            val widthLimits = widthLimits(screenWidth, density, isLandscape)
+            val minWidth = widthLimits.first
+            val maxWidth = widthLimits.last
+            val maxHeight = (screenHeight * 0.85f).toInt().coerceAtLeast(minHeight)
 
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {

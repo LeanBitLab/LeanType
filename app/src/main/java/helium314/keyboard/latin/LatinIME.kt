@@ -749,6 +749,7 @@ class LatinIME : InputMethodService(),
         // Not the decor visibility: it is still GONE in onStartInputView when the window is about to show.
         if (!isInputViewShown) return
         val win = window?.window ?: return
+        if (win.isRemovedFromWindowManager()) return // changing it would throw (#1127)
         val attrs = win.attributes ?: return
         val origHeight = attrs.height
         val decor = win.decorView
@@ -758,7 +759,7 @@ class LatinIME : InputMethodService(),
         win.attributes = attrs
         decor.post {
             attrs.height = WindowManager.LayoutParams.MATCH_PARENT
-            win.attributes = attrs
+            if (!win.isRemovedFromWindowManager()) win.attributes = attrs
             // not if the keyboard was hidden in the meantime
             if (decor.visibility == View.INVISIBLE) decor.visibility = View.VISIBLE
             requestInsetsUpdate()
