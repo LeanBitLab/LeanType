@@ -441,8 +441,9 @@ class VoicePluginManager(
         callback: IVoiceCallback
     ): Boolean {
         cancelScheduledUnbind()
+        val engine = engine ?: return false // disconnected meanwhile
         return try {
-            engine?.startSession(config, audioInput, callback)
+            engine.startSession(config, audioInput, callback)
             true
         } catch (e: DeadObjectException) {
             Log.e(TAG, "Voice plugin service died in startSession", e)
