@@ -4,6 +4,7 @@ package helium314.keyboard.settings.preferences
 import helium314.keyboard.settings.importFilePicker
 import helium314.keyboard.settings.importScope
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
 import kotlinx.coroutines.Job
@@ -134,6 +135,7 @@ fun LoadOfflineAiPluginPreference(
         downloadJob = scope.launch(Dispatchers.IO) {
             try {
                 val tempFile = File(ctx.cacheDir, "offline_ai_plugin_download_${System.currentTimeMillis()}.apk")
+                coroutineContext.job.invokeOnCompletion { tempFile.delete() } // also after a failed or cancelled download
                 val downloadSuccess = OfflineAiLoader.downloadPluginApk(ctx, remoteVersion, tempFile) { prog ->
                     ensureActive() // stops the download after Cancel
                     scope.launch(Dispatchers.Main) {

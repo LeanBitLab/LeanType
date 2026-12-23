@@ -4,6 +4,7 @@ package helium314.keyboard.settings.preferences
 import helium314.keyboard.settings.importFilePicker
 import helium314.keyboard.settings.importScope
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
 import kotlinx.coroutines.Job
@@ -136,7 +137,7 @@ fun LoadOcrPluginPreference(
         downloadProgress = 0f
         downloadJob = scope.launch(Dispatchers.IO) {
             val tempFile = File(ctx.cacheDir, "temp_ocr_plugin_${System.currentTimeMillis()}.apk")
-            if (tempFile.exists()) tempFile.delete()
+            coroutineContext.job.invokeOnCompletion { tempFile.delete() } // also after a failed or cancelled download
 
             val downloaded = OcrPluginLoader.downloadPluginApk(ctx, null, tempFile) { prog ->
                 ensureActive() // stops the download after Cancel
@@ -151,23 +152,19 @@ fun LoadOcrPluginPreference(
             }
             downloadJob = null // too late to cancel, hides the button while installing
 
+            val success = downloaded && OcrPluginLoader.importPluginFromTempFile(ctx, tempFile)
             withContext(Dispatchers.Main) {
                 isDownloading = false
                 downloadProgress = 0f
                 showDialog = false
-                if (downloaded) {
-                    val success = OcrPluginLoader.importPluginFromTempFile(ctx, tempFile)
-                    if (success) {
-                        FeedbackManager.message(ctx, R.string.load_ocr_plugin_success)
-                        onSuccess?.invoke()
-                        if (restartOnSuccess) {
-                            importScope.launch {
-                                delay(2000)
-                                Runtime.getRuntime().exit(0)
-                            }
+                if (success) {
+                    FeedbackManager.message(ctx, R.string.load_ocr_plugin_success)
+                    onSuccess?.invoke()
+                    if (restartOnSuccess) {
+                        importScope.launch {
+                            delay(2000)
+                            Runtime.getRuntime().exit(0)
                         }
-                    } else {
-                        FeedbackManager.message(ctx, R.string.load_ocr_plugin_failed)
                     }
                 } else {
                     FeedbackManager.message(ctx, R.string.load_ocr_plugin_failed)
