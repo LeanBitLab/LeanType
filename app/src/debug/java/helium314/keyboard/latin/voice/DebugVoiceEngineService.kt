@@ -64,14 +64,16 @@ class DebugVoiceEngineService : Service() {
         ) {
             Log.i(TAG, "Debug stub starting session: ${config?.sessionId}, mode: ${config?.mode}")
             isSessionActive.set(true)
+            // same process: the app closes its own descriptor after this call
+            val audio = audioInput?.dup()
 
             executor.execute {
                 try {
                     callback?.onSessionStarted()
                     
                     // Read incoming audio pipe data in background thread
-                    if (audioInput != null) {
-                        val input = FileInputStream(audioInput.fileDescriptor)
+                    if (audio != null) {
+                        val input = FileInputStream(audio.fileDescriptor)
                         val buffer = ByteArray(960)
                         var bytesRead = 0
                         var totalRead = 0
@@ -93,7 +95,7 @@ class DebugVoiceEngineService : Service() {
                     callback?.onError(VoiceConstants.VOICE_ERROR_UNKNOWN, e.message)
                 } finally {
                     try {
-                        audioInput?.close()
+                        audio?.close()
                     } catch (_: Exception) {}
                     callback?.onSessionEnded()
                     isSessionActive.set(false)

@@ -639,46 +639,45 @@ class LatinIME : InputMethodService(),
         })
     }
 
+    /** Call on the main thread. Not posted: a late update would replace an error that is already shown. */
     fun onVoiceStateChanged(state: VoiceInputManager.VoiceState) {
-        handler.post {
-            if (state == lastVoiceState) return@post
-            lastVoiceState = state
-            updateVoiceKeepScreenOn(state)
-            suggestionStripView?.let { strip ->
-                when (state) {
-                    VoiceInputManager.VoiceState.CONNECTING_PLUGIN, VoiceInputManager.VoiceState.STARTING_SESSION -> {
-                        strip.showVoiceStatus(
-                            getString(R.string.voice_status_connecting), false,
-                            { voiceInputManager?.stopVoice() }, { voiceInputManager?.cancelVoice() },
-                            VoiceVisualizerView.Mode.CONNECTING
-                        )
-                    }
-                    VoiceInputManager.VoiceState.RECORDING -> {
-                        strip.showVoiceStatus(
-                            getString(R.string.voice_status_listening), false,
-                            { voiceInputManager?.stopVoice() }, { voiceInputManager?.cancelVoice() },
-                            VoiceVisualizerView.Mode.RECORDING,
-                            { voiceInputManager?.currentAudioLevel ?: 0f }
-                        )
-                    }
-                    VoiceInputManager.VoiceState.PROCESSING_FINAL -> {
-                        strip.showVoiceStatus(
-                            getString(R.string.voice_status_processing), true,
-                            null, { voiceInputManager?.cancelVoice() },
-                            VoiceVisualizerView.Mode.PROCESSING
-                        )
-                    }
-                    VoiceInputManager.VoiceState.ERROR -> {} // keep the error strip shown by onError
-                    VoiceInputManager.VoiceState.IDLE -> strip.hideVoiceStatus()
+        if (state == lastVoiceState) return
+        lastVoiceState = state
+        updateVoiceKeepScreenOn(state)
+        suggestionStripView?.let { strip ->
+            when (state) {
+                VoiceInputManager.VoiceState.CONNECTING_PLUGIN, VoiceInputManager.VoiceState.STARTING_SESSION -> {
+                    strip.showVoiceStatus(
+                        getString(R.string.voice_status_connecting), false,
+                        { voiceInputManager?.stopVoice() }, { voiceInputManager?.cancelVoice() },
+                        VoiceVisualizerView.Mode.CONNECTING
+                    )
                 }
+                VoiceInputManager.VoiceState.RECORDING -> {
+                    strip.showVoiceStatus(
+                        getString(R.string.voice_status_listening), false,
+                        { voiceInputManager?.stopVoice() }, { voiceInputManager?.cancelVoice() },
+                        VoiceVisualizerView.Mode.RECORDING,
+                        { voiceInputManager?.currentAudioLevel ?: 0f }
+                    )
+                }
+                VoiceInputManager.VoiceState.PROCESSING_FINAL -> {
+                    strip.showVoiceStatus(
+                        getString(R.string.voice_status_processing), true,
+                        null, { voiceInputManager?.cancelVoice() },
+                        VoiceVisualizerView.Mode.PROCESSING
+                    )
+                }
+                VoiceInputManager.VoiceState.ERROR -> {} // keep the error strip shown by onError
+                VoiceInputManager.VoiceState.IDLE -> strip.hideVoiceStatus()
             }
-            
-            val kv = keyboardSwitcher.mainKeyboardView
-            val kb = kv?.keyboard
-            if (kv != null && kb != null) {
-                for (key in kb.sortedKeys) {
-                    if (key.code == KeyCode.VOICE_INPUT) kv.invalidateKey(key)
-                }
+        }
+        
+        val kv = keyboardSwitcher.mainKeyboardView
+        val kb = kv?.keyboard
+        if (kv != null && kb != null) {
+            for (key in kb.sortedKeys) {
+                if (key.code == KeyCode.VOICE_INPUT) kv.invalidateKey(key)
             }
         }
     }
