@@ -187,6 +187,7 @@ object AppUpgrade {
             // rename other custom layouts
             LayoutUtilsCustom.onLayoutFileChanged()
             File(DeviceProtectedUtils.getFilesDir(context), "layouts").listFiles()?.forEach {
+                if (it.isDirectory) return@forEach // already the newer folders, from a backup without a version
                 val newFile = getCustomLayoutFile(it.name.substringBeforeLast(".") + ".", context)
                 if (newFile.name == it.name) return@forEach
                 if (newFile.exists()) newFile.delete() // should never happen
