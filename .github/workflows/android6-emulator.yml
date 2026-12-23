@@ -46,7 +46,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        api: [23]
         part: [basics, features, screens1, screens2]
+        include:
+          - api: 24
+            part: features
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -61,7 +65,7 @@ jobs:
       - name: Test on Android 6
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 23
+          api-level: ${{ matrix.api }}
           arch: x86_64
           profile: pixel
           disable-animations: true
@@ -70,6 +74,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: result-${{ matrix.part }}
+          name: result-${{ matrix.api }}-${{ matrix.part }}
           path: result
           retention-days: 7
