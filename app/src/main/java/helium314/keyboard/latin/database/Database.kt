@@ -61,12 +61,20 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
                 .use {
                     clipDao.clear()
                     while (it.moveToNext()) {
-                        val imageUri = if (hasImageUri && !it.isNull(3)) it.getString(3) else null
-                        clipDao.addClip(it.getLong(0), it.getInt(1) != 0, it.getString(2) ?: "", imageUri)
+                        val imageUri = if (hasImageUri && !it.isNull(3)) localImagePath(it.getString(3), context) else null
+                        // the settings that limit the history may not be loaded yet
+                        clipDao.addClip(it.getLong(0), it.getInt(1) != 0, it.getString(2) ?: "", imageUri, cleanUp = false)
                     }
                 }
             otherDb.close()
             file.delete()
+        }
+
+        /** The images are restored with the database, but the files directory of another app flavor or user has another path. */
+        private fun localImagePath(path: String, context: Context): String {
+            val image = File(path)
+            if (image.exists() || image.parentFile?.name != "clipboard_images" || !image.name.startsWith("img_")) return path
+            return File(File(context.filesDir, "clipboard_images"), image.name).absolutePath
         }
 
         @Synchronized

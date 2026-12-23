@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Checkbox
+import androidx.core.content.edit
 import helium314.keyboard.dictionarypack.DictionaryPackConstants
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
@@ -254,12 +255,17 @@ private fun backupLauncher(
                         }
                     }
                     if (selectedCategories.contains(BackupCategory.CLIPBOARD)) {
-                        val dbFile = ctx.getDatabasePath(Database.NAME)
-                        if (dbFile.exists()) {
-                            FileInputStream(dbFile).buffered().use { fileStream ->
-                                zipStream.putNextEntry(ZipEntry(Database.NAME))
-                                fileStream.copyTo(zipStream, 1024)
-                                zipStream.closeEntry()
+                        if (ctx.getDatabasePath(Database.NAME).exists()) {
+                            val dbCopy = File.createTempFile("clipboard", ".db", ctx.cacheDir)
+                            try {
+                                ClipboardDao.copyDatabase(ctx, dbCopy)
+                                FileInputStream(dbCopy).buffered().use { fileStream ->
+                                    zipStream.putNextEntry(ZipEntry(Database.NAME))
+                                    fileStream.copyTo(zipStream, 1024)
+                                    zipStream.closeEntry()
+                                }
+                            } finally {
+                                dbCopy.delete()
                             }
                         }
                     }
@@ -335,6 +341,34 @@ internal fun moveFilesInto(from: File, to: File) {
     }
 }
 
+/** Deletes the current files of the [replaced] categories before those of the backup are moved into place. */
+internal fun deleteReplacedFiles(replaced: Set<BackupCategory>, filesDir: File, protectedFilesDir: File) {
+    val dirs = listOf(filesDir, protectedFilesDir)
+    fun delete(name: String) = dirs.forEach { File(it, name).deleteRecursively() }
+    fun deleteStartingWith(prefix: String) = dirs.forEach { dir ->
+        dir.listFiles()?.forEach { if (it.name.startsWith(prefix)) it.deleteRecursively() }
+    }
+    if (BackupCategory.LAYOUTS in replaced) delete("layouts")
+    if (BackupCategory.DICTIONARIES in replaced) {
+        delete("dicts")
+        delete("blacklists")
+    }
+    if (BackupCategory.TEXT_EXPANDER in replaced) {
+        delete("text_expander_images")
+        helium314.keyboard.latin.utils.TextExpanderImageUtils.clearCache()
+    }
+    if (BackupCategory.TYPING_HISTORY in replaced) deleteStartingWith("UserHistoryDictionary") // directories
+    if (BackupCategory.THEME_APPEARANCE in replaced) {
+        delete("custom_font")
+        delete("custom_emoji_font")
+        deleteStartingWith("custom_background_image")
+    }
+}
+
+/** Android 6 has only one storage, so its backups contain these files without the prefix for the protected one. */
+internal fun belongsInProtectedStorage(category: BackupCategory?) =
+    category == BackupCategory.LAYOUTS || category == BackupCategory.THEME_APPEARANCE
+
 @Composable
 private fun restoreLauncher(
     selectedCategories: Set<BackupCategory>,
@@ -381,7 +415,7 @@ private fun restoreLauncher(
                             if (backupFilePatterns.any { fileName.matches(it) }) {
                                 val cat = getCategoryForFilePath(fileName)
                                 if ((cat == null || selectedCategories.contains(cat))
-                                    && !restoreEntryToDir(zip, if (isProtected) unpackedProtected else unpacked, fileName)
+                                    && !restoreEntryToDir(zip, if (isProtected || belongsInProtectedStorage(cat)) unpackedProtected else unpacked, fileName)
                                 ) Log.w("AdvancedScreen", "skipping unsafe backup entry $fileName")
                             } else if (name == Database.NAME) {
                                 if (selectedCategories.contains(BackupCategory.CLIPBOARD)) {
@@ -414,31 +448,9 @@ private fun restoreLauncher(
 
                 // the backup is complete and readable, from here on the current data is replaced
                 Settings.getInstance().stopListener()
-                if (replaced.contains(BackupCategory.LAYOUTS)) {
-                    File(filesDir, "layouts").deleteRecursively()
-                }
-                if (replaced.contains(BackupCategory.DICTIONARIES)) {
-                    File(filesDir, "dicts").deleteRecursively()
-                    File(filesDir, "blacklists").deleteRecursively()
-                    File(deviceProtectedFilesDir, "blacklists").deleteRecursively()
-                }
-                if (replaced.contains(BackupCategory.TEXT_EXPANDER)) {
-                    File(filesDir, "text_expander_images").deleteRecursively()
-                    File(deviceProtectedFilesDir, "text_expander_images").deleteRecursively()
-                    helium314.keyboard.latin.utils.TextExpanderImageUtils.clearCache()
-                }
-                if (replaced.contains(BackupCategory.TYPING_HISTORY)) {
-                    filesDir.listFiles()?.forEach {
-                        if (it.name.startsWith("UserHistoryDictionary")) it.delete()
-                    }
-                }
-                if (replaced.contains(BackupCategory.THEME_APPEARANCE)) {
-                    File(filesDir, "custom_font").delete()
-                    File(filesDir, "custom_emoji_font").delete()
-                    deviceProtectedFilesDir.listFiles()?.forEach {
-                        if (it.name.startsWith("custom_background_image")) it.delete()
-                    }
-                }
+                deleteReplacedFiles(replaced, filesDir, deviceProtectedFilesDir)
+                // depends on the font, determined again unless the backup has it
+                if (replaced.contains(BackupCategory.THEME_APPEARANCE)) ctx.prefs().edit { remove(Settings.PREF_EMOJI_MAX_SDK) }
                 moveFilesInto(unpacked, filesDir)
                 moveFilesInto(unpackedProtected, deviceProtectedFilesDir)
                 LayoutUtilsCustom.onLayoutFileChanged()
@@ -463,8 +475,13 @@ private fun restoreLauncher(
                 Handler(Looper.getMainLooper()).post {
                     FeedbackManager.message(ctx, R.string.backup_restored)
                     AppUpgrade.checkVersionUpgrade(ctx)
-                    AppUpgrade.transferOldPinnedClips(ctx)
+                    if (replaced.contains(BackupCategory.THEME_APPEARANCE)) {
+                        Settings.clearCachedTypeface()
+                        Settings.clearCachedBackgroundImages(ctx)
+                    }
                     Settings.getInstance().startListener()
+                    Settings.getInstance().onSharedPreferenceChanged(ctx.prefs(), null) // was not listening, load all
+                    AppUpgrade.transferOldPinnedClips(ctx)
                     SubtypeSettings.reloadEnabledSubtypes(ctx)
                     val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
                     ctx.getActivity()?.sendBroadcast(newDictBroadcast)
@@ -663,6 +680,8 @@ private const val CATEGORIES_FILE_NAME = "backup_categories.txt"
 
 private val blacklistsRegex = "blacklists${File.separator}.*\\.txt".toRegex()
 private val textExpanderImagesRegex = "text_expander_images${File.separator}img_.*".toRegex()
+// not the temporary file of an image that is still being copied
+private val clipboardImagesRegex = "clipboard_images${File.separator}img_[^${File.separator}]*(?<!\\.tmp)".toRegex()
 private val layoutsRegex = "layouts${File.separator}.*${LayoutUtilsCustom.CUSTOM_LAYOUT_PREFIX}+\\..{0,4}".toRegex()
 // the next-word dictionary is a directory of .dict.header and .dict.body files
 private val dictsRegex = "dicts${File.separator}.*${File.separator}.*\\.dict(\\.header|\\.body)?".toRegex()
@@ -675,6 +694,7 @@ private val emojiFontRegex = "custom_emoji_font".toRegex()
 internal val backupFilePatterns by lazy { listOf(
     blacklistsRegex,
     textExpanderImagesRegex,
+    clipboardImagesRegex,
     layoutsRegex, // can't expect a period at the end, as this would break restoring older backups
     dictsRegex,
     historyDictRegex,
@@ -781,7 +801,7 @@ internal fun getCategoryForFilePath(path: String): BackupCategory? {
     if (path.startsWith("UserHistoryDictionary")) {
         return BackupCategory.TYPING_HISTORY
     }
-    if (path == Database.NAME) {
+    if (path == Database.NAME || path.startsWith("clipboard_images/")) {
         return BackupCategory.CLIPBOARD
     }
     if (path == API_KEYS_FILE_NAME) {

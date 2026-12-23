@@ -434,6 +434,9 @@ class ClipboardAdapter(
                             imageView.setImageBitmap(bitmap)
                         }
                     }
+                } else { // the view may still have the image of another clip
+                    imageView.tag = null
+                    imageView.setImageDrawable(null)
                 }
             } else {
                 contentView.visibility = View.VISIBLE
