@@ -176,7 +176,8 @@ def backup():
 
 def pref(name, value):
     """Sets a boolean preference; the app must not run while its file changes."""
-    f = f"/data/data/{PKG}/shared_prefs/{PKG}_preferences.xml"
+    # Android 7 and newer keep it in the storage that is readable before the first unlock
+    f = sh(f"ls /data/user_de/0/{PKG}/shared_prefs/{PKG}_preferences.xml /data/data/{PKG}/shared_prefs/{PKG}_preferences.xml 2>/dev/null").split()[0]
     sh(f"am force-stop {PKG}")
     xml = re.sub(rf'.*name="{name}".*\n', "", sh(f"cat {f}"))
     with open("prefs.xml", "w") as out:
@@ -210,7 +211,7 @@ def cjk():
         time.sleep(3)
         print("  ", texts())
         shot("cjk-dialog")
-        click("^Download & Install", 2)
+        click("^Download( & Install.*)?$", 2)  # the version is missing when its lookup fails
         time.sleep(30)
         print("  ", texts())
         shot("cjk-after-download")
