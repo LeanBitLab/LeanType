@@ -10,7 +10,18 @@ object AiResultChecks {
 
     /** whether [result] is so much shorter than [input] that parts of it are most likely missing */
     fun isCutOff(result: String, input: String, minShare: Double): Boolean =
-        input.length > 20 && result.length < input.length * minShare
+        input.length > 20 && comparableLength(result) < comparableLength(input) * minShare
+
+    /** whether [result] is so much longer than [input] that the model most likely made something up */
+    fun isFarTooLong(result: String, input: String): Boolean =
+        comparableLength(result) > comparableLength(input) * 2 + 20
+
+    /** a Chinese, Japanese or Korean character says about as much as 3 letters: "I'll be there shortly" is 5 of them */
+    private fun comparableLength(text: String): Int = text.sumOf { c ->
+        // kana, Han, Hangul; Character.UnicodeScript needs Android 7
+        val dense = c in '\u3040'..'\u30FF' || c in '\u3400'..'\u9FFF' || c in '\uAC00'..'\uD7A3'
+        if (dense) 3 else 1
+    }
 
     // only at the start of the answer, and only with a colon: other lines belong to the translation
     private val TRANSLATION_PREAMBLE = Regex(
