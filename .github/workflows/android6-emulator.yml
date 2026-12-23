@@ -1,0 +1,60 @@
+name: Android 6 emulator test
+
+on:
+  push:
+    branches: [test/android6-emulator]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android6-emulator
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # the APK only depends on app/, so changes to the test script reuse it
+      - uses: actions/cache@v4
+        id: apk
+        with:
+          path: app/build/outputs/apk/standard/debug
+          key: apk-${{ hashFiles('app/src/**', 'app/build.gradle.kts', 'gradle/**') }}
+
+      - name: Build
+        if: steps.apk.outputs.cache-hit != 'true'
+        run: ./gradlew :app:assembleStandardDebug
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test on Android 6
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 23
+          arch: x86_64
+          profile: pixel
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python3 .github/android6/drive.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android6-result
+          path: result
