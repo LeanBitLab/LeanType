@@ -2,7 +2,9 @@
 package helium314.keyboard.latin.database
 
 import android.content.Context
+import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteOpenHelper
 import helium314.keyboard.latin.utils.Log
 import java.io.File
@@ -25,6 +27,16 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
         private var instance: Database? = null
         fun getInstance(context: Context): Database {
             return instance ?: Database(context).also { instance = it }
+        }
+
+        /** Throws if [file] is not a clipboard database that this version can read. */
+        fun checkReadable(file: File) {
+            // the default error handler deletes a damaged file, an empty database is opened then
+            val onDamaged = DatabaseErrorHandler { throw SQLiteDatabaseCorruptException("damaged clipboard database") }
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE, onDamaged).use { db ->
+                require(db.version <= VERSION) { "clipboard database of a newer version" }
+                db.rawQuery("SELECT TIMESTAMP, PINNED, TEXT FROM CLIPBOARD", null).use { while (it.moveToNext()) { /* reads all */ } }
+            }
         }
 
         // needs to be in sync with db version

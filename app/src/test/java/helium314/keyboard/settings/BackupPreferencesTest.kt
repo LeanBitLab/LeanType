@@ -14,6 +14,7 @@ import helium314.keyboard.settings.preferences.BackupCategory
 import helium314.keyboard.settings.preferences.backupFilePatterns
 import helium314.keyboard.settings.preferences.getCategoryForFilePath
 import helium314.keyboard.settings.preferences.getCategoryForPrefKey
+import helium314.keyboard.settings.preferences.moveFilesInto
 import helium314.keyboard.settings.preferences.restoreMainPreferences
 import java.io.File
 import kotlinx.serialization.json.Json
@@ -61,6 +62,42 @@ class BackupPreferencesTest {
         restoreMainPreferences(context, lines(mapOf(TextExpanderUtils.PREF_DATA to saved)),
             lines(emptyMap()), allCategories)
         assertEquals(shortcuts, TextExpanderUtils.getShortcuts(context))
+    }
+
+    @Test
+    fun aPartialBackupKeepsTheOtherSettings() {
+        TextExpanderUtils.saveShortcuts(context, shortcuts)
+        assertTrue(prefs.edit().putBoolean(Settings.PREF_AUTO_CAP, true).putBoolean("other_general", true).commit())
+        // everything is ticked, but the backup only has general settings
+        restoreMainPreferences(context, lines(mapOf(Settings.PREF_AUTO_CAP to "x")), lines(emptyMap()), allCategories)
+        TextExpanderUtils.clearCache()
+        assertEquals(shortcuts, TextExpanderUtils.getShortcuts(context))
+        assertFalse(prefs.contains("other_general")) // general settings are still replaced
+    }
+
+    @Test
+    fun aListedCategoryWithoutSettingsIsReset() {
+        TextExpanderUtils.saveShortcuts(context, shortcuts)
+        assertTrue(prefs.edit().putBoolean("other_general", true).commit())
+        restoreMainPreferences(context, lines(emptyMap()), lines(emptyMap()), allCategories, setOf(BackupCategory.TEXT_EXPANDER))
+        TextExpanderUtils.clearCache()
+        assertTrue(TextExpanderUtils.getShortcuts(context).isEmpty())
+        assertTrue(prefs.contains("other_general"))
+    }
+
+    @Test
+    fun restoredFilesReplaceTheOldOnes() {
+        val from = File(context.cacheDir, "from")
+        val to = File(context.cacheDir, "to")
+        File(from, "layouts/main").mkdirs()
+        File(from, "layouts/main/a").writeText("new")
+        File(to, "layouts/main").mkdirs()
+        File(to, "layouts/main/a").writeText("old")
+        File(to, "layouts/main/b").writeText("kept")
+        moveFilesInto(from, to)
+        assertEquals("new", File(to, "layouts/main/a").readText())
+        assertEquals("kept", File(to, "layouts/main/b").readText())
+        moveFilesInto(File(context.cacheDir, "missing"), to) // a backup without files
     }
 
     @Test
