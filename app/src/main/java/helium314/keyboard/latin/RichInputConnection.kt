@@ -720,18 +720,12 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
             val pkg = mParent.currentInputEditorInfo?.packageName ?: "unknown"
             val inputTypeHex = Integer.toHexString(mParent.currentInputEditorInfo?.inputType ?: 0)
             val expectedSel = "$mExpectedSelStart-$mExpectedSelEnd"
-            val lastCached = when {
-                mComposingText.isNotEmpty() -> mComposingText.last().toString()
-                mCommittedTextBeforeComposingText.isNotEmpty() -> mCommittedTextBeforeComposingText.last().toString()
-                else -> "<empty>"
-            }
-            val lastActual = if (result.isNotEmpty()) result.last().toString() else "<empty>"
-            val sampleActual = if (result.length > 20) result.substring(result.length - 20) else result.toString()
+            // only lengths, the log can be shared and must not contain what was typed
             Log.w(
                 TAG,
                 "cached text out of sync, reloading: pkg=$pkg, inputType=0x$inputTypeHex, sel=$expectedSel, " +
                     "compLen=${mComposingText.length}, commitLen=${mCommittedTextBeforeComposingText.length}, " +
-                    "actualLen=${result.length}, lastCached='$lastCached', lastActual='$lastActual', actualTail='$sampleActual'"
+                    "actualLen=${result.length}"
             )
             if (mComposingText.isNotEmpty() && mParent is LatinIME) {
                 mParent.inputLogic.resetComposingState(true)

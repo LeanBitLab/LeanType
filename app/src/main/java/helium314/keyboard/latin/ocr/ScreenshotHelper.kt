@@ -13,6 +13,10 @@ object ScreenshotHelper {
     private const val TAG = "ScreenshotHelper"
     private const val MAX_DIMENSION = 1920
 
+    /** [path] is the folder, or the full path before Android 10. Not only its parent folder: camera photos are in DCIM too. */
+    fun isScreenshot(name: String, path: String) =
+        name.contains("screenshot", ignoreCase = true) || path.contains("screenshot", ignoreCase = true)
+
     fun isExternalStorageAvailable(context: Context): Boolean {
         val state = android.os.Environment.getExternalStorageState()
         if (state != android.os.Environment.MEDIA_MOUNTED && state != android.os.Environment.MEDIA_MOUNTED_READ_ONLY) {
@@ -78,11 +82,7 @@ object ScreenshotHelper {
                     val name = if (nameCol >= 0) cursor.getString(nameCol) ?: "" else ""
                     val path = if (pathCol >= 0) cursor.getString(pathCol) ?: "" else ""
 
-                    if (name.contains("screenshot", ignoreCase = true) ||
-                        path.contains("screenshot", ignoreCase = true) ||
-                        path.contains("screenshots", ignoreCase = true) ||
-                        name.startsWith("Screenshot", ignoreCase = true)
-                    ) {
+                    if (isScreenshot(name, path)) {
                         val id = cursor.getLong(idCol)
                         return Uri.withAppendedPath(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id.toString())
                     }
