@@ -34,6 +34,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,9 +59,11 @@ import helium314.keyboard.latin.utils.ChecksumCalculator
 import helium314.keyboard.latin.utils.GestureLibraryDownloader
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.gesture.SwipeDecoder
+import helium314.keyboard.latin.gesture.SwipePluginLoader
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.settings.FeedbackManager
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
@@ -225,16 +228,36 @@ fun LoadGestureLibPreference(
         ) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 
+    var latestPluginTag by remember { mutableStateOf(AppUpdatesManager.getPluginLatestVersion(ctx, "swipe")) }
+    LaunchedEffect(showDialog, pluginInstalled) {
+        if (!showDialog || !pluginInstalled || !hasInternet) return@LaunchedEffect
+        PluginUpdateHelper.fetchLatestReleaseTag("LeanBitLab/LeanType-Swipe-Plugin")?.let { latestPluginTag = it }
+    }
+    // the dialog closes after an install, so its state is a key to read the new version
+    val pluginVersion = remember(showDialog, pluginInstalled) {
+        if (showDialog && pluginInstalled) SwipePluginLoader.version(ctx) else null
+    }
+    val pluginUpdate = latestPluginTag?.takeIf { tag ->
+        pluginVersion?.let { AppUpdatesManager.isNewerVersion(it, tag) } == true
+    }?.removePrefix("plugin-")
+
     @Composable
-    fun EngineRow(name: String, installed: Boolean, plugin: Boolean, onDelete: () -> Unit) {
+    fun EngineRow(name: String, installed: Boolean, plugin: Boolean, update: String? = null, onDelete: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    stringResource(if (installed) R.string.libraries_status_active else R.string.libraries_status_not_installed),
+                    if (update != null) stringResource(R.string.updates_plugin_update_available, update)
+                    else stringResource(if (installed) R.string.libraries_status_active else R.string.libraries_status_not_installed),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            if (update != null) {
+                Button(
+                    onClick = { startDownload(plugin) },
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                ) { Text(stringResource(R.string.updates_badge_update)) }
             }
             if (installed) {
                 Button(
@@ -306,7 +329,7 @@ fun LoadGestureLibPreference(
             }
         ) {
             if (!isDownloading) Column {
-                if (SwipeDecoder.available) EngineRow(stringResource(R.string.button_default), pluginInstalled, true) {
+                if (SwipeDecoder.available) EngineRow(stringResource(R.string.button_default), pluginInstalled, true, pluginUpdate) {
                     SwipeDecoder.uninstall(ctx)
                     showDialog = false
                     onSuccess?.invoke()
