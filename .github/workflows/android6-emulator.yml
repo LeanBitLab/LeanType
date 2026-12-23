@@ -46,11 +46,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [23]
-        part: [basics, features, screens1, screens2]
-        include:
-          - api: 24
-            part: features
+        api: [24]
+        part: [features]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

@@ -75,7 +75,7 @@ def crashes(name):
     with open(f"{OUT}/log-{name}.txt", "w") as f:
         f.write(log)
     lines = log.splitlines()
-    hits = [i for i, l in enumerate(lines) if BAD.search(l)]
+    hits = [i for i, l in enumerate(lines) if BAD.search(l) and " I/art " not in l]  # art info: probing for classes newer than this Android; crashes are logged as errors
     for i in hits[:3]:
         print("\n".join("    " + l[:220] for l in lines[i:i + 12]))
     return not hits
