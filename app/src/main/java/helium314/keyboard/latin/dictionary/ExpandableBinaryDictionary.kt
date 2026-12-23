@@ -170,7 +170,7 @@ abstract class ExpandableBinaryDictionary(
                 false /* isBeginningOfSentence */, isNotAWord, isPossiblyOffensive, timestamp
             )
         ) {
-            Log.e(TAG, "Cannot add unigram entry. word: $word")
+            Log.e(TAG, "Cannot add unigram entry")
         }
     }
 

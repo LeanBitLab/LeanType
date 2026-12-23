@@ -44,6 +44,7 @@ import helium314.keyboard.latin.inputlogic.InputLogic
 import helium314.keyboard.latin.inputlogic.SpaceState
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.suggestions.SuggestionStripView
+import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
@@ -118,6 +119,23 @@ class InputLogicTest {
         connection.commitText("x", 1)
         assertEquals("Hi. x", text)
         checkConnectionConsistency()
+    }
+
+    @Test fun `the log has no text when the field is out of sync`() {
+        reset()
+        text = "a".repeat(1100) // longer than the cache, or the field is not asked
+        selectionStart = text.length
+        selectionEnd = text.length
+        val editor = EditorInfo().apply { inputType = currentInputType }
+        latinIME.mHandler.onStartInput(editor, false)
+        latinIME.mHandler.onStartInputView(editor, false)
+        handleMessages()
+        text = "secret".repeat(200)
+        Log.clear()
+        connection.getTextBeforeCursor(2048, 0)
+        val log = Log.getLog().map { it.toString() }
+        assertTrue(log.any { "out of sync" in it })
+        assertTrue(log.none { "secret" in it })
     }
 
     @Test fun inputCode() {

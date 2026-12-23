@@ -1525,7 +1525,7 @@ private class DictionaryGroup(
                         }
                     }
                 } catch (e: IOException) {
-                    Log.e(TAG, "Exception while trying to remove word \"$word\" from blacklist ${file.name}", e)
+                    Log.e(TAG, "Exception while trying to remove a word from blacklist ${file.name}", e)
                 }
             }
         }

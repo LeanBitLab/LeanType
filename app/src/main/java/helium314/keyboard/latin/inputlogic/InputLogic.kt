@@ -1078,7 +1078,7 @@ class InputLogic(
                     handleNonFunctionalEvent(event, inputTransaction, handler)
                     return
                 }
-                Log.e(TAG, "unknown event, key code: $keyCode, codepoint ${event.codePoint}, meta: ${event.metaState}")
+                Log.e(TAG, "unknown event, key code: $keyCode, meta: ${event.metaState}")
                 if (DebugFlags.DEBUG_ENABLED) {
                     throw RuntimeException("Unknown event")
                 }

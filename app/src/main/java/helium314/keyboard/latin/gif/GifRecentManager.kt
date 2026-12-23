@@ -2,6 +2,7 @@ package helium314.keyboard.latin.gif
 
 import android.content.Context
 import com.leanbitlab.leantype.gif.GifItem
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
 import org.json.JSONArray
 import org.json.JSONObject
@@ -38,6 +39,7 @@ object GifRecentManager {
     }
 
     fun addRecent(context: Context, item: GifItem) {
+        if (Settings.getValues().mIncognitoModeEnabled) return
         val current = getRecents(context).toMutableList()
         current.removeAll { it.id == item.id }
         current.add(0, item)
