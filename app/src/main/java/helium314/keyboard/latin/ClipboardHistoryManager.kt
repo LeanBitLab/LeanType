@@ -36,6 +36,7 @@ import android.os.Looper
 import android.widget.Toast
 import kotlin.concurrent.thread
 import helium314.keyboard.latin.utils.ExecutorUtils
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
 
 class ClipboardHistoryManager(
@@ -295,6 +296,7 @@ class ClipboardHistoryManager(
 
     fun onStartInputView() {
         updateListener()
+        clearExpiredPrimaryClip()
         val prefs = latinIME.prefs()
         val lastDismissed = prefs.getString("last_dismissed_screenshot_uri", "")
         if (cachedScreenshotInfo != null && cachedScreenshotInfo?.uri?.toString() != lastDismissed) {
@@ -404,6 +406,7 @@ class ClipboardHistoryManager(
                     }
                 }
 
+                mainHandler.post { if (latinIME.isInputViewShown) clearExpiredPrimaryClip() }
                 if (latinIME.mSettings.current.mClipboardHistoryEnabled) {
                     ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
                         fetchPrimaryClip()
@@ -577,14 +580,48 @@ class ClipboardHistoryManager(
 
     private fun clearPrimaryClipIfDeleted(entry: ClipboardHistoryEntry) {
         try {
-            val uri = clipboardManager.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
-            // a cached image is named after the uri it was copied from
-            val isImage = uri != null && entry.imageUri?.contains("img_${md5(uri)}") == true
-            if (isImage || retrieveClipboardContent().toString() == entry.text) {
-                ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
-            }
+            if (isPrimaryClip(entry)) ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
         } catch (_: Exception) {
             // the system may deny reading the clipboard, then there is nothing to compare
+        }
+    }
+
+    private fun isPrimaryClip(entry: ClipboardHistoryEntry): Boolean {
+        val uri = clipboardManager.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        // a cached image is named after the uri it was copied from
+        val isImage = uri != null && entry.imageUri?.contains("img_${md5(uri)}") == true
+        return isImage || retrieveClipboardContent().toString() == entry.text
+    }
+
+    private val clearExpiredRunnable = Runnable { clearExpiredPrimaryClip() }
+
+    /**
+     * Android keeps the last copied clip, so it can be pasted after it is gone from the history (#1272).
+     * Checked when the keyboard opens and, while it stays open, when the clip expires.
+     */
+    private fun clearExpiredPrimaryClip() {
+        mainHandler.removeCallbacks(clearExpiredRunnable)
+        val settings = latinIME.mSettings.current
+        val retentionMinutes = settings.mClipboardHistoryRetentionTime
+        if (!settings.mClipboardHistoryEnabled || retentionMinutes == 121L) return // 121 is no limit
+        // the default limit is for the history only: users who never chose one would lose what they copied
+        if (!latinIME.prefs().contains(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME)) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return // the clip has no copy time
+        try {
+            val copied = clipboardManager.primaryClipDescription?.timestamp ?: return
+            if (copied <= 0L) return
+            val remaining = copied + retentionMinutes * 60 * 1000L - System.currentTimeMillis()
+            if (remaining > 0) {
+                mainHandler.postDelayed(clearExpiredRunnable, remaining)
+                return
+            }
+            // pinned clips do not expire
+            if (clipboardDao?.getClips()?.any { it.isPinned && isPrimaryClip(it) } == true) return
+            ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
+            if (clipboardSuggestionView?.isShown == true) removeClipboardSuggestion()
+        } catch (e: Exception) {
+            // some systems deny access to the clipboard
+            helium314.keyboard.latin.utils.Log.w("ClipboardHistoryManager", "can't check the age of the clip: ${e.message}")
         }
     }
 
