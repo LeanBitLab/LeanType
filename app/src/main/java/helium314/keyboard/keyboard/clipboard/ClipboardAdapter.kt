@@ -144,12 +144,6 @@ class ClipboardAdapter(
 
     fun filter(query: String) {
         searchQuery = query
-        if (query.isEmpty()) {
-            filteredList = null
-        } else {
-            val allClips = clipboardHistoryManager?.getClips() ?: emptyList()
-            filteredList = allClips.filter { it.text.contains(query, ignoreCase = true) }
-        }
         refresh()
     }
 
@@ -171,6 +165,9 @@ class ClipboardAdapter(
 
     private fun rebuildDisplayList() {
         displayList.clear()
+        // from the current clips each time, they change while a search is active
+        filteredList = if (searchQuery.isEmpty()) null
+            else clipboardHistoryManager?.getClips().orEmpty().filter { it.text.contains(searchQuery, ignoreCase = true) }
         addClipItems()
         if (undoEntries.isNotEmpty()) {
             displayList.add(undoPosition.coerceAtMost(displayList.size), ClipboardDisplayItem.Undo)

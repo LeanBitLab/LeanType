@@ -9,7 +9,9 @@ import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.SpannableStringUtils
 import helium314.keyboard.latin.utils.TextRange
 import java.math.BigInteger
+import java.text.BreakIterator
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 
 fun CharSequence.codePointAt(offset: Int) = Character.codePointAt(this, offset)
@@ -116,6 +118,29 @@ fun getFullEmojiAtEnd(text: CharSequence): String {
     // might be emoji. That is also true for circled letters, arrows or math symbols, and deleting all of those
     // at once is wrong, so keep the whole text only if it has emoji sequence parts.
     return if (offset == 0 && hasEmojiSequenceParts(result)) result else s.substring(s.length - Character.charCount(lastCodepoint))
+}
+
+/** Where backspace at [pos] deletes from: a whole emoji, but only one codepoint of a syllable or an accented letter. */
+fun startOfLastCharacter(text: CharSequence, pos: Int): Int {
+    if (pos <= 0) return 0
+    val emojiLength = getFullEmojiAtEnd(text.subSequence(0, pos)).length
+    return pos - if (emojiLength > 0) emojiLength else Character.charCount(Character.codePointBefore(text, pos))
+}
+
+/** The position [steps] visible characters after [pos], or before it if negative. Never inside an emoji or a syllable. */
+fun moveByCharacters(text: CharSequence, pos: Int, steps: Int): Int {
+    val s = text.toString()
+    val characters = BreakIterator.getCharacterInstance().apply { setText(s) }
+    var p = pos.coerceIn(0, s.length)
+    repeat(abs(steps)) {
+        p = when {
+            steps > 0 -> if (p == s.length) return p else characters.following(p)
+            p == 0 -> return p
+            // older Android versions don't know newer joined emoji
+            else -> minOf(characters.preceding(p), startOfLastCharacter(s, p))
+        }
+    }
+    return p
 }
 
 /** Whether [s] contains something that joins or modifies emoji: ZWJ, variation selector, keycap, skin tone, flag letter, tag. */

@@ -447,7 +447,7 @@ class ClipboardHistoryManager(
             
             if (hasImage && clipItem.uri != null) {
                 // Determine mime type and copy to local cache
-                imageUri = cacheImage(clipItem.uri)
+                imageUri = cacheImage(clipItem.uri, uriReused = true)
                 if (imageUri != null) {
                     content = "[Image]"
                 }
@@ -464,65 +464,64 @@ class ClipboardHistoryManager(
         }
     }
 
-    private fun cacheImage(uri: android.net.Uri): String? {
+    /** Copies the image to the app files. [uriReused]: apps can copy another image with the same uri, so its content is compared. */
+    private fun cacheImage(uri: android.net.Uri, uriReused: Boolean = false): String? {
+        var original: java.io.File? = null
+        var compressed: java.io.File? = null
         try {
-            val resolver = latinIME.contentResolver
             val cacheDir = java.io.File(latinIME.filesDir, "clipboard_images")
             if (!cacheDir.exists()) cacheDir.mkdirs()
             
-            val hash = md5(uri)
-            val suffix = if (latinIME.mSettings.current.mCompressScreenshots) "_compressed" else ""
-            val file = java.io.File(cacheDir, "img_${hash}${suffix}.jpg")
-            if (file.exists() && file.length() > 0) {
+            val compress = latinIME.mSettings.current.mCompressScreenshots
+            val name = "img_${md5(uri)}"
+            val suffix = if (compress) "_compressed" else ""
+            var file = java.io.File(cacheDir, "$name$suffix.jpg")
+            if (!uriReused && file.exists() && file.length() > 0) {
                 return file.absolutePath
             }
-            // unique, as two copies of one image can run at once. Cleanup removes what a failed one leaves
-            val tempFile = java.io.File.createTempFile(file.name, ".tmp", cacheDir)
-            
-            if (!latinIME.mSettings.current.mCompressScreenshots) {
-                resolver.openInputStream(uri)?.use { input ->
-                    tempFile.outputStream().use { output ->
-                        input.copyTo(output)
-                    }
-                    return file.absolutePath.takeIf { tempFile.renameTo(file) }
-                }
-                return null
+            // unique, as two copies of one image can run at once
+            original = java.io.File.createTempFile(name, ".tmp", cacheDir)
+            val digest = java.security.MessageDigest.getInstance("MD5")
+            java.security.DigestInputStream(latinIME.contentResolver.openInputStream(uri) ?: return null, digest).use { input ->
+                original.outputStream().use { input.copyTo(it) }
             }
-            
-            resolver.openInputStream(uri)?.use { input ->
-                val options = android.graphics.BitmapFactory.Options().apply {
-                    inJustDecodeBounds = true
-                }
-                android.graphics.BitmapFactory.decodeStream(input, null, options)
-                
-                resolver.openInputStream(uri)?.use { actualInput ->
-                    val reqWidth = 1024
-                    val reqHeight = 1024
-                    var inSampleSize = 1
-                    if (options.outHeight > reqHeight || options.outWidth > reqWidth) {
-                        val halfHeight = options.outHeight / 2
-                        val halfWidth = options.outWidth / 2
-                        while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
-                            inSampleSize *= 2
-                        }
-                    }
-                    
-                    val decodeOptions = android.graphics.BitmapFactory.Options().apply {
-                        this.inSampleSize = inSampleSize
-                    }
-                    val bitmap = android.graphics.BitmapFactory.decodeStream(actualInput, null, decodeOptions)
-                    if (bitmap != null) {
-                        tempFile.outputStream().use { output ->
-                            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, output)
-                        }
-                        bitmap.recycle()
-                        return file.absolutePath.takeIf { tempFile.renameTo(file) }
-                    }
+            if (original.length() == 0L) return null
+            if (uriReused) {
+                file = java.io.File(cacheDir, "${name}_${digest.digest().joinToString("") { "%02x".format(it) }}$suffix.jpg")
+                if (file.exists() && file.length() > 0) return file.absolutePath
+            }
+            if (!compress) return file.absolutePath.takeIf { original.renameTo(file) }
+
+            val options = android.graphics.BitmapFactory.Options().apply {
+                inJustDecodeBounds = true
+            }
+            android.graphics.BitmapFactory.decodeFile(original.path, options)
+            val reqWidth = 1024
+            val reqHeight = 1024
+            var inSampleSize = 1
+            if (options.outHeight > reqHeight || options.outWidth > reqWidth) {
+                val halfHeight = options.outHeight / 2
+                val halfWidth = options.outWidth / 2
+                while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
+                    inSampleSize *= 2
                 }
             }
-            return null
+
+            val decodeOptions = android.graphics.BitmapFactory.Options().apply {
+                this.inSampleSize = inSampleSize
+            }
+            val bitmap = android.graphics.BitmapFactory.decodeFile(original.path, decodeOptions) ?: return null
+            compressed = java.io.File.createTempFile(name, ".tmp", cacheDir)
+            val written = compressed.outputStream().use { output ->
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, output)
+            }
+            bitmap.recycle()
+            return file.absolutePath.takeIf { written && compressed.renameTo(file) }
         } catch (e: Exception) {
             return null
+        } finally { // nothing is left to delete after a rename
+            original?.delete()
+            compressed?.delete()
         }
     }
 

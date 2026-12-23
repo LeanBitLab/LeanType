@@ -44,6 +44,9 @@ import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.common.StringUtils
+import helium314.keyboard.latin.common.moveByCharacters
+import helium314.keyboard.latin.common.startOfLastCharacter
 import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ResourceUtils
@@ -1080,7 +1083,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 }
             }
 
-            val char = if (primaryCode > 0) primaryCode.toChar() else null
+            val typed = StringUtils.newSingleCodePointString(primaryCode)
 
             when (primaryCode) {
                 KeyCode.DELETE -> {
@@ -1088,8 +1091,9 @@ class ClipboardHistoryView @JvmOverloads constructor(
                         deleteSelection()
                         updateEditDisplay()
                     } else if (editCursorPos > 0) {
-                        editText.deleteCharAt(editCursorPos - 1)
-                        editCursorPos--
+                        val start = startOfLastCharacter(editText, editCursorPos)
+                        editText.delete(start, editCursorPos)
+                        editCursorPos = start
                         updateEditDisplay()
                     }
                 }
@@ -1098,7 +1102,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
                         deleteSelection()
                         updateEditDisplay()
                     } else if (editCursorPos < editText.length) {
-                        editText.deleteCharAt(editCursorPos)
+                        editText.delete(editCursorPos, moveByCharacters(editText, editCursorPos, 1))
                         updateEditDisplay()
                     }
                 }
@@ -1142,14 +1146,14 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 KeyCode.ARROW_LEFT -> {
                     clearSelection()
                     if (editCursorPos > 0) {
-                        editCursorPos--
+                        editCursorPos = moveByCharacters(editText, editCursorPos, -1)
                         updateEditDisplay()
                     }
                 }
                 KeyCode.ARROW_RIGHT -> {
                     clearSelection()
                     if (editCursorPos < editText.length) {
-                        editCursorPos++
+                        editCursorPos = moveByCharacters(editText, editCursorPos, 1)
                         updateEditDisplay()
                     }
                 }
@@ -1265,10 +1269,10 @@ class ClipboardHistoryView @JvmOverloads constructor(
                     stopEditMode(save = false)
                 }
                 else -> {
-                    if (char != null) {
+                    if (typed.isNotEmpty()) {
                         deleteSelection()
-                        editText.insert(editCursorPos, char.toString())
-                        editCursorPos++
+                        editText.insert(editCursorPos, typed)
+                        editCursorPos += typed.length
                         updateEditDisplay()
                         if (currentBottomRowLayout == KeyboardId.ELEMENT_ALPHABET_MANUAL_SHIFTED) {
                             setBottomRowLayout(KeyboardId.ELEMENT_ALPHABET)
@@ -1284,12 +1288,13 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 return
             }
 
-            val char = if (primaryCode > 0) primaryCode.toChar() else null
+            val typed = StringUtils.newSingleCodePointString(primaryCode)
             
             if (primaryCode == KeyCode.DELETE) {
                 if (searchCursorPos > 0) {
-                    searchQuery.deleteCharAt(searchCursorPos - 1)
-                    searchCursorPos--
+                    val start = startOfLastCharacter(searchQuery, searchCursorPos)
+                    searchQuery.delete(start, searchCursorPos)
+                    searchCursorPos = start
                     updateSearchDisplay()
                     clipboardAdapter.filter(searchQuery.toString()) 
                 }
@@ -1302,17 +1307,17 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 clipboardAdapter.filter(searchQuery.toString())
             } else if (primaryCode == KeyCode.ARROW_LEFT) {
                 if (searchCursorPos > 0) {
-                    searchCursorPos--
+                    searchCursorPos = moveByCharacters(searchQuery, searchCursorPos, -1)
                     updateSearchDisplay()
                 }
             } else if (primaryCode == KeyCode.ARROW_RIGHT) {
                 if (searchCursorPos < searchQuery.length) {
-                    searchCursorPos++
+                    searchCursorPos = moveByCharacters(searchQuery, searchCursorPos, 1)
                     updateSearchDisplay()
                 }
-            } else if (char != null) {
-                searchQuery.insert(searchCursorPos, char.toString())
-                searchCursorPos++
+            } else if (typed.isNotEmpty()) {
+                searchQuery.insert(searchCursorPos, typed)
+                searchCursorPos += typed.length
                 updateSearchDisplay()
                 clipboardAdapter.filter(searchQuery.toString())
                 if (currentBottomRowLayout == KeyboardId.ELEMENT_ALPHABET_MANUAL_SHIFTED) {
@@ -1409,7 +1414,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         if (inEditMode) {
             editSelectionStart = -1
             editSelectionEnd = -1
-            val newPos = (editCursorPos + steps).coerceIn(0, editText.length)
+            val newPos = moveByCharacters(editText, editCursorPos, steps)
             if (newPos != editCursorPos) {
                 editCursorPos = newPos
                 updateEditDisplay()
@@ -1417,7 +1422,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             return true
         }
         if (inSearchMode) {
-            val newPos = (searchCursorPos + steps).coerceIn(0, searchQuery.length)
+            val newPos = moveByCharacters(searchQuery, searchCursorPos, steps)
             if (newPos != searchCursorPos) {
                 searchCursorPos = newPos
                 updateSearchDisplay()
@@ -1451,7 +1456,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 deleteSwipeStartPos = editCursorPos
                 currentDeleteSwipePos = editCursorPos
             }
-            currentDeleteSwipePos = (currentDeleteSwipePos + steps).coerceIn(0, editText.length)
+            currentDeleteSwipePos = moveByCharacters(editText, currentDeleteSwipePos, steps)
             editSelectionStart = minOf(deleteSwipeStartPos, currentDeleteSwipePos)
             editSelectionEnd = maxOf(deleteSwipeStartPos, currentDeleteSwipePos)
             updateEditDisplayWithSelection(
@@ -1467,7 +1472,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 deleteSwipeStartPos = searchCursorPos
                 currentDeleteSwipePos = searchCursorPos
             }
-            currentDeleteSwipePos = (currentDeleteSwipePos + steps).coerceIn(0, searchQuery.length)
+            currentDeleteSwipePos = moveByCharacters(searchQuery, currentDeleteSwipePos, steps)
             updateSearchDisplayWithSelection(
                 minOf(deleteSwipeStartPos, currentDeleteSwipePos),
                 maxOf(deleteSwipeStartPos, currentDeleteSwipePos)
