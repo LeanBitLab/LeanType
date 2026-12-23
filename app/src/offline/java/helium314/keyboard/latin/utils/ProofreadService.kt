@@ -408,7 +408,7 @@ class ProofreadService(private val context: Context) {
             }
             val corrected = answer.getOrNull()
             // far longer than the part means the model made something up
-            val usable = corrected != null && corrected.length <= piece.text.length * 2 + 20
+            val usable = corrected != null && !AiResultChecks.isFarTooLong(corrected, piece.text)
                 && (translation || !AiResultChecks.isCutOff(corrected, piece.text, AiResultChecks.MIN_PROOFREAD_SHARE))
             if (translation && !usable) return answer.exceptionOrNull()?.let { Result.failure(it) }
                 ?: Result.failure(ProofreadException(context.getString(R.string.translation_output_truncated)))

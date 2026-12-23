@@ -3,6 +3,7 @@ package helium314.keyboard.latin
 
 import helium314.keyboard.latin.ai.AiResultChecks
 import helium314.keyboard.latin.ai.AiResultChecks.isCutOff
+import helium314.keyboard.latin.ai.AiResultChecks.isFarTooLong
 import helium314.keyboard.latin.ai.AiResultChecks.stripTranslationPreamble
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,6 +15,25 @@ class AiResultChecksTest {
         assertEquals(false, isCutOff("x".repeat(270), input, AiResultChecks.MIN_PROOFREAD_SHARE))
         assertEquals(false, isCutOff("x".repeat(101), input, AiResultChecks.MIN_TRANSLATION_SHARE))
         assertEquals(false, isCutOff("ok", "okkkkkk", AiResultChecks.MIN_PROOFREAD_SHARE)) // short texts
+    }
+
+    @Test fun `a short translation into Chinese, Japanese or Korean is complete`() {
+        for (result in listOf("我马上就到", "すぐ着くよ", "곧 도착해"))
+            assertEquals(false, isCutOff(result, "I'll be there shortly", AiResultChecks.MIN_TRANSLATION_SHARE), result)
+        // really cut off
+        assertEquals(true, isCutOff("我", "I'll be there shortly", AiResultChecks.MIN_TRANSLATION_SHARE))
+        assertEquals(true, isCutOff("我".repeat(9), "x".repeat(100), AiResultChecks.MIN_TRANSLATION_SHARE))
+        assertEquals(true, isCutOff("I'll be", "我马上就到".repeat(5), AiResultChecks.MIN_TRANSLATION_SHARE))
+        // a correction in Chinese is judged as before
+        assertEquals(true, isCutOff("我".repeat(69), "我".repeat(100), AiResultChecks.MIN_PROOFREAD_SHARE))
+        assertEquals(false, isCutOff("我".repeat(70), "我".repeat(100), AiResultChecks.MIN_PROOFREAD_SHARE))
+    }
+
+    @Test fun `a translation from Chinese may be much longer`() {
+        assertEquals(false, isFarTooLong("x".repeat(400), "我".repeat(100)))
+        assertEquals(true, isFarTooLong("x".repeat(700), "我".repeat(100)))
+        assertEquals(false, isFarTooLong("x".repeat(220), "x".repeat(100)))
+        assertEquals(true, isFarTooLong("x".repeat(221), "x".repeat(100)))
     }
 
     @Test fun `only a preamble at the start with a colon is removed`() {
