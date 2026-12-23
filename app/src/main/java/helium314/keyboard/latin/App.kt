@@ -5,6 +5,7 @@ import android.app.Application
 import androidx.emoji2.text.EmojiCompat
 import androidx.emoji2.text.DefaultEmojiCompatConfig
 import androidx.work.Configuration
+import helium314.keyboard.compat.trustLetsEncryptOnAndroid6
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Defaults
@@ -31,6 +32,7 @@ class App : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        trustLetsEncryptOnAndroid6(this)
         LanguagePacks.init(this)
         DebugFlags.init(this)
         Settings.init(this)
