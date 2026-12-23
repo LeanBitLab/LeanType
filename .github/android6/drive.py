@@ -13,7 +13,7 @@ failures = []
 os.makedirs(OUT, exist_ok=True)
 
 
-def adb(*a, timeout=60):
+def adb(*a, timeout=25):
     try:
         return subprocess.run(["adb", *a], capture_output=True, timeout=timeout).stdout
     except subprocess.TimeoutExpired:
@@ -21,7 +21,7 @@ def adb(*a, timeout=60):
         return b""
 
 
-def sh(cmd, timeout=60):
+def sh(cmd, timeout=25):
     return adb("shell", cmd, timeout=timeout).decode(errors="replace").replace("\r", "")
 
 
@@ -85,7 +85,7 @@ def open_screen(route=None):
     sh(f"am force-stop {PKG}")
     extra = f"--es screen {route}" if route else ""
     sh(f"am start -W -n {SETTINGS} --ez from_ime true {extra}")
-    time.sleep(3)
+    time.sleep(2)
 
 
 def step(name, fn):
@@ -95,12 +95,14 @@ def step(name, fn):
         check(name, False, repr(e))
     shot(name)
     check(name + ": no crash", crashes(name))
+    if "has stopped" in " ".join(texts()[:1]):
+        click("^OK$", 1)
 
 
 def setup():
     print("Android", sh("getprop ro.build.version.release").strip(), "api", sh("getprop ro.build.version.sdk").strip(),
           sh("wm size").strip(), sh("wm density").strip())
-    apk = glob.glob("app/build/outputs/apk/standard/debug/*.apk")[0]
+    apk = glob.glob("apk/*.apk")[0]
     out = adb("install", "-r", "-g", apk, timeout=300).decode(errors="replace")
     check("install", "Success" in out, out[-200:])
     sh(f"ime enable {IME}")
@@ -157,18 +159,57 @@ def backup():
     check("restore without error", picked and "Error" not in t, str(t[:12]))
 
 
+def pref(name, value):
+    """Sets a boolean preference; the app must not run while its file changes."""
+    f = f"/data/data/{PKG}/shared_prefs/{PKG}_preferences.xml"
+    sh(f"am force-stop {PKG}")
+    sh(f"sed -i -e '/name=.{name}./d' -e 's#</map>#<boolean name=\\"{name}\\" value=\\"{value}\\" /></map>#' {f}")
+    print("  ", sh(f"grep {name} {f}").strip())
+
+
+def sound():
+    adb("root")
+    time.sleep(3)
+    adb("wait-for-device")
+    pref("sound_on", "true")
+    open_screen("sound")
+    print("  ", texts())
+    click("^Keypress sound style$", 2)
+    time.sleep(2)
+    print("  ", texts())
+    shot("sound-style")
+
+
+def cjk():
+    open_screen("cjk")
+    print("  ", texts())
+    if click("^Download", 2):
+        time.sleep(25)
+        print("  ", texts())
+
+
 def main():
+    part = sys.argv[1]
     setup()
     adb("logcat", "-c")
     step("wizard", wizard)
-    step("typing", typing)
-    for s in SCREENS:
-        def visit(s=s):
-            open_screen(s)
-            t = texts()
-            check("screen " + s, len(t) > 1, str(t[:5]))
-        step("screen-" + s, visit)
-    step("backup", backup)
+    if failures:
+        print("app does not start")
+        sys.exit(1)
+    if part == "basics":
+        step("typing", typing)
+        step("backup", backup)
+    elif part == "features":
+        step("sound", sound)
+        step("typing-with-sound", typing)
+        step("cjk", cjk)
+    else:
+        for s in SCREENS[int(part[-1]) - 1::2]:
+            def visit(s=s):
+                open_screen(s)
+                t = texts()
+                check("screen " + s, len(t) > 1 and "has stopped" not in t[0], str(t[:6]))
+            step("screen-" + s, visit)
     print("\nFAILED:" if failures else "\nALL PASSED", *failures, sep="\n  ")
     sys.exit(1 if failures else 0)
 
