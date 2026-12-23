@@ -1,8 +1,8 @@
-- Added: Advanced > "Allow switching by other apps", off on new installs
-- 4.4.6 beta users of Tasker/ADB: turn that switch on
-- Fixed: crash with a text expander preview in the strip
-- Fixed: late swiped words on slow phones
-- Fixed: select mode stays on with the touchpad open
-- Fixed: AI actions no longer replace text with only a part of it
-- Fixed: clipboard, import, restore, GIF and voice typing bugs
-- Changed: AI keys off in password fields, stricter certificate checks
+- Fixed: app could not start on Android 6 without the GIF plugin
+- Fixed: downloads failed on Android 6 to 7.1
+- Fixed: expired clips could still be pasted
+- Fixed: backup restore checks the file before replacing data
+- Fixed: voice typing no longer deletes text you did not dictate
+- Fixed: autofill icon size, crashes and plugin downloads
+- Added: loading bar for imports, swipe plugin update button
+- Added: monthly support option
