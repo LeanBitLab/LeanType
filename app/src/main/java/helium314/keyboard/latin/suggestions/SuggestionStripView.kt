@@ -561,7 +561,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
         // typing dismisses a voice error, so it can't keep blocking suggestions
-        if (isVoiceError && !suggestions.isEmpty && suggestions.mInputStyle == SuggestedWords.INPUT_STYLE_TYPING) hideVoiceStatus()
+        if (isVoiceError && !suggestions.isEmpty && suggestions.mInputStyle == SuggestedWords.INPUT_STYLE_TYPING) voiceErrorDismiss?.run() // also frees the recording kept for a retry
         if (isVoiceActive) return
 
         if (isShowingEmojiSuggestions && !helium314.keyboard.keyboard.KeyboardSwitcher.getInstance().isShowingEmojiPalettes) {
@@ -749,6 +749,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     private var isVoiceActive = false
     private var isVoiceError = false
+    private var voiceErrorDismiss: Runnable? = null
     private var voiceVisualizerView: VoiceVisualizerView? = null
 
     @JvmOverloads
@@ -851,6 +852,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         isExternalSuggestionVisible = true
         isVoiceActive = true
         isVoiceError = true
+        voiceErrorDismiss = onDismiss
 
         val colors = Settings.getValues().mColors
         val textColor = colors.get(ColorType.KEY_TEXT)

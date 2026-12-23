@@ -133,7 +133,13 @@ class VoiceInputManager(
     private var sessionEmittedText = ""
 
     private var isCurrentSessionOnline = false
-    private val onlineAudioBuffer = ByteArrayOutputStream()
+    private val onlineAudioBuffer = object : ByteArrayOutputStream() {
+        // the normal reset keeps the grown array, which is several MB after a long dictation
+        override fun reset() {
+            super.reset()
+            buf = ByteArray(32)
+        }
+    }
     private var onlineTranscriptionJob: Job? = null
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -1220,6 +1226,14 @@ class VoiceInputManager(
             cancelVoice()
             return
         }
+        // the corrections below delete before the cursor: that is the user's own text if the cursor was moved or something was typed
+        if (!isOwnTextAtCursor(ic)) {
+            Log.w(TAG, "syncRecognizedText: dictated text is not at the cursor, dropping the rest")
+            android.widget.Toast.makeText(ims, ims.getString(R.string.voice_piecewise_field_changed), android.widget.Toast.LENGTH_LONG).show()
+            sessionEmittedText = ""
+            cancelVoice()
+            return
+        }
 
         val isSmartPunctuationEnabled = ims.prefs().getBoolean(VoiceConstants.PREF_VOICE_SMART_PUNCTUATION, true)
         val processedRaw = if (!isSmartPunctuationEnabled) {
@@ -1343,10 +1357,15 @@ class VoiceInputManager(
         Toast.makeText(ims, R.string.voice_command_executed, Toast.LENGTH_SHORT).show()
     }
 
+    private fun isOwnTextAtCursor(ic: android.view.inputmethod.InputConnection): Boolean {
+        val emitted = sessionEmittedText.takeLast(MAX_CHECKED_TEXT)
+        return emitted.isEmpty() || endsWithDictated(ic.getTextBeforeCursor(emitted.length, 0), emitted)
+    }
+
     private fun clearComposingText() {
         if (sessionEmittedText.isNotEmpty()) {
             val ic = ims.currentInputConnection
-            if (ic != null) {
+            if (ic != null && mayDictateInto(sessionEditor, ims.currentInputEditorInfo) && isOwnTextAtCursor(ic)) {
                 ic.deleteSurroundingText(sessionEmittedText.length, 0)
             }
             sessionEmittedText = ""
@@ -1501,6 +1520,15 @@ class VoiceInputManager(
             state == VoiceState.PROCESSING_FINAL -> VoiceKeyAction.IGNORE
             else -> VoiceKeyAction.START
         }
+
+        private const val MAX_CHECKED_TEXT = 200
+
+        /**
+         * Whether the text [before] the cursor is still the [dictated] text. True if the editor doesn't tell its text.
+         * Editors may change the case, or return no-break spaces (web pages).
+         */
+        internal fun endsWithDictated(before: CharSequence?, dictated: String) =
+            before.isNullOrEmpty() || before.toString().replace('\u00a0', ' ').endsWith(dictated.replace('\u00a0', ' '), ignoreCase = true)
 
         internal fun editorKey(info: EditorInfo?): String? = info?.let { "${it.packageName}|${it.fieldId}|${it.inputType}" }
 
