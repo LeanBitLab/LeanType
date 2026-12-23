@@ -196,6 +196,11 @@ def sound():
     time.sleep(2)
     print("  ", texts())
     shot("sound-style")
+    click("^Download$", 2)
+    time.sleep(10)
+    t = texts()
+    shot("sound-downloaded")
+    check("sound pack downloaded", "Deep Thock" in t and "Download" not in t, str(t))
 
 
 def cjk():
@@ -205,9 +210,13 @@ def cjk():
         time.sleep(3)
         print("  ", texts())
         shot("cjk-dialog")
-        if click("^Download", 2):
-            time.sleep(25)
-            print("  ", texts())
+        click("^Download & Install", 2)
+        time.sleep(30)
+        print("  ", texts())
+        shot("cjk-after-download")
+        open_screen("cjk")
+        t = texts()
+        check("cjk plugin installed", "CJK Input" in t and "Not Installed" not in t, str(t[:8]))
 
 
 def main():
