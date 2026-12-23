@@ -111,8 +111,12 @@ def setup():
     apk = glob.glob("apk/*.apk")[0]
     out = adb("install", "-r", "-g", apk, timeout=300).decode(errors="replace")
     check("install", "Success" in out, out[-200:])
-    sh(f"ime enable {IME}")
-    sh(f"ime set {IME}")
+    for _ in range(30):  # the system registers the keyboard a moment after the install
+        if IME in sh("ime list -a -s"):
+            break
+        time.sleep(1)
+    print("  ", sh(f"ime enable {IME}").strip(), "|", sh(f"ime set {IME}").strip())
+    time.sleep(1)
     check("keyboard selected", IME in sh("settings get secure default_input_method"))
 
 
