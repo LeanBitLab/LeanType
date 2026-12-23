@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import helium314.keyboard.latin.cjk.CjkInputManager
+import androidx.annotation.VisibleForTesting
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -217,10 +219,10 @@ class VoiceInputManager(
         }
 
         pluginManager.cancelScheduledUnbind()
+        pluginManager.cancelSession() // first: it notices a dead plugin
         val isConnected = pluginManager.isPluginConnected()
         Log.i(TAG, "startVoice: isConnected=$isConnected")
 
-        pluginManager.cancelSession()
         val sessionId = UUID.randomUUID().toString()
         activeSessionId = sessionId
         sessionEditor = editorKey(ims.currentInputEditorInfo)
@@ -229,31 +231,32 @@ class VoiceInputManager(
         isCurrentSessionOnline = false
         isKeepScreenOnLeaseActive = true
 
+        // also when connected already: the plugin can crash during the dictation
+        pluginManager.setConnectionListener(object : VoicePluginManager.PluginConnectionListener {
+            override fun onPluginConnected(info: com.leanbitlab.leantype.voice.VoiceEngineInfo?) {
+                cancelConnectingTimeout()
+                mainHandler.post {
+                    if (activeSessionId == sessionId && state == VoiceState.CONNECTING_PLUGIN) {
+                        initiateSessionHandshake(sessionId)
+                    }
+                }
+            }
+
+            override fun onPluginDisconnected() {
+                cancelConnectingTimeout()
+                mainHandler.post {
+                    if (activeSessionId == sessionId) {
+                        notifyError("Plugin disconnected unexpectedly")
+                        cleanupSession()
+                        updateState(VoiceState.ERROR)
+                    }
+                }
+            }
+        })
+
         if (!isConnected) {
             updateState(VoiceState.CONNECTING_PLUGIN)
             scheduleConnectingTimeout(sessionId)
-            pluginManager.setConnectionListener(object : VoicePluginManager.PluginConnectionListener {
-                override fun onPluginConnected(info: com.leanbitlab.leantype.voice.VoiceEngineInfo?) {
-                    cancelConnectingTimeout()
-                    mainHandler.post {
-                        if (activeSessionId == sessionId && state == VoiceState.CONNECTING_PLUGIN) {
-                            initiateSessionHandshake(sessionId)
-                        }
-                    }
-                }
-
-                override fun onPluginDisconnected() {
-                    cancelConnectingTimeout()
-                    mainHandler.post {
-                        if (activeSessionId == sessionId) {
-                            notifyError("Plugin disconnected unexpectedly")
-                            cleanupSession()
-                            updateState(VoiceState.ERROR)
-                        }
-                    }
-                }
-            })
-
             val bound = pluginManager.bindIfNeeded()
             if (!bound) {
                 cancelConnectingTimeout()
@@ -350,8 +353,7 @@ class VoiceInputManager(
             audioPipeWriteSide = pipe[1]
         } catch (e: Exception) {
             Log.e(TAG, "Failed to create audio pipe", e)
-            notifyError("Failed to create audio pipe")
-            updateState(VoiceState.ERROR)
+            failHandshake("Failed to create audio pipe")
             return
         }
 
@@ -465,9 +467,15 @@ class VoiceInputManager(
     private fun failHandshake(message: String) {
         cancelHandshakeTimeout()
         notifyError(message)
+        endSession(VoiceState.ERROR)
+    }
+
+    /** ends the session, and for an offline one starts the timer that unloads the model */
+    private fun endSession(newState: VoiceState) {
+        val wasOffline = !isCurrentSessionOnline // reset by the cleanup
         cleanupSession()
-        updateState(VoiceState.ERROR)
-        onOfflineSessionIdle?.invoke()
+        updateState(newState)
+        if (wasOffline) onOfflineSessionIdle?.invoke()
     }
 
     private fun startAudioRecordingThread(): Boolean {
@@ -1011,8 +1019,7 @@ class VoiceInputManager(
             updateState(VoiceState.RECORDING)
         } else {
             notifyError("Failed to start audio recording")
-            cleanupSession()
-            updateState(VoiceState.ERROR)
+            endSession(VoiceState.ERROR)
         }
     }
 
@@ -1035,8 +1042,7 @@ class VoiceInputManager(
         if (bytes == null) {
             if (piecewiseRecordingEnded) {
                 Log.i(TAG, "Transcribing while speaking: all pieces done")
-                cleanupSession()
-                updateState(VoiceState.IDLE)
+                endSession(VoiceState.IDLE)
             }
             return
         }
@@ -1111,8 +1117,7 @@ class VoiceInputManager(
             android.widget.Toast.makeText(ims, ims.getString(R.string.voice_piecewise_field_changed), android.widget.Toast.LENGTH_LONG).show()
             pendingPieces.clear()
             pluginManager.cancelSession()
-            cleanupSession()
-            updateState(VoiceState.IDLE)
+            endSession(VoiceState.IDLE)
             return
         }
         var recognized = text.orEmpty().trim()
@@ -1205,11 +1210,11 @@ class VoiceInputManager(
         }
         notifyError(message)
         pluginManager.cancelSession()
-        cleanupSession()
-        updateState(VoiceState.ERROR)
+        endSession(VoiceState.ERROR)
     }
 
-    private fun syncRecognizedText(rawText: String, isFinal: Boolean) {
+    @VisibleForTesting
+    internal fun syncRecognizedText(rawText: String, isFinal: Boolean) {
         val ic = ims.currentInputConnection
         if (ic == null) {
             Log.e(TAG, "syncRecognizedText: InputConnection lost! (ic is null, isFinal=$isFinal)")
@@ -1237,7 +1242,7 @@ class VoiceInputManager(
 
         val isSmartPunctuationEnabled = ims.prefs().getBoolean(VoiceConstants.PREF_VOICE_SMART_PUNCTUATION, true)
         val processedRaw = if (!isSmartPunctuationEnabled) {
-            rawText.replace(PUNCTUATION_REGEX, "")
+            stripSentencePunctuation(rawText)
         } else {
             rawText
         }
@@ -1262,6 +1267,7 @@ class VoiceInputManager(
         }
 
         if (trimmed.isEmpty()) return
+        finishTypedWord(ic)
 
         // Sentence capitalization for the current utterance
         val fullTargetText = if (needsCapitalStart && trimmed.isNotEmpty()) {
@@ -1308,6 +1314,16 @@ class VoiceInputManager(
         } finally {
             ic.endBatchEdit()
         }
+    }
+
+    /** A word still being typed is the composing text of the field: committing the dictated text would replace it. */
+    private fun finishTypedWord(ic: InputConnection) {
+        val cjkManager = CjkInputManager.getInstance(ims)
+        if (cjkManager.isComposing) cjkManager.clearComposition(ic)
+        if (!ims.inputLogic.wordComposer.isComposingWord()) return
+        ims.mHandler.cancelUpdateSuggestionStrip()
+        ims.inputLogic.finishInput()
+        ims.setNeutralSuggestionStrip() // the suggestions were for that word
     }
 
     fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
@@ -1433,7 +1449,12 @@ class VoiceInputManager(
 
     companion object {
         private const val TAG = "VoiceInputManager"
-        private val PUNCTUATION_REGEX = Regex("[,.?!;:]")
+        // not inside numbers, times and addresses: 1,000 10:30 example.com
+        private val PUNCTUATION_REGEX =
+            Regex("[?!;]|(?<!\\p{N})[,:]|[,:](?!\\p{N})|(?<![\\p{L}\\p{M}\\p{N}])\\.|\\.(?![\\p{L}\\p{M}\\p{N}])")
+
+        internal fun stripSentencePunctuation(text: String) = text.replace(PUNCTUATION_REGEX, "")
+
         private const val SAMPLE_RATE = 16000
         private const val FRAME_SIZE_MS = 30
         private const val FRAME_SIZE_SHORTS = SAMPLE_RATE * FRAME_SIZE_MS / 1000 // 480 shorts

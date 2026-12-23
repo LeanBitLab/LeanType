@@ -56,6 +56,8 @@ import helium314.keyboard.latin.utils.setToolbarButtonActivatedState
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import helium314.keyboard.latin.utils.getTimestampFormatter
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.voice.VoiceInputManager
+import helium314.keyboard.latin.voice.VoicePluginManager
 import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.robolectric.Robolectric
@@ -2950,6 +2952,19 @@ class InputLogicTest {
         // typing continues normally
         chainInput(" ok")
         assertEquals("Hello world. ok", text)
+    }
+
+    @Test fun `dictated text does not replace the word being typed`() {
+        reset()
+        chainInput("hello wor")
+        assertEquals("wor", composingText)
+        val voice = VoiceInputManager(latinIME, VoicePluginManager(latinIME, checkSignature = false))
+        voice.syncRecognizedText("", isFinal = true)
+        assertEquals("wor", composingText) // nothing recognized, nothing changes
+        voice.syncRecognizedText("Good.", isFinal = true)
+        assertEquals("hello worGood. ", text)
+        assertEquals("", composingText)
+        assertFalse(composer.isComposingWord())
     }
 
     @Test fun `custom AI key result is appended after a composing word`() {
