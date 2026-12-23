@@ -482,6 +482,8 @@ class ProofreadService(private val context: Context) {
                     }
                     builder += "Input: $text\nOutput:"
                     builder
+                } else if (text.isBlank()) {
+                    "Instruction: ${systemPrompt.trim()}\n\nOutput:"
                 } else {
                     "Instruction: ${systemPrompt.trim()}\n\nInput: $text\nOutput:"
                 }
@@ -540,7 +542,7 @@ class ProofreadService(private val context: Context) {
 
             // Clean output according to operation type (Translation vs Proofreading)
             val finalOutput = if (targetLanguage != null) {
-                cleanTranslationOutput(cleanedOutput)
+                cleanTranslationOutput(text, cleanedOutput)
             } else {
                 val cleanedProofread = cleanProofreadOutput(text, cleanedOutput)
                 // a custom prompt may ask for any punctuation
@@ -605,37 +607,18 @@ class ProofreadService(private val context: Context) {
             .trim()
     }
 
-    private fun cleanTranslationOutput(text: String): String {
+    private fun cleanTranslationOutput(originalText: String, text: String): String {
         var cleaned = text.trim()
 
-        // 1. Cut off reasoning / explanation sections at the end
-        val reasoningHeaders = listOf(
-            "\nReasoning", "\n\nReasoning",
-            "\nExplanation", "\n\nExplanation",
-            "\nNotes:", "\n\nNotes:",
-            "\nNote:", "\n\nNote:",
-            "\nJustification:", "\n\nJustification:",
-            "\n- The original", "\n\n- The original",
-            "\n* The original", "\n\n* The original"
-        )
-        for (header in reasoningHeaders) {
-            val index = cleaned.indexOf(header, ignoreCase = true)
-            if (index > 0) {
-                cleaned = cleaned.substring(0, index).trim()
-            }
-        }
+        // Strip conversational preambles and section prefixes, first: they are no lines of the answer
+        cleaned = AiResultChecks.stripTranslationPreamble(cleaned)
 
-        // 2. Truncate at repetition of prompt template markers (subsequent turns)
-        val turnMarkers = listOf("\nInput:", "\nInstruction:", "\nUser:", "\nHuman:", "\nPrompt:")
-        for (marker in turnMarkers) {
-            val idx = cleaned.indexOf(marker, ignoreCase = true)
-            if (idx > 0) {
-                cleaned = cleaned.substring(0, idx).trim()
-            }
-        }
+        // Cut off reasoning / explanation sections at the end
+        cleaned = AiResultChecks.cutReasoning(cleaned, originalText)
 
-        // 3. Strip conversational preambles and section prefixes (e.g., "Translation:", "Output:")
-        cleaned = helium314.keyboard.latin.ai.AiResultChecks.stripTranslationPreamble(cleaned)
+        // Truncate at repetition of prompt template markers (subsequent turns)
+        cleaned = AiResultChecks.cutPromptTurns(cleaned, originalText)
+
 
         // 4. Remove markdown code fences if wrapped in ```...```
         if (cleaned.startsWith("```") && cleaned.endsWith("```") && cleaned.length >= 6) {
@@ -645,12 +628,8 @@ class ProofreadService(private val context: Context) {
             }
         }
 
-        // 5. Remove outer quotes if wrapped in quotes
-        if ((cleaned.startsWith("\"") && cleaned.endsWith("\"")) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
-            if (cleaned.length >= 2) {
-                cleaned = cleaned.substring(1, cleaned.length - 1).trim()
-            }
-        }
+        // Remove outer quotes if the model added them
+        cleaned = AiResultChecks.stripAddedQuotes(cleaned, originalText)
 
         return cleaned
     }
@@ -658,29 +637,11 @@ class ProofreadService(private val context: Context) {
     private fun cleanProofreadOutput(originalText: String, text: String): String {
         var cleaned = text.trim()
 
-        // 1. Truncate at repetition of prompt template markers (subsequent turns)
-        val turnMarkers = listOf("\nInput:", "\nInstruction:", "\nUser:", "\nHuman:", "\nPrompt:")
-        for (marker in turnMarkers) {
-            val idx = cleaned.indexOf(marker, ignoreCase = true)
-            if (idx > 0) {
-                cleaned = cleaned.substring(0, idx).trim()
-            }
-        }
+        // Truncate at repetition of prompt template markers (subsequent turns)
+        cleaned = AiResultChecks.cutPromptTurns(cleaned, originalText)
 
-        // 2. Cut off reasoning / explanation sections at the end
-        val reasoningHeaders = listOf(
-            "\nReasoning", "\n\nReasoning",
-            "\nExplanation", "\n\nExplanation",
-            "\nNotes:", "\n\nNotes:",
-            "\nNote:", "\n\nNote:",
-            "\nJustification:"
-        )
-        for (header in reasoningHeaders) {
-            val index = cleaned.indexOf(header, ignoreCase = true)
-            if (index > 0) {
-                cleaned = cleaned.substring(0, index).trim()
-            }
-        }
+        // Cut off reasoning / explanation sections at the end
+        cleaned = AiResultChecks.cutReasoning(cleaned, originalText)
 
         // 3. Strip common output prefixes
         val prefixesToStrip = listOf(
@@ -702,12 +663,8 @@ class ProofreadService(private val context: Context) {
             }
         }
 
-        // 5. If wrapped in quotes, strip them
-        if ((cleaned.startsWith("\"") && cleaned.endsWith("\"")) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
-            if (cleaned.length >= 2) {
-                cleaned = cleaned.substring(1, cleaned.length - 1).trim()
-            }
-        }
+        // Remove outer quotes if the model added them
+        cleaned = AiResultChecks.stripAddedQuotes(cleaned, originalText)
 
         return cleaned
     }

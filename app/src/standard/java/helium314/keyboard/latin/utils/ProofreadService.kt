@@ -4,6 +4,8 @@
  */
 package helium314.keyboard.latin.utils
 
+import androidx.annotation.VisibleForTesting
+import helium314.keyboard.latin.ai.AiResultChecks
 import helium314.keyboard.latin.common.Links
 import android.content.Context
 import android.content.SharedPreferences
@@ -329,6 +331,12 @@ class ProofreadService(private val context: Context) {
             helium314.keyboard.latin.settings.Defaults.PREF_CLOUD_AI_MAX_TOKENS
         )
 
+    /** thinking counts too for Gemini, so it keeps its higher limit until the user sets one */
+    @VisibleForTesting
+    internal fun getGeminiMaxTokens(): Int =
+        if (context.prefs().contains(helium314.keyboard.latin.settings.Settings.PREF_CLOUD_AI_MAX_TOKENS)) getCloudMaxTokens()
+        else 8192
+
     fun isOpenAiUseMaxCompletionTokens(): Boolean =
         context.prefs().getBoolean(
             helium314.keyboard.latin.settings.Settings.PREF_OPENAI_USE_MAX_COMPLETION_TOKENS,
@@ -447,7 +455,7 @@ class ProofreadService(private val context: Context) {
                     temperature = 0.1f
                     topK = 1
                     topP = 0.95f
-                    maxOutputTokens = 8192
+                    maxOutputTokens = getGeminiMaxTokens()
                 },
                 safetySettings = listOf(
                     SafetySetting(HarmCategory.HARASSMENT, BlockThreshold.NONE),
@@ -509,7 +517,7 @@ class ProofreadService(private val context: Context) {
                     temperature = 0.3f
                     topK = 1
                     topP = 0.95f
-                    maxOutputTokens = 8192
+                    maxOutputTokens = getGeminiMaxTokens()
                 },
                 safetySettings = listOf(
                     SafetySetting(HarmCategory.HARASSMENT, BlockThreshold.NONE),
@@ -1140,9 +1148,7 @@ Text to proofread:
             var cleaned = outputText.trim()
             
             // Remove enclosing quotes if model added them
-            if (cleaned.startsWith("\"") && cleaned.endsWith("\"") && cleaned.length >= 2) {
-                cleaned = cleaned.substring(1, cleaned.length - 1).trim()
-            }
+            cleaned = AiResultChecks.stripAddedQuotes(cleaned, inputText)
 
             // Essay Guard: If input is short (<= 2 lines) but output is a massive essay (> 4 lines),
             // the model answered the prompt instead of proofreading. Return original text.
@@ -1158,25 +1164,12 @@ Text to proofread:
         private fun cleanTranslationOutput(inputText: String, outputText: String): String {
             var cleaned = outputText.trim()
 
-            // 1. Cut off reasoning / explanation sections at the end
-            val reasoningHeaders = listOf(
-                "\nReasoning", "\n\nReasoning",
-                "\nExplanation", "\n\nExplanation",
-                "\nNotes:", "\n\nNotes:",
-                "\nNote:", "\n\nNote:",
-                "\nJustification:", "\n\nJustification:",
-                "\n- The original", "\n\n- The original",
-                "\n* The original", "\n\n* The original"
-            )
-            for (header in reasoningHeaders) {
-                val index = cleaned.indexOf(header, ignoreCase = true)
-                if (index > 0) {
-                    cleaned = cleaned.substring(0, index).trim()
-                }
-            }
+            // Strip conversational preambles and section prefixes, first: they are no lines of the answer
+            cleaned = AiResultChecks.stripTranslationPreamble(cleaned)
 
-            // 2. Strip leading conversational preambles and section prefixes
-            cleaned = helium314.keyboard.latin.ai.AiResultChecks.stripTranslationPreamble(cleaned)
+            // Cut off reasoning / explanation sections at the end
+            cleaned = AiResultChecks.cutReasoning(cleaned, inputText)
+
 
             // 3. Remove markdown code blocks if wrapped in ```...```
             if (cleaned.startsWith("```") && cleaned.endsWith("```") && cleaned.length >= 6) {
@@ -1186,12 +1179,8 @@ Text to proofread:
                 }
             }
 
-            // 4. Remove outer quotes if wrapped in quotes
-            if ((cleaned.startsWith("\"") && cleaned.endsWith("\"")) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
-                if (cleaned.length >= 2) {
-                    cleaned = cleaned.substring(1, cleaned.length - 1).trim()
-                }
-            }
+            // Remove outer quotes if the model added them
+            cleaned = AiResultChecks.stripAddedQuotes(cleaned, inputText)
 
             // 5. Essay Guard: If input is short (<= 2 lines) but output is a massive essay (> 4 lines),
             // the model answered the prompt instead of translating. Return original input text.

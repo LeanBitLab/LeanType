@@ -4,6 +4,7 @@
  */
 package helium314.keyboard.latin.utils
 
+import androidx.annotation.VisibleForTesting
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -12,6 +13,8 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputConnection
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.settings.SettingsWithoutKey
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -62,7 +65,8 @@ object ProofreadHelper {
         cancelCurrentOperation()
     }
     
-    private fun performAsyncOperation(
+    @VisibleForTesting
+    internal fun performAsyncOperation(
         context: Context,
         text: String,
         noTextErrorResId: Int,
@@ -149,8 +153,11 @@ object ProofreadHelper {
         // Launch coroutine for API call and track it for cancellation
         currentJob = scope.launch {
             val result = apiCall(service)
+            val job = coroutineContext[Job]
 
             mainHandler.post {
+                // cancelled, or another request was started: a plugin can't be stopped and still returns its result
+                if (currentJob !== job) return@post
                 currentJob = null
                 // Hide loading animation
                 KeyboardSwitcher.getInstance().hideLoadingAnimation()
@@ -446,6 +453,7 @@ object ProofreadHelper {
                     try {
                         Log.i("ProofreadHelper", "Translating via Translation Plugin (source: $sourceLangCode, target: $targetLangCode)")
                         val result = pluginProvider.translate(text, targetLangCode, sourceLangCode)
+                        currentCoroutineContext().ensureActive() // no fallback to AI after cancelling
                         if (result.isNotBlank()) {
                             Result.success(result)
                         } else if (isOfflineOnly || !hasAiConfigured) {
@@ -461,6 +469,7 @@ object ProofreadHelper {
                             service.translate(text)
                         }
                     } catch (e: Throwable) {
+                        currentCoroutineContext().ensureActive()
                         val errorMsg = if (e.message?.contains("not installed for en", ignoreCase = true) == true) {
                             val missingCode = if (sourceLangCode != "en") sourceLangCode else targetLangCode
                             val missingName = getLanguageDisplayName(context, missingCode)

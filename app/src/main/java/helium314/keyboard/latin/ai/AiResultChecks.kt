@@ -32,4 +32,55 @@ object AiResultChecks {
     )
 
     fun stripTranslationPreamble(text: String): String = text.replace(TRANSLATION_PREAMBLE, "").trim()
+
+    // sections some models add below the answer
+    private val REASONING_LINE = Regex(
+        "^(?:(?:reasoning|explanation)(?:\\b[^:.]{0,30}:|\\s*$)|(?:notes?|justification)\\s*:|[-*] the original)",
+        RegexOption.IGNORE_CASE
+    )
+    // small local models may go on with another turn of the prompt
+    private val PROMPT_TURN_LINE = Regex("^(?:input|instruction|user|human|prompt):", RegexOption.IGNORE_CASE)
+
+    fun cutReasoning(output: String, input: String): String = cutFrom(REASONING_LINE, output, input)
+
+    fun cutPromptTurns(output: String, input: String): String = cutFrom(PROMPT_TURN_LINE, output, input)
+
+    /**
+     * Drops everything from the first line matching [header] that the model added. The line is the user's if the
+     * same words are in [input], or if [output] has fewer lines before it than [input] has (a translated "Hinweis:").
+     */
+    private fun cutFrom(header: Regex, output: String, input: String): String {
+        val inputLines = input.lines().count(::isTextLine).coerceAtLeast(1)
+        val lines = output.lines()
+        var linesBefore = 0
+        lines.forEachIndexed { i, line ->
+            val match = header.find(line)
+            if (match != null && linesBefore >= inputLines && !input.contains(match.value.trim(), ignoreCase = true))
+                return lines.subList(0, i).joinToString("\n").trim()
+            if (isTextLine(line)) linesBefore++
+        }
+        return output
+    }
+
+    private fun isTextLine(line: String) = line.isNotBlank() && !line.startsWith("```")
+
+    private const val DOUBLE_QUOTES = "\"“”„«»「」『』"
+    private const val SINGLE_QUOTES = "'‘’‚‹›"
+
+    /** removes the quotes around [output] if the model added them, not if they are in [input] already */
+    fun stripAddedQuotes(output: String, input: String): String {
+        val quotes = when {
+            output.length < 2 || output.first() != output.last() -> return output
+            output.first() == '"' -> DOUBLE_QUOTES
+            output.first() == '\'' -> SINGLE_QUOTES
+            else -> return output
+        }
+        if (countQuotes(output, quotes) != countQuotes(input, quotes) + 2) return output
+        return output.substring(1, output.length - 1).trim()
+    }
+
+    /** without apostrophes inside words */
+    private fun countQuotes(text: String, quotes: String): Int = text.indices.count { i ->
+        text[i] in quotes && !(text.getOrNull(i - 1)?.isLetter() == true && text.getOrNull(i + 1)?.isLetter() == true)
+    }
 }

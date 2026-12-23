@@ -2,8 +2,11 @@
 package helium314.keyboard.latin
 
 import helium314.keyboard.latin.ai.AiResultChecks
+import helium314.keyboard.latin.ai.AiResultChecks.cutPromptTurns
+import helium314.keyboard.latin.ai.AiResultChecks.cutReasoning
 import helium314.keyboard.latin.ai.AiResultChecks.isCutOff
 import helium314.keyboard.latin.ai.AiResultChecks.isFarTooLong
+import helium314.keyboard.latin.ai.AiResultChecks.stripAddedQuotes
 import helium314.keyboard.latin.ai.AiResultChecks.stripTranslationPreamble
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,5 +46,38 @@ class AiResultChecksTest {
         for (text in listOf("Results are in: we won", "Hello\nResults are in", "Hello\nOutput: 5", "Surely you jest",
                 "Translation is hard"))
             assertEquals(text, stripTranslationPreamble(text))
+    }
+
+    @Test fun `a note added by the model is cut, one of the user is kept`() {
+        assertEquals("Hello", cutReasoning("Hello\n\nNote: I fixed the spelling.", "Helo"))
+        assertEquals("Hello", cutReasoning("Hello\nExplanation of changes: none", "Helo"))
+        assertEquals("Hello", cutReasoning("Hello\nReasoning\nit was wrong", "Helo"))
+        assertEquals("a\nNote: b", cutReasoning("a\nNote: b\n\nExplanation: fixed", "a\nnote: b"))
+        for ((output, input) in listOf(
+            "Buy milk\nNote: no sugar" to "Buy milc\nNote: no sugar",
+            "Buy milk\nNote: no sugar" to "Milch kaufen\nHinweis: kein Zucker", // translated
+            "Buy milk.\nNote: no sugar" to "Buy milc. Note: no sugar", // new line by the model
+            "Note: x" to "Hinweis: x",
+            "a\nExplanations are hard" to "a", // no section
+            "```\na\nNote: b\n```" to "a\nHinweis: b",
+        )) assertEquals(output, cutReasoning(output, input))
+    }
+
+    @Test fun `another prompt turn is cut, a chat of the user is kept`() {
+        assertEquals("Hello", cutPromptTurns("Hello\nInput: Hi\nOutput: Hi", "Helo"))
+        assertEquals("Bot: hi\nUser: hello", cutPromptTurns("Bot: hi\nUser: hello", "Bot: hi\nUser: helo"))
+    }
+
+    @Test fun `only quotes added by the model are removed`() {
+        for ((output, input) in listOf("\"Hello\"" to "Helo", "'It's fine'" to "its fine", "\"5\" pipe\"" to "5\" pip"))
+            assertEquals(output.substring(1, output.length - 1), stripAddedQuotes(output, input))
+        assertEquals("He said \"hello\"", stripAddedQuotes("\"He said \"hello\"\"", "Er sagte „hallo“"))
+        for ((output, input) in listOf(
+            "\"Hello\"" to "\"Helo\"",
+            "\"Hi\" and \"bye\"" to "\"Hi\" and \"by\"",
+            "\"hi\" and \"bye\"" to "say \"hi\" and \"bye\"",
+            "\"Hello\"" to "„Hallo“",
+            "\"" to "x", "" to "x", "Hello" to "Helo",
+        )) assertEquals(output, stripAddedQuotes(output, input))
     }
 }

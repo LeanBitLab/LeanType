@@ -3502,13 +3502,26 @@ class InputLogic(
                     Log.w(TAG, "Target editor changed during custom AI operation, ignoring result")
                     return@customAsync
                 }
-                insertCustomAiResult(resultText, shouldAppend, hasSelection)
+                applyCustomAiResult(resultText, textToProcess, shouldAppend, hasSelection)
             },
             onError = { errorMessage ->
                 Log.e(TAG, "Custom AI Error: $errorMessage")
                 KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_error_format, errorMessage), true)
             }
         )
+    }
+
+    /** Inserts the result of a custom AI key, unless it would replace text that changed since [textSent] was read */
+    @VisibleForTesting
+    fun applyCustomAiResult(resultText: String, textSent: String, shouldAppend: Boolean, hasSelection: Boolean) {
+        if (resultText.isEmpty()) return
+        // appending to the whole text keeps what was typed meanwhile
+        if ((hasSelection || !shouldAppend) && readAiInput(hasSelection) != textSent) {
+            Log.w(TAG, "Text changed during custom AI operation, ignoring result")
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_cancelled), true)
+            return
+        }
+        insertCustomAiResult(resultText, shouldAppend, hasSelection)
     }
 
     /**
