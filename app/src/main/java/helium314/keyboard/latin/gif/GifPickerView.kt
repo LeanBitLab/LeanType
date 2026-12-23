@@ -223,7 +223,7 @@ class GifPickerView @JvmOverloads constructor(
                 when (state) {
                     GifPluginManager.State.CONNECTED -> {
                         loadSeq++
-                        manager.call { engine -> resolveProvider(engine) }
+                        updateProvider()
                         reload(debounce = false)
                     }
                     GifPluginManager.State.CONNECTING -> {
@@ -585,66 +585,41 @@ class GifPickerView @JvmOverloads constructor(
         }
     }
 
-    private fun resolveProvider(engine: IGifEngine): String {
-        val rawPref = context.prefs().getString(Settings.PREF_GIF_PROVIDER, "") ?: Settings.getValues().mGifProvider
-        val list = try { engine.listProviders() } catch (_: Exception) { emptyList() }
+    /**
+     * Asks the plugin for its providers and uses the one chosen in the settings, unless something else was loaded or
+     * the panel was closed meanwhile. Returns why the plugin did not answer, or null.
+     */
+    private suspend fun updateProvider(timeoutMs: Long = 3_000): Throwable? {
+        val seq = loadSeq
+        val result = manager.call(timeoutMs) { engine ->
+            try { engine.listProviders() } catch (_: Exception) { emptyList() }
+        }
+        val list = result.getOrElse { return it }
+        if (!opened || seq != loadSeq) return null
         cachedProviders = list
-
         val prefs = context.prefs()
-        val enabledConfigured = list.filter { it.configured && Settings.isGifProviderEnabled(prefs, it.id) }
+        val rawPref = prefs.getString(Settings.PREF_GIF_PROVIDER, "") ?: Settings.getValues().mGifProvider
+        val usable = list.filter { it.configured && Settings.isGifProviderEnabled(prefs, it.id) }
+        setProvider(if (rawPref.isEmpty()) usable.firstOrNull() else usable.firstOrNull { it.id == rawPref })
+        return null
+    }
 
-        if (rawPref == "disabled" || enabledConfigured.isEmpty()) {
-            activeProviderId = "disabled"
-            activeProviderName = ""
-            activeProviderKinds = 0
-            activeProviderCaps = 0
-            post {
-                providerBadge.visibility = View.GONE
-                updateCategoryTabsVisibility()
-                updateSearchHint()
-                showStatus(context.getString(R.string.gif_disabled_message), context.getString(R.string.gif_open_settings)) {
-                    openGifSettings()
-                }
-            }
-            return ""
-        }
-
-        val target = enabledConfigured.firstOrNull { it.id == rawPref }
-        if (rawPref.isNotEmpty() && target == null) {
-            activeProviderId = "disabled"
-            activeProviderName = ""
-            activeProviderKinds = 0
-            activeProviderCaps = 0
-            post {
-                providerBadge.visibility = View.GONE
-                updateCategoryTabsVisibility()
-                updateSearchHint()
-                showStatus(context.getString(R.string.gif_disabled_message), context.getString(R.string.gif_open_settings)) {
-                    openGifSettings()
-                }
-            }
-            return ""
-        }
-
-        val chosen = target ?: enabledConfigured.first()
-        val id = chosen.id
-        val name = chosen.displayName
-        val kinds = chosen.kinds
-        activeProviderId = id
-        activeProviderName = name
-        activeProviderKinds = if (kinds != 0) kinds else Contract.KINDS_GIF
-        activeProviderCaps = chosen.capabilities
-        post {
-            updateCategoryTabsVisibility()
-            updateSearchHint()
-            if (activeProviderName.isNotEmpty()) {
-                providerBadge.text = activeProviderName.uppercase()
-                providerBadge.visibility = View.VISIBLE
-            } else {
-                providerBadge.visibility = View.GONE
+    /** null if there is no usable one */
+    private fun setProvider(provider: ProviderInfo?) {
+        activeProviderId = provider?.id ?: "disabled"
+        activeProviderName = provider?.displayName ?: ""
+        activeProviderKinds = if (provider == null) 0 else provider.kinds.takeIf { it != 0 } ?: Contract.KINDS_GIF
+        activeProviderCaps = provider?.capabilities ?: 0
+        providerBadge.text = activeProviderName.uppercase()
+        providerBadge.visibility = if (activeProviderName.isNotEmpty()) View.VISIBLE else View.GONE
+        updateCategoryTabsVisibility()
+        updateSearchHint()
+        if (provider == null) {
+            progress.visibility = View.GONE
+            showStatus(context.getString(R.string.gif_disabled_message), context.getString(R.string.gif_open_settings)) {
+                openGifSettings()
             }
         }
-        return id
     }
 
     private fun toggleProvider() {
@@ -652,21 +627,12 @@ class GifPickerView @JvmOverloads constructor(
             val list = manager.call { it.listProviders() }.getOrNull()
                 ?.also { cachedProviders = it }
                 ?: cachedProviders
-            if (list.isEmpty()) return@launch
+            if (!opened || list.isEmpty()) return@launch
 
             val prefs = context.prefs()
             val candidates = list.filter { it.configured && Settings.isGifProviderEnabled(prefs, it.id) }
             if (candidates.isEmpty()) {
-                activeProviderId = "disabled"
-                activeProviderName = ""
-                activeProviderKinds = 0
-                activeProviderCaps = 0
-                providerBadge.visibility = View.GONE
-                updateCategoryTabsVisibility()
-                updateSearchHint()
-                showStatus(context.getString(R.string.gif_disabled_message), context.getString(R.string.gif_open_settings)) {
-                    openGifSettings()
-                }
+                setProvider(null)
                 return@launch
             }
 
@@ -679,18 +645,9 @@ class GifPickerView @JvmOverloads constructor(
             }
             if (nextProvider.id == activeProviderId) return@launch
 
-            activeProviderId = nextProvider.id
-            activeProviderName = nextProvider.displayName
-            val kinds = nextProvider.kinds
-            activeProviderKinds = if (kinds != 0) kinds else Contract.KINDS_GIF
-            activeProviderCaps = nextProvider.capabilities
             resetPack()
             prefs.edit().putString(Settings.PREF_GIF_PROVIDER, nextProvider.id).apply()
-
-            providerBadge.text = activeProviderName.uppercase()
-            providerBadge.visibility = View.VISIBLE
-            updateCategoryTabsVisibility()
-            updateSearchHint()
+            setProvider(nextProvider)
 
             Toast.makeText(
                 context,
@@ -778,6 +735,18 @@ class GifPickerView @JvmOverloads constructor(
         queryJob = scope.launch {
             if (debounce) delay(300)
             if (!isActive || seq != loadSeq) return@launch
+            if (activeProviderId.isEmpty()) { // the plugin was not ready when the panel was opened
+                progress.visibility = View.VISIBLE
+                val error = updateProvider(12_000)
+                if (!isActive || seq != loadSeq) return@launch
+                if (error != null || activeProviderId == "disabled") {
+                    progress.visibility = View.GONE
+                    if (error != null) showErrorStatus(error)
+                    return@launch
+                }
+            }
+            val provider = activeProviderId
+            val kind = selectedKind
             val q = query.toString().trim()
             val pack = openPack
             var packTiles = emptyList<GifItem>()
@@ -794,19 +763,18 @@ class GifPickerView @JvmOverloads constructor(
             }
             val packId = listPackId
             runRequest(isPage = false, seq = seq, prefix = packTiles) { engine, id, cb ->
-                val provider = if (activeProviderId.isNotEmpty()) activeProviderId else resolveProvider(engine)
                 val isV2 = manager.contractVersion >= 2
                 if (packId != null) {
                     engine.getPack(id, provider, packId, "", PAGE_SIZE, cb)
                 } else if (q.isEmpty()) {
                     if (isV2) {
-                        engine.trendingKind(id, provider, selectedKind, "", PAGE_SIZE, cb)
+                        engine.trendingKind(id, provider, kind, "", PAGE_SIZE, cb)
                     } else {
                         engine.trending(id, provider, "", PAGE_SIZE, cb)
                     }
                 } else {
                     if (isV2) {
-                        engine.searchKind(id, provider, selectedKind, q, "", PAGE_SIZE, cb)
+                        engine.searchKind(id, provider, kind, q, "", PAGE_SIZE, cb)
                     } else {
                         engine.search(id, provider, q, "", PAGE_SIZE, cb)
                     }
@@ -826,21 +794,22 @@ class GifPickerView @JvmOverloads constructor(
         pagingJob?.cancel()
         pagingJob = scope.launch {
             val q = query.toString().trim()
+            val provider = activeProviderId
+            val kind = selectedKind
             val packId = listPackId
             runRequest(isPage = true, seq = seq) { engine, id, cb ->
-                val provider = if (activeProviderId.isNotEmpty()) activeProviderId else resolveProvider(engine)
                 val isV2 = manager.contractVersion >= 2
                 if (packId != null) {
                     engine.getPack(id, provider, packId, pos, PAGE_SIZE, cb)
                 } else if (q.isEmpty()) {
                     if (isV2) {
-                        engine.trendingKind(id, provider, selectedKind, pos, PAGE_SIZE, cb)
+                        engine.trendingKind(id, provider, kind, pos, PAGE_SIZE, cb)
                     } else {
                         engine.trending(id, provider, pos, PAGE_SIZE, cb)
                     }
                 } else {
                     if (isV2) {
-                        engine.searchKind(id, provider, selectedKind, q, pos, PAGE_SIZE, cb)
+                        engine.searchKind(id, provider, kind, q, pos, PAGE_SIZE, cb)
                     } else {
                         engine.search(id, provider, q, pos, PAGE_SIZE, cb)
                     }
@@ -1033,7 +1002,8 @@ class GifPickerView @JvmOverloads constructor(
                 if (requestId == id) deferred.completeExceptionally(PluginException(code, message ?: ""))
             }
         }
-        if (manager.call { it.listPacks(id, activeProviderId, "", PAGE_SIZE, cb) }.isFailure) return null
+        val provider = activeProviderId
+        if (manager.call { it.listPacks(id, provider, "", PAGE_SIZE, cb) }.isFailure) return null
         val tiles = try {
             withTimeout(5_000) { deferred.await() }
         } catch (e: TimeoutCancellationException) {
@@ -1166,8 +1136,8 @@ class GifPickerView @JvmOverloads constructor(
                     return@launch
                 }
 
-                GifInserter.commit(context.applicationContext, pfd, mime, ic, ei, item.kind)
-                GifRecentManager.addRecent(context.applicationContext, item)
+                val inserted = GifInserter.commit(context.applicationContext, pfd, mime, ic, ei, item.kind)
+                if (inserted) GifRecentManager.addRecent(context.applicationContext, item)
             } finally {
                 adapter.setInsertingId(null)
                 manager.release("insert")

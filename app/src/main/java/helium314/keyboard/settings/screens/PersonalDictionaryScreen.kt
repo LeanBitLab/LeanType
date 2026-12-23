@@ -339,7 +339,7 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
 private fun deleteWord(wordDetails: Word, locale: Locale?, resolver: ContentResolver) {
     val (word, shortcut, weightInt) = wordDetails
     val weight = weightInt.toString()
-    if (shortcut.isNullOrBlank()) {
+    if (shortcut.isNullOrEmpty()) {
         if (locale == null) {
             resolver.delete(
                 UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_ALL_LOCALES,
@@ -434,16 +434,15 @@ private data class Word(val word: String, val shortcut: String?, val weight: Int
 private fun getAll(locale: Locale?, context: Context, sortOrder: UserDictSortOrder): List<Word> {
     val cursor = createCursor(locale, context, sortOrder.getSortOrderSql()) ?: return emptyList()
 
-    if (!cursor.moveToFirst()) return emptyList()
     val result = mutableListOf<Word>()
-    val wordIndex = cursor.getColumnIndexOrThrow(UserDictionary.Words.WORD)
-    val shortcutIndex = cursor.getColumnIndexOrThrow(UserDictionary.Words.SHORTCUT)
-    val frequencyIndex = cursor.getColumnIndexOrThrow(UserDictionary.Words.FREQUENCY)
-    while (!cursor.isAfterLast) {
-        result.add(Word(cursor.getString(wordIndex), cursor.getString(shortcutIndex), cursor.getInt(frequencyIndex)))
-        cursor.moveToNext()
+    cursor.use {
+        val wordIndex = it.getColumnIndexOrThrow(UserDictionary.Words.WORD)
+        val shortcutIndex = it.getColumnIndexOrThrow(UserDictionary.Words.SHORTCUT)
+        val frequencyIndex = it.getColumnIndexOrThrow(UserDictionary.Words.FREQUENCY)
+        while (it.moveToNext()) {
+            result.add(Word(it.getString(wordIndex), it.getString(shortcutIndex), it.getInt(frequencyIndex)))
+        }
     }
-    cursor.close()
     return result.distinct()
 }
 
@@ -491,20 +490,12 @@ private const val DELETE_SELECTION_WITH_SHORTCUT_AND_WITH_ALL_LOCALES = (UserDic
         + UserDictionary.Words.LOCALE + " is null")
 
 private const val DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_LOCALE = (UserDictionary.Words.WORD + "=? AND "
-        + UserDictionary.Words.SHORTCUT + " is null AND "
-        + UserDictionary.Words.FREQUENCY + "=? AND "
-        + UserDictionary.Words.LOCALE + "=? OR "
-
-        + UserDictionary.Words.SHORTCUT + "='' AND "
+        + "(" + UserDictionary.Words.SHORTCUT + " is null OR " + UserDictionary.Words.SHORTCUT + "='') AND "
         + UserDictionary.Words.FREQUENCY + "=? AND "
         + UserDictionary.Words.LOCALE + "=?")
 
 private const val DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_ALL_LOCALES = (UserDictionary.Words.WORD + "=? AND "
-        + UserDictionary.Words.SHORTCUT + " is null AND "
-        + UserDictionary.Words.FREQUENCY + "=? AND "
-        + UserDictionary.Words.LOCALE + " is null OR "
-
-        + UserDictionary.Words.SHORTCUT + "='' AND "
+        + "(" + UserDictionary.Words.SHORTCUT + " is null OR " + UserDictionary.Words.SHORTCUT + "='') AND "
         + UserDictionary.Words.FREQUENCY + "=? AND "
         + UserDictionary.Words.LOCALE + " is null")
 

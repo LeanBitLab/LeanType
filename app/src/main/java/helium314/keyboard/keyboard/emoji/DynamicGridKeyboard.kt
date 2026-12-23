@@ -212,7 +212,6 @@ class DynamicGridKeyboard(
         synchronized(mLock) {
             mGridKeys.clear()
             mPendingKeys.clear()
-            mEmptyColumnIndices.clear()
             mCachedGridKeys = null
             saveRecentKeys()
         }

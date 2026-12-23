@@ -291,19 +291,7 @@ fun ConfigCustomAIKeyScreen(
                 title = { Text(stringResource(R.string.custom_ai_keys_configure_title, index)) },
                 navigationIcon = {
                     androidx.compose.material3.IconButton(
-                        onClick = {
-                            val finalPrompt = buildString {
-                                if (customText.isNotBlank()) append(customText.trim())
-                                if (customText.isNotBlank() && selectedKeywords.isNotEmpty()) append(" ")
-                                append(selectedKeywords.joinToString(" "))
-                            }
-                            prefs.edit { 
-                                putString(prefKey, finalPrompt)
-                                putString("pref_custom_ai_tag_$index", tagText.trim())
-                            }
-                            updateToolbarKeyStatus(context, keyEnum, finalPrompt.isNotEmpty())
-                            onClickBack()
-                        }
+                        onClick = onClickBack
                     ) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(android.R.string.cancel))
                     }

@@ -467,12 +467,12 @@ class EmojiPageKeyboardView @JvmOverloads constructor(
 
         if (key != mCurrentKey && !isShowingPopupKeysPanel) {
             releaseCurrentKey(false)
+            cancelLongPress()
             mCurrentKey = key
             if (key == null) {
                 return false
             }
             registerPress(key)
-            cancelLongPress()
             registerLongPress(key)
         }
 

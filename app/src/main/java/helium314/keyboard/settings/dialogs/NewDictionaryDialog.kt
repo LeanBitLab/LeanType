@@ -48,10 +48,10 @@ fun NewDictionaryDialog(
     mainLocale: Locale?,
     isLanguagePack: Boolean = false, // a LeanType zip: main dictionary, maybe with next-word data beside it
 ) {
-    val (error, header) = checkDict(cachedFile)
+    // another file can be copied to the same path while the dialog is open
+    val (error, header) = remember(cachedFile, cachedFile.lastModified(), cachedFile.length()) { checkDict(cachedFile) }
     if (error != null) {
-        InfoDialog(stringResource(error), onDismissRequest = onDismissRequest)
-        cachedFile.delete()
+        InfoDialog(stringResource(error), onDismissRequest = { onDismissRequest(); cachedFile.delete() })
     } else if (header != null) {
         val ctx = LocalContext.current
         val dictLocale = header.mLocaleString.constructLocale()
@@ -149,9 +149,7 @@ private fun checkDict(file: File): Pair<Int?, DictionaryHeader?> {
 
     val locale = newHeader.mLocaleString.constructLocale()
     val dict = ReadOnlyBinaryDictionary(file.absolutePath, 0, file.length(), false, locale, "test")
-    if (!dict.isValidDictionary) {
-        dict.close()
-        return R.string.dictionary_load_error to null
-    }
-    return null to newHeader
+    val valid = dict.isValidDictionary
+    dict.close()
+    return if (valid) null to newHeader else R.string.dictionary_load_error to null
 }
