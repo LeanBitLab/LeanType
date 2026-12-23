@@ -2970,6 +2970,24 @@ class InputLogicTest {
         assertEquals("Hello world. ok", text)
     }
 
+    @Test fun `custom AI key result does not replace text typed during the request`() {
+        reset()
+        chainInput("hello wor")
+        val logic = latinIME.mInputLogic
+        logic.applyCustomAiResult("Hello world.", "hello w", shouldAppend = false, hasSelection = false)
+        assertEquals("hello wor", text)
+        logic.applyCustomAiResult("", "hello wor", shouldAppend = false, hasSelection = false)
+        assertEquals("hello wor", text)
+        // appending keeps the new text, and unchanged text is replaced
+        logic.applyCustomAiResult("Yes.", "hello w", shouldAppend = true, hasSelection = false)
+        assertEquals("hello wor\n\nYes.", text)
+        logic.applyCustomAiResult("Done", "hello wor\n\nYes.", shouldAppend = false, hasSelection = false)
+        assertEquals("Done", text)
+        // the selection was given up
+        logic.applyCustomAiResult("Other", "Done", shouldAppend = false, hasSelection = true)
+        assertEquals("Done", text)
+    }
+
     @Test fun `custom AI key result is appended after a composing word`() {
         reset()
         chainInput("hello wor")

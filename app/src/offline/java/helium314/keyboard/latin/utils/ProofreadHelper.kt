@@ -12,6 +12,8 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.translation.TranslationLoader
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -84,7 +86,8 @@ object ProofreadHelper {
         skipModelCheck: Boolean = false,
         apiCall: suspend (ProofreadService) -> Result<String>,
         onSuccess: (String) -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        allowEmptyInput: Boolean = false
     ) {
         val service = ProofreadService(context)
 
@@ -99,7 +102,7 @@ object ProofreadHelper {
             return
         }
 
-        if (text.isBlank()) {
+        if (!allowEmptyInput && text.isBlank()) {
             mainHandler.post {
                 KeyboardSwitcher.getInstance().showToast(
                     context.getString(noTextErrorResId),
@@ -120,8 +123,11 @@ object ProofreadHelper {
         // Launch coroutine for inference and track it for cancellation
         currentJob = scope.launch {
             val result = apiCall(service)
+            val job = coroutineContext[Job]
 
             mainHandler.post {
+                // cancelled, or another request was started: a plugin can't be stopped and still returns its result
+                if (currentJob !== job) return@post
                 currentJob = null
                 // Hide loading animation
                 KeyboardSwitcher.getInstance().hideLoadingAnimation()
@@ -386,6 +392,7 @@ object ProofreadHelper {
                     try {
                         Log.i("ProofreadHelper", "Translating via Translation Plugin (source: $sourceLangCode, target: $targetLangCode)")
                         val result = pluginProvider.translate(text, targetLangCode, sourceLangCode)
+                        currentCoroutineContext().ensureActive() // no fallback to AI after cancelling
                         if (result.isNotBlank()) {
                             Result.success(result)
                         } else if (translationEngine == "plugin" || !hasLocalModel) {
@@ -401,6 +408,7 @@ object ProofreadHelper {
                             service.translate(text)
                         }
                     } catch (e: Throwable) {
+                        currentCoroutineContext().ensureActive()
                         val errorMsg = if (e.message?.contains("not installed for en", ignoreCase = true) == true) {
                             val missingCode = if (sourceLangCode != "en") sourceLangCode else targetLangCode
                             val missingName = getLanguageDisplayName(context, missingCode)
@@ -480,7 +488,8 @@ object ProofreadHelper {
             loadingKey = toolbarKey ?: ToolbarKey.PROOFREAD,
             apiCall = { service -> service.proofread(text, overridePrompt = prompt, showThinking = showThinking) },
             onSuccess = onSuccess,
-            onError = onError
+            onError = onError,
+            allowEmptyInput = true // the prompt may work without text
         )
     }
 
