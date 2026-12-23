@@ -883,7 +883,7 @@ class GifPickerView @JvmOverloads constructor(
         if (result.isFailure) {
             if (currentRequestId == id) currentRequestId = null
             val err = result.exceptionOrNull()
-            if (err is CancellationException) return
+            if (err is CancellationException && err !is TimeoutCancellationException) return // the panel was closed
             if (isPage) {
                 isPaging = false
             } else if (opened && seq == loadSeq && currentCoroutineContext().isActive) {
@@ -895,15 +895,12 @@ class GifPickerView @JvmOverloads constructor(
 
         val response = try {
             withTimeout(12_000) { deferred.await() }
-        } catch (e: CancellationException) {
-            runCatching { manager.call { it.cancel(id) } }
-            if (currentRequestId == id) currentRequestId = null
-            if (isPage) isPaging = false
-            return
         } catch (e: Exception) {
             runCatching { manager.call { it.cancel(id) } }
             if (currentRequestId == id) currentRequestId = null
-            if (isPage) {
+            if (e is CancellationException && e !is TimeoutCancellationException) { // the panel was closed
+                if (isPage) isPaging = false
+            } else if (isPage) {
                 isPaging = false
             } else if (opened && seq == loadSeq && currentCoroutineContext().isActive) {
                 progress.visibility = View.GONE
