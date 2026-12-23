@@ -2,7 +2,7 @@
 <network-security-config xmlns:tools="http://schemas.android.com/tools">
     <!--
         Android before 7.1.1 does not know the Let's Encrypt roots that GitHub downloads and Codeberg need.
-        Newer versions use xml-v26, which is the same without them: keep both files in step.
+        Newer versions trust them anyway. One file for all versions: lint rejects a second one with debug-overrides.
         Android 6 ignores this file, see TrustCompat.
     -->
     <!--
