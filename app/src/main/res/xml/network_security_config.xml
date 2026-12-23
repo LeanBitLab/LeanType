@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config xmlns:tools="http://schemas.android.com/tools">
     <!--
+        Android before 7.1.1 does not know the Let's Encrypt roots that GitHub downloads and Codeberg need.
+        Newer versions use xml-v26, which is the same without them: keep both files in step.
+        Android 6 ignores this file, see TrustCompat.
+    -->
+    <!--
         Custom AI endpoints are entered by the user at runtime (Ollama, LM Studio, self-hosted servers,
         self-signed or private-CA certificates), so the base config has to stay open for them. Plain HTTP
         is still blocked in the app unless "Allow insecure connections" is enabled.
@@ -8,6 +13,7 @@
     <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration,AcceptsUserCertificates">
         <trust-anchors>
             <certificates src="system" />
+            <certificates src="@raw/lets_encrypt_roots" />
             <certificates src="user" />
         </trust-anchors>
     </base-config>
@@ -28,6 +34,7 @@
         <domain includeSubdomains="true">google.com</domain>
         <trust-anchors>
             <certificates src="system" />
+            <certificates src="@raw/lets_encrypt_roots" />
         </trust-anchors>
     </domain-config>
 
