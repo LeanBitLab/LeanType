@@ -334,7 +334,8 @@ class GifPluginManager private constructor(private val appContext: Context) {
 
     private fun installStatus(): Install {
         val pm = appContext.packageManager
-        val resolvable = pm.queryIntentServices(Intent(PLUGIN_ACTION).setPackage(PLUGIN_PACKAGE), 0).isNotEmpty()
+        // Android 6 returns null, not an empty list, if the package is not installed
+        val resolvable = !pm.queryIntentServices(Intent(PLUGIN_ACTION).setPackage(PLUGIN_PACKAGE), 0).isNullOrEmpty()
         if (!resolvable) return Install.MISSING
         val pluginDigests = SigningCerts.sha256Digests(pm, PLUGIN_PACKAGE)
         val allowed = allowedCerts()
