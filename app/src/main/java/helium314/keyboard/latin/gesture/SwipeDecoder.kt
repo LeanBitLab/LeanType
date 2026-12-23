@@ -4,7 +4,7 @@ package helium314.keyboard.latin.gesture
 import android.content.Context
 import android.os.Build
 import android.os.Process
-import android.os.UserManager
+import androidx.core.os.UserManagerCompat
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.common.InputPointers
@@ -17,8 +17,9 @@ import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
 import java.io.File
-import java.nio.ByteBuffer
+import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
@@ -107,7 +108,7 @@ object SwipeDecoder {
     private var wantedId: String? = null // what the last request asked for, older loads are dropped
     private var pendingId: String? = null
     private var failedId: String? = null // not retried, a retry on every swipe would only burn battery
-    private val checkedLocales = ConcurrentHashMap.newKeySet<Locale>()
+    private val checkedLocales = Collections.newSetFromMap(ConcurrentHashMap<Locale, Boolean>())
 
     /** Loads the engine for this keyboard in the background, unless it is loaded already. */
     @Synchronized
@@ -179,17 +180,27 @@ object SwipeDecoder {
     /** Builds the engine from the saved lists, if the one of the main language exists. */
     private fun publishSaved(context: Context, area: Area, facilitator: DictionaryFacilitator) {
         if (!wordsFile(context, area.locale).exists()) return
-        val parts = area.locales.map { wordsFile(context, it) }.filter { it.exists() }.map { it.readBytes() } +
-            listOf(Dictionary.TYPE_USER_HISTORY, Dictionary.TYPE_USER).map { personalWords(facilitator, area.locale, it) }
-        // sized up front: a list can be over 20 MB, and a growing stream holds it several times
-        val words = ByteBuffer.allocate(parts.sumOf { it.size })
-        parts.forEach { words.put(it) }
-        publish(context, area, words.array())
+        // opened before the sizes are read: the reader thread may replace a file at any time, an open one stays the same
+        val files = area.locales.map { wordsFile(context, it) }.filter { it.exists() }.map { it.inputStream() }
+        val personal = listOf(Dictionary.TYPE_USER_HISTORY, Dictionary.TYPE_USER).map { personalWords(facilitator, area.locale, it) }
+        // read directly into one array: a list can be over 20 MB, so it must not be in memory twice
+        val words = ByteArray(files.sumOf { it.channel.size() }.toInt() + personal.sumOf { it.size })
+        var position = 0
+        files.forEach { file ->
+            val size = file.channel.size().toInt()
+            DataInputStream(file).use { it.readFully(words, position, size) }
+            position += size
+        }
+        personal.forEach {
+            it.copyInto(words, position)
+            position += it.size
+        }
+        publish(context, area, words)
     }
 
     /** Saves the word lists of [locales] ahead of time, so a language swipes the first time it is switched to. */
     fun preload(context: Context, locales: List<Locale>, useEmojiDict: Boolean) {
-        if (!isInstalled(context) || context.getSystemService(UserManager::class.java)?.isUserUnlocked != true) return
+        if (!isInstalled(context) || !UserManagerCompat.isUserUnlocked(context)) return
         val appContext = context.applicationContext
         locales.forEach { locale ->
             reader.execute {

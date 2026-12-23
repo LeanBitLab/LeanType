@@ -22,7 +22,7 @@ import kotlin.math.min
  * it only decides close calls and never beats a clearly better geometric match. It fades over time.
  *
  * Thread safety: corrections come from the UI thread, lookups from the suggestion thread. The map is concurrent,
- * entries are only changed inside [ConcurrentHashMap.compute], and saving is serialized by [saveLock].
+ * entries are only changed in methods synchronized on this object (compute needs API 24), and saving is serialized by [saveLock].
  */
 class GestureWordBias internal constructor(private val file: File) {
     private val entries = ConcurrentHashMap<String, Entry>()
@@ -39,26 +39,26 @@ class GestureWordBias internal constructor(private val file: File) {
     val size get() = entries.size
 
     /** The user replaced the swiped [replaced] by the suggestion [picked]. */
+    @Synchronized
     fun recordCorrection(picked: String, replaced: String) {
         val pickedKey = key(picked) ?: return
         val replacedKey = key(replaced) ?: return
         if (pickedKey == replacedKey) return
         val now = System.currentTimeMillis()
-        entries.compute(pickedKey) { _, e -> (e ?: Entry(0, 0, now)).also { it.picks = min(it.picks + 1, MAX_COUNT); it.lastMs = now } }
-        entries.compute(replacedKey) { _, e -> (e ?: Entry(0, 0, now)).also { it.rejects = min(it.rejects + 1, MAX_COUNT); it.lastMs = now } }
+        entries.getOrPut(pickedKey) { Entry(0, 0, now) }.let { it.picks = min(it.picks + 1, MAX_COUNT); it.lastMs = now }
+        entries.getOrPut(replacedKey) { Entry(0, 0, now) }.let { it.rejects = min(it.rejects + 1, MAX_COUNT); it.lastMs = now }
         evictIfNeeded()
         dirty = true
     }
 
     /** The user kept the swiped [word]: undoes part of earlier rejections of it. */
+    @Synchronized
     fun recordAccepted(word: String) {
         val k = key(word) ?: return
-        entries.computeIfPresent(k) { _, e ->
-            if (e.rejects > 0) {
-                e.rejects--
-                dirty = true
-            }
-            e
+        val entry = entries[k] ?: return
+        if (entry.rejects > 0) {
+            entry.rejects--
+            dirty = true
         }
     }
 
