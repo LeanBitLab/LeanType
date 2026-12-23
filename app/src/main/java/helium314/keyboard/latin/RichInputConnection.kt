@@ -927,7 +927,9 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
             mCommittedTextBeforeComposingText.setLength(len)
         }
 
-        if (mExpectedSelStart > safeBefore) {
+        if (!isCursorPositionKnown()) {
+            // stays unknown
+        } else if (mExpectedSelStart > safeBefore) {
             mExpectedSelStart -= safeBefore
             mExpectedSelEnd -= safeBefore
         } else {
@@ -1005,19 +1007,13 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
                         mExpectedSelEnd = mExpectedSelStart
                         mComposingText.setLength(0)
                     } else {
-                        if (mComposingText.isEmpty()) {
-                            if (mCommittedTextBeforeComposingText.isNotEmpty()) {
-                                mCommittedTextBeforeComposingText.delete(
-                                    mCommittedTextBeforeComposingText.length - 1,
-                                    mCommittedTextBeforeComposingText.length
-                                )
-                            }
-                        } else {
-                            mComposingText.delete(mComposingText.length - 1, mComposingText.length)
-                        }
+                        val textBefore = if (mComposingText.isEmpty()) mCommittedTextBeforeComposingText else mComposingText
+                        // the editor deletes both halves of an emoji
+                        val deleted = if (textBefore.isEmpty()) 1 else Character.charCount(Character.codePointBefore(textBefore, textBefore.length))
+                        textBefore.setLength(max(textBefore.length - deleted, 0))
 
                         if (mExpectedSelStart > 0) {
-                            mExpectedSelStart -= 1
+                            mExpectedSelStart = max(mExpectedSelStart - deleted, 0)
                         }
 
                         mExpectedSelEnd = mExpectedSelStart

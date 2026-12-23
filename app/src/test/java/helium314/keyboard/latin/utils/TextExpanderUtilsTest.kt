@@ -80,4 +80,12 @@ class TextExpanderUtilsTest {
         val tokens = TextExpanderUtils.parseModifierTokens("format(yyyy-MM-dd, HH:mm):upper:trim")
         assertEquals(listOf("format(yyyy-MM-dd, HH:mm)", "upper", "trim"), tokens)
     }
+
+    @Test
+    fun unquoteRemovesOnlyPairsOfQuotes() {
+        assertEquals("a", TextExpanderUtils.applyModifiers("\"a\"", "unquote"))
+        assertEquals("", TextExpanderUtils.applyModifiers("''", "unquote"))
+        assertEquals("\"", TextExpanderUtils.applyModifiers("\"", "unquote")) // one quote crashed
+        assertEquals("'a\"", TextExpanderUtils.applyModifiers("'a\"", "unquote"))
+    }
 }

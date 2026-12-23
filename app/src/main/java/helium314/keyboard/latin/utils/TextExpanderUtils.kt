@@ -403,7 +403,7 @@ object TextExpanderUtils {
                 }
                 mod.equals("unquote", ignoreCase = true) -> {
                     var trimmed = text.trim()
-                    if ((trimmed.startsWith("\"") && trimmed.endsWith("\"")) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+                    if (trimmed.length >= 2 && trimmed.first() == trimmed.last() && trimmed.first() in "\"'") {
                         trimmed = trimmed.substring(1, trimmed.length - 1)
                     }
                     trimmed

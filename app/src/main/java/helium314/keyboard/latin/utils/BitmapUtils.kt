@@ -31,11 +31,19 @@ object BitmapUtils {
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val opts = BitmapFactory.Options()
         opts.inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDim)
+        // the sample size only halves, so an image can still have almost twice maxDim: scale the rest while decoding
+        val sampledDim = maxOf(bounds.outWidth, bounds.outHeight) / opts.inSampleSize
+        if (sampledDim > maxDim) {
+            opts.inDensity = sampledDim
+            opts.inTargetDensity = maxDim
+        }
         if (preferLowConfig && !bounds.outMimeType.equals("image/png", ignoreCase = true)) {
             opts.inPreferredConfig = Bitmap.Config.RGB_565
         }
         return try {
             FileInputStream(file).use { BitmapFactory.decodeStream(it, null, opts) }
+                // the density was only for scaling, it must not change the size it is drawn with
+                ?.apply { density = Bitmap.DENSITY_NONE }
         } catch (_: Exception) {
             null
         } catch (_: OutOfMemoryError) {

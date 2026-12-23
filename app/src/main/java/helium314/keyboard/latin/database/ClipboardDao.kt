@@ -121,7 +121,7 @@ class ClipboardDao private constructor(private val db: Database) {
     fun getClips(): List<ClipboardHistoryEntry> = cache.toList()
 
     @Synchronized
-    fun get(id: Long) = cache.first { it.id == id }
+    fun get(id: Long) = cache.firstOrNull { it.id == id }
 
     @Synchronized
     fun count() = cache.size
@@ -131,7 +131,7 @@ class ClipboardDao private constructor(private val db: Database) {
 
     @Synchronized
     fun togglePinned(id: Long) {
-        val entry = cache.first { it.id == id }
+        val entry = cache.firstOrNull { it.id == id } ?: return
         entry.isPinned = !entry.isPinned
         if (listener != null) {
             val oldPos = cache.indexOf(entry)

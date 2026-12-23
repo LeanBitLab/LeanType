@@ -1621,6 +1621,8 @@ class EmojiPalettesView @JvmOverloads constructor(
             stopSearchMode(returnToKeyboard = false)
         }
         clearPendingTabScroll()
+        clearRecentsPopup?.dismiss()
+        clearRecentsPopup = null
         super.onDetachedFromWindow()
     }
 
@@ -1648,8 +1650,10 @@ class EmojiPalettesView @JvmOverloads constructor(
                 val cachePath = DictionaryInfoUtils.getCacheDirectoryForLocale(locale, context)
                 if (cachePath != null) {
                     val targetFile = File(cachePath, "emoji_$lang.dict")
+                    // a download that stops half way must not leave a damaged dictionary
+                    val tempFile = File(context.cacheDir, "emoji_$lang.dict.tmp")
                     conn.inputStream.use { `is` ->
-                        FileOutputStream(targetFile).use { fos ->
+                        FileOutputStream(tempFile).use { fos ->
                             val buffer = ByteArray(4096)
                             var length: Int
                             while (`is`.read(buffer).also { length = it } > 0) {
@@ -1657,6 +1661,7 @@ class EmojiPalettesView @JvmOverloads constructor(
                             }
                         }
                     }
+                    if (!tempFile.renameTo(targetFile)) throw java.io.IOException("could not save the dictionary")
 
                     val prefs = DeviceProtectedUtils.getSharedPreferences(context)
                     prefs.edit()
