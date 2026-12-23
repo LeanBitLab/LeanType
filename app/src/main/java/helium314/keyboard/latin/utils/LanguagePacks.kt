@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.compat.contentLengthLongCompat
+import helium314.keyboard.compat.locale
 import helium314.keyboard.latin.common.Links
 import android.app.Activity
 import android.app.Application
@@ -87,7 +89,7 @@ object LanguagePacks {
     /** Values folder suffixes that can translate the current app language, best match first. */
     fun wantedLocales(context: Context): List<String> {
         val tag = context.prefs().getString(Settings.PREF_APP_LANGUAGE, Defaults.PREF_APP_LANGUAGE) ?: ""
-        val locale = if (tag.isEmpty() || tag == "system") Resources.getSystem().configuration.locales[0]
+        val locale = if (tag.isEmpty() || tag == "system") Resources.getSystem().configuration.locale()
             else LocaleUtils.parseLocale(tag)
         if (locale.language == "en") return emptyList()
         return listOfNotNull(locale.country.takeIf { it.isNotEmpty() }?.let { "${locale.language}-r$it" }, locale.language)
@@ -154,7 +156,7 @@ object LanguagePacks {
                     conn.disconnect()
                     continue
                 }
-                val length = conn.contentLengthLong.toFloat()
+                val length = conn.contentLengthLongCompat().toFloat()
                 conn.inputStream.use { input ->
                     temp.outputStream().use { output ->
                         val buffer = ByteArray(16384)

@@ -14,6 +14,7 @@ import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
+import java.util.Collections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,7 +32,7 @@ class CustomSoundManager private constructor(private val appContext: Context) {
     @Volatile
     private var activePackId: String = SoundPackUrls.SYSTEM_DEFAULT_ID
     // SoundPool.load is asynchronous: play() on a sample that is not decoded yet is silently dropped
-    private val readySamples = ConcurrentHashMap.newKeySet<Int>()
+    private val readySamples = Collections.newSetFromMap(ConcurrentHashMap<Int, Boolean>())
     // Bumped on every (re)load and release so a load job that is still running cannot publish stale samples
     private var loadGeneration = 0
 
@@ -49,7 +50,7 @@ class CustomSoundManager private constructor(private val appContext: Context) {
 
     private var previewSoundPool: SoundPool? = null
     private val previewCache = ConcurrentHashMap<String, Int>()
-    private val previewReady = ConcurrentHashMap.newKeySet<Int>()
+    private val previewReady = Collections.newSetFromMap(ConcurrentHashMap<Int, Boolean>())
     private val pendingPreview = ConcurrentHashMap<Int, Pair<Float, Float>>()
     private var loadJob: Job? = null
 

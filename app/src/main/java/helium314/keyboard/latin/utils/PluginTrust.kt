@@ -9,6 +9,7 @@ import android.widget.Toast
 import helium314.keyboard.latin.BuildConfig
 import java.io.File
 import java.security.MessageDigest
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -46,7 +47,7 @@ object PluginTrust {
     private val verdicts = ConcurrentHashMap<String, Boolean>()
 
     // loaders retry on every use, so each reason is shown once
-    private val shown = ConcurrentHashMap.newKeySet<String>()
+    private val shown = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
 
     /** Tells the user why a plugin is not used. Not translated: only self-built or tampered plugins get here. */
     fun showRejected(context: Context, plugin: String, reason: String) {
