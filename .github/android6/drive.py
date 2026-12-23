@@ -163,7 +163,10 @@ def pref(name, value):
     """Sets a boolean preference; the app must not run while its file changes."""
     f = f"/data/data/{PKG}/shared_prefs/{PKG}_preferences.xml"
     sh(f"am force-stop {PKG}")
-    sh(f"sed -i -e '/name=.{name}./d' -e 's#</map>#<boolean name=\\"{name}\\" value=\\"{value}\\" /></map>#' {f}")
+    xml = re.sub(rf'.*name="{name}".*\n', "", sh(f"cat {f}"))
+    with open("prefs.xml", "w") as out:
+        out.write(xml.replace("</map>", f'<boolean name="{name}" value="{value}" />\n</map>'))
+    adb("push", "prefs.xml", f)  # an existing file keeps its owner
     print("  ", sh(f"grep {name} {f}").strip())
 
 
