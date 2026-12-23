@@ -447,13 +447,15 @@ internal class SuggestionStripLayoutHelper(
                 val lastIndex = centerWordView.tag as? Int
                 return (lastIndex ?: 0) + 1
             } else {
-                val countInStrip = minOf(wordCountToShow, maxSuggestions)
+                // words are placed around the center, so with few of them the outer positions are empty
+                val positions = mWordViews.indices.filter { mWordViews[it].tag != null }
+                val countInStrip = positions.size
                 mMoreSuggestionsAvailable = wordCountToShow > countInStrip
                 var x = 0
                 val availableWordWidth = (stripWidth - mPadding - (mDividerWidth * countInStrip)) / (countInStrip + 1)
-                for (positionInStrip in 0 until countInStrip) {
-                    if (positionInStrip != 0) {
-                        val divider = mDividerViews[positionInStrip]
+                positions.forEachIndexed { i, positionInStrip ->
+                    if (i != 0) {
+                        val divider = mDividerViews[i]
                         addDivider(stripView, divider)
                         x += divider.measuredWidth
                     }

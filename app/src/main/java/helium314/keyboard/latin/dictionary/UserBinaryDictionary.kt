@@ -128,7 +128,7 @@ class UserBinaryDictionary protected constructor(
         }
 
         val requestArguments: Array<String>
-        if (mAlsoUseMoreRestrictiveLocales && length < 3) {
+        if (mAlsoUseMoreRestrictiveLocales && length in 1..2) { // 0 for the "no language" layouts
             request.append(" or (locale like ?)")
             val localeElementsWithMoreRestrictiveLocalesIncluded = Arrays.copyOf(localeElements, length + 1)
             localeElementsWithMoreRestrictiveLocalesIncluded[length] = localeElements[length - 1] + "_%"
