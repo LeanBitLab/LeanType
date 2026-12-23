@@ -856,8 +856,9 @@ internal fun PlaceholderTagsRow(
                     .clickable {
                         val text = editingTemplate.text
                         val selection = editingTemplate.selection
-                        val start = selection.start
-                        val end = selection.end
+                        // start is after end if the text was selected backwards
+                        val start = selection.min
+                        val end = selection.max
                         val newText = text.substring(0, start) + tag + text.substring(end)
                         val newSelectionRange = androidx.compose.ui.text.TextRange(start + tag.length)
                         onValueChange(TextFieldValue(text = newText, selection = newSelectionRange))

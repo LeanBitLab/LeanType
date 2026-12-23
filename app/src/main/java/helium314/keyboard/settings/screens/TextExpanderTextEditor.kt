@@ -51,6 +51,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,6 +88,16 @@ import kotlinx.coroutines.launch
 /** previous state of the text expander data, kept when saving in the text editor, for restoring it */
 private const val MAX_FILE_SIZE = 2 * 1024 * 1024
 
+// Edits of a longer text are still lost on rotation, they would have to be kept in a file.
+// The system crashes the app if the saved state of all screens is about 1 MB.
+private const val MAX_SAVED_LENGTH = 100_000
+
+/** keeps the edited text on rotation */
+private val draftSaver = Saver<TextFieldValue, Any>(
+    save = { if (it.text.length > MAX_SAVED_LENGTH) null else with(TextFieldValue.Saver) { save(it) } },
+    restore = { TextFieldValue.Saver.restore(it) }
+)
+
 /**
  * All text expander shortcuts as one text, see [TextExpanderText].
  * [onClose] gets whether the shortcuts were changed.
@@ -104,9 +116,9 @@ fun TextExpanderTextEditor(onClose: (Boolean) -> Unit) {
         sortShortcuts(shortcuts, readShortcutSortOrder(context)).associateTo(LinkedHashMap()) { it.key to it.value }
     )
     var original by remember { mutableStateOf(formatSorted(current)) }
-    var value by remember { mutableStateOf(TextFieldValue(original)) }
+    var value by rememberSaveable(stateSaver = draftSaver) { mutableStateOf(TextFieldValue(original)) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    var changedSomething by remember { mutableStateOf(false) }
+    var changedSomething by rememberSaveable { mutableStateOf(false) }
     var hasPrevious by remember { mutableStateOf(prefs.contains(TextExpanderUtils.PREF_DATA_PREVIOUS)) }
 
     var errors by remember { mutableStateOf<List<TextExpanderText.Error>?>(null) }

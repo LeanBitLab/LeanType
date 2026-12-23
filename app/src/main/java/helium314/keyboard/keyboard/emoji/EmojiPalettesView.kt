@@ -66,6 +66,8 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.SingleDictionaryFacilitator
+import helium314.keyboard.latin.common.startOfLastCharacter
+import helium314.keyboard.latin.common.moveByCharacters
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.common.Constants
@@ -675,7 +677,7 @@ class EmojiPalettesView @JvmOverloads constructor(
                     if (minSel != maxSel) {
                         content.delete(minSel, maxSel)
                     } else if (minSel > 0) {
-                        content.delete(minSel - 1, minSel)
+                        content.delete(startOfLastCharacter(content, minSel), minSel)
                     }
                     resetCursorBlink()
                 } else if (primaryCode == Constants.CODE_SPACE) {
@@ -683,12 +685,12 @@ class EmojiPalettesView @JvmOverloads constructor(
                     resetCursorBlink()
                 } else if (primaryCode == KeyCode.ARROW_LEFT) {
                     if (minSel > 0) {
-                        searchBar.setSelection(minSel - 1)
+                        searchBar.setSelection(moveByCharacters(content, minSel, -1))
                         resetCursorBlink()
                     }
                 } else if (primaryCode == KeyCode.ARROW_RIGHT) {
                     if (maxSel < content.length) {
-                        searchBar.setSelection(maxSel + 1)
+                        searchBar.setSelection(moveByCharacters(content, maxSel, 1))
                         resetCursorBlink()
                     }
                 } else if (primaryCode == Constants.CODE_ENTER) {
@@ -1760,7 +1762,7 @@ class EmojiPalettesView @JvmOverloads constructor(
                 KeyEvent.KEYCODE_DEL -> {
                     val text = mSearchBar?.text
                     if (text != null && text.isNotEmpty()) {
-                        text.delete(text.length - 1, text.length)
+                        text.delete(startOfLastCharacter(text, text.length), text.length)
                         resetCursorBlink()
                         return true
                     } else {
@@ -1770,7 +1772,7 @@ class EmojiPalettesView @JvmOverloads constructor(
                 }
                 else -> {
                     if (keyEvent.isPrintingKey && keyEvent.unicodeChar != 0) {
-                        mSearchBar?.text?.append(keyEvent.unicodeChar.toChar())
+                        mSearchBar?.text?.append(StringUtils.newSingleCodePointString(keyEvent.unicodeChar))
                         resetCursorBlink()
                         return true
                     }
@@ -1842,7 +1844,7 @@ class EmojiPalettesView @JvmOverloads constructor(
                 }
                 if (keyEvent.isPrintingKey && (keyEvent.unicodeChar in 'a'.code..'z'.code || keyEvent.unicodeChar in 'A'.code..'Z'.code)) {
                     startSearchMode()
-                    mSearchBar?.text?.append(keyEvent.unicodeChar.toChar())
+                    mSearchBar?.text?.append(StringUtils.newSingleCodePointString(keyEvent.unicodeChar))
                     resetCursorBlink()
                     return true
                 }
