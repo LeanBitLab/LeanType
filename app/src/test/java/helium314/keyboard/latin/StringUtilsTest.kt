@@ -11,7 +11,9 @@ import helium314.keyboard.latin.common.getFullEmojiAtEnd
 import helium314.keyboard.latin.common.getTouchedWordRange
 import helium314.keyboard.latin.common.isEmoji
 import helium314.keyboard.latin.common.nonWordCodePointAndNoSpaceBeforeCursor
+import helium314.keyboard.latin.common.moveByCharacters
 import helium314.keyboard.latin.common.splitOnWhitespace
+import helium314.keyboard.latin.common.startOfLastCharacter
 import helium314.keyboard.latin.settings.SpacingAndPunctuations
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.TextRange
@@ -27,6 +29,29 @@ import kotlin.test.assertEquals
     ShadowInputMethodManager2::class,
 ])
 class StringUtilsTest {
+    @Test fun `backspace deletes a whole emoji but only one part of a syllable`() {
+        fun left(text: String) = text.substring(0, startOfLastCharacter(text, text.length))
+        assertEquals("a", left("a\uD83D\uDE00"))
+        assertEquals("a", left("a👨‍👩‍👧"))
+        assertEquals("a", left("ab"))
+        assertEquals("क", left("कि"))
+        assertEquals("", left("a"))
+        assertEquals(0, startOfLastCharacter("abc", 0))
+    }
+
+    @Test fun `the cursor moves over whole characters`() {
+        val text = "a👨‍👩‍👧b\uD83D\uDE00"
+        val family = text.indexOf('b')
+        assertEquals(1, moveByCharacters(text, family, -1))
+        assertEquals(0, moveByCharacters(text, family, -2))
+        assertEquals(0, moveByCharacters(text, family, -20))
+        assertEquals(text.length, moveByCharacters(text, family, 2))
+        assertEquals(text.length, moveByCharacters(text, text.length, 1))
+        assertEquals(family + 1, moveByCharacters(text, text.length, -1))
+        assertEquals(family, moveByCharacters(text, family, 0))
+        assertEquals(0, moveByCharacters("", 0, -1))
+    }
+
     @Test fun `not inside double quotes without quotes`() {
         assert(!StringUtils.isInsideDoubleQuoteOrAfterDigit("hello yes"))
     }
