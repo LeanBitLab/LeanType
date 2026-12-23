@@ -121,14 +121,12 @@ fun VoiceSettingsScreen(
     var engineInfo by remember { mutableStateOf<VoiceEngineInfo?>(pluginManager.getInfo()) }
     var isPluginConnected by remember { mutableStateOf(pluginManager.isPluginConnected()) }
     var isPluginInstalled by remember { mutableStateOf(pluginManager.isPluginInstalled()) }
-    val pluginVersion = remember(isPluginInstalled) {
-        try {
-            val pkg = pluginManager.getPluginPackageName()
-            context.packageManager.getPackageInfo(pkg, 0).versionName
-        } catch (_: Exception) {
-            null
-        }
+    fun installedPluginVersion() = try {
+        context.packageManager.getPackageInfo(pluginManager.getPluginPackageName(), 0).versionName
+    } catch (_: Exception) {
+        null
     }
+    var pluginVersion by remember { mutableStateOf(installedPluginVersion()) }
     var isInitialConnectionPending by remember { mutableStateOf(!isPluginConnected && isPluginInstalled) }
     fun getInstalledWhisperPref(): String? = prefs.getString("installed_model_${VoiceConstants.ENGINE_WHISPER}", null)
     var whisperState by remember {
@@ -142,7 +140,9 @@ fun VoiceSettingsScreen(
 
     var remoteVersion by remember { mutableStateOf<String?>(null) }
     val hasInternet = remember { VoiceDownloadDispatcher.hasInternetPermission(context) }
-    var updateAvailable by remember { mutableStateOf(false) }
+    val updateAvailable = remember(pluginVersion, remoteVersion) {
+        pluginVersion?.let { installed -> remoteVersion?.let { isUpdateAvailable(installed, it) } } == true
+    }
     var isCheckingUpdate by remember { mutableStateOf(false) }
 
     LaunchedEffect(isPluginInstalled) {
@@ -160,11 +160,7 @@ fun VoiceSettingsScreen(
                     val response = conn.inputStream.bufferedReader().use { it.readText() }
                     val match = tagNameRegex.find(response)
                     if (match != null) {
-                        val tag = match.groupValues[1]
-                        remoteVersion = tag
-                        if (isPluginInstalled && pluginVersion != null) {
-                            updateAvailable = isUpdateAvailable(pluginVersion, tag)
-                        }
+                        remoteVersion = match.groupValues[1]
                     }
                 }
             } catch (_: Exception) {
@@ -177,6 +173,7 @@ fun VoiceSettingsScreen(
 
     val updatePluginStatus = {
         isPluginInstalled = pluginManager.isPluginInstalled()
+        pluginVersion = installedPluginVersion() // the plugin may have been updated while this screen was in the background
         if (pluginManager.isPluginConnected()) {
             isPluginConnected = true
             isInitialConnectionPending = false

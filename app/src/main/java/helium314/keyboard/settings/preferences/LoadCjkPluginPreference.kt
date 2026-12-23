@@ -4,6 +4,7 @@ package helium314.keyboard.settings.preferences
 import helium314.keyboard.settings.importFilePicker
 import helium314.keyboard.settings.importScope
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
 import kotlinx.coroutines.Job
@@ -143,7 +144,7 @@ fun LoadCjkPluginPreference(
         downloadProgress = 0f
         downloadJob = scope.launch(Dispatchers.IO) {
             val tempFile = File(ctx.cacheDir, "cjk_plugin_download_${System.currentTimeMillis()}.apk")
-            if (tempFile.exists()) tempFile.delete()
+            coroutineContext.job.invokeOnCompletion { tempFile.delete() } // also after a failed or cancelled download
 
             val downloaded = CjkPluginLoader.downloadPluginApk(ctx, remoteVersion, tempFile) { progress ->
                 ensureActive() // stops the download after Cancel
@@ -156,23 +157,19 @@ fun LoadCjkPluginPreference(
             }
             downloadJob = null // too late to cancel, hides the button while installing
 
+            val success = downloaded && CjkPluginLoader.importPluginFromTempFile(ctx, tempFile)
             withContext(Dispatchers.Main) {
                 isDownloading = false
                 downloadProgress = 0f
                 showDialog = false
-                if (downloaded) {
-                    val success = CjkPluginLoader.importPluginFromTempFile(ctx, tempFile)
-                    if (success) {
-                        FeedbackManager.message(ctx, R.string.load_cjk_plugin_success)
-                        onSuccess?.invoke()
-                        if (restartOnSuccess) {
-                            importScope.launch {
-                                delay(2000)
-                                Runtime.getRuntime().exit(0)
-                            }
+                if (success) {
+                    FeedbackManager.message(ctx, R.string.load_cjk_plugin_success)
+                    onSuccess?.invoke()
+                    if (restartOnSuccess) {
+                        importScope.launch {
+                            delay(2000)
+                            Runtime.getRuntime().exit(0)
                         }
-                    } else {
-                        FeedbackManager.message(ctx, R.string.load_cjk_plugin_failed)
                     }
                 } else {
                     FeedbackManager.message(ctx, R.string.load_cjk_plugin_failed)

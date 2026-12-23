@@ -4,6 +4,7 @@ package helium314.keyboard.settings.preferences
 import helium314.keyboard.settings.importFilePicker
 import helium314.keyboard.settings.importScope
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.ensureActive
 import helium314.keyboard.settings.dialogs.CancelDownloadButton
 import kotlinx.coroutines.Job
@@ -139,6 +140,7 @@ fun LoadHandwritingPluginPreference(
             try {
                 val tag = remoteVersion ?: "latest"
                 val tempFile = File(ctx.cacheDir, "temp_handwriting_plugin_${System.currentTimeMillis()}.apk")
+                coroutineContext.job.invokeOnCompletion { tempFile.delete() } // also after a failed or cancelled download
                 val downloaded = HandwritingLoader.downloadPluginApk(ctx, tag, tempFile) { prog ->
                     ensureActive() // stops the download after Cancel
                     scope.launch(Dispatchers.Main) {

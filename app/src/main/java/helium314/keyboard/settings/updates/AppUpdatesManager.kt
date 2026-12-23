@@ -244,7 +244,9 @@ object AppUpdatesManager {
             val latestTags = latestTagsDeferred.map { (plugin, tag) -> plugin to tag.await() }
 
             context.prefs().edit {
-                putLong(PREF_LAST_CHECK, System.currentTimeMillis())
+                // without any answer, check again the next time instead of after the whole interval
+                if (appRemoteTag != null || latestTags.any { it.second != null })
+                    putLong(PREF_LAST_CHECK, System.currentTimeMillis())
                 if (appRemoteTag != null) {
                     putString(PREF_APP_LATEST_TAG, appRemoteTag)
                 }
