@@ -22,4 +22,16 @@ class VoiceFieldChangeTest {
         assertFalse(VoiceInputManager.mayDictateInto(start, field(1, password)))
         assertFalse(VoiceInputManager.mayDictateInto(null, field(1, password)))
     }
+
+    @Test fun dictationOnlyReplacesItsOwnText() {
+        assertTrue(VoiceInputManager.endsWithDictated("hello wor", "hello wor"))
+        assertTrue(VoiceInputManager.endsWithDictated("Hello\u00a0wor", "hello wor"))
+        // the editor doesn't tell its text
+        assertTrue(VoiceInputManager.endsWithDictated(null, "hello wor"))
+        assertTrue(VoiceInputManager.endsWithDictated("", "hello wor"))
+        // the cursor was moved into older text, or something was typed after the dictated text
+        assertFalse(VoiceInputManager.endsWithDictated("Dear Anna", "hello wor"))
+        assertFalse(VoiceInputManager.endsWithDictated("Hi", "hello wor"))
+        assertFalse(VoiceInputManager.endsWithDictated("ello worx", "hello wor"))
+    }
 }

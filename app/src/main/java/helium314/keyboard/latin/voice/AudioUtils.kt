@@ -4,7 +4,6 @@
  */
 package helium314.keyboard.latin.voice
 
-import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -61,9 +60,6 @@ object AudioUtils {
         buffer.put('a'.code.toByte())
         buffer.putInt((totalAudioLen and 0xffffffffL).toInt())
 
-        val wavStream = ByteArrayOutputStream(44 + pcmData.size)
-        wavStream.write(header)
-        wavStream.write(pcmData)
-        return wavStream.toByteArray()
+        return header + pcmData
     }
 }
