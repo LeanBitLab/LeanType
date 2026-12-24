@@ -5,7 +5,7 @@ Keep LeanType fast and independent. As a community-funded, open-source project, 
 ## LeanType 4.4.6
 
 ### Changed
-- **Less memory use (#1295)**: The theme is no longer wrapped again on each reload, and learned words are read in one pass.
+- **Less memory use (#1295)**: Old keyboards no longer stay in memory after a theme, day/night or settings change, so memory use does not keep growing over the day. Learned words are also read in one pass.
 - **Back on the custom AI key screen**: Going back now discards your changes instead of saving an empty prompt.
 - **Missing translations**: 32 empty translations showed as blank text. They now show the English text.
 

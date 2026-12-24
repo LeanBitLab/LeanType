@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
 internal val currentChangelogItems = listOf(
     "• Fixed: a tap outside the suggestion popup only closes it",
     "• Fixed: a typed space is kept before brackets, colon and semicolon",
-    "• Changed: less memory use, capitalized known words are no longer learned",
+    "• Fixed: memory use kept growing after theme, day/night or settings changes",
     "• Fixed: dismissed clips and typed text stay out of backups and logs",
     "• Fixed: AI results keep the text typed during a request",
     "• Fixed: keyboard stuck after docking or a cancelled swipe",

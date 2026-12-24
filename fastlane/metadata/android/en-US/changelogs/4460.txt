@@ -1,6 +1,6 @@
 - Fixed: tap outside suggestion popup only closes it
 - Fixed: typed space kept before brackets and colons
-- Less memory use, fewer wrong learned words
+- Fixed: memory use kept growing over the day
 - Privacy: dismissed clips and typed text not stored or logged
 - Fixed: AI results no longer overwrite new typing
 - Fixed: keyboard stuck states, delete word and swipe in more scripts
