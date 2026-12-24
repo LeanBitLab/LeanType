@@ -47,6 +47,44 @@ class ImportSafetyTest {
         }
     }
 
+    private fun importPack(vararg files: Pair<String, String>, sourceName: String = "pack"): String? {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            files.forEach { (name, content) -> zip.putNextEntry(ZipEntry(name)); zip.write(content.toByteArray()); zip.closeEntry() }
+        }
+        val file = File(context.cacheDir, "pack.zip").apply { writeBytes(out.toByteArray()) }
+        return SoundPackImporter.importFromZipFile(context, file, sourceName = sourceName)
+    }
+
+    private fun manifest(vararg files: String) =
+        """{"schemaVersion":1,"id":"mine","name":"n","sounds":{"keypress.default":{"files":[${files.joinToString { "\"$it\"" }}]}}}"""
+
+    @Test fun `a sound pack without its sounds does not replace the working one`() {
+        assertEquals("mine", importPack("pack.json" to manifest("a.ogg"), "a.ogg" to "old"))
+        val sound = File(SoundPackImporter.getPackDir(context, "mine"), "a.ogg")
+
+        assertEquals(null, importPack("pack.json" to manifest("b.ogg"), "c.ogg" to "new"))
+        assertEquals("old", sound.readText())
+
+        // one missing variant is no reason to refuse a pack
+        assertEquals("mine", importPack("pack.json" to manifest("a.ogg", "b.ogg"), "a.ogg" to "new"))
+        assertEquals("new", sound.readText())
+    }
+
+    @Test fun `a sound pack with an unreadable manifest gets a new one`() {
+        val id = importPack("pack.json" to "{bad", "click.ogg" to "x")!!
+        assertEquals(listOf("click.ogg"), SoundPackImporter.getManifest(context, id)!!.sounds["keypress.default"]!!.files)
+        assertEquals(null, importPack("pack.json" to "{bad"))
+    }
+
+    @Test fun `a sound pack without a manifest keeps its name and subfolders`() {
+        val id = importPack("click.ogg" to "x", "extra/space.ogg" to "y", sourceName = "My_Keys")!!
+        assertTrue(id.startsWith("custom_my_keys_"), id)
+        val pack = SoundPackImporter.getManifest(context, id)!!
+        assertEquals("My Keys", pack.name)
+        assertEquals(listOf("extra/space.ogg"), pack.sounds["keypress.space"]!!.files)
+    }
+
     @Test fun `a zipped handwriting model is unpacked even without its name`() {
         val bytes = ByteArrayOutputStream()
         ZipOutputStream(bytes).use {

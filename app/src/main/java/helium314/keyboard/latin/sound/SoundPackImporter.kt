@@ -83,18 +83,12 @@ object SoundPackImporter {
             } else {
                 packId.replace("_", " ").replaceFirstChar { it.uppercase() }
             }
-            val soundsMap = mutableMapOf<String, SoundEvent>()
-            audioFiles.standardFile?.let { soundsMap["keypress.default"] = SoundEvent(files = listOf(it.name)) }
-            audioFiles.spaceFile?.let { soundsMap["keypress.space"] = SoundEvent(files = listOf(it.name)) }
-            audioFiles.deleteFile?.let { soundsMap["keypress.delete"] = SoundEvent(files = listOf(it.name)) }
-            audioFiles.enterFile?.let { soundsMap["keypress.return"] = SoundEvent(files = listOf(it.name)) }
-
             return SoundPackManifest(
                 schemaVersion = 1,
                 id = packId,
                 name = displayName,
                 summary = "Custom imported sound pack",
-                sounds = soundsMap
+                sounds = guessedSounds(packDir, audioFiles)
             )
         }
         return null
@@ -105,7 +99,21 @@ object SoundPackImporter {
         if (!packDir.exists() || !packDir.isDirectory) {
             return PackFiles(null, null, null, null)
         }
+        return findAudioFiles(packDir)
+    }
 
+    /** For a pack without a usable pack.json. The paths are relative to [packDir], as the player expects them. */
+    private fun guessedSounds(packDir: File, audio: PackFiles): Map<String, SoundEvent> = buildMap {
+        fun add(event: String, file: File?) {
+            if (file != null) put(event, SoundEvent(files = listOf(file.relativeTo(packDir).invariantSeparatorsPath)))
+        }
+        add("keypress.default", audio.standardFile)
+        add("keypress.space", audio.spaceFile)
+        add("keypress.delete", audio.deleteFile)
+        add("keypress.return", audio.enterFile)
+    }
+
+    private fun findAudioFiles(packDir: File): PackFiles {
         val allFiles = packDir.walkTopDown().maxDepth(3).filter { file ->
             file.isFile && file.extension.lowercase() in SoundPackRules.AUDIO_EXTENSIONS
         }.toList()
@@ -203,7 +211,8 @@ object SoundPackImporter {
 
             try {
                 if (ext == "zip") {
-                    importFromZipFile(context, tempFile, customName = customName)
+                    importFromZipFile(context, tempFile, customName = customName,
+                        sourceName = filename.substringBeforeLast("."))
                 } else if (ext in SoundPackRules.AUDIO_EXTENSIONS) {
                     importSingleAudioFile(context, tempFile, filename, customName)
                 } else {
@@ -260,7 +269,8 @@ object SoundPackImporter {
         context: Context,
         zipFile: File,
         expectedSha256: String? = null,
-        customName: String? = null
+        customName: String? = null,
+        sourceName: String = zipFile.nameWithoutExtension // [zipFile] is often a temporary copy
     ): String? {
         if (!zipFile.exists() || zipFile.length() > SoundPackRules.MAX_ZIP_SIZE) {
             Log.e(TAG, "Zip file exceeds max allowed size or does not exist")
@@ -305,44 +315,38 @@ object SoundPackImporter {
             val finalId = if (manifest != null) {
                 manifest.id
             } else {
-                val baseName = zipFile.nameWithoutExtension.replace(packIdAllowedCharsRegex, "_").lowercase()
+                val baseName = sourceName.replace(packIdAllowedCharsRegex, "_").lowercase()
                 "custom_${baseName}_${System.currentTimeMillis() % 10000}"
             }
 
-            val finalDir = getPackDir(context, finalId)
-            finalDir.deleteRecursively()
-            finalDir.mkdirs()
-
-            effectiveRoot.listFiles()?.forEach { file ->
-                file.copyRecursively(File(finalDir, file.name), overwrite = true)
-            }
-
-            // If no pack.json, generate one for structured playback
-            if (!File(finalDir, "pack.json").exists()) {
-                val packAudio = getPackAudioFiles(context, finalId)
+            // everything is checked before the installed pack of the same id is touched
+            if (manifest != null) {
+                if (manifest.sounds.values.none { sound -> sound.files.any { File(effectiveRoot, it).isFile } }) {
+                    Log.e(TAG, "None of the sounds listed in pack.json is in the zip")
+                    return null
+                }
+            } else {
+                // no pack.json, or one the player can't read: write one for structured playback
+                val packAudio = findAudioFiles(effectiveRoot)
                 if (!packAudio.isValid) {
                     Log.e(TAG, "No valid audio files found in unzipped pack")
-                    finalDir.deleteRecursively()
                     return null
                 }
                 val name = customName?.takeIf { it.isNotBlank() }
-                    ?: zipFile.nameWithoutExtension.replace("_", " ").replaceFirstChar { it.uppercase() }
+                    ?: sourceName.replace("_", " ").replaceFirstChar { it.uppercase() }
 
                 val generatedManifest = SoundPackManifest(
                     schemaVersion = 1,
                     id = finalId,
                     name = name,
                     summary = "Custom imported sound pack",
-                    sounds = buildMap {
-                        packAudio.standardFile?.let { put("keypress.default", SoundEvent(files = listOf(it.name))) }
-                        packAudio.spaceFile?.let { put("keypress.space", SoundEvent(files = listOf(it.name))) }
-                        packAudio.deleteFile?.let { put("keypress.delete", SoundEvent(files = listOf(it.name))) }
-                        packAudio.enterFile?.let { put("keypress.return", SoundEvent(files = listOf(it.name))) }
-                    }
+                    sounds = guessedSounds(effectiveRoot, packAudio)
                 )
-                File(finalDir, "pack.json").writeText(json.encodeToString(generatedManifest))
-                File(finalDir, "name.txt").writeText(name)
+                File(effectiveRoot, "pack.json").writeText(json.encodeToString(generatedManifest))
+                File(effectiveRoot, "name.txt").writeText(name)
             }
+
+            if (!replacePack(context, getPackDir(context, finalId), effectiveRoot)) return null
 
             CustomSoundManager.getInstance(context).reloadIfActive(finalId)
             finalId
@@ -352,6 +356,25 @@ object SoundPackImporter {
         } finally {
             stagingDir.deleteRecursively()
         }
+    }
+
+    /** Moves [source] to [packDir]. The pack that was there comes back if that fails, for example without space. */
+    private fun replacePack(context: Context, packDir: File, source: File): Boolean {
+        val previous = File(context.cacheDir, "sound_old_${UUID.randomUUID()}")
+        if (packDir.exists() && !packDir.renameTo(previous)) {
+            Log.e(TAG, "Could not move the installed pack away")
+            return false
+        }
+        try {
+            if (!source.renameTo(packDir)) source.copyRecursively(packDir, overwrite = true)
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not install the sound pack", e)
+            packDir.deleteRecursively()
+            if (previous.exists()) previous.renameTo(packDir)
+            return false
+        }
+        previous.deleteRecursively()
+        return true
     }
 
     private fun unzipSafe(zipFile: File, targetDir: File): Boolean {
@@ -465,7 +488,7 @@ object SoundPackImporter {
             }
 
             val sha = pack.sha256.takeIf { it.isNotBlank() }
-            val installedId = importFromZipFile(context, tempZip, expectedSha256 = sha)
+            val installedId = importFromZipFile(context, tempZip, expectedSha256 = sha, customName = pack.name, sourceName = pack.id)
             installedId != null
         } catch (e: Throwable) {
             Log.e(TAG, "Failed to download sound pack ${pack.id}: ${e.message}", e)
