@@ -94,4 +94,16 @@ class InputAttributesTest {
         assertFalse(noLearning("com.other.noLearning")) // another package's option does not count
         assertTrue(noLearning("com.example.ime.noLearning"))
     }
+
+    @Test
+    fun testRestartedWebFieldIsTheSameInputType() {
+        fun info(type: Int) = EditorInfo().apply { inputType = type; packageName = "org.mozilla.firefox" }
+        val text = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_IME_MULTI_LINE
+        for (type in listOf(text, text or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)) {
+            val attrs = createAttributes(type, "org.mozilla.firefox")
+            assertTrue(attrs.mInputType != type) // the browser quirk applies
+            assertTrue(attrs.isSameInputType(info(type)))
+            assertFalse(attrs.isSameInputType(info(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)))
+        }
+    }
 }

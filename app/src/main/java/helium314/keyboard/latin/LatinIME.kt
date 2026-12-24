@@ -833,12 +833,15 @@ class LatinIME : InputMethodService(),
         }
     }
 
-    override fun onCurrentInputMethodSubtypeChanged(subtype: InputMethodSubtype) {
+    override fun onCurrentInputMethodSubtypeChanged(subtype: InputMethodSubtype) = changeSubtype(subtype, false)
+
+    // isAutomatic: changed for the text field or app, and not by the user
+    private fun changeSubtype(subtype: InputMethodSubtype, isAutomatic: Boolean) {
         if (subtype.hashCode() == 0x7000000f) return
         val oldSubtype = richImm.currentSubtype.rawSubtype
         if (subtype == oldSubtype) return
         
-        subtypeState.onSubtypeChanged(oldSubtype, subtype)
+        subtypeState.onSubtypeChanged(isAutomatic)
         StatsUtils.onSubtypeChanged(oldSubtype, subtype)
         richImm.onSubtypeChanged(subtype)
         inputLogic.onSubtypeChanged(SubtypeLocaleUtils.getCombiningRulesExtraValue(subtype), settings.current)
@@ -846,7 +849,7 @@ class LatinIME : InputMethodService(),
         
         suggestionStripView?.setRtl(richImm.currentSubtype.isRtlSubtype)
         // there is no editor before the first input started
-        currentInputEditorInfo?.packageName?.let { settings.saveSubtypeForApp(richImm.currentSubtype, it) }
+        if (!isAutomatic) currentInputEditorInfo?.packageName?.let { settings.saveSubtypeForApp(richImm.currentSubtype, it) }
         cjkCandidateStripView?.clear()
         cjkCandidateStripView?.visibility = View.GONE
         suggestionStripView?.visibility = View.VISIBLE
@@ -855,9 +858,10 @@ class LatinIME : InputMethodService(),
         setNeutralSuggestionStrip()
     }
 
-    fun switchToSubtype(subtype: InputMethodSubtype?) {
+    @JvmOverloads
+    fun switchToSubtype(subtype: InputMethodSubtype?, isAutomatic: Boolean = false) {
         if (subtype == null) return
-        onCurrentInputMethodSubtypeChanged(subtype)
+        changeSubtype(subtype, isAutomatic)
     }
 
     fun onStartInputInternal(editorInfo: EditorInfo?, restarting: Boolean) {
@@ -1242,8 +1246,11 @@ class LatinIME : InputMethodService(),
         }
         
         val settingsValues = settings.current
-        if ((isInputViewShown || keyboardSwitcher.isShowingStripContainer) &&
-            inputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, composingSpanStart, composingSpanEnd, settingsValues)
+        val isViewShown = isInputViewShown || keyboardSwitcher.isShowingStripContainer
+        // a physical keyboard also types while nothing is shown
+        if ((isViewShown || settingsValues.mHasHardwareKeyboard) &&
+            inputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, composingSpanStart, composingSpanEnd, settingsValues) &&
+            isViewShown
         ) {
             val kb = keyboardSwitcher.keyboard
             if (kb != null && kb.mId.isAlphabetShiftedManually &&
@@ -2529,7 +2536,7 @@ class LatinIME : InputMethodService(),
                         latinIme.deallocateMemory()
                     }
                 }
-                MSG_SWITCH_LANGUAGE_AUTOMATICALLY -> latinIme.switchToSubtype(msg.obj as InputMethodSubtype)
+                MSG_SWITCH_LANGUAGE_AUTOMATICALLY -> latinIme.switchToSubtype(msg.obj as InputMethodSubtype, isAutomatic = true)
             }
         }
 

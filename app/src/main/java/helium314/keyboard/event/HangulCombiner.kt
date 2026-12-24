@@ -4,6 +4,7 @@ package helium314.keyboard.event
 
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.common.StringUtils
 import java.lang.StringBuilder
 import java.util.ArrayList
 
@@ -25,7 +26,8 @@ class HangulCombiner : Combiner {
         } else if (event.isFunctionalKeyEvent) {
             if(event.keyCode == KeyCode.DELETE) {
                 return when {
-                    history.size == 1 && composingWord.isEmpty() || history.isEmpty() && composingWord.length == 1 -> {
+                    history.size == 1 && composingWord.isEmpty()
+                            || history.isEmpty() && composingWord.codePointCount(0, composingWord.length) == 1 -> {
                         reset()
                         Event.createHardwareKeypressEvent(0x20, Constants.CODE_SPACE, 0, event, event.isKeyRepeat)
                     }
@@ -34,7 +36,7 @@ class HangulCombiner : Combiner {
                         Event.createConsumedEvent(event)
                     }
                     composingWord.isNotEmpty() -> {
-                        composingWord.deleteCharAt(composingWord.lastIndex)
+                        composingWord.setLength(composingWord.offsetByCodePoints(composingWord.length, -1))
                         Event.createConsumedEvent(event)
                     }
                     else -> event
@@ -191,7 +193,7 @@ class HangulCombiner : Combiner {
     sealed class HangulJamo {
         abstract val codePoint: Int
         abstract val modern: Boolean
-        val string: String get() = codePoint.toChar().toString()
+        val string: String get() = StringUtils.newSingleCodePointString(codePoint)
         data class NonHangul(override val codePoint: Int) : HangulJamo() {
             override val modern: Boolean get() = false
         }

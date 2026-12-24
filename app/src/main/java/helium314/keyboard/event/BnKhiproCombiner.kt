@@ -244,6 +244,7 @@ class BnKhiproCombiner : Combiner {
     private fun commitAndReset(event: Event): Event {
         val text = combiningStateFeedback
         reset()
+        if (text.isEmpty()) return event
         return createEventChainFromSequence(text, event)
     }
 
