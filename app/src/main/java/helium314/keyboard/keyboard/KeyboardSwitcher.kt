@@ -719,6 +719,11 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
 
     val isHandwritingShowing: Boolean get() = mHandwritingView?.isShown == true
 
+    /** Also when handwriting stays open for the next field: a late result must not be typed there. */
+    fun onFinishHandwritingInput() {
+        mHandwritingView?.stopHandwriting()
+    }
+
     fun clearHandwritingCanvas() {
         mHandwritingView?.clearCanvasAndComposition()
     }

@@ -57,6 +57,8 @@ class HandwritingCanvas @JvmOverloads constructor(
     private var isRecognitionDone = false
     private var lastX: Float = 0f
     private var lastY: Float = 0f
+    /** The finger that writes the current stroke, other fingers are ignored. */
+    private var activePointerId = MotionEvent.INVALID_POINTER_ID
 
     private var fadeAlpha: Float = 1.0f
     private var fadeAnimator: ValueAnimator? = null
@@ -110,6 +112,7 @@ class HandwritingCanvas @JvmOverloads constructor(
         path.reset()
         strokes.clear()
         currentStroke.clear()
+        activePointerId = MotionEvent.INVALID_POINTER_ID
         isRecognitionDone = false
         showHint = true
         invalidate()
@@ -166,12 +169,18 @@ class HandwritingCanvas @JvmOverloads constructor(
 
     @SuppressLint("ClickableViewAccessibility") // draws strokes, not a click target
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val x = event.x
-        val y = event.y
+        val action = event.actionMasked
+        val isDown = action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN
+        if (action == MotionEvent.ACTION_DOWN) activePointerId = MotionEvent.INVALID_POINTER_ID
+        if (isDown && activePointerId != MotionEvent.INVALID_POINTER_ID) return true
+        val index = if (isDown) event.actionIndex else event.findPointerIndex(activePointerId)
+        if (index < 0) return true
+        val x = event.getX(index)
+        val y = event.getY(index)
         val time = event.eventTime
 
-        when (event.action) {
-            MotionEvent.ACTION_DOWN -> {
+        when (action) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 fadeAnimator?.cancel()
                 fadeAlpha = 1.0f
                 strokePaint.alpha = 255
@@ -182,6 +191,7 @@ class HandwritingCanvas @JvmOverloads constructor(
                     onStrokeStarted?.invoke()
                     isRecognitionDone = false
                 }
+                activePointerId = event.getPointerId(index) // after the callbacks above, they may call clear()
                 path.moveTo(x, y)
                 lastX = x
                 lastY = y
@@ -205,7 +215,9 @@ class HandwritingCanvas @JvmOverloads constructor(
                 currentStroke.add((time - startTime).toFloat())
                 invalidate()
             }
-            MotionEvent.ACTION_UP -> {
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                if (index != event.actionIndex) return true // another finger was lifted
+                activePointerId = MotionEvent.INVALID_POINTER_ID
                 path.lineTo(x, y)
                 currentStroke.add(x)
                 currentStroke.add(y)
@@ -215,6 +227,13 @@ class HandwritingCanvas @JvmOverloads constructor(
                 invalidate()
 
                 mainHandler.postDelayed(recognizeRunnable, recognitionTimeout)
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                activePointerId = MotionEvent.INVALID_POINTER_ID
+                currentStroke.clear()
+                // the start of this stroke stopped the timer of the finished ones
+                if (strokes.isEmpty()) clear()
+                else mainHandler.postDelayed(recognizeRunnable, recognitionTimeout)
             }
         }
         return true

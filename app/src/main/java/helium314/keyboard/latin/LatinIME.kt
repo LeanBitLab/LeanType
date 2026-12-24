@@ -1177,6 +1177,7 @@ class LatinIME : InputMethodService(),
         cjkCandidateStripView?.visibility = View.GONE
         suggestionStripView?.visibility = View.VISIBLE
         CjkInputManager.getInstance(this).onFinishInputView(finishingInput, currentInputConnection)
+        keyboardSwitcher.onFinishHandwritingInput()
         if (settings.current.mAbcOnReopen) {
             keyboardSwitcher.resetToMainKeyboard()
         }
@@ -1726,7 +1727,7 @@ class LatinIME : InputMethodService(),
         }
         
         val cjkManager = CjkInputManager.getInstance(this)
-        if (cjkManager.onEvent(event, currentInputConnection, richImm.currentSubtype)) {
+        if (cjkManager.onEvent(event, currentInputConnection, richImm.currentSubtype, settings.current.mInputAttributes.mIsPasswordField)) {
             keyboardSwitcher.onEvent(event, currentAutoCapsState, currentRecapitalizeState)
             val keyboard = keyboardSwitcher.keyboard
             if (event.codePoint >= 32 && keyboard?.mId?.isAlphabetShiftedManually == true && keyboard.mId.mElementId != KeyboardId.ELEMENT_ALPHABET_SHIFT_LOCKED) {
@@ -1792,6 +1793,7 @@ class LatinIME : InputMethodService(),
         if (rawText == null) return
         dismissPhysicalKeyChoices()
         if (keyboardSwitcher.isGifPickerShowing && keyboardSwitcher.onGifSearchText(rawText)) return
+        CjkInputManager.getInstance(this).run { if (isComposing) clearComposition(currentInputConnection) }
         val event = Event.createSoftwareTextEvent(rawText, KeyCode.MULTIPLE_CODE_POINTS, null)
         val completeInputTransaction = inputLogic.onTextInput(settings.current, event, keyboardSwitcher.keyboardShiftMode, handler)
         updateStateAfterInputTransaction(completeInputTransaction)

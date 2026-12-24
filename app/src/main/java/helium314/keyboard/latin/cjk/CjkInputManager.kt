@@ -50,9 +50,14 @@ class CjkInputManager private constructor(private val context: Context) {
     /**
      * Intercepts an input event if CJK is active.
      * Returns true if the event was consumed by the CJK engine and should bypass LatinIME InputLogic.
+     * Passwords never go to the engine, it may learn them.
      */
-    fun onEvent(event: Event, ic: InputConnection?, subtype: RichInputMethodSubtype?): Boolean {
+    fun onEvent(event: Event, ic: InputConnection?, subtype: RichInputMethodSubtype?, isPasswordField: Boolean): Boolean {
         if (!isCjkSubtypeActive(subtype)) return false
+        if (isPasswordField) {
+            if (isComposing) clearComposition(ic)
+            return false
+        }
 
         val engine = CjkPluginLoader.getEngine(context)
         if (engine == null) {
@@ -95,9 +100,11 @@ class CjkInputManager private constructor(private val context: Context) {
             return true
         }
 
-        // If the engine did not consume the key, but we were composing, check if backspace or enter cleared it
         if (isComposing) {
-            syncStateWithInputConnection(engine, ic)
+            // older plugins leave backspace at the start of the composition to the editor, where it deletes other text
+            if (keysym == KeycodeTranslator.XK_BACKSPACE) return true
+            // the key goes to the editor: keep what is shown as text, or the engine adds it again with the next letter
+            clearComposition(ic)
         }
 
         return false

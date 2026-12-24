@@ -372,7 +372,9 @@ object CjkPluginLoader {
         }
     }
 
+    @Synchronized
     fun clearUserDictionaries(context: Context) {
+        release() // a loaded engine still has the words and would write them back
         try {
             val userDir = File(context.filesDir, "cjk/user")
             if (userDir.exists()) {

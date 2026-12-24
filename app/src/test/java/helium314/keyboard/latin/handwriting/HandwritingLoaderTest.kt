@@ -4,7 +4,9 @@ import android.content.Context
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,5 +83,47 @@ class HandwritingLoaderTest {
         HandwritingLoader.setHandwritingLanguage(context, HandwritingLoader.LANG_FOLLOW_KEYBOARD)
         val name3 = HandwritingLoader.getEffectiveDisplayName(context, "ml-IN")
         org.junit.Assert.assertTrue(name3.contains("Malayalam") || name3.contains("ml-IN"))
+    }
+
+    @Test
+    fun testGetEffectiveDisplayNameFollowsAppLanguage() {
+        fun nameIn(language: String): String {
+            val config = android.content.res.Configuration(context.resources.configuration)
+            config.setLocale(java.util.Locale.forLanguageTag(language))
+            return HandwritingLoader.getEffectiveDisplayName(context.createConfigurationContext(config), "de")
+        }
+        HandwritingLoader.setHandwritingLanguage(context, HandwritingLoader.LANG_FOLLOW_KEYBOARD)
+        org.junit.Assert.assertEquals("German", nameIn("en"))
+        org.junit.Assert.assertEquals("Deutsch", nameIn("de"))
+        org.junit.Assert.assertEquals("German", nameIn("en"))
+    }
+
+    @Test
+    fun testModelOfAnotherScriptIsNotUsed() {
+        val root = File(context.noBackupFilesDir, "com.google.mlkit.models")
+        fun install(tag: String) = File(root, "$tag/DIGITAL_INK/0").run {
+            mkdirs()
+            File(this, "model.tflite").writeText("x")
+            File(this, "fst.compact").writeText("x")
+        }
+        fun find(tag: String) = HandwritingLoader.findInstalledModelForLanguage(context, tag)?.lowercase()
+        try {
+            install("zh-Hani-CN")
+            install("sr-Cyrl")
+            install("fr-FR")
+            assertEquals("zh-hani-cn", find("zh-CN"))
+            assertEquals("zh-hani-cn", find("zh"))
+            assertEquals("sr-cyrl", find("sr"))
+            assertEquals("fr-fr", find("fr-CA"))
+            assertNull(find("zh-TW"))
+            assertNull(find("zh-HK"))
+            assertNull(find("sr-Latn"))
+
+            install("zh-Hani-TW")
+            assertEquals("zh-hani-tw", find("zh-TW"))
+            assertEquals("zh-hani-cn", find("zh-CN"))
+        } finally {
+            root.deleteRecursively()
+        }
     }
 }
