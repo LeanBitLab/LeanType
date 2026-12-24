@@ -25,6 +25,7 @@ import android.view.ContextThemeWrapper
 import android.view.inputmethod.EditorInfo
 import androidx.annotation.StringRes
 import helium314.keyboard.compat.locale
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.InputAttributes
@@ -315,6 +316,8 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_THEME_DAY_NIGHT = "theme_auto_day_night"
         const val PREF_BACKGROUND_BLUR_AMOUNT = "background_blur_amount"
         const val PREF_USE_SYSTEM_WALLPAPER = "use_system_wallpaper"
+        /** id of the wallpaper in [getSystemWallpaperFile] */
+        const val PREF_SYSTEM_WALLPAPER_ID = "system_wallpaper_id"
         const val PREF_USER_COLORS_PREFIX = "user_colors_"
         const val PREF_USER_ALL_COLORS_PREFIX = "user_all_colors_"
         const val PREF_USER_MORE_COLORS_PREFIX = "user_more_colors_"
@@ -600,6 +603,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
 
         private val dontReloadOnChanged = hashSetOf(
             PREF_AUTOMATION_BROADCASTS, // read when a broadcast arrives
+            PREF_SYSTEM_WALLPAPER_ID, // written while the settings are loaded
             PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID,
             PREF_LAST_SHOWN_EMOJI_CATEGORY_ID,
             PREF_EMOJI_RECENT_KEYS,
@@ -881,35 +885,20 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         fun readUserBackgroundImage(context: Context, night: Boolean): Drawable? {
             val landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
             val index = (if (night) 1 else 0) + (if (landscape) 2 else 0)
-            if (sCachedBackgroundImages[index] != null) return sCachedBackgroundImages[index]
-
             val prefs = context.prefs()
             var image = getCustomBackgroundFile(context, night, landscape)
             if (!image.isFile && landscape) {
                 image = getCustomBackgroundFile(context, night, false)
             }
             if (!image.isFile && prefs.getBoolean(PREF_USE_SYSTEM_WALLPAPER, Defaults.PREF_USE_SYSTEM_WALLPAPER)) {
-                var sysImage = getSystemWallpaperFile(context, landscape)
-                if (!sysImage.isFile && landscape) {
-                    sysImage = getSystemWallpaperFile(context, false)
-                }
-                if (!sysImage.isFile) {
-                    val wp = WallpaperFetcher.getSystemWallpaper(context)
-                    if (wp != null) {
-                        try {
-                            sysImage.outputStream().use { out ->
-                                wp.compress(Bitmap.CompressFormat.PNG, 100, out)
-                            }
-                        } catch (e: Exception) {
-                            Log.w("Settings", "Failed to cache system wallpaper: ${e.message}")
-                        }
-                    }
-                }
+                val sysImage = getSystemWallpaperFile(context)
+                updateSystemWallpaperFile(context, prefs, sysImage)
                 if (sysImage.isFile) {
                     image = sysImage
                 }
             }
             if (!image.isFile) return null
+            if (sCachedBackgroundImages[index] != null) return sCachedBackgroundImages[index]
 
             val blurAmount = prefs.getInt(PREF_BACKGROUND_BLUR_AMOUNT, Defaults.PREF_BACKGROUND_BLUR_AMOUNT)
             return try {
@@ -949,6 +938,24 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
             }
         }
 
+        /** Fetches the system wallpaper if there is no copy in [file] yet, or if it was changed since. */
+        private fun updateSystemWallpaperFile(context: Context, prefs: SharedPreferences, file: File) {
+            val id = WallpaperFetcher.getSystemWallpaperId(context)
+            if (file.isFile && (id == null || id == prefs.getInt(PREF_SYSTEM_WALLPAPER_ID, -1))) return
+            val wp = WallpaperFetcher.getSystemWallpaper(context) ?: return
+            try {
+                file.outputStream().use { out ->
+                    wp.compress(Bitmap.CompressFormat.PNG, 100, out)
+                }
+            } catch (e: Exception) {
+                Log.w("Settings", "Failed to cache system wallpaper: ${e.message}")
+                return
+            }
+            if (id != null) prefs.edit { putInt(PREF_SYSTEM_WALLPAPER_ID, id) }
+            clearCachedBackgroundImages(context)
+            KeyboardSwitcher.getInstance().setThemeNeedsReload()
+        }
+
         fun getCustomBackgroundFile(context: Context, night: Boolean, landscape: Boolean): File {
             return File(
                 DeviceProtectedUtils.getFilesDir(context),
@@ -963,12 +970,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
             )
         }
 
-        fun getSystemWallpaperFile(context: Context, landscape: Boolean): File {
-            return File(
-                DeviceProtectedUtils.getFilesDir(context),
-                "system_wallpaper" + (if (landscape) "_landscape" else "") + ".png"
-            )
-        }
+        fun getSystemWallpaperFile(context: Context) = File(DeviceProtectedUtils.getFilesDir(context), "system_wallpaper.png")
 
         fun hasCustomBackgroundImage(context: Context): Boolean {
             val dir = DeviceProtectedUtils.getFilesDir(context)

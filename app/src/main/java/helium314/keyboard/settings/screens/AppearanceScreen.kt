@@ -248,6 +248,7 @@ fun createThemeSettings(context: Context) = listOf(
                 }
             }
         ) { enabled ->
+            Settings.getSystemWallpaperFile(context).delete() // so switching it off and on always gets the current one
             Settings.clearCachedBackgroundImages(context)
             Settings.adjustNavBarColorForWallpaper(context, enabled)
             KeyboardSwitcher.getInstance().setThemeNeedsReload()
