@@ -20,6 +20,8 @@ import com.google.ai.client.generativeai.type.Content
 import com.google.ai.client.generativeai.type.BlobPart
 import com.google.ai.client.generativeai.type.TextPart
 import com.leanbitlab.leantype.voice.VoiceConstants
+import helium314.keyboard.latin.voice.EmptyTranscriptionException
+import helium314.keyboard.latin.voice.VoiceInputManager
 import helium314.keyboard.latin.voice.transcriptionPrompt
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
@@ -913,8 +915,10 @@ class ProofreadService(private val context: Context) {
 
             val response = model.generateContent(inputContent)
             val text = response.text?.trim()?.removeSurrounding("\"")?.trim()
-            if (text.isNullOrBlank()) {
+            if (text == null) {
                 Result.failure(ProofreadException("Empty transcription received from Gemini"))
+            } else if (text.isEmpty()) {
+                Result.failure(EmptyTranscriptionException())
             } else {
                 Result.success(text)
             }
@@ -982,7 +986,7 @@ class ProofreadService(private val context: Context) {
 
         return try {
             connection.connectTimeout = 15000
-            connection.readTimeout = 30000
+            connection.readTimeout = 60000
             connection.doInput = true
             connection.doOutput = true
             connection.useCaches = false
@@ -1004,8 +1008,7 @@ class ProofreadService(private val context: Context) {
                 writeFormField("response_format", "json")
 
                 if (!language.isNullOrBlank() && language != "auto" && language != VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD) {
-                    val langCode = language.substringBefore('-').lowercase()
-                    writeFormField("language", langCode)
+                    VoiceInputManager.whisperLanguageCode(language)?.let { writeFormField("language", it) }
                 }
 
                 if (!prompt.isNullOrBlank()) {
@@ -1040,8 +1043,10 @@ class ProofreadService(private val context: Context) {
             val text = json.optString("text")
             if (text.isNotBlank()) {
                 Result.success(text.trim())
+            } else if (json.has("text")) {
+                Result.failure(EmptyTranscriptionException())
             } else {
-                Result.failure(ProofreadException("Empty transcription received"))
+                Result.failure(ProofreadException("Unexpected answer: no transcription in it"))
             }
         } catch (e: Exception) {
             Log.e("ProofreadService", "Audio transcription request failed", e)

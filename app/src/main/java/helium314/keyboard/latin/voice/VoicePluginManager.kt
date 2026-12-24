@@ -21,6 +21,7 @@ import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.prefs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -200,7 +201,10 @@ class VoicePluginManager(
     // gives it less CPU and recognition takes about twice as long. While dictating, a second binding with
     // normal priority raises it (Android uses the higher one); it is removed when the dictation ends.
     private var isBoosted = false
-    private val boostConnection = object : ServiceConnection {
+    private val boostConnection = HoldConnection()
+
+    /** Only keeps the plugin running, calls go through [connection] */
+    private class HoldConnection : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {}
         override fun onServiceDisconnected(name: ComponentName?) {}
     }
@@ -367,6 +371,10 @@ class VoicePluginManager(
         mainHandler.post { unbindAfterDelay(IMPORT_UNBIND_DELAY_MS, canUnbind = { !isBoosted }) }
     }
 
+    /**
+     * Imports a model and waits for the result. The result is only known here: callers should not be cancellable,
+     * or the plugin loses its hold and may be frozen while it copies.
+     */
     suspend fun bindAndImport(request: ModelImportRequest): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         // a plugin that was already connected stays under the normal keep-loaded policy
         val wasConnected = isPluginConnected()
@@ -380,13 +388,37 @@ class VoicePluginManager(
             return@withContext false
         }
 
+        // the normal binding may end during the import, and Android can freeze a plugin without one
+        val importConnection = HoldConnection()
+        val app = context.applicationContext
+        try {
+            app.bindService(Intent().apply { component = resolveServiceComponent() }, importConnection, Context.BIND_AUTO_CREATE)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not hold the voice plugin for the import", e)
+        }
+        var holdAfterResult = false
         return@withContext try {
             // importModel is one-way, so a plugin refusing this keyboard goes unnoticed: ask something that answers first
-            eng.getModelState(request.engineType)
+            val before = eng.getModelState(request.engineType)
             eng.importModel(request)
             Log.i(TAG, "bindAndImport: oneway importModel dispatched successfully")
+            // plugins up to 1.0.7 don't report the import: a result may be about the old model while they still copy
+            val reportsImports = importCount(before) != null
+            holdAfterResult = !reportsImports
+            val imported = withTimeoutOrNull(if (reportsImports) IMPORT_TIMEOUT_MS else IMPORT_TIMEOUT_OLD_PLUGIN_MS) {
+                var result: Boolean? = null
+                while (result == null) {
+                    delay(IMPORT_POLL_DELAY_MS)
+                    result = importResult(before, eng.getModelState(request.engineType))
+                }
+                result
+            }
+            Log.i(TAG, "bindAndImport: imported=$imported")
             scheduleIdleUnbindAfterImport()
-            true
+            imported ?: false
+        } catch (e: CancellationException) {
+            scheduleIdleUnbindAfterImport()
+            throw e
         } catch (e: DeadObjectException) {
             Log.e(TAG, "Voice plugin service died in importModel", e)
             handleDisconnection()
@@ -405,6 +437,9 @@ class VoicePluginManager(
             if (!wasConnected) scheduleIdleUnbindAfterImport()
             false
         } finally {
+            mainHandler.postDelayed({
+                try { app.unbindService(importConnection) } catch (e: Exception) { Log.w(TAG, "Import hold was not bound", e) }
+            }, if (holdAfterResult) IMPORT_HOLD_OLD_PLUGIN_MS else 0L)
             try { request.file.close() } catch (_: Exception) {}
         }
     }
@@ -503,5 +538,28 @@ class VoicePluginManager(
         private const val TAG = "VoicePluginManager"
         private const val IMPORT_UNBIND_DELAY_MS = 30_000L
         private const val UNBIND_RETRY_DELAY_MS = 15_000L
+        private const val IMPORT_POLL_DELAY_MS = 300L
+        private const val IMPORT_TIMEOUT_MS = 10 * 60_000L
+        // these never report a failed first import, and the user waits behind a dialog
+        private const val IMPORT_TIMEOUT_OLD_PLUGIN_MS = 2 * 60_000L
+        private const val IMPORT_HOLD_OLD_PLUGIN_MS = 5 * 60_000L
+
+        /** How many imports the plugin has been sent since it started, null if it does not tell */
+        private fun importCount(state: ModelState?): Int? =
+            state?.message?.substringAfterLast("imports=", "")?.toIntOrNull()
+
+        /** Whether an import worked, from the plugin's state [before] it and [now]; null while there is no result */
+        internal fun importResult(before: ModelState?, now: ModelState?): Boolean? {
+            val count = importCount(now)
+            if (count != null && count == importCount(before)) return null // the import has not arrived yet
+            return when (now?.state) {
+                ModelState.STATE_READY -> true
+                // without a count it may still be the error from before
+                ModelState.STATE_ERROR -> if (count == null && before?.state == ModelState.STATE_ERROR) null else false
+                // with a count: imported and deleted meanwhile
+                ModelState.STATE_MISSING -> if (count == null) null else false
+                else -> null
+            }
+        }
     }
 }

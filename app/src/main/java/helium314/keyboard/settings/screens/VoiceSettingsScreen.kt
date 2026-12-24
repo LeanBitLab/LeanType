@@ -75,6 +75,7 @@ import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.SwitchPreference
 import helium314.keyboard.settings.preferences.TextInputPreference
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -278,16 +279,19 @@ fun VoiceSettingsScreen(
                         sizeBytes = size,
                         file = pfd
                     )
-                    val success = pluginManager.bindAndImport(request)
-                    withContext(Dispatchers.Main) {
-                        if (success) {
-                            prefs.edit().putString("installed_model_${VoiceConstants.ENGINE_WHISPER}", "custom").apply()
-                            Toast.makeText(context, context.getString(R.string.voice_whisper_import_dispatched), Toast.LENGTH_SHORT).show()
-                        } else {
-                            val reason = pluginManager.bindError.ifEmpty { context.getString(R.string.voice_plugin_import_failed) }
-                            Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
+                    // also when this screen is left: the plugin goes on importing, so the result must still be recorded
+                    withContext(NonCancellable) {
+                        val success = pluginManager.bindAndImport(request)
+                        withContext(Dispatchers.Main) {
+                            if (success) {
+                                prefs.edit().putString("installed_model_${VoiceConstants.ENGINE_WHISPER}", "custom").apply()
+                                Toast.makeText(context, context.getString(R.string.voice_whisper_import_dispatched), Toast.LENGTH_SHORT).show()
+                            } else {
+                                val reason = pluginManager.bindError.ifEmpty { context.getString(R.string.voice_plugin_import_failed) }
+                                Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
+                            }
+                            updatePluginStatus()
                         }
-                        updatePluginStatus()
                     }
                 }
             } catch (e: Exception) {
