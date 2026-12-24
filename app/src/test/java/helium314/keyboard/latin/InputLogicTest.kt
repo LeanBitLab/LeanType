@@ -2198,6 +2198,23 @@ class InputLogicTest {
         assertEquals("", remaining("Hallo"))
         assertEquals("eins ", remaining("eins zwei"))
         assertEquals("", remaining("   "))
+        // marks and joiners are part of the word
+        assertEquals("मैं ", remaining("मैं नमस्ते"))
+        assertEquals("un ", remaining("un cafe\u0301"))
+        assertEquals("un ", remaining("un e\u0301te\u0301, "))
+        assertEquals("אב ", remaining("אב שָׁלוֹם"))
+        assertEquals("من ", remaining("من می\u200Cخواهم"))
+        assertEquals("hi ", remaining("hi ❤️"))
+        assertEquals("hi ", remaining("hi 👩‍💻"))
+        assertEquals("a ", remaining("a \u0301"))
+        assertEquals("", remaining("\u0301\u200D"))
+    }
+
+    @Test fun `web editors get one delete key per emoji or codepoint`() {
+        assertEquals(0, InputLogic.countBackspaces(""))
+        assertEquals(5, InputLogic.countBackspaces("word "))
+        assertEquals(6, InputLogic.countBackspaces("नमस्ते"))
+        assertEquals(3, InputLogic.countBackspaces("😀❤️👩‍💻"))
     }
 
     @Test fun `held backspace deletes characters only when word deletion is disabled`() {

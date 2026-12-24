@@ -80,6 +80,13 @@ class WordDeleteSwipeTest {
     }
 
     @Test
+    fun `accents and vowel signs are part of the word`() {
+        val text = "मैं नमस्ते cafe\u0301"
+        assertEquals(listOf(16, 11, 4, 0), KeyboardActionListenerImpl.getWordBoundariesBackwards(text, text.length))
+        assertEquals(listOf(2, 0), KeyboardActionListenerImpl.getWordBoundariesBackwards("\u0301\u0301", 2))
+    }
+
+    @Test
     fun `empty text line boundaries returns single boundary at offset`() {
         val boundaries = KeyboardActionListenerImpl.getLineBoundariesBackwards("", 0)
         assertEquals(listOf(0), boundaries)

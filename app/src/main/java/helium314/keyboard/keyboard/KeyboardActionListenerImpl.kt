@@ -1553,36 +1553,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             boundaries.add(endOffset)
 
             while (i > 0) {
-                // 1. Skip trailing whitespace
-                while (i > 0) {
-                    val cp = Character.codePointBefore(text, i)
-                    if (Character.isWhitespace(cp)) {
-                        i -= Character.charCount(cp)
-                    } else {
-                        break
-                    }
-                }
-
-                // 2. Skip attached punctuation
-                while (i > 0) {
-                    val cp = Character.codePointBefore(text, i)
-                    if (!Character.isLetterOrDigit(cp) && !Character.isWhitespace(cp)) {
-                        i -= Character.charCount(cp)
-                    } else {
-                        break
-                    }
-                }
-
-                // 3. Skip word characters
-                while (i > 0) {
-                    val cp = Character.codePointBefore(text, i)
-                    if (Character.isLetterOrDigit(cp)) {
-                        i -= Character.charCount(cp)
-                    } else {
-                        break
-                    }
-                }
-
+                i = InputLogic.getStartOfPreviousWord(text, i)
                 // The whitespace before a word is not part of it, so it stays for retyping the word
                 // (like held backspace). Whitespace at the very start of the text is a step of its own.
                 boundaries.add((offset + i).coerceAtLeast(0))
