@@ -1514,7 +1514,8 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
         val latinIme = mLatinIME ?: return
         if (!latinIme.isInputViewShown) return
 
-        updateKeyboardTheme(mKeyboardView?.context ?: latinIme)
+        // not the view's context: that is already a theme wrapper, and each reload would wrap it once more
+        updateKeyboardTheme(latinIme.displayContext ?: latinIme)
         latinIme.hideWindow()
         try {
             latinIme.showWindow(true)
