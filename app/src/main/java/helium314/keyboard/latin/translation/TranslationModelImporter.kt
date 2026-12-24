@@ -234,9 +234,10 @@ object TranslationModelImporter {
 
             val isZip = tempZip.inputStream().use { it.read() == 'P'.code && it.read() == 'K'.code }
             if (isZip) {
-                unpackModel(tempZip, baseDir, targetDirZero)
+                unpackModel(tempZip, baseDir, targetDirZero, modelName)
             } else { // a bare model file
                 val filename = if (filenameHint.isNotBlank()) filenameHint.substringAfterLast("/") else "model"
+                checkLanguage(listOf(filename), modelName)
                 targetDirZero.mkdirs()
                 // keeps the working model if the copy fails
                 check(replaceFile(File(targetDirZero, filename), { tempZip.copyTo(it) }) { true }) { "could not install $filename" }
@@ -311,8 +312,16 @@ object TranslationModelImporter {
         }
     }
 
+    /** Throws if the [names] of the model files only have languages other than that of [modelName]. Names without one are fine. */
+    private fun checkLanguage(names: List<String>, modelName: String) {
+        val models = names.flatMap { name ->
+            INNER_MATCH_REGEX.findAll(name.lowercase()).flatMap { it.groupValues.drop(1) }.filter { it != "en" }
+        }.mapNotNull { TranslationModelUrls.getModelName(it) }
+        if (models.isNotEmpty() && modelName !in models) throw IOException("this is the model ${models.first()}, not $modelName")
+    }
+
     /** Unpacks [zip] next to the models and moves the files in only when all of it could be read, so a damaged zip changes nothing */
-    private fun unpackModel(zip: File, baseDir: File, targetDir: File) {
+    private fun unpackModel(zip: File, baseDir: File, targetDir: File, expectedModel: String? = null) {
         val staging = File(baseDir, "translation_import_${System.nanoTime()}").apply { mkdirs() }
         try {
             ZipInputStream(zip.inputStream().buffered()).use { zipIn ->
@@ -328,6 +337,7 @@ object TranslationModelImporter {
             }
             val files = staging.listFiles().orEmpty()
             if (files.isEmpty()) throw IOException("no files in the model zip")
+            if (expectedModel != null) checkLanguage(files.map { it.name }, expectedModel)
             targetDir.mkdirs()
             files.forEach { if (!it.renameTo(File(targetDir, it.name))) throw IOException("could not install ${it.name}") }
         } finally {

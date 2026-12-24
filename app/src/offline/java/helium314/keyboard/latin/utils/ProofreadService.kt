@@ -366,10 +366,15 @@ class ProofreadService(private val context: Context) {
             return if (overridePrompt == null || targetLanguage != null)
                 inPieces(text, targetLanguage != null) { generate(it, overridePrompt, showThinking, targetLanguage) }
             else if (text.length > MAX_SINGLE_TEXT) tooLong(text)
-            else generate(text, overridePrompt, showThinking, targetLanguage)
+            else generate(text, overridePrompt, showThinking, targetLanguage).map { it.withThoughts() }
         } finally {
             OfflineAiLoader.busy.decrementAndGet()
         }
+    }
+
+    /** The thoughts are kept apart until the end: the checks and the cleaning are for the answer only. */
+    private class Answer(val text: String, val thoughts: String) {
+        fun withThoughts(): String = if (thoughts.isEmpty()) text else "<think>\n$thoughts\n</think>\n\n$text"
     }
 
     private fun tooLong(text: String): Result<String> =
@@ -382,7 +387,7 @@ class ProofreadService(private val context: Context) {
     private suspend fun inPieces(
         text: String,
         translation: Boolean,
-        process: suspend (String) -> Result<String>
+        process: suspend (String) -> Result<Answer>
     ): Result<String> {
         if (text.length > MAX_TEXT) return tooLong(text)
         val memory = ActivityManager.MemoryInfo()
@@ -393,6 +398,7 @@ class ProofreadService(private val context: Context) {
         var done = 0
         var kept = 0
         val result = StringBuilder()
+        val thoughts = StringBuilder()
         for (piece in pieces) {
             if (!piece.forModel) {
                 result.append(piece.text)
@@ -403,10 +409,17 @@ class ProofreadService(private val context: Context) {
             if (total > 1) showProgress("$done / $total")
             val answer = process(piece.text)
             if (total == 1) {
-                result.append(answer.getOrElse { return answer })
+                val only = answer.getOrElse { return Result.failure(it) }
+                // the caller only sees the length together with the thoughts
+                if (only.thoughts.isNotEmpty() && AiResultChecks.isCutOff(only.text, piece.text,
+                        if (translation) AiResultChecks.MIN_TRANSLATION_SHARE else AiResultChecks.MIN_PROOFREAD_SHARE))
+                    return Result.failure(ProofreadException(context.getString(
+                        if (translation) R.string.translation_output_truncated else R.string.proofread_output_truncated)))
+                result.append(only.text)
+                thoughts.append(only.thoughts)
                 continue
             }
-            val corrected = answer.getOrNull()
+            val corrected = answer.getOrNull()?.text
             // far longer than the part means the model made something up
             val usable = corrected != null && !AiResultChecks.isFarTooLong(corrected, piece.text)
                 && (translation || !AiResultChecks.isCutOff(corrected, piece.text, AiResultChecks.MIN_PROOFREAD_SHARE))
@@ -414,10 +427,12 @@ class ProofreadService(private val context: Context) {
                 ?: Result.failure(ProofreadException(context.getString(R.string.translation_output_truncated)))
             if (!usable) kept++
             result.append(if (usable) corrected else piece.text)
+            val pieceThoughts = answer.getOrNull()?.thoughts.orEmpty()
+            if (usable && pieceThoughts.isNotEmpty()) thoughts.append(if (thoughts.isEmpty()) "" else "\n\n").append(pieceThoughts)
         }
         if (total > 1 && kept == total) return Result.failure(ProofreadException("Model produced no output"))
         if (kept > 0) showProgress(context.getString(R.string.proofread_output_truncated) + " ($kept / $total)")
-        return Result.success(result.toString())
+        return Result.success(Answer(result.toString(), thoughts.toString()).withThoughts())
     }
 
     private fun showProgress(message: String) {
@@ -429,7 +444,7 @@ class ProofreadService(private val context: Context) {
         overridePrompt: String?,
         showThinking: Boolean?,
         targetLanguage: String?
-    ): Result<String> = withContext(Dispatchers.IO) {
+    ): Result<Answer> = withContext(Dispatchers.IO) {
         val modelPath = getModelPath()
         if (modelPath.isNullOrBlank()) {
             return@withContext Result.failure(ProofreadException("Model not loaded. Please select a GGUF model file."))
@@ -536,8 +551,13 @@ class ProofreadService(private val context: Context) {
             }
 
             // Post-process to strip thinking/reasoning tags first if showThinkingVal is false
+            var thoughts = ""
             if (!showThinkingVal) {
                 cleanedOutput = stripThinkingTags(cleanedOutput)
+            } else if (!text.trimStart().startsWith("<think>", ignoreCase = true)) { // else the tag can be the user's own
+                val (thought, answer) = AiResultChecks.splitThoughts(cleanedOutput)
+                thoughts = thought
+                cleanedOutput = answer
             }
 
             // Clean output according to operation type (Translation vs Proofreading)
@@ -552,7 +572,7 @@ class ProofreadService(private val context: Context) {
             // only the lengths: the texts are private, and the system log can be read by other tools
             Log.i(TAG, "inference via plugin: input ${text.length} chars, generated ${output.length} chars, result ${finalOutput.length} chars, chat format ${chatFormat ?: "none"}")
             if (finalOutput.isNotBlank()) {
-                Result.success(finalOutput)
+                Result.success(Answer(finalOutput, thoughts))
             } else {
                 Result.failure(ProofreadException("Model produced no output"))
             }
