@@ -134,6 +134,12 @@ object SwipeDecoder {
         generation++
     }
 
+    /** A personal or learned word was removed, or a personal one added: the next [prepare] builds the engine again. */
+    @Synchronized
+    fun personalWordsChanged() {
+        generation++
+    }
+
     /** Loads the engine for this keyboard in the background, unless it is loaded already. */
     @Synchronized
     fun prepare(context: Context, keyboard: Keyboard, facilitator: DictionaryFacilitator) {
@@ -187,7 +193,7 @@ object SwipeDecoder {
     // the app or a dictionary file is newer than that list. Learned and personal words are few, read each time and
     // never copied to disk. Multilingual typing gets the words of all its languages, ranked alike: the engine takes
     // each spelling once, with its highest frequency.
-    // shortcut: words learned or removed after loading are missed until the engine is loaded again
+    // shortcut: words learned after loading are missed until the engine is loaded again
     private fun load(context: Context, request: Request, facilitator: DictionaryFacilitator) {
         val locales = request.area.locales
         // with a list missing, an engine that already serves this keyboard has more words than a new one would have
