@@ -524,21 +524,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         val dictionaryGroup = currentlyPreferredDictionaryGroup
         val userDict = dictionaryGroup.getSubDict(Dictionary.TYPE_USER) ?: return
 
-        val wordToUse = if (wasAutoCapitalized) {
-            val decapitalized = word.decapitalize(dictionaryGroup.locale)
-            if (isValidWord(word, DICTIONARY_TYPES_EXCLUDING_HISTORY, dictionaryGroup)
-                && !isValidWord(decapitalized, DICTIONARY_TYPES_EXCLUDING_HISTORY, dictionaryGroup)
-            ) {
-                word
-            } else {
-                decapitalized
-            }
-        } else {
-            word
-        }
-
-        if (isValidWord(wordToUse, DICTIONARY_TYPES_EXCLUDING_HISTORY, dictionaryGroup))
-            return // valid word, no reason to auto-add it to personal dict
+        val wordToUse = unknownWordToLearn(word, wasAutoCapitalized, dictionaryGroup.locale) {
+            isValidWord(it, DICTIONARY_TYPES_EXCLUDING_HISTORY, dictionaryGroup)
+        } ?: return // valid word, no reason to auto-add it to personal dict
         if (userDict.isInDictionary(wordToUse))
             return // already in personal dict
 
@@ -898,34 +886,28 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             val neededHistorySlots = 5 - suggestions.size
             if (neededHistorySlots > 0) {
                 val historyDict = dictGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)
-                val topHistoryWords = try {
-                    historyDict?.getAllWordsWithFrequency()
-                } catch (e: Exception) {
-                    null
-                }
-                if (!topHistoryWords.isNullOrEmpty() && historyDict != null) {
+                if (historyDict != null) {
                     val existingWords = suggestions.map { it.mWord }.toSet()
+                    val topHistoryWords = try {
+                        mostFrequentWords(historyDict, neededHistorySlots) { it !in existingWords && !isBlacklisted(it) }
+                    } catch (e: Exception) {
+                        emptyList()
+                    }
                     var historyFallbackScore = 85
-                    topHistoryWords.entries
-                        .asSequence()
-                        .filter { it.key.length > 1 && !existingWords.contains(it.key) }
-                        .sortedByDescending { it.value }
-                        .filter { !isBlacklisted(it.key) }
-                        .take(neededHistorySlots)
-                        .forEach { entry ->
-                            suggestions.add(
-                                SuggestedWordInfo(
-                                    entry.key,
-                                    "",
-                                    historyFallbackScore,
-                                    SuggestedWordInfo.KIND_PREDICTION,
-                                    historyDict,
-                                    SuggestedWordInfo.NOT_AN_INDEX,
-                                    SuggestedWordInfo.NOT_A_CONFIDENCE
-                                )
+                    topHistoryWords.forEach { word ->
+                        suggestions.add(
+                            SuggestedWordInfo(
+                                word,
+                                "",
+                                historyFallbackScore,
+                                SuggestedWordInfo.KIND_PREDICTION,
+                                historyDict,
+                                SuggestedWordInfo.NOT_AN_INDEX,
+                                SuggestedWordInfo.NOT_A_CONFIDENCE
                             )
-                            historyFallbackScore -= 2
-                        }
+                        )
+                        historyFallbackScore -= 2
+                    }
                 }
             }
         }
@@ -1642,4 +1624,30 @@ private class DictionaryGroup(
         const val MAX_CONFIDENCE = 2
         private val REGEX_SPECIAL_CHARS = Regex("""[\\^$.|?*+()\[\]{}]""")
     }
+}
+
+/**
+ * The form of a typed [word] that may be added to the personal dictionary, or null when the word is known. That includes
+ * a capitalized word whose lowercase form is known: German "Sie" must not be learned from "sie" (#1243).
+ */
+internal fun unknownWordToLearn(word: String, wasAutoCapitalized: Boolean, locale: Locale, isValid: (String) -> Boolean): String? {
+    val decapitalized = word.decapitalize(locale)
+    if (isValid(word) || isValid(decapitalized)) return null
+    return if (wasAutoCapitalized) decapitalized else word
+}
+
+/**
+ * The [count] most frequent words of [dictionary] that have more than one letter and are [accepted], best first.
+ * Reads the dictionary once and keeps only the best words, as the typing history can have thousands of them.
+ */
+internal fun mostFrequentWords(dictionary: Dictionary, count: Int, accepted: (String) -> Boolean): List<String> {
+    val best = ArrayList<Pair<String, Int>>(count + 1)
+    dictionary.forEachWord { word, frequency ->
+        if (word.length > 1 && (best.size < count || frequency > best.last().second) && accepted(word)) {
+            val index = best.indexOfFirst { it.second < frequency }
+            best.add(if (index < 0) best.size else index, word to frequency)
+            if (best.size > count) best.removeAt(count)
+        }
+    }
+    return best.map { it.first }
 }
