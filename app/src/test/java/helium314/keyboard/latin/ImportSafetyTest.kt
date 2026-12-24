@@ -3,12 +3,14 @@ package helium314.keyboard.latin
 
 import helium314.keyboard.latin.handwriting.HandwritingModelImporter
 import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.sound.CustomSoundManager
 import helium314.keyboard.latin.sound.SoundPackImporter
 import helium314.keyboard.latin.translation.TranslationModelImporter
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -18,6 +20,11 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ImportSafetyTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    // the manager keeps the context of the test that created it, whose files are gone for later tests
+    @AfterTest fun forgetSoundManager() {
+        CustomSoundManager::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, null)
+    }
 
     private fun zip(name: String, content: ByteArray) = ByteArrayOutputStream().also { out ->
         ZipOutputStream(out).use { it.putNextEntry(ZipEntry(name)); it.write(content); it.closeEntry() }
