@@ -113,12 +113,17 @@ fun createCorrectionSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_AUTO_CORRECT_AGGRESSIVENESS,
         R.string.auto_correct_aggressiveness_title
     ) { setting ->
-        val prefs = LocalContext.current.prefs()
+        val ctx = LocalContext.current
+        val prefs = ctx.prefs()
+        val b = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
+        if ((b?.value ?: 0) < 0)
+            Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
         val defaultLevel = Settings.readAutoCorrectAggressiveness(prefs)
         SliderPreference(
             name = setting.title,
             key = setting.key,
             default = defaultLevel,
+            resetDefault = Defaults.PREF_AUTO_CORRECT_AGGRESSIVENESS,
             range = 1f..4f,
             stepSize = 1,
             onConfirmed = { value ->
@@ -149,15 +154,8 @@ fun createCorrectionSettings(context: Context) = listOf(
         SwitchPreference(
             setting = setting,
             default = Defaults.PREF_MORE_AUTO_CORRECTION,
-            onCheckedChange = { more ->
-                val threshold = prefs.getFloat(Settings.PREF_AUTO_CORRECT_THRESHOLD, Defaults.PREF_AUTO_CORRECT_THRESHOLD)
-                val level = when {
-                    threshold < 0f -> Settings.AUTO_CORRECT_LEVEL_VERY_AGGRESSIVE
-                    more -> Settings.AUTO_CORRECT_LEVEL_AGGRESSIVE
-                    threshold >= 0.18f -> Settings.AUTO_CORRECT_LEVEL_MODEST
-                    else -> Settings.AUTO_CORRECT_LEVEL_BALANCED
-                }
-                prefs.edit { putInt(Settings.PREF_AUTO_CORRECT_AGGRESSIVENESS, level) }
+            onCheckedChange = {
+                prefs.edit { remove(Settings.PREF_AUTO_CORRECT_AGGRESSIVENESS) } // the level follows from the other settings
             }
         )
     },
@@ -177,15 +175,8 @@ fun createCorrectionSettings(context: Context) = listOf(
             setting = setting,
             items = items,
             default = Defaults.PREF_AUTO_CORRECT_THRESHOLD,
-            onChanged = { threshold ->
-                val more = prefs.getBoolean(Settings.PREF_MORE_AUTO_CORRECTION, Defaults.PREF_MORE_AUTO_CORRECTION)
-                val level = when {
-                    threshold < 0f -> Settings.AUTO_CORRECT_LEVEL_VERY_AGGRESSIVE
-                    more -> Settings.AUTO_CORRECT_LEVEL_AGGRESSIVE
-                    threshold >= 0.18f -> Settings.AUTO_CORRECT_LEVEL_MODEST
-                    else -> Settings.AUTO_CORRECT_LEVEL_BALANCED
-                }
-                prefs.edit { putInt(Settings.PREF_AUTO_CORRECT_AGGRESSIVENESS, level) }
+            onChanged = {
+                prefs.edit { remove(Settings.PREF_AUTO_CORRECT_AGGRESSIVENESS) } // the level follows from the other settings
             }
         )
     },

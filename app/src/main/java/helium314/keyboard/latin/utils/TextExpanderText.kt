@@ -79,7 +79,7 @@ object TextExpanderText {
                 if (pattern.isEmpty()) { errors.add(Error(headerLine, ErrorKind.EMPTY_SHORTCUT, name)); return }
                 key = TextExpanderUtils.REGEX_PREFIX + pattern
                 prefix = existing[key]?.prefix ?: ""
-                if (runCatching { Regex(pattern.removePrefix(prefix)) }.isFailure) {
+                if (runCatching { Regex(pattern, RegexOption.IGNORE_CASE) }.isFailure) {
                     errors.add(Error(headerLine, ErrorKind.INVALID_REGEX, pattern)); return
                 }
             } else {

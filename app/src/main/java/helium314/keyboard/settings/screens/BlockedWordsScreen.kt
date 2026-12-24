@@ -38,6 +38,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.LocaleUtils.constructLocale
+import helium314.keyboard.latin.utils.SubtypeLocaleUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.keyboard.KeyboardSwitcher
@@ -143,6 +145,21 @@ private suspend fun exportBlockedWords(context: Context, uri: Uri): Int {
     return blockedWords.size
 }
 
+/** Splits "word,language_tag" (or with a tab). Without a known language at the end, the whole line is the word. */
+internal fun parseBlockedWordLine(line: String, defaultLocale: Locale): Pair<String, Locale> {
+    val split = line.lastIndexOfAny(charArrayOf(',', '\t'))
+    if (split >= 0) {
+        val word = line.substring(0, split).trim().removeSurrounding("\"")
+        val tag = line.substring(split + 1).trim().removeSurrounding("\"")
+        if (tag.isEmpty()) return word to defaultLocale
+        val locale = tag.constructLocale()
+        // the display name of an unknown language is its code
+        if (locale.language == SubtypeLocaleUtils.NO_LANGUAGE || locale.getDisplayLanguage(Locale.ENGLISH) != locale.language)
+            return word to locale
+    }
+    return line.removeSurrounding("\"") to defaultLocale
+}
+
 private suspend fun importBlockedWords(
     context: Context,
     uri: Uri,
@@ -161,26 +178,7 @@ private suspend fun importBlockedWords(
                     if (line.isEmpty() || line.startsWith("#") || line.startsWith("//") || line.startsWith(";")) {
                         continue
                     }
-                    val delimiter = if (line.contains(",")) "," else if (line.contains("\t")) "\t" else null
-                    val rawWord: String
-                    val wordLocale: Locale
-                    if (delimiter != null) {
-                        val parts = line.split(delimiter, limit = 2)
-                        rawWord = parts[0].trim().removeSurrounding("\"")
-                        val tag = parts.getOrNull(1)?.trim()?.removeSurrounding("\"") ?: ""
-                        wordLocale = if (tag.isNotEmpty()) {
-                            try {
-                                Locale.forLanguageTag(tag)
-                            } catch (_: Exception) {
-                                defaultLocale
-                            }
-                        } else {
-                            defaultLocale
-                        }
-                    } else {
-                        rawWord = line.removeSurrounding("\"")
-                        wordLocale = defaultLocale
-                    }
+                    val (rawWord, wordLocale) = parseBlockedWordLine(line, defaultLocale)
 
                     if (rawWord.isNotEmpty() && rawWord.length <= 100) {
                         val cleanLower = rawWord.lowercase(wordLocale)

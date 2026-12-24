@@ -497,8 +497,11 @@ fun TextExpanderScreen(onClickBack: () -> Unit) {
     if (showAddDialog) {
         val focusRequester = remember { FocusRequester() }
         val isEditMode = originalShortcutToEdit != null
-        val isRegexValid = remember(editingShortcut, editingIsRegex) {
-            !editingIsRegex || runCatching { Regex(editingShortcut.trim()) }.isSuccess
+        val newKey = (if (editingIsRegex) TextExpanderUtils.REGEX_PREFIX else "") + editingPrefix.trim() + editingShortcut.trim()
+        // saving would replace the other shortcut
+        val isDuplicate = editingShortcut.isNotBlank() && newKey != originalShortcutToEdit && shortcutsMap.containsKey(newKey)
+        val isRegexValid = remember(editingPrefix, editingShortcut, editingIsRegex) {
+            !editingIsRegex || runCatching { Regex(editingPrefix.trim() + editingShortcut.trim(), RegexOption.IGNORE_CASE) }.isSuccess
         }
         val isImageAttached = !editingImageUri.isNullOrBlank()
         val isEditingImageMissing = remember(editingImageUri) {
@@ -518,12 +521,7 @@ fun TextExpanderScreen(onClickBack: () -> Unit) {
             onConfirmed = {
                 val updated = shortcutsMap.toMutableMap()
                 val oldEntry = if (isEditMode) originalShortcutToEdit?.let { updated.remove(it) } else null
-                val key = if (editingIsRegex) {
-                    TextExpanderUtils.REGEX_PREFIX + editingPrefix.trim() + editingShortcut.trim()
-                } else {
-                    editingPrefix.trim() + editingShortcut.trim()
-                }
-                updated[key] = TextExpanderUtils.ShortcutEntry(editingTemplate.text, editingPrefix.trim(), editingImageUri)
+                updated[newKey] = TextExpanderUtils.ShortcutEntry(editingTemplate.text, editingPrefix.trim(), editingImageUri)
                 shortcutsMap = updated
                 TextExpanderUtils.saveShortcuts(context, updated)
                 if (oldEntry?.imageUri != null && oldEntry.imageUri != editingImageUri) {
@@ -535,7 +533,7 @@ fun TextExpanderScreen(onClickBack: () -> Unit) {
                 !isProcessingImage &&
                 editingShortcut.trim().isNotEmpty() &&
                 (editingTemplate.text.isNotEmpty() || !editingImageUri.isNullOrBlank()) &&
-                isRegexValid
+                isRegexValid && !isDuplicate
             },
             confirmButtonText = if (isEditMode) stringResource(R.string.save) else stringResource(R.string.add),
             neutralButtonText = if (isEditMode) stringResource(R.string.delete) else null,
@@ -582,6 +580,7 @@ fun TextExpanderScreen(onClickBack: () -> Unit) {
                             .fillMaxWidth()
                             .focusRequester(focusRequester),
                         singleLine = true,
+                        isError = isDuplicate,
                         label = { Text(if (editingIsRegex) stringResource(R.string.text_expander_regex_pattern_title) else stringResource(R.string.text_expander_shortcut_title)) }
                     )
 

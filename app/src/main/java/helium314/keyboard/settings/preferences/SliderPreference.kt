@@ -27,6 +27,7 @@ fun <T: Number> SliderPreference(
     key: String,
     description: @Composable (T) -> String,
     default: T,
+    resetDefault: T = default, // if [default] is derived from other settings
     range: ClosedFloatingPointRange<Float>,
     @DrawableRes icon: Int? = null,
     stepSize: Int? = null,
@@ -75,7 +76,7 @@ fun <T: Number> SliderPreference(
             },
             onValueChanged = onValueChanged,
             showDefault = true,
-            onDefault = { prefs.edit { remove(key) }; onConfirmed(default) },
+            onDefault = { prefs.edit { remove(key) }; onConfirmed(resetDefault) },
             intermediateSteps = stepSize?.let {
                 // this is not nice, but slider wants it like this...
                 ((range.endInclusive - range.start) / it - 1).toInt()

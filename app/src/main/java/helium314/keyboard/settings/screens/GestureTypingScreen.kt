@@ -198,10 +198,10 @@ fun createGestureTypingSettings(context: Context) = listOf(
         R.string.gesture_floating_preview_text, R.string.gesture_floating_preview_dynamic_summary)
     { def ->
         val ctx = LocalContext.current
-        SwitchPreference(def, Defaults.PREF_GESTURE_FLOATING_PREVIEW_DYNAMIC) {
+        // default value is based on system reduced motion
+        val default = Settings.readGestureDynamicPreviewDefault(ctx)
+        SwitchPreference(def, default) {
             // is this complexity and 2 pref keys for one setting really needed?
-            // default value is based on system reduced motion
-            val default = Settings.readGestureDynamicPreviewDefault(ctx)
             val followingSystem = it == default
             // allow the default to be overridden
             ctx.prefs().edit { putBoolean(Settings.PREF_GESTURE_DYNAMIC_PREVIEW_FOLLOW_SYSTEM, followingSystem) }
