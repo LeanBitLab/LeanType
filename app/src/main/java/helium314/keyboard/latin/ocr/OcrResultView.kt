@@ -45,7 +45,6 @@ class OcrResultView @JvmOverloads constructor(
 
     fun setListener(listener: OcrResultListener) {
         this.listener = listener
-        setupToolbarStrip()
     }
 
     fun setupToolbarStrip() {
