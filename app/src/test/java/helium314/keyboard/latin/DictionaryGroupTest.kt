@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.Mockito.RETURNS_DEFAULTS
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.never
@@ -172,5 +173,62 @@ class DictionaryGroupTest {
         assertFalse(isMainDictWordMethod.invoke(instance, "I,m") as Boolean)
         // removing "Of" must not block the valid lowercase "of" (blocking ignores case)
         assertFalse(isBlacklistedMethod.invoke(instance, "of") as Boolean)
+    }
+
+    @Test
+    fun testRemoveWord_SpecialCharactersAreNotReadAsRegex() {
+        val dictGroupClass = Class.forName("helium314.keyboard.latin.DictionaryGroup")
+        val constructor = dictGroupClass.declaredConstructors.first { it.parameterCount == 4 }
+        constructor.isAccessible = true
+        val instance = constructor.newInstance(Locale.ENGLISH, null, emptyMap<String, ExpandableBinaryDictionary>(), null)
+        val removeWord = dictGroupClass.getDeclaredMethod("removeWord", String::class.java, Boolean::class.javaPrimitiveType)
+        val removeFromBlacklist = dictGroupClass.getDeclaredMethod("removeFromBlacklist", String::class.java)
+        val isBlacklisted = dictGroupClass.getDeclaredMethod("isBlacklisted", String::class.java)
+        listOf(removeWord, removeFromBlacklist, isBlacklisted).forEach { it.isAccessible = true }
+        fun blocked(word: String) = isBlacklisted.invoke(instance, word) as Boolean
+
+        val words = listOf("US$", "(c)", "a.*", "x|y")
+        words.forEach { removeWord.invoke(instance, it, true) }
+        words.forEach { assertTrue(it, blocked(it)) }
+        listOf("us", "c", "abc", "x", "y").forEach { assertFalse(it, blocked(it)) }
+
+        words.forEach { removeFromBlacklist.invoke(instance, it) }
+        words.forEach { assertFalse(it, blocked(it)) }
+    }
+
+    /** Learns [word] and returns what is stored as word to isValid, or null if nothing is. */
+    private fun learn(mainFrequencies: Map<String, Int>, word: String, ngramContext: NgramContext): Pair<String, Boolean>? {
+        val dictGroupClass = Class.forName("helium314.keyboard.latin.DictionaryGroup")
+        val constructor = dictGroupClass.declaredConstructors.first { it.parameterCount == 4 }
+        constructor.isAccessible = true
+        val mainDict = mock(Dictionary::class.java) { call ->
+            when (call.method.name) {
+                "getFrequency" -> mainFrequencies[call.arguments[0]] ?: Dictionary.NOT_A_PROBABILITY
+                "isValidWord", "isInDictionary" -> (mainFrequencies[call.arguments[0]] ?: -1) >= 0
+                else -> RETURNS_DEFAULTS.answer(call)
+            }
+        }
+        var learned: Pair<String, Boolean>? = null
+        val history = mock(ExpandableBinaryDictionary::class.java) { call ->
+            if (call.method.name == "updateEntriesForWord") learned = call.arguments[1] as String to call.arguments[2] as Boolean
+            RETURNS_DEFAULTS.answer(call)
+        }
+        val group = constructor.newInstance(Locale.ENGLISH, mainDict, mapOf(Dictionary.TYPE_USER_HISTORY to history), null)
+        val method = DictionaryFacilitatorImpl::class.java.declaredMethods.first { it.name == "addWordToUserHistory" && it.parameterCount == 6 }
+        method.isAccessible = true
+        method.invoke(DictionaryFacilitatorImpl(), group, ngramContext, word, false, 1, true)
+        return learned
+    }
+
+    @Test
+    fun testLearnedWordHasTheValidityOfTheStoredForm() {
+        val start = NgramContext.BEGINNING_OF_SENTENCE
+        val middle = NgramContext(NgramContext.WordInfo("and"))
+        assertEquals("ok" to true, learn(mapOf("ok" to 150), "Ok", start))
+        assertEquals("ok" to true, learn(mapOf("ok" to 150), "Ok", middle))
+        assertEquals("zxyz" to false, learn(emptyMap(), "Zxyz", start))
+        assertEquals("Paris" to true, learn(mapOf("Paris" to 150), "Paris", start))
+        // frequency 0 is an offensive word
+        assertNull(learn(mapOf("bad" to 0), "Bad", start))
     }
 }

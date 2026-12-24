@@ -447,13 +447,15 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         if (dictionaryGroup.isBlacklisted(word)) return
         val userHistoryDictionary = dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY) ?: return
 
-        val mainFreq = dictionaryGroup.getDict(Dictionary.TYPE_MAIN)?.getFrequency(word) ?: Dictionary.NOT_A_PROBABILITY
+        val mainDict = dictionaryGroup.getDict(Dictionary.TYPE_MAIN)
+        val mainFreq = mainDict?.getFrequency(word) ?: Dictionary.NOT_A_PROBABILITY
         if (mainFreq == 0 && blockPotentiallyOffensive)
             return
         if (tryChangingWords)
             tryChangingWords = ngramContext.changeWordIfAfterBeginningOfSentence(changeFrom, changeTo)
 
         val wordToUse: String
+        var freqToUse = mainFreq // of wordToUse
         // Check for isBeginningOfSentenceContext too, because not all text fields auto-capitalize in this case.
         // Even if the user capitalizes manually, they most likely don't want the capitalized form suggested.
         if (wasAutoCapitalized || ngramContext.isBeginningOfSentenceContext) {
@@ -471,6 +473,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 // If however the word is not in the dictionary, or exists as a de-capitalized word
                 // only, then we consider that was a lower-case word that had been auto-capitalized.
                 wordToUse = decapitalizedWord
+                freqToUse = mainDict?.getFrequency(decapitalizedWord) ?: Dictionary.NOT_A_PROBABILITY
+                if (freqToUse == 0 && blockPotentiallyOffensive)
+                    return
                 tryChangingWords = true
                 changeFrom = word
                 changeTo = wordToUse
@@ -481,12 +486,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             // consolidation is done.
             // TODO: Remove this hack when ready.
             val lowerCasedWord = word.lowercase(dictionaryGroup.locale)
-            val lowerCaseFreqInMainDict = dictionaryGroup.getDict(Dictionary.TYPE_MAIN)?.getFrequency(lowerCasedWord)
-                ?: Dictionary.NOT_A_PROBABILITY
+            val lowerCaseFreqInMainDict = mainDict?.getFrequency(lowerCasedWord) ?: Dictionary.NOT_A_PROBABILITY
             wordToUse = if (mainFreq < lowerCaseFreqInMainDict
                 && lowerCaseFreqInMainDict >= CAPITALIZED_FORM_MAX_PROBABILITY_FOR_INSERT
             ) {
                 // Use lower cased word as the word can be a distracter of the popular word.
+                freqToUse = lowerCaseFreqInMainDict
                 lowerCasedWord
             } else {
                 word
@@ -494,7 +499,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
         // We demote unrecognized words (frequency <= 0) by specifying them as "invalid".
         // We don't add words with 0-frequency (assuming they would be profanity etc.).
-        val isValid = mainFreq > 0
+        val isValid = freqToUse > 0
         UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, wordToUse, isValid, timeStampInSeconds)
     }
 
@@ -1311,7 +1316,7 @@ private class DictionaryGroup(
 
         // Main dictionary words are blocked too, otherwise they come right back as predictions. This is safe for
         // core words like "in" or "I'm" (#861): blocking them only affects predictions, not typing.
-        if (block) addToBlacklist(lowercase)
+        if (block) addToBlacklist(literalPattern(lowercase))
     }
 
     // --------------- Confidence for multilingual typing -------------------
@@ -1388,6 +1393,10 @@ private class DictionaryGroup(
         }
         return false
     }
+
+    /** The blacklist entry that blocks only [word]: `us$` read as a regex would block "us". */
+    private fun literalPattern(word: String): String =
+        if (isRegexPattern(word)) word.replace(REGEX_SPECIAL_CHARS) { "\\" + it.value } else word
 
     private fun rebuildCompiledPatterns() {
         rebuildCompiledPatterns(blacklist)
@@ -1500,8 +1509,9 @@ private class DictionaryGroup(
         val trimmed = word.trim()
         if (trimmed.isEmpty()) return
         val lowercase = trimmed.lowercase(locale)
+        val entries = setOf(lowercase, literalPattern(lowercase))
         synchronized(blacklistLock) {
-            if (!blacklist.remove(lowercase)) return
+            if (!blacklist.removeAll(entries)) return
             rebuildCompiledPatterns()
         }
         val file = blacklistFile ?: return
@@ -1518,7 +1528,7 @@ private class DictionaryGroup(
                             val lines = f.readLines()
                             val newLines = lines
                                 .map { it.trim() }
-                                .filter { it.isNotEmpty() && it.lowercase(locale) != lowercase }
+                                .filter { it.isNotEmpty() && it.lowercase(locale) !in entries }
                             if (newLines.size != lines.size) {
                                 f.writeText(newLines.joinToString("\n") + if (newLines.isEmpty()) "" else "\n")
                             }
@@ -1619,5 +1629,6 @@ private class DictionaryGroup(
         private val blacklistWriter = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
         private val TAG = DictionaryGroup::class.java.simpleName
         const val MAX_CONFIDENCE = 2
+        private val REGEX_SPECIAL_CHARS = Regex("""[\\^$.|?*+()\[\]{}]""")
     }
 }
