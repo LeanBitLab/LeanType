@@ -92,4 +92,10 @@ class TextExpanderTextTest {
         assertEquals("/data/user/0/app/files/text_expander_images/img_2.png", parsed.entries["diagram"]?.imageUri)
         assertEquals("", parsed.entries["diagram"]?.template)
     }
+
+    @Test fun `regex is checked together with its prefix`() {
+        val existing = mapOf(TextExpanderUtils.REGEX_PREFIX + "+\\d{3}" to ShortcutEntry("x", "+"))
+        val errors = TextExpanderText.parse("=== regex: +\\d{3} ===\nx", existing).errors
+        assertEquals(listOf(TextExpanderText.Error(1, ErrorKind.INVALID_REGEX, "+\\d{3}")), errors)
+    }
 }

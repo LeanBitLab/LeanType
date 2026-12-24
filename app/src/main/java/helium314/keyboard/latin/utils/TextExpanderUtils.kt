@@ -748,7 +748,8 @@ object TextExpanderUtils {
                     } else 0
 
                     val isExactMatch = target.equals(typedWord, ignoreCase = true) ||
-                        (prefix.isEmpty() && textBeforeCursor.endsWith(shortcut, ignoreCase = true))
+                        (prefix.isEmpty() && textBeforeCursor.endsWith(shortcut, ignoreCase = true)
+                            && !isEndOfLongerWord(textBeforeCursor, shortcut))
 
                     val isMatch = when {
                         isExactMatch -> true
@@ -799,6 +800,22 @@ object TextExpanderUtils {
         // with fewer slots in the strip, the remaining matches are still reachable in more suggestions
         return matches.take(maxOf(suggestionsInStrip, MIN_SUGGESTION_MATCHES)).map { it.match }
     }
+
+    /** Whether [shortcut] at the end of [text] is only the last part of a word, like "ok" in "book" */
+    private fun isEndOfLongerWord(text: String, shortcut: String): Boolean {
+        val start = text.length - shortcut.length
+        if (start <= 0 || !Character.isLetterOrDigit(shortcut.codePointAt(0))) return false
+        val previous = text.codePointBefore(start)
+        val type = Character.getType(previous)
+        if (!Character.isLetterOrDigit(previous) && type != Character.NON_SPACING_MARK.toInt()
+            && type != Character.COMBINING_SPACING_MARK.toInt()) return false
+        // scripts without spaces between words
+        return !Character.isIdeographic(previous) && previous !in 0x3040..0x30FF // Hiragana, Katakana
+            && noSpaceScripts.none { ScriptUtils.isLetterPartOfScript(previous, it) }
+    }
+
+    private val noSpaceScripts =
+        listOf(ScriptUtils.SCRIPT_THAI, ScriptUtils.SCRIPT_LAO, ScriptUtils.SCRIPT_KHMER, ScriptUtils.SCRIPT_MYANMAR)
 
     private fun formatPreview(template: String): String {
         var preview = template.replace('\n', ' ').replace('\r', ' ').trim()

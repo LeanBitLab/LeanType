@@ -229,8 +229,9 @@ object AppUpdatesManager {
         }
     }
 
-    suspend fun checkAllUpdates(context: Context): Pair<Boolean, List<PluginUpdateStatus>> {
-        if (BuildConfig.FLAVOR != "standard") return Pair(false, emptyList())
+    /** Returns whether the latest app version could be fetched, the results are stored */
+    suspend fun checkAllUpdates(context: Context): Boolean {
+        if (BuildConfig.FLAVOR != "standard") return false
         return withContext(Dispatchers.IO) {
             val appUpdateDeferred = async {
                 fetchLatestTag(Links.GITHUB_RELEASES_API)
@@ -256,7 +257,7 @@ object AppUpdatesManager {
             }
 
             _updateState.value++
-            Pair(hasAppUpdate(context), getInstalledPluginStatuses(context))
+            appRemoteTag != null
         }
     }
 

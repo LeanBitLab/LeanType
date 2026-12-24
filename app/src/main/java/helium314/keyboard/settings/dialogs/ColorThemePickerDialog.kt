@@ -92,9 +92,9 @@ fun ColorThemePickerDialog(
             else -> null
         }
     }.toSortedSet() // we don't want duplicates, and we want a consistent order
-    // a user theme with one of the newer built-in names hides the built-in one, list keys must be unique
+    // a user theme with a built-in name hides the built-in one, list keys must be unique
     val defaultColors = KeyboardTheme.getAvailableDefaultColors(prefs, isNight)
-        .filterNot { it in KeyboardTheme.NEWER_THEMES && it in userColors }
+        .filterNot { it in userColors }
     val selectedColor = prefs.getString(setting.key, default) ?: default
     if (selectedColor !in defaultColors)
         userColors.add(selectedColor) // there are cases where we have no settings for a user theme

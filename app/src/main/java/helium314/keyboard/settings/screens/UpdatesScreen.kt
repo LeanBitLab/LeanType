@@ -89,6 +89,7 @@ fun UpdatesScreen(
     val updateTrigger by AppUpdatesManager.updateState.collectAsState()
     var isCheckingUpdates by remember { mutableStateOf(false) }
     var updateCheckStatus by remember { mutableStateOf<String?>(null) }
+    var checkFailed by remember { mutableStateOf(false) }
     val isAppUpdateAvailable = remember(updateTrigger) { AppUpdatesManager.hasAppUpdate(context) }
     val latestVersionTag = remember(updateTrigger) { AppUpdatesManager.getAppLatestVersion(context) }
     val pluginStatuses = remember(updateTrigger) { AppUpdatesManager.getInstalledPluginStatuses(context) }
@@ -99,16 +100,20 @@ fun UpdatesScreen(
 
         isCheckingUpdates = true
         updateCheckStatus = null
+        checkFailed = false
         scope.launch {
             try {
-                val (appUpdate, _) = AppUpdatesManager.checkAllUpdates(context)
-                if (appUpdate) {
+                checkFailed = !AppUpdatesManager.checkAllUpdates(context)
+                if (AppUpdatesManager.hasAppUpdate(context)) { // maybe known from an earlier check
                     val tag = AppUpdatesManager.getAppLatestVersion(context)
                     updateCheckStatus = context.getString(R.string.updates_update_available, tag ?: "")
+                } else if (checkFailed) {
+                    updateCheckStatus = context.getString(R.string.updates_network_error)
                 } else {
                     updateCheckStatus = context.getString(R.string.updates_up_to_date)
                 }
             } catch (e: Exception) {
+                checkFailed = true
                 updateCheckStatus = context.getString(R.string.updates_network_error)
             } finally {
                 isCheckingUpdates = false
@@ -306,7 +311,7 @@ fun UpdatesScreen(
                                                 )
                                             }
                                         }
-                                    } else if (updateCheckStatus != null || AppUpdatesManager.getAppLatestVersion(context) != null) {
+                                    } else if (!checkFailed && (updateCheckStatus != null || AppUpdatesManager.getAppLatestVersion(context) != null)) {
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
                                             color = MaterialTheme.colorScheme.surfaceVariant

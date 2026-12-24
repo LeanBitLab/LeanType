@@ -53,7 +53,8 @@ fun SliderDialog(
         return (range.start + stepsCount * step).coerceIn(range.start, range.endInclusive)
     }
 
-    var sliderPosition by remember { mutableFloatStateOf(snapToStep(initialValue)) }
+    // not snapped, confirming without a change must keep a value between the steps
+    var sliderPosition by remember { mutableFloatStateOf(initialValue.coerceIn(range.start, range.endInclusive)) }
 
     ThreeButtonAlertDialog(
         onDismissRequest = onDismissRequest,

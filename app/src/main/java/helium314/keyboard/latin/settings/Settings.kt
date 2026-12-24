@@ -1056,8 +1056,8 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
             val more = prefs.getBoolean(PREF_MORE_AUTO_CORRECTION, Defaults.PREF_MORE_AUTO_CORRECTION)
             return when {
                 threshold < 0f -> AUTO_CORRECT_LEVEL_VERY_AGGRESSIVE
-                more -> AUTO_CORRECT_LEVEL_AGGRESSIVE
                 threshold >= 0.18f -> AUTO_CORRECT_LEVEL_MODEST
+                more -> AUTO_CORRECT_LEVEL_AGGRESSIVE
                 else -> AUTO_CORRECT_LEVEL_BALANCED
             }
         }
