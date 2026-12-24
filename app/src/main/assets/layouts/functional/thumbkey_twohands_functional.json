@@ -1,0 +1,24 @@
+[
+  [
+    { "$": "keyboard_state_selector",
+      "alphabet": { "label": "action", "width": 0.14285714285714285, "labelFlags": 1075838976 },
+      "default": { "label": "0", "width": 0.14285714285714285 }
+    },
+    { "$": "keyboard_state_selector",
+      "alphabet": { "label": "space", "width": 0.5714285714285714 },
+      "default": { "label": "space", "width": 0.2857142857142857 }
+    },
+    { "$": "keyboard_state_selector",
+      "alphabet": { "label": "delete", "width": 0.14285714285714285, "labelFlags": 2097152 },
+      "default": { "label": "action", "width": 0.14285714285714285, "labelFlags": 1075838976 }
+    },
+    { "$": "keyboard_state_selector",
+      "alphabet": { "label": "action", "width": 0.14285714285714285, "labelFlags": 1075838976 },
+      "default": { "label": "0", "width": 0.14285714285714285 }
+    },
+    { "$": "keyboard_state_selector",
+      "symbols": { "label": "space", "width": 0.2857142857142857 },
+      "moreSymbols": { "label": "space", "width": 0.2857142857142857 }
+    }
+  ]
+]

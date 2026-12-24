@@ -451,7 +451,12 @@ class KeyboardState(private val switchActions: SwitchActions) {
                 // Recapitalizing may have ended without a shift state update, e.g. by typing a letter
                 // after the capitalization of the composing word was changed with shift.
                 if (recapitalizeMode == null) this.recapitalizeMode = null
-                onPressShift()
+                if (mode == Mode.NUMPAD) {
+                    setAlphabetKeyboard(autoCapsFlags, recapitalizeMode)
+                    setShifted(ShiftMode.MANUAL)
+                } else {
+                    onPressShift()
+                }
             }
             KeyCode.CAPS_LOCK -> {} // Nothing to do here. See onReleaseKey.
             KeyCode.SYMBOL_ALPHA -> onPressAlphaSymbol(autoCapsFlags, recapitalizeMode)
