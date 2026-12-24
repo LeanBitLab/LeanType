@@ -4,10 +4,19 @@ package helium314.keyboard.latin.utils
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import java.net.HttpURLConnection
 import java.net.NetworkInterface
+import java.net.URL
 
 object NetworkUtils {
     private const val TAG = "NetworkUtils"
+
+    /** Without timeouts a server that stops answering would keep a download waiting forever. The read timeout is per read, not in total. */
+    fun openDownload(url: URL, connectTimeoutMs: Int = 15000, readTimeoutMs: Int = 30000): HttpURLConnection =
+        (url.openConnection() as HttpURLConnection).apply {
+            connectTimeout = connectTimeoutMs
+            readTimeout = readTimeoutMs
+        }
 
     fun isNetworkAvailable(context: Context): Boolean {
         try {

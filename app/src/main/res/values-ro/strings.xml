@@ -1575,8 +1575,6 @@ Activează inferența GGUF / llama.cpp pe dispozitiv pentru corectură și refor
     <string name="setup_not_active_title">Activați %s</string>
     <string name="setup_not_active_summary">Atingeți pentru a finaliza configurarea tastaturii</string>
     <string name="setup_welcome_summary">Rulați vrăjitorul de configurare și configurare inițială</string>
-    <string name="localized_numbers_in_popups"></string>
-    <string name="localized_numbers_in_popups_summary"></string>
     <string name="text_expander_suggestions_title">Afișați în sugestii</string>
     <string name="text_expander_suggestions_summary">Afișați fragmente de text extensibile în banda de sugestii în timp ce introduceți text.</string>
     <string name="text_expander_suggestions_only_title">Numai sugestie (fără extindere automată)</string>

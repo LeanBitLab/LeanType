@@ -149,7 +149,7 @@ object LanguagePacks {
         for (locale in wantedLocales(context)) {
             val url = "$RELEASES_URL/download/$tag/$locale.apk"
             try {
-                val conn = URL(url).openConnection() as HttpURLConnection
+                val conn = NetworkUtils.openDownload(URL(url))
                 conn.setRequestProperty("User-Agent", Links.USER_AGENT)
                 if (conn.responseCode != HttpURLConnection.HTTP_OK) {
                     Log.i(TAG, "no pack at $url (${conn.responseCode})")

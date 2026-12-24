@@ -8,6 +8,7 @@ import dalvik.system.DexClassLoader
 import helium314.keyboard.compat.contentLengthLongCompat
 import helium314.keyboard.latin.utils.replaceFile
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.NetworkUtils
 import helium314.keyboard.latin.utils.prefs
 import java.io.File
 
@@ -82,7 +83,7 @@ object OcrPluginLoader {
         for (urlStr in urlsToTry) {
             try {
                 val url = java.net.URL(urlStr)
-                val conn = url.openConnection() as java.net.HttpURLConnection
+                val conn = NetworkUtils.openDownload(url)
                 conn.instanceFollowRedirects = true
                 conn.setRequestProperty("User-Agent", Links.USER_AGENT)
                 conn.connect()
@@ -96,7 +97,7 @@ object OcrPluginLoader {
                     val nextUrl = java.net.URL(redirectConn.url, newUrl)
                     // the downloaded code runs inside the keyboard, never fetch it unencrypted
                     if (nextUrl.protocol != "https") throw java.io.IOException("Insecure redirect")
-                    redirectConn = nextUrl.openConnection() as java.net.HttpURLConnection
+                    redirectConn = NetworkUtils.openDownload(nextUrl)
                     redirectConn.setRequestProperty("User-Agent", Links.USER_AGENT)
                     redirectConn.connect()
                     status = redirectConn.responseCode

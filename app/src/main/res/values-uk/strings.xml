@@ -1517,7 +1517,6 @@
     <string name="fine_tune_advanced_title">Фізичні та експериментальні клавіатури</string>
     <string name="layout_symbols_cjk">Символи (китайські / CJK)</string>
     <string name="import_blocked_words">Імпорт заблокованих слів</string>
-    <string name="export_blocked_words"></string>
     <string name="blocked_words_imported_count">Імпортовано%1$dзаблокованих слів (%2$dдублікатів пропущено)</string>
     <string name="blocked_words_exported_count">Експортовано%1$dзаблокованих слів</string>
     <string name="blocked_words_no_words_to_export">Немає заблокованих слів для експорту</string>
@@ -1541,7 +1540,6 @@
     <string name="setup_not_active_title">Увімкнути %s</string>
     <string name="setup_not_active_summary">Торкніться, щоб завершити налаштування клавіатури</string>
     <string name="setup_welcome_summary">Запустіть майстер початкового налаштування та налаштування</string>
-    <string name="localized_numbers_in_popups"></string>
     <string name="localized_numbers_in_popups_summary">Показувати локалізовані цифри у спливаючих вікнах номерного рядка, якщо номерний рядок використовує латинські цифри</string>
     <string name="text_expander_suggestions_title">Показати в пропозиціях</string>
     <string name="text_expander_suggestions_summary">Показувати фрагменти тексту, що розгортаються, у смузі пропозицій під час введення.</string>
@@ -1589,7 +1587,6 @@
     <string name="text_expander_change_image">Змінити фото</string>
     <string name="text_expander_remove_image">Видалити фото</string>
     <string name="text_expander_image_shortcut_badge">Фото</string>
-    <string name="text_expander_image_optional_label"></string>
     <string name="text_expander_delete_confirm_title">Видалити ярлик</string>
     <string name="text_expander_delete_confirm_message">Ви впевнені, що хочете видалити \"%s\"?</string>
     <string name="text_expander_create_first_button">Створити ярлик</string>

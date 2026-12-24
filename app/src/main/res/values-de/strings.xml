@@ -1536,9 +1536,7 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="cjk_candidate_next_page">Nächste Kandidaten</string>
     <string name="cjk_settings_title">CJK-Eingabe</string>
     <string name="cjk_plugin_management">Plugin-Verwaltung</string>
-    <string name="load_cjk_plugin"></string>
     <string name="load_cjk_plugin_success">CJK-Plugin erfolgreich importiert</string>
-    <string name="load_cjk_plugin_failed"></string>
     <string name="cjk_plugin_active_status">Plugin aktiv</string>
     <string name="cjk_plugin_active_version_status">Plugin aktiv (v%s)</string>
     <string name="cjk_plugin_downloading">CJK-Plugin wird heruntergeladen…</string>
@@ -1612,7 +1610,6 @@ Ermöglicht lokale GGUF / llama.cpp-Inferenz für Korrekturlesen und Umschreiben
     <string name="setup_wizard_title">Einrichtungsassistent</string>
     <string name="setup_not_active_title">%s aktivieren</string>
     <string name="setup_not_active_summary">Tippen Sie hier, um die Tastatureinrichtung abzuschließen</string>
-    <string name="setup_welcome_summary"></string>
     <string name="localized_numbers_in_popups">Lokalisierte Nummern in Popups</string>
     <string name="localized_numbers_in_popups_summary">Zeigen Sie lokalisierte Ziffern in Zahlenzeilen-Popups an, wenn die Zahlenzeile lateinische Ziffern verwendet</string>
     <string name="text_expander_suggestions_title">In Vorschlägen anzeigen</string>
