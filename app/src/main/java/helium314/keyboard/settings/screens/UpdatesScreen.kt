@@ -64,16 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Fixed: app could not start on Android 6 without the GIF plugin",
-    "• Fixed: downloads failed on Android 6 to 7.1.0",
-    "• Fixed: expired clips could still be pasted (with a saved retention time, Android 8+)",
-    "• Fixed: backup restore checks the file first and keeps settings it does not contain",
-    "• Fixed: voice typing no longer deletes text that was not dictated",
-    "• Fixed: other Android 6 crashes, narrow floating keyboard and text expander crashes",
-    "• Fixed: autofill icon back to normal size with even margins",
-    "• Added: loading bar while files are imported",
-    "• Added: swipe plugin update button in the gesture engine dialog",
-    "• Added: monthly support option"
+    "• Fixed: a tap outside the suggestion popup only closes it",
+    "• Fixed: a typed space is kept before brackets, colon and semicolon",
+    "• Changed: less memory use, capitalized known words are no longer learned",
+    "• Fixed: dismissed clips and typed text stay out of backups and logs",
+    "• Fixed: AI results keep the text typed during a request",
+    "• Fixed: keyboard stuck after docking or a cancelled swipe",
+    "• Fixed: delete word and swipe typing in more scripts",
+    "• Fixed: voice typing keeps your word, handwriting drops late results",
+    "• Fixed: clipboard images and recent clips are in backups",
+    "• Changed: back on the custom AI key screen discards changes"
 )
 
 @Composable

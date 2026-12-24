@@ -1,8 +1,9 @@
-- Fixed: app could not start on Android 6 without the GIF plugin
-- Fixed: downloads failed on Android 6 to 7.1
-- Fixed: expired clips could still be pasted
-- Fixed: backup restore checks the file before replacing data
-- Fixed: voice typing no longer deletes text you did not dictate
-- Fixed: autofill icon size, crashes and plugin downloads
-- Added: loading bar for imports, swipe plugin update button
-- Added: monthly support option
+- Fixed: tap outside suggestion popup only closes it
+- Fixed: typed space kept before brackets and colons
+- Less memory use, fewer wrong learned words
+- Privacy: dismissed clips and typed text not stored or logged
+- Fixed: AI results no longer overwrite new typing
+- Fixed: keyboard stuck states, delete word and swipe in more scripts
+- Fixed: voice typing and handwriting
+- Fixed: backup, clipboard, text expander and settings
+- Fixed: layouts, sounds, GIFs and downloads
