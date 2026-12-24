@@ -144,6 +144,8 @@ class OcrCameraManager(private val context: Context) {
             return
         }
 
+        // the callbacks run on the camera thread, but errors are shown in the view
+        val mainExecutor = ContextCompat.getMainExecutor(context)
         capture.takePicture(
             cameraExecutor,
             object : ImageCapture.OnImageCapturedCallback() {
@@ -160,13 +162,13 @@ class OcrCameraManager(private val context: Context) {
                     } catch (e: Exception) {
                         image.close()
                         Log.e(TAG, "Error processing captured frame", e)
-                        onError(e)
+                        mainExecutor.execute { onError(e) }
                     }
                 }
 
                 override fun onError(exception: ImageCaptureException) {
                     Log.e(TAG, "Image capture error", exception)
-                    onError(exception)
+                    mainExecutor.execute { onError(exception) }
                 }
             }
         )

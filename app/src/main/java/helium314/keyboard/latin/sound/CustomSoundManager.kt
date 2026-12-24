@@ -201,7 +201,23 @@ class CustomSoundManager private constructor(private val appContext: Context) {
         lastLoadedPackId = packId
     }
 
+    /** the files of a pack were replaced or deleted, so its loaded previews are outdated */
+    @Synchronized
+    private fun removePreviews(packId: String) {
+        val prefix = SoundPackImporter.getPackDir(appContext, packId).absolutePath + File.separator
+        previewCache.keys.filter { it.startsWith(prefix) }.forEach(::removePreview)
+    }
+
+    private fun removePreview(path: String) {
+        val sampleId = previewCache.remove(path) ?: return
+        if (sampleId == 0) return
+        previewReady.remove(sampleId)
+        pendingPreview.remove(sampleId)
+        try { previewSoundPool?.unload(sampleId) } catch (_: Throwable) {}
+    }
+
     fun reloadIfActive(packId: String) {
+        removePreviews(packId)
         if (activePackId == packId) {
             loadActivePack()
             lastLoadedPackId = packId
@@ -487,17 +503,11 @@ class CustomSoundManager private constructor(private val appContext: Context) {
 
             if (fileToPlay != null && fileToPlay.exists()) {
                 val path = fileToPlay.absolutePath
-                if (previewCache.size >= 16 && !previewCache.containsKey(path)) {
-                    val oldestKey = previewCache.keys().nextElement()
-                    val evictedId = previewCache.remove(oldestKey)
-                    if (evictedId != null && evictedId != 0) {
-                        previewReady.remove(evictedId)
-                        pendingPreview.remove(evictedId)
-                        try { pPool.unload(evictedId) } catch (_: Throwable) {}
-                    }
-                }
-                val sampleId = previewCache.getOrPut(path) {
-                    loadFileSample(pPool, fileToPlay)
+                val sampleId = synchronized(this@CustomSoundManager) {
+                    if (pPool !== previewSoundPool) return@launch // released in the meantime
+                    if (previewCache.size >= 16 && !previewCache.containsKey(path))
+                        removePreview(previewCache.keys().nextElement())
+                    previewCache.getOrPut(path) { loadFileSample(pPool, fileToPlay) }
                 }
                 if (sampleId != 0) {
                     val actualVol = if (volume < 0f) 0.8f else volume.coerceIn(0.1f, 1f)

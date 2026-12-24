@@ -66,4 +66,14 @@ class TextExpanderAuditTest {
         val kept = SuggestedWords.getTypedWordAndPreviousSuggestions(info("adqz", SuggestedWordInfo.KIND_TYPED, null), previous)
         assertEquals(listOf("adqz", "add"), kept.map { it.mWord })
     }
+
+    @Test fun `long texts are not cut inside an emoji`() {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("t", "a".repeat(4999) + "😀b"))
+        assertEquals("a".repeat(4999), TextExpanderUtils.expand("%clipboard%", context))
+        clipboard.setPrimaryClip(ClipData.newPlainText("t", "a".repeat(4998) + "😀b"))
+        assertEquals("a".repeat(4998) + "😀", TextExpanderUtils.expand("%clipboard%", context))
+        clipboard.setPrimaryClip(ClipData.newPlainText("t", "a".repeat(4998) + "😀"))
+        assertEquals("a".repeat(4998) + "😀", TextExpanderUtils.expand("%clipboard%", context))
+    }
 }
