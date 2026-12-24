@@ -45,6 +45,7 @@ import helium314.keyboard.latin.style.UnicodeStyleEngine
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.common.StringUtils
+import helium314.keyboard.latin.common.getFullEmojiAtEnd
 import helium314.keyboard.latin.common.getTextWithAutoCorrectionIndicatorUnderline
 import helium314.keyboard.latin.common.getTextWithSuggestionSpan
 import helium314.keyboard.latin.common.isEmoji
@@ -1773,7 +1774,7 @@ class InputLogic(
             if (textBefore.isEmpty()) return true
             val length = textBefore.length - getStartOfPreviousWord(textBefore)
             if (InputTypeUtils.isWebEditor(getCurrentInputEditorInfo())) {
-                repeat(length) { sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL) }
+                repeat(countBackspaces(textBefore.takeLast(length))) { sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL) }
             } else {
                 mConnection.deleteTextBeforeCursor(length)
             }
@@ -1820,7 +1821,7 @@ class InputLogic(
         if (length <= 0) return
 
         if (InputTypeUtils.isWebEditor(getCurrentInputEditorInfo())) {
-            repeat(length) { sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL) }
+            repeat(countBackspaces(textBefore.takeLast(length))) { sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL) }
         } else {
             mConnection.deleteTextBeforeCursor(length)
         }
@@ -3722,23 +3723,51 @@ class InputLogic(
         }
         private val CURSOR_PATTERN = java.util.regex.Pattern.compile("%cursor(\\d+)%")
 
+        /** How often delete must be pressed in a web editor to remove [text]: once per emoji, otherwise once per codepoint. */
+        internal fun countBackspaces(text: String): Int {
+            var end = text.length
+            var count = 0
+            while (end > 0) {
+                val emojiLength = getFullEmojiAtEnd(text.substring(0, end)).length
+                end -= if (emojiLength > 0) emojiLength else Character.charCount(Character.codePointBefore(text, end))
+                count++
+            }
+            return count
+        }
+
         /**
-         * Index where the word before the end of [text] starts, including whitespace and punctuation
+         * Index where the word before [end] starts in [text], including whitespace and punctuation
          * after it, but keeping the whitespace before it (so "one two " -> "one ").
+         * Vowel signs, accents and joiners belong to the character before them.
          */
-        internal fun getStartOfPreviousWord(text: String): Int {
-            var i = text.length
+        internal fun getStartOfPreviousWord(text: String, end: Int = text.length): Int {
+            var i = end
             fun skipWhile(predicate: (Int) -> Boolean) {
                 while (i > 0) {
-                    val cp = Character.codePointBefore(text, i)
-                    if (!predicate(cp)) break
-                    i -= Character.charCount(cp)
+                    val last = Character.codePointBefore(text, i)
+                    var start = i - Character.charCount(last)
+                    var base = last
+                    while (start > 0 && isMarkOrJoiner(base)) {
+                        base = Character.codePointBefore(text, start)
+                        start -= Character.charCount(base)
+                    }
+                    if (Character.isWhitespace(base) && base != last) { // marks without a character
+                        base = last
+                        start = i - Character.charCount(last)
+                    }
+                    if (!predicate(base)) break
+                    i = start
                 }
             }
             skipWhile { Character.isWhitespace(it) }
             skipWhile { !Character.isLetterOrDigit(it) && !Character.isWhitespace(it) }
             skipWhile { Character.isLetterOrDigit(it) }
             return i
+        }
+
+        private fun isMarkOrJoiner(codePoint: Int): Boolean = when (Character.getType(codePoint).toByte()) {
+            Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+            else -> codePoint == KeyCode.ZWNJ || codePoint == KeyCode.ZWJ
         }
 
         private fun isSentencePunctuation(codePoint: Int): Boolean = codePoint.toChar() in ".,?!؟،।॥。、።፣፤፧"
