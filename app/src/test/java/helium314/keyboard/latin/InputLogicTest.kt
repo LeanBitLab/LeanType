@@ -2770,6 +2770,21 @@ class InputLogicTest {
         }
     }
 
+    @Test fun `a typed space is only replaced by sentence punctuation`() {
+        for (punctuation in listOf(")", "]", "}", ":", ";")) {
+            reset()
+            chainInput("hello ")
+            typeNoAssert(punctuation)
+            assertEquals("hello $punctuation", text)
+        }
+        for (punctuation in listOf(".", ",", "?", "!")) {
+            reset()
+            chainInput("hello ")
+            typeNoAssert(punctuation)
+            assertEquals("hello$punctuation", text)
+        }
+    }
+
     @Test fun `moving the cursor after a word delete swipe keeps the space before punctuation`() {
         swipeDeleteLastWord(byWord = true)
         setCursorPosition(6)

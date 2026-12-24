@@ -2246,11 +2246,15 @@ class InputLogic(
             return false
         }
 
-        // ponytail: only strip auto-inserted spaces (WEAK/PHANTOM/SWAP), never manual (NONE)
-        // A space kept by a word delete swipe may have been typed by hand, so only sentence punctuation replaces it:
-        // that ends the previous word, while e.g. ":)" or a bracket may be meant to stay apart.
-        val spaceMayBeStripped = if (SpaceState.KEPT_BY_SWIPE == inputTransaction.spaceState) isSentencePunctuation(codePoint)
-            else SpaceState.NONE != inputTransaction.spaceState
+        // Automatic spaces (PHANTOM/SWAP) are stripped, a space that was already in the text (NONE) never is.
+        // A space typed by hand (WEAK) or kept by a word delete swipe is only replaced by sentence punctuation:
+        // that ends the previous word, while e.g. ":)" or a bracket may be meant to stay apart (#1236).
+        val spaceMayBeStripped = when (inputTransaction.spaceState) {
+            SpaceState.NONE -> false
+            SpaceState.KEPT_BY_SWIPE -> isSentencePunctuation(codePoint)
+            SpaceState.WEAK -> isFromSuggestionStrip || isSentencePunctuation(codePoint)
+            else -> true
+        }
         if (!inputTransaction.settingsValues.mPreserveSpaceBeforePunctuation
             && isSpaceStrippingPunctuation(codePoint)
             && !inputTransaction.settingsValues.isUsuallyPrecededBySpace(codePoint)
@@ -3808,7 +3812,7 @@ class InputLogic(
             else -> codePoint == KeyCode.ZWNJ || codePoint == KeyCode.ZWJ
         }
 
-        private fun isSentencePunctuation(codePoint: Int): Boolean = codePoint.toChar() in ".,?!؟،।॥。、።፣፤፧"
+        private fun isSentencePunctuation(codePoint: Int): Boolean = codePoint.toChar() in ".,?!؟،।॥。、，？！።፣፤፧"
 
         fun isSpaceStrippingPunctuation(codePoint: Int): Boolean {
             return codePoint == '.'.code
