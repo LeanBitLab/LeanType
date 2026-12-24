@@ -76,4 +76,16 @@ class TextExpanderAuditTest {
         clipboard.setPrimaryClip(ClipData.newPlainText("t", "a".repeat(4998) + "😀"))
         assertEquals("a".repeat(4998) + "😀", TextExpanderUtils.expand("%clipboard%", context))
     }
+
+    @Test
+    fun shortcutAtTheEndOfALongerWordIsNotOffered() {
+        shortcuts("ok" to "Okay", "@ok" to "Mail")
+        fun offers(typed: String, text: String = typed) =
+            TextExpanderUtils.getMatchingSuggestions(typed, text, context).map { it.template }
+        assertEquals(emptyList<String>(), offers("book"))
+        assertEquals(emptyList<String>(), offers("e\u0301ok")) // after a combining mark
+        assertEquals(listOf("Okay"), offers("ok", "a ok"))
+        assertEquals(listOf("Okay"), offers("\u4f60ok")) // no spaces between words in Chinese
+        assertEquals("Mail", offers("ok", "me@ok").first())
+    }
 }

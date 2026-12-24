@@ -88,6 +88,12 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             THEME_ARCTIC, THEME_SOLAR_LIGHT, THEME_SOLAR_DARK, THEME_OCEAN, THEME_DYNAMIC_SUBTLE,
             THEME_CLEAN_LIGHT, THEME_CLEAN_DARK, THEME_GRAPHITE, THEME_PURE_BLACK, THEME_DEEP_SEA, THEME_PASTEL,
         )
+        /** names that user themes can't be given, whether or not the theme is currently available */
+        private val BUILT_IN_THEMES = NEWER_THEMES + setOf(
+            THEME_LIGHT, THEME_LEANBITLAB_LIGHT, THEME_LEANBITLAB_DARK, THEME_HOLO_WHITE, THEME_DARK, THEME_DARKER,
+            THEME_BLACK, THEME_DYNAMIC, THEME_BLUE_GRAY, THEME_BROWN, THEME_CHOCOLATE, THEME_CLOUDY, THEME_FOREST,
+            THEME_INDIGO, THEME_MINT_AND_PINK, THEME_PINK, THEME_SAND, THEME_VIOLETTE,
+        )
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
             if (!isNight) THEME_LIGHT else null,
             if (!isNight) THEME_LEANBITLAB_LIGHT else null,
@@ -214,7 +220,7 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                                 else -> DynamicColors.Variant.DEFAULT
                             }
                         )
-                    else getThemeColors(THEME_LIGHT, themeStyle, context, prefs, isNight, loadBackgroundImage)
+                    else getThemeColors(if (isNight) THEME_DARK else THEME_LIGHT, themeStyle, context, prefs, isNight, loadBackgroundImage)
                 }
                 THEME_WARM_NIGHT -> simple("#E0954A", "#1C1712", "#2A231C", "#352C23", "#F1D9B5", "#A88F70", "#F0A050", "#E39BB0")
                 THEME_HIGH_CONTRAST_LIGHT -> simple("#0040DD", "#C8C8C8", "#FFFFFF", "#A0A0A0", "#000000", "#000000", "#0030B0", "#A0001C")
@@ -555,7 +561,7 @@ private constructor(val themeId: Int, val mStyleId: Int) {
         }
 
         fun getUnusedThemeName(initialName: String, prefs: SharedPreferences): String {
-            val existingNames = getExistingThemeNames(prefs) + NEWER_THEMES
+            val existingNames = getExistingThemeNames(prefs) + BUILT_IN_THEMES
             if (initialName !in existingNames) return initialName
             var i = 1
             while ("$initialName$i" in existingNames)
@@ -578,7 +584,7 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             if (to.isBlank()) return false // don't want that
             if (to == from) return true // nothing to do
             val existingNames = getExistingThemeNames(prefs)
-            if (to in existingNames || to in NEWER_THEMES) return false
+            if (to in existingNames || to in BUILT_IN_THEMES) return false
             // all good, now rename
             prefs.edit {
                 if (prefs.contains(Settings.PREF_USER_COLORS_PREFIX + from)) {
