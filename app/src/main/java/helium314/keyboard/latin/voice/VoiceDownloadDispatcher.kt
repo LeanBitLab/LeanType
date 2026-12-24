@@ -25,7 +25,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -180,9 +179,7 @@ object VoiceDownloadDispatcher {
                         sizeBytes = tempFile.length(),
                         file = pfd
                     )
-                    withTimeoutOrNull(15000L) {
-                        pluginManager.bindAndImport(request)
-                    } ?: false
+                    pluginManager.bindAndImport(request)
                 } finally {
                     try { pfd.close() } catch (_: Exception) {}
                     try { tempFile.delete() } catch (_: Exception) {}
