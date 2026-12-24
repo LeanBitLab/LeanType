@@ -12,6 +12,7 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import helium314.keyboard.dictionarypack.DictionaryPackConstants
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.Log
 
 /**
@@ -89,6 +90,7 @@ class DictionaryPackInstallBroadcastReceiver : BroadcastReceiver {
                 Log.e(TAG, "Called with intent $action but we don't know the service: this should never happen")
                 return
             }
+            SwipeDecoder.dictionariesChanged()
             mService.resetSuggestMainDict()
         }
     }
