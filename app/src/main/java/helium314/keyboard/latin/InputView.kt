@@ -35,7 +35,9 @@ class InputView @JvmOverloads constructor(
     private val mInputViewRect = Rect()
     private var mMainKeyboardView: MainKeyboardView? = null
     private var mKeyboardTopPaddingForwarder: KeyboardTopPaddingForwarder? = null
-    private var mMoreSuggestionsViewCanceler: MoreSuggestionsViewCanceler? = null
+    private var mSuggestionStripView: SuggestionStripView? = null
+    private var mMainKeyboardFrame: View? = null
+    private var mIsDismissingMoreSuggestions = false
     private var mActiveForwarder: MotionEventForwarder<*, *>? = null
     private var mNavBarBottomInsets = 0
     /** the bottom padding for the navigation bar that was applied last, see [navBarOverlap] */
@@ -242,11 +244,12 @@ class InputView @JvmOverloads constructor(
         val suggestionStripView: SuggestionStripView? = findViewById(R.id.suggestion_strip_view)
         val mainKeyboardView: MainKeyboardView? = findViewById(R.id.keyboard_view)
         mMainKeyboardView = mainKeyboardView
+        mSuggestionStripView = suggestionStripView
         if (mainKeyboardView != null && suggestionStripView != null) {
             mKeyboardTopPaddingForwarder = KeyboardTopPaddingForwarder(mainKeyboardView, suggestionStripView)
-            mMoreSuggestionsViewCanceler = MoreSuggestionsViewCanceler(mainKeyboardView, suggestionStripView)
         }
-        findViewById<View>(R.id.main_keyboard_frame)?.let { frame ->
+        mMainKeyboardFrame = findViewById(R.id.main_keyboard_frame)
+        mMainKeyboardFrame?.let { frame ->
             Settings.getValues().mColors.setBackground(frame, ColorType.MAIN_BACKGROUND)
         }
         updateBottomPadding()
@@ -292,14 +295,22 @@ class InputView @JvmOverloads constructor(
     }
 
     override fun onInterceptTouchEvent(me: MotionEvent): Boolean {
-        if (isFloatingMode()) {
-            return false
-        }
+        mActiveForwarder = null
         val rect = mInputViewRect
         getGlobalVisibleRect(rect)
         val index = me.actionIndex
         val x = me.getX(index).toInt() + rect.left
         val y = me.getY(index).toInt() + rect.top
+
+        // A touch on the keys or above the keyboard only closes the suggestion popup (#1276).
+        mIsDismissingMoreSuggestions = me.actionMasked == MotionEvent.ACTION_DOWN && isOutsideMoreSuggestions(x, y)
+        if (mIsDismissingMoreSuggestions) {
+            mSuggestionStripView?.dismissMoreSuggestionsPanel()
+            return true
+        }
+        if (isFloatingMode()) {
+            return false
+        }
 
         // The touch events that hit the top padding of keyboard should be forwarded to
         // SuggestionStripView.
@@ -308,19 +319,20 @@ class InputView @JvmOverloads constructor(
             return true
         }
 
-        // To cancel MoreSuggestionsView, we should intercept a touch event to
-        // MainKeyboardView and dismiss the MoreSuggestionsView.
-        if (mMoreSuggestionsViewCanceler?.onInterceptTouchEvent(x, y, me) == true) {
-            mActiveForwarder = mMoreSuggestionsViewCanceler
-            return true
-        }
-
-        mActiveForwarder = null
         return false
+    }
+
+    /** Whether the suggestion popup is open and the global coordinates are on the keys or above the keyboard */
+    private fun isOutsideMoreSuggestions(x: Int, y: Int): Boolean {
+        if (mSuggestionStripView?.isShowingMoreSuggestionPanel != true) return false
+        val rect = Rect()
+        if (mMainKeyboardView?.getGlobalVisibleRect(rect) == true && rect.contains(x, y)) return true
+        return mMainKeyboardFrame?.getGlobalVisibleRect(rect) == true && y < rect.top
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(me: MotionEvent): Boolean {
+        if (mIsDismissingMoreSuggestions) return true
         val forwarder = mActiveForwarder ?: return super.onTouchEvent(me)
 
         val rect = mInputViewRect
@@ -350,11 +362,6 @@ class InputView @JvmOverloads constructor(
         // Translate global y-coordinate to ReceiverView local coordinate.
         protected open fun translateY(y: Int): Int = y - mEventReceivingRect.top
 
-        /**
-         * Callback when a [MotionEvent] is forwarded.
-         */
-        protected open fun onForwardingEvent(me: MotionEvent) {}
-
         // Returns true if a MotionEvent is needed to be forwarded to ReceiverView. Otherwise returns false.
         fun onInterceptTouchEvent(x: Int, y: Int, me: MotionEvent): Boolean {
             // Forwards a MotionEvent only if both SenderView and ReceiverView are visible.
@@ -381,7 +388,6 @@ class InputView @JvmOverloads constructor(
             // Translate global coordinates to ReceiverView local coordinates.
             me.setLocation(translateX(x).toFloat(), translateY(y).toFloat())
             mReceiverView.dispatchTouchEvent(me)
-            onForwardingEvent(me)
             return true
         }
     }
@@ -419,27 +425,6 @@ class InputView @JvmOverloads constructor(
                 min(translatedY, mEventReceivingRect.height() - 1)
             } else {
                 translatedY
-            }
-        }
-    }
-
-    /**
-     * This class forwards [MotionEvent]s happened in the [MainKeyboardView] to
-     * [SuggestionStripView] when the [helium314.keyboard.latin.suggestions.MoreSuggestionsView] is showing.
-     * [SuggestionStripView] dismisses MoreSuggestionsView when it receives any event outside of it.
-     */
-    private class MoreSuggestionsViewCanceler(
-        mainKeyboardView: MainKeyboardView,
-        suggestionStripView: SuggestionStripView
-    ) : MotionEventForwarder<MainKeyboardView, SuggestionStripView>(mainKeyboardView, suggestionStripView) {
-
-        override fun needsToForward(x: Int, y: Int): Boolean {
-            return mReceiverView.isShowingMoreSuggestionPanel && mEventSendingRect.contains(x, y)
-        }
-
-        override fun onForwardingEvent(me: MotionEvent) {
-            if (me.actionMasked == MotionEvent.ACTION_DOWN) {
-                mReceiverView.dismissMoreSuggestionsPanel()
             }
         }
     }
