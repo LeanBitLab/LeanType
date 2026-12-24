@@ -771,6 +771,53 @@ f""", // no newline at the end
         assertTrue(cKey.mPopupKeys?.any { it.mLabel == ">" } == true)
     }
 
+    @Test fun `popups added for one keyboard do not stay in the cached layout`() {
+        for (layout in listOf("qwerty", "bengali_unijoy")) { // simple and json
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, layout, true)
+            val (kb, keys) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET)
+            assertTrue(keys.flatten().any { key -> key.mPopupKeys?.any { it.mLabel == "1" } == true }) // it was added
+            params.mId = kb.mId
+            val cached = LayoutParser.parseLayout(LayoutType.MAIN, params, latinIME).flatten()
+            assertTrue(cached.isNotEmpty())
+            assertTrue(cached.all { it.popup.numberLabel == null && it.popup.symbols == null }, layout)
+        }
+    }
+
+    @Test fun `the popup order of a symbols key is not used for letters`() {
+        val customName = LayoutUtilsCustom.getLayoutName("custom_more_order", LayoutType.MORE_SYMBOLS)
+        LayoutUtilsCustom.getLayoutFile(customName + "txt", LayoutType.MORE_SYMBOLS, latinIME).writeText("< !fixedOrder!3 ‹ ≤ «\n> !\n")
+        LayoutUtilsCustom.onLayoutFileChanged()
+        val layouts = LayoutType.getLayoutMap(null).apply {
+            put(LayoutType.MAIN, "turkish")
+            put(LayoutType.MORE_SYMBOLS, customName)
+        }
+        val subtype = SubtypeUtilsAdditional.createAdditionalSubtype(
+            Locale("tr"), "${Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET}=${layouts.toExtraValue()}", true, true
+        )
+        val (kb, _) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET)
+        val q = kb.sortedKeys.first { it.label == "q" }
+        assertTrue(q.popupKeys!!.map { it.mLabel }.containsAll(listOf("<", "‹", "≤", "«")))
+        assertEquals(kb.sortedKeys.first { it.label == "e" }.mPopupKeysColumnAndFlags, q.mPopupKeysColumnAndFlags)
+        assertTrue(kb.sortedKeys.first { it.label == "w" }.popupKeys!!.any { it.mLabel == "!" }) // not a directive
+    }
+
+    @Test fun `the content of a layout with extra keys is the one of the layout`() {
+        val content = LayoutUtils.getContentWithPlus("qwertz+", Locale.GERMANY, latinIME)
+        assertTrue(content.startsWith("q\nw\ne\nr\nt\nz\n"), content.take(30))
+        assertTrue("ü" in content)
+    }
+
+    @Test fun `broken json is not accepted as a simple layout`() {
+        for (json in listOf(
+            """[[{ "label": "a", "bad": 1 }]]""",
+            """[ [ { "label": "a" } , { "label": "b" """,
+            "// comment\n[[\n{\n\"label\": \"a\"\n}",
+            "[[{ label: a, bad: 1 }]]",
+        )) assertFalse(LayoutUtilsCustom.checkLayout(json, latinIME), json)
+        for (layout in listOf("[\n]\n{\n}\n:", "[ { \" :\n]", "// a\nb", """[[{ "label": "a" }]]"""))
+            assertTrue(LayoutUtilsCustom.checkLayout(layout, latinIME), layout)
+    }
+
     @Test fun customLayoutBuildsSuccessfully() {
         val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
         val (kb, keys) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_CUSTOM1)

@@ -54,7 +54,7 @@ object LayoutUtils {
     }
 
     fun getContentWithPlus(mainLayoutName: String, locale: Locale, context: Context): String {
-        val content = getContent(LayoutType.MAIN, mainLayoutName, context)
+        val content = getContent(LayoutType.MAIN, mainLayoutName.substringBefore("+"), context)
         if (!mainLayoutName.endsWith("+"))
             return content
         // the stuff below will not work if we add "+" layouts in json format
