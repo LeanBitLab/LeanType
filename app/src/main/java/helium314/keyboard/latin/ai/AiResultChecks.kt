@@ -8,6 +8,18 @@ object AiResultChecks {
     /** a translation can be much shorter than its source, e.g. into Chinese */
     const val MIN_TRANSLATION_SHARE = 0.3
 
+    /**
+     * The thoughts a model put in front of its answer in <think> tags, and the answer. No thoughts: "" and the whole
+     * [output]. Thoughts that never end leave no answer.
+     */
+    fun splitThoughts(output: String): Pair<String, String> {
+        val text = output.trimStart()
+        if (!text.startsWith("<think>", ignoreCase = true)) return "" to output
+        val inner = text.substring("<think>".length)
+        val end = inner.indexOf("</think>", ignoreCase = true)
+        return if (end < 0) inner.trim() to "" else inner.substring(0, end).trim() to inner.substring(end + "</think>".length).trim()
+    }
+
     /** whether [result] is so much shorter than [input] that parts of it are most likely missing */
     fun isCutOff(result: String, input: String, minShare: Double): Boolean =
         input.length > 20 && comparableLength(result) < comparableLength(input) * minShare
