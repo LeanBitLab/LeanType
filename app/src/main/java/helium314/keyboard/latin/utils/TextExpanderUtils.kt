@@ -428,12 +428,18 @@ object TextExpanderUtils {
         return text
     }
 
+    /** like take, but does not keep half of a surrogate pair (emoji) at the end */
+    internal fun takeWholeCharacters(text: String, maxLength: Int): String {
+        val cutsPair = text.length > maxLength && Character.isSurrogatePair(text[maxLength - 1], text[maxLength])
+        return text.take(if (cutsPair) maxLength - 1 else maxLength)
+    }
+
     private fun getClipboardText(context: Context): String {
         return try {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             if (clipboard?.hasPrimaryClip() == true) {
                 val rawText = clipboard.primaryClip?.getItemAt(0)?.text?.toString() ?: ""
-                if (rawText.length > 5000) rawText.substring(0, 5000) else rawText
+                takeWholeCharacters(rawText, 5000)
             } else ""
         } catch (_: Exception) {
             ""
@@ -804,7 +810,7 @@ object TextExpanderUtils {
         var preview = template.replace('\n', ' ').replace('\r', ' ').trim()
         preview = preview.replace("%cursor%", "").replace(Regex("""%cursor_\d+?%"""), "")
         if (preview.length > 28) {
-            preview = preview.take(27) + "…"
+            preview = takeWholeCharacters(preview, 27) + "…"
         }
         return preview
     }
