@@ -177,6 +177,17 @@ class InputView @JvmOverloads constructor(
     }
 
     private var observedNavBarFrame: View? = null
+    private val navBarFrameListener = OnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+        if (bottom - top != oldBottom - oldTop) post { updateBottomPadding() }
+    }
+
+    /** The frame outlives this view, so listening while not attached would keep every replaced keyboard in memory. */
+    private fun observeNavBarFrame(frame: View?) {
+        if (frame === observedNavBarFrame) return
+        observedNavBarFrame?.removeOnLayoutChangeListener(navBarFrameListener)
+        observedNavBarFrame = frame
+        frame?.addOnLayoutChangeListener(navBarFrameListener)
+    }
 
     /**
      * Height of the IME's own navigation bar, which is drawn over the bottom of this view. It can be taller than
@@ -184,12 +195,7 @@ class InputView @JvmOverloads constructor(
      */
     private fun navigationBarFrameHeight(): Int {
         val frame = LatinIME.getInstance()?.findNavigationBarFrame() ?: return 0
-        if (frame !== observedNavBarFrame) {
-            observedNavBarFrame = frame
-            frame.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-                if (bottom - top != oldBottom - oldTop) post { updateBottomPadding() }
-            }
-        }
+        if (isAttachedToWindow) observeNavBarFrame(frame)
         return if (frame.visibility == View.VISIBLE) frame.height else 0
     }
 
@@ -278,6 +284,7 @@ class InputView @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        observeNavBarFrame(null)
         LatinIME.getInstance()?.floatingKeyboardManager?.resetDragAndResizeState()
     }
 
