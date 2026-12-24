@@ -3160,7 +3160,7 @@ class InputLogicTest {
         voice.syncRecognizedText("", isFinal = true)
         assertEquals("wor", composingText) // nothing recognized, nothing changes
         voice.syncRecognizedText("Good.", isFinal = true)
-        assertEquals("hello worGood. ", text)
+        assertEquals("hello wor Good. ", text)
         assertEquals("", composingText)
         assertFalse(composer.isComposingWord())
     }
