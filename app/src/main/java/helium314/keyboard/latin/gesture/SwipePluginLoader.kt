@@ -69,6 +69,9 @@ object SwipePluginLoader {
     /** Takes over [file] as the plugin if it loads, and deletes it otherwise. */
     @Synchronized
     fun install(context: Context, file: File): Boolean {
+        // the restored plugin can only be loaded again by the loader that holds its native library
+        val previousLoader = classLoader
+        val previousDir = classLoaderDir
         // keeps the working plugin if copying or loading the new one fails
         val ok = replaceFile(apkFile(context), write = {
             file.copyTo(it, overwrite = true)
@@ -79,7 +82,11 @@ object SwipePluginLoader {
             getEngine(context) != null
         }
         file.delete()
-        if (!ok) engine = null
+        if (!ok) {
+            engine = null
+            classLoader = previousLoader
+            classLoaderDir = previousDir
+        }
         return ok
     }
 

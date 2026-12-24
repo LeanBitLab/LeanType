@@ -196,6 +196,7 @@ class HandwritingView @JvmOverloads constructor(
                                     recognizer.downloadModel(language, object : ModelDownloadListener {
                                         override fun onProgress(progress: Float) {
                                             mainHandler.post {
+                                                if (language != currentLanguage) return@post
                                                 val percent = (progress * 100).toInt()
                                                 languageLabel.text = "$displayName (Downloading $percent%)"
                                                 downloadProgress.progress = percent
@@ -203,16 +204,23 @@ class HandwritingView @JvmOverloads constructor(
                                         }
                                         override fun onComplete(success: Boolean) {
                                             mainHandler.post {
-                                                downloadProgress.visibility = View.GONE
+                                                // the label and its tap action belong to the language that is shown now
+                                                val isShownLanguage = language == currentLanguage
+                                                if (isShownLanguage) downloadProgress.visibility = View.GONE
                                                 if (success) {
-                                                    toolbar?.visibility = View.GONE
-                                                    languageLabel.text = displayName
+                                                    if (isShownLanguage) {
+                                                        toolbar?.visibility = View.GONE
+                                                        languageLabel.text = displayName
+                                                        languageLabel.setOnClickListener(null)
+                                                    }
                                                     android.widget.Toast.makeText(context, "Handwriting model downloaded", android.widget.Toast.LENGTH_SHORT).show()
                                                 } else {
-                                                    toolbar?.visibility = View.VISIBLE
-                                                    languageLabel.text = "$displayName (Download failed - tap to retry)"
+                                                    if (isShownLanguage) {
+                                                        toolbar?.visibility = View.VISIBLE
+                                                        languageLabel.text = "$displayName (Download failed - tap to retry)"
+                                                        setupDownloadClickListener()
+                                                    }
                                                     android.widget.Toast.makeText(context, "Failed to download handwriting model", android.widget.Toast.LENGTH_LONG).show()
-                                                    setupDownloadClickListener()
                                                 }
                                             }
                                         }
@@ -250,9 +258,17 @@ class HandwritingView @JvmOverloads constructor(
     }
 
     fun stopHandwriting() {
+        recognitionGeneration++
         commitCurrentComposition()
         canvas.clear()
         bottomRowKeyboard.closing()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        // a new view may have taken over, for example after a theme change
+        recognitionGeneration++
+        canvas.clear()
     }
 
     fun setHardwareAcceleratedDrawingEnabled(enabled: Boolean) {
@@ -272,6 +288,7 @@ class HandwritingView @JvmOverloads constructor(
     }
 
     fun clearCanvasAndComposition() {
+        recognitionGeneration++
         canvas.clear()
         currentComposingText = ""
         val latinIME = KeyboardSwitcher.getInstance().latinIME
@@ -284,26 +301,33 @@ class HandwritingView @JvmOverloads constructor(
         }
     }
 
-    private val recognitionExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Main thread only. Raised when the writing is cleared or left, so a result that is still on its way is dropped. */
+    private var recognitionGeneration = 0
 
     private fun performRecognition(strokes: List<FloatArray>) {
         if (strokes.isEmpty()) return
         val recognizer = HandwritingLoader.getRecognizer(context) ?: return
 
         // setLanguage is fast (no blocking I/O), safe on main thread
-        recognizer.setLanguage(currentLanguage)
+        val generation = recognitionGeneration
+        if (!recognizer.setLanguage(currentLanguage)) { // it would read the writing in the previous language
+            showRecognitionFailed(generation)
+            return
+        }
 
         // recognize() uses Tasks.await() which must not run on main thread
         recognitionExecutor.execute {
             try {
                 val results = recognizer.recognize(strokes)
                 if (results.isNullOrEmpty()) {
-                    showRecognitionFailed()
+                    showRecognitionFailed(generation)
                     return@execute
                 }
 
                 mainHandler.post {
+                    if (generation != recognitionGeneration) return@post
                     val mainCandidate = results[0]
 
                     val latinIME = KeyboardSwitcher.getInstance().latinIME ?: return@post
@@ -362,15 +386,15 @@ class HandwritingView @JvmOverloads constructor(
                 }
             } catch (e: Exception) {
                 Log.e("HandwritingView", "Error during recognition", e)
-                showRecognitionFailed()
+                showRecognitionFailed(generation)
             }
         }
     }
 
     // the strokes are already cleared, so say why nothing was typed
-    private fun showRecognitionFailed() {
+    private fun showRecognitionFailed(generation: Int) {
         mainHandler.post {
-            if (!isShown) return@post
+            if (!isShown || generation != recognitionGeneration) return@post
             KeyboardSwitcher.getInstance().showToast(context.getString(R.string.handwriting_not_recognized), true)
         }
     }
@@ -471,6 +495,7 @@ class HandwritingView @JvmOverloads constructor(
 
                 mainHandler.post {
                     button.isEnabled = true
+                    if (success && !isAttachedToWindow) return@post // a new view replaced this one
                     if (success) {
                         button.text = "Success"
                         android.widget.Toast.makeText(context, "Handwriting plugin installed!", android.widget.Toast.LENGTH_SHORT).show()
@@ -498,6 +523,9 @@ class HandwritingView @JvmOverloads constructor(
     }
 
     companion object {
+        // shared, because a new view is created on every rotation or theme change
+        private val recognitionExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+
         // Each check waits about 1s inside the plugin; ML Kit's model manager can take a few seconds on cold start
         private const val LANGUAGE_READY_ATTEMPTS = 3
     }

@@ -212,6 +212,57 @@ class CjkEngineTest {
     }
 
     @Test
+    fun testPasswordsAreNotSentToTheEngine() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        CjkPluginLoader.setMockEnabled(context, true)
+        val manager = CjkInputManager.getInstance(context)
+        val zhSubtype = helium314.keyboard.latin.RichInputMethodSubtype.get(
+            android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder()
+                .setSubtypeLocale("zh_CN")
+                .setSubtypeExtraValue("KeyboardLayoutSet=MAIN:qwerty,CjkEngine")
+                .build()
+        )
+        val key = Event.createSoftwareKeypressEvent('n'.code, 0, 0, 0, false)
+        try {
+            assertTrue(manager.onEvent(key, null, zhSubtype, isPasswordField = false))
+            assertTrue(manager.isComposing)
+            // also ends what was started before
+            assertFalse(manager.onEvent(key, null, zhSubtype, isPasswordField = true))
+            assertFalse(manager.isComposing)
+        } finally {
+            manager.clearComposition()
+            CjkPluginLoader.release()
+        }
+    }
+
+    @Test
+    fun testKeyForTheEditorEndsTheComposition() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        CjkPluginLoader.setMockEnabled(context, true)
+        val manager = CjkInputManager.getInstance(context)
+        val zhSubtype = helium314.keyboard.latin.RichInputMethodSubtype.get(
+            android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder()
+                .setSubtypeLocale("zh_CN")
+                .setSubtypeExtraValue("KeyboardLayoutSet=MAIN:qwerty,CjkEngine")
+                .build()
+        )
+        fun type(code: Int, keyCode: Int = 0) =
+            manager.onEvent(Event.createSoftwareKeypressEvent(code, keyCode, 0, 0, false), null, zhSubtype, false)
+        try {
+            assertTrue(type('n'.code))
+            // shift is not text, the composition goes on
+            assertFalse(type(Event.NOT_A_CODE_POINT, helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.SHIFT))
+            assertTrue(manager.isComposing)
+            assertFalse(type('@'.code))
+            assertFalse(manager.isComposing)
+            assertNull(CjkPluginLoader.getEngine(context)?.getContext())
+        } finally {
+            manager.clearComposition()
+            CjkPluginLoader.release()
+        }
+    }
+
+    @Test
     fun testIsCjkSubtypeActiveLanguageRouting() {
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val manager = CjkInputManager.getInstance(context)

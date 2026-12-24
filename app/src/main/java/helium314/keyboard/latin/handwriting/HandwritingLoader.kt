@@ -59,7 +59,8 @@ object HandwritingLoader {
         }
 
         // 2. Base language match (e.g. "fr" for "fr-CA", "en" for "en-IN", "ml" for "ml-IN")
-        if (HandwritingModelImporter.hasModelDirectly(context, targetBase)) {
+        val variant = writtenVariant(targetCanonical)
+        if (isSameVariant(targetBase, variant) && HandwritingModelImporter.hasModelDirectly(context, targetBase)) {
             return targetBase
         }
 
@@ -69,7 +70,7 @@ object HandwritingLoader {
             if (status.isReady) {
                 val installedCanonical = HandwritingModelImporter.canonicalTagKey(installedTag)
                 val installedBase = installedCanonical.substringBefore('-')
-                if (installedBase == targetBase) {
+                if (installedBase == targetBase && isSameVariant(installedCanonical, variant)) {
                     return installedTag
                 }
             }
@@ -77,6 +78,20 @@ object HandwritingLoader {
 
         return null
     }
+
+    /** Languages whose models read different scripts, so one can't stand in for the other. */
+    private fun writtenVariant(canonicalTag: String): String? {
+        val parts = canonicalTag.split('-')
+        return when (parts[0]) {
+            "zh" -> if (parts.any { it == "hant" || it == "tw" || it == "hk" || it == "mo" }) "hant" else "hans"
+            "sr" -> if ("latn" in parts) "latn" else "cyrl"
+            else -> null
+        }
+    }
+
+    // a general Chinese model does not say which variant it is for
+    private fun isSameVariant(installedTag: String, variant: String?) =
+        installedTag == "zh" || installedTag == "zh-hani" || writtenVariant(installedTag) == variant
 
     fun getEffectiveLanguage(context: Context, subtypeLanguage: String): String {
         val pref = getHandwritingLanguagePref(context)
@@ -88,26 +103,26 @@ object HandwritingLoader {
         return findInstalledModelForLanguage(context, target) ?: target
     }
 
-    private class DisplayNameCache(val tag: String, val name: String)
+    private class DisplayNameCache(val tag: String, val sysLocale: java.util.Locale, val name: String)
 
     @Volatile
     private var displayNameCache: DisplayNameCache? = null
 
     fun getEffectiveDisplayName(context: Context, subtypeLanguage: String): String {
         val tag = getEffectiveLanguage(context, subtypeLanguage)
+        val sysLocale = context.resources.configuration.locale()
         val currentCache = displayNameCache
-        if (currentCache != null && currentCache.tag == tag) {
+        if (currentCache != null && currentCache.tag == tag && currentCache.sysLocale == sysLocale) {
             return currentCache.name
         }
         val displayName = try {
             val locale = java.util.Locale.forLanguageTag(tag)
-            val sysLocale = context.resources.configuration.locale()
             val name = locale.getDisplayName(sysLocale)
             if (name.isNullOrBlank()) tag else name
         } catch (_: Exception) {
             tag
         }
-        displayNameCache = DisplayNameCache(tag, displayName)
+        displayNameCache = DisplayNameCache(tag, sysLocale, displayName)
         return displayName
     }
 
@@ -337,6 +352,9 @@ object HandwritingLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
+            // the restored plugin can only be loaded again by the loader that holds its native library
+            val previousLoader = cachedClassLoader
+            val previousModified = cachedApkModified
             val success = replaceFile(targetFile, write = {
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     it.outputStream().use { output -> input.copyTo(output) }
@@ -349,9 +367,9 @@ object HandwritingLoader {
                 loadRecognizerInternal(context, targetFile) != null
             }
             if (!success) {
-                // of the rejected file
-                activeRecognizer = null
-                cachedClassLoader = null
+                activeRecognizer = null // of the rejected file
+                cachedClassLoader = previousLoader
+                cachedApkModified = previousModified
             }
             context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
             success

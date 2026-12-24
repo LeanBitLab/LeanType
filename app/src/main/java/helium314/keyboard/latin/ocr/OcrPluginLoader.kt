@@ -248,6 +248,9 @@ object OcrPluginLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
+            // the restored plugin can only be loaded again by the loader that holds its native libraries
+            val previousLoader = cachedClassLoader
+            val previousModified = cachedApkModified
             val success = replaceFile(targetFile, write = {
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     java.io.FileOutputStream(it).use { output ->
@@ -266,7 +269,9 @@ object OcrPluginLoader {
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
                 Log.i(TAG, "OCR plugin imported and verified successfully")
             } else {
-                invalidateClassLoader() // of the rejected file
+                resetRecognizer() // of the rejected file
+                cachedClassLoader = previousLoader
+                cachedApkModified = previousModified
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
                 Log.w(TAG, "OCR plugin verification failed")
             }
@@ -284,6 +289,9 @@ object OcrPluginLoader {
             } catch (_: Exception) {}
 
             val targetFile = File(context.filesDir, PLUGIN_FILENAME)
+            // the restored plugin can only be loaded again by the loader that holds its native libraries
+            val previousLoader = cachedClassLoader
+            val previousModified = cachedApkModified
             val success = replaceFile(targetFile, write = {
                 tempFile.copyTo(it, overwrite = true)
                 tempFile.delete()
@@ -300,7 +308,9 @@ object OcrPluginLoader {
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, true).apply()
                 Log.i(TAG, "OCR plugin imported from temp file successfully")
             } else {
-                invalidateClassLoader() // of the rejected file
+                resetRecognizer() // of the rejected file
+                cachedClassLoader = previousLoader
+                cachedApkModified = previousModified
                 context.prefs().edit().putBoolean(PREF_HAS_PLUGIN, targetFile.exists()).apply()
                 Log.w(TAG, "OCR plugin temp file verification failed")
             }
