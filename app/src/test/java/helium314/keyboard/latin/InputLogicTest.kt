@@ -12,6 +12,7 @@ import android.view.inputmethod.*
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import org.junit.Ignore
+import helium314.keyboard.latin.style.UnicodeStyleEngine
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardActionListenerImpl
 import helium314.keyboard.ShadowInputMethodManager2
@@ -2215,6 +2216,39 @@ class InputLogicTest {
         assertEquals(5, InputLogic.countBackspaces("word "))
         assertEquals(6, InputLogic.countBackspaces("नमस्ते"))
         assertEquals(3, InputLogic.countBackspaces("😀❤️👩‍💻"))
+    }
+
+    @Test fun `live text style inserts at the cursor and spaces like normal text`() {
+        fun type(chars: String) = chars.forEach {
+            latinIME.onEvent(Event.createEventForCodePointFromUnknownSource(it.code))
+            handleMessages()
+            checkConnectionConsistency()
+        }
+        try {
+            reset()
+            chainInput("hello")
+            setCursorPosition(2)
+            UnicodeStyleEngine.activeLiveStyleId = "math_bold"
+            type("x")
+            assertEquals("he𝐱llo", text)
+
+            fun afterPick(chars: String): String {
+                UnicodeStyleEngine.activeLiveStyleId = null
+                reset()
+                chainInput("hel")
+                pickSuggestion("hello")
+                UnicodeStyleEngine.activeLiveStyleId = "math_bold"
+                type(chars)
+                return text
+            }
+            assertEquals("hello 𝐱", afterPick("x"))
+            assertEquals("hello,", afterPick(","))
+            assertEquals("hello, 𝐱", afterPick(",x"))
+            assertEquals("hello (", afterPick("("))
+            assertEquals("hello'𝐬", afterPick("'s"))
+        } finally {
+            UnicodeStyleEngine.activeLiveStyleId = null
+        }
     }
 
     @Test fun `held backspace deletes characters only when word deletion is disabled`() {

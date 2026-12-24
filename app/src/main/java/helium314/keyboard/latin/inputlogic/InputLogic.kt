@@ -1147,11 +1147,20 @@ class InputLogic(
         val sv = inputTransaction.settingsValues
 
         if (UnicodeStyleEngine.isLiveStyleActive() && codePoint in 0x21..0x7E && UnicodeStyleEngine.isLiveStyleAllowed(getCurrentInputEditorInfo())) {
-            if (mWordComposer.isComposingWord()) {
+            if (mWordComposer.isCursorFrontOrMiddleOfComposingWord()) {
+                unlearnWord(mWordComposer.getTypedWord(), sv, Constants.EVENT_BACKSPACE)
+                resetEntireInputState(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd, true)
+            } else if (mWordComposer.isComposingWord()) {
                 commitTyped(sv, LastComposedWord.NOT_A_SEPARATOR)
             }
             if (SpaceState.PHANTOM == inputTransaction.spaceState) {
-                insertAutomaticSpaceIfOptionsAndTextAllow(sv)
+                // same automatic spaces as for normal text
+                val isFollowedBySpace = sv.isUsuallyFollowedBySpace(codePoint)
+                    || (codePoint == Constants.CODE_DOUBLE_QUOTE && mConnection.isInsideDoubleQuoteOrAfterDigit())
+                val needsSpace = if (sv.isWordSeparator(codePoint)) needsPrecedingSpace(codePoint, sv) && !sv.isAutoSpaceDisabled
+                    else !sv.isWordConnector(codePoint) && !isFollowedBySpace
+                if (needsSpace) insertAutomaticSpaceIfOptionsAndTextAllow(sv)
+                else if (isFollowedBySpace && !sv.isAutoSpaceDisabled) mSpaceState = SpaceState.PHANTOM
             }
             val mapped = UnicodeStyleEngine.mapKeystroke(codePoint)
             mConnection.commitText(mapped, 1)
@@ -1624,19 +1633,9 @@ class InputLogic(
         val swapWeakSpace = tryStripSpaceAndReturnWhetherShouldSwapInstead(event, inputTransaction)
         val isInsideDoubleQuoteOrAfterDigit = Constants.CODE_DOUBLE_QUOTE == codePoint && mConnection.isInsideDoubleQuoteOrAfterDigit()
 
-        val needsPrecedingSpace = if (SpaceState.PHANTOM != inputTransaction.spaceState) {
-            false
-        } else if (Constants.CODE_DOUBLE_QUOTE == codePoint) {
-            !isInsideDoubleQuoteOrAfterDigit
-        } else if (settingsValues.mSpacingAndPunctuations.isClusteringSymbol(codePoint)
-            && settingsValues.mSpacingAndPunctuations.isClusteringSymbol(mConnection.codePointBeforeCursor)
+        if (SpaceState.PHANTOM == inputTransaction.spaceState && needsPrecedingSpace(codePoint, settingsValues)
+            && !settingsValues.isAutoSpaceDisabled
         ) {
-            false
-        } else {
-            settingsValues.isUsuallyPrecededBySpace(codePoint) || isEmoji(codePoint)
-        }
-
-        if (needsPrecedingSpace && !settingsValues.isAutoSpaceDisabled) {
             insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues)
         }
 
@@ -2988,6 +2987,18 @@ class InputLogic(
         if (pressShift)
             mConnection.sendKeyEvent(KeyEvent(eventTime, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, 0))
     }
+
+    /** Whether the separator [codePoint] gets a space before it after a word that was swiped or picked. */
+    private fun needsPrecedingSpace(codePoint: Int, settingsValues: SettingsValues): Boolean =
+        if (Constants.CODE_DOUBLE_QUOTE == codePoint) {
+            !mConnection.isInsideDoubleQuoteOrAfterDigit()
+        } else if (settingsValues.mSpacingAndPunctuations.isClusteringSymbol(codePoint)
+            && settingsValues.mSpacingAndPunctuations.isClusteringSymbol(mConnection.codePointBeforeCursor)
+        ) {
+            false
+        } else {
+            settingsValues.isUsuallyPrecededBySpace(codePoint) || isEmoji(codePoint)
+        }
 
     private fun insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues: SettingsValues) {
         if (settingsValues.shouldInsertSpacesAutomatically()
