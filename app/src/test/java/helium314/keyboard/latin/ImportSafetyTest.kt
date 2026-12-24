@@ -37,6 +37,16 @@ class ImportSafetyTest {
         assertEquals("en_fr", importModel(model, "bare.bin")) // a model file without a zip still works
     }
 
+    @Test fun translationModelOfAnotherLanguageIsRefused() {
+        val model = ByteArray(4000) { it.toByte() }
+        val installed = File(context.noBackupFilesDir, "com.google.mlkit.translate.models/en_fr/0")
+        assertEquals(null, importModel(zip("dict.en_es_25/merged_dict_en_es_25_both.bin", model), "fr.zip"))
+        assertEquals(null, importModel(model, "merged_dict_en_es_25_both.bin"))
+        assertTrue(installed.list().isNullOrEmpty())
+        assertEquals("en_fr", importModel(zip("merged_dict_en_fr_25_both.bin", model), "x.zip"))
+        assertEquals("en_fr", importModel(zip("merged_dict_en_xx_25_both.bin", model), "x.zip")) // a code the app doesn't know
+    }
+
     @Test fun soundPackWithDotsAsIdIsRefused() {
         val other = File(SoundPackImporter.getSoundPacksDir(context), "mine/pack.json").apply { parentFile!!.mkdirs(); writeText("{}") }
         for (id in listOf(".", "..")) {

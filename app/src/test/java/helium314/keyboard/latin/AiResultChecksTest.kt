@@ -44,4 +44,11 @@ class AiResultChecksTest {
                 "Translation is hard"))
             assertEquals(text, stripTranslationPreamble(text))
     }
+
+    @Test fun `thoughts are split from the answer`() {
+        assertEquals("a\nNote: b" to "Hello", AiResultChecks.splitThoughts("<think>\na\nNote: b\n</think>\n\nHello"))
+        assertEquals("only thoughts" to "", AiResultChecks.splitThoughts("<think>only thoughts"))
+        assertEquals("a" to "", AiResultChecks.splitThoughts("<think>a</think>"))
+        assertEquals("" to "Hello <think> there", AiResultChecks.splitThoughts("Hello <think> there"))
+    }
 }
