@@ -1033,6 +1033,12 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            // also while the suggestion popup is open, or a later move is measured from an older touch (#1276)
+            swipeStartY = ev.rawY
+            swipeStartX = ev.rawX
+            isSwipeTriggered = false
+        }
         if (isSwipeTriggered) {
             if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
                 isSwipeTriggered = false
@@ -1046,11 +1052,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val swipeDownAction = Settings.getValues().mToolbarSwipeDown
         if (swipeUpAction != KeyboardActionListener.SWIPE_NO_ACTION || swipeDownAction != KeyboardActionListener.SWIPE_NO_ACTION) {
             when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    swipeStartY = ev.rawY
-                    swipeStartX = ev.rawX
-                    isSwipeTriggered = false
-                }
                 MotionEvent.ACTION_MOVE -> {
                     if (!isSwipeTriggered) {
                         val dy = ev.rawY - swipeStartY
