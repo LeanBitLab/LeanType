@@ -13,7 +13,6 @@ import helium314.keyboard.latin.common.ComposedData
 import helium314.keyboard.latin.makedict.WordProperty
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantReadWriteLock
 
 /**
@@ -36,6 +35,10 @@ class ReadOnlyBinaryDictionary(
      */
     private val mLock = ReentrantReadWriteLock()
     private val mIterationLock = Any()
+
+    /** Stops running iterations, they could otherwise keep taking the read lock before the waiting [close]. */
+    @Volatile
+    private var isClosed = false
 
     private val mBinaryDictionary: BinaryDictionary = BinaryDictionary(
         filename, offset, length, useFullEditDistance,
@@ -128,7 +131,7 @@ class ReadOnlyBinaryDictionary(
                     continue
                 }
                 try {
-                    if (!mBinaryDictionary.isValidDictionary) {
+                    if (isClosed || !mBinaryDictionary.isValidDictionary) {
                         break
                     }
                     val result = mBinaryDictionary.getNextWordAndFrequency(token)
@@ -175,7 +178,7 @@ class ReadOnlyBinaryDictionary(
                     continue
                 }
                 try {
-                    if (!mBinaryDictionary.isValidDictionary) {
+                    if (isClosed || !mBinaryDictionary.isValidDictionary) {
                         break
                     }
                     val result = mBinaryDictionary.getNextWordAndFrequency(token)
@@ -210,18 +213,13 @@ class ReadOnlyBinaryDictionary(
     }
 
     override fun close() {
+        isClosed = true
+        // wait for running searches however long they take: closing frees the memory they read
+        mLock.writeLock().lock()
         try {
-            if (mLock.writeLock().tryLock(300, TimeUnit.MILLISECONDS)) {
-                try {
-                    mBinaryDictionary.close()
-                } finally {
-                    mLock.writeLock().unlock()
-                }
-            } else {
-                mBinaryDictionary.close()
-            }
-        } catch (e: InterruptedException) {
             mBinaryDictionary.close()
+        } finally {
+            mLock.writeLock().unlock()
         }
     }
 }
