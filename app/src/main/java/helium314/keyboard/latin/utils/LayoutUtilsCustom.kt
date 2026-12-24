@@ -28,6 +28,8 @@ import java.util.EnumMap
 import java.util.Locale
 
 object LayoutUtilsCustom {
+    /** the start of a key in a json layout, quotes are optional there */
+    private val jsonKeyRegex = Regex("""\{(\s*"(\$|\w+)"\s*:|[ \t]*(\$|\w+):)""")
 
     fun checkLayout(layoutContent: String, context: Context): Boolean {
         if (Settings.getValues() == null)
@@ -43,7 +45,7 @@ object LayoutUtilsCustom {
             }
         } catch (e: SerializationException) {
             Log.w(TAG, "json parsing error", e)
-            if (layoutContent.trimEnd().endsWith("]") && layoutContent.contains("},"))
+            if (jsonKeyRegex.containsMatchIn(layoutContent) || (layoutContent.trimEnd().endsWith("]") && layoutContent.contains("},")))
                 return false // we're sure enough it's a json
         } catch (e: Exception) {
             Log.w(TAG, "json layout parsed, but considered invalid", e)

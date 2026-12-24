@@ -28,7 +28,17 @@ open class PopupSet<T : AbstractKeyData>(
     open fun isEmpty(): Boolean = main == null && relevant.isNullOrEmpty()
 
     var numberLabel: String? = null
+        private set
     var symbols: Collection<String>? = null
+        private set
+
+    /** The key data is cached and used for other keyboards too, so its popups must be copied instead of changed. */
+    fun withExtraLabels(newNumberLabel: String? = numberLabel, newSymbols: Collection<String>? = symbols): PopupSet<out AbstractKeyData> {
+        val copy = if (this is SimplePopups) SimplePopups(popupKeys) else PopupSet(main, relevant)
+        copy.numberLabel = newNumberLabel
+        copy.symbols = newSymbols
+        return copy
+    }
 
     fun <U : AbstractKeyData> merge(other: PopupSet<U>?): PopupSet<out AbstractKeyData> {
         if (other == null || other.isEmpty()) return this

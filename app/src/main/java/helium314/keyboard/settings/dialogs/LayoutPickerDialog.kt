@@ -69,6 +69,8 @@ fun LayoutPickerDialog(
     val isArabicSymbols = prefKey.endsWith("ARABIC")
     val internalLayouts = if (isArabicSymbols) {
         listOf("symbols_arabic")
+    } else if (prefKey.endsWith("CJK")) {
+        listOf("symbols_cjk")
     } else if (layoutType == LayoutType.SYMBOLS) {
         listOf("symbols")
     } else {
