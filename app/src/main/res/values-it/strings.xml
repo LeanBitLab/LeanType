@@ -1613,7 +1613,6 @@ Abilita l\'inferenza GGUF / llama.cpp sul dispositivo per correzione e riscrittu
     <string name="text_expander_suggestions_title">Mostra nei suggerimenti</string>
     <string name="text_expander_suggestions_summary">Mostra snippet di testo espandibili nella striscia dei suggerimenti durante la digitazione.</string>
     <string name="text_expander_suggestions_only_title">Solo suggerimento (nessuna espansione automatica)</string>
-    <string name="text_expander_suggestions_only_summary"></string>
     <string name="proofread_error">Correzione di bozze non riuscita:%s</string>
     <string name="proofread_no_text">Nessun testo da correggere</string>
     <string name="proofread_no_api_key">Chiave API Gemini non impostata. Vai su Impostazioni → Integrazione AI.</string>

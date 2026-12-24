@@ -1615,7 +1615,6 @@ Umożliwia lokalne wnioskowanie GGUF / llama.cpp na urządzeniu w celu korekty i
     <string name="text_expander_changes">%1$dnowy,%2$dzmieniony,%3$dusunięty</string>
     <string name="text_expander_changes_deleted">Usunięto:%s</string>
     <string name="text_expander_errors_title">Proszę poprawić</string>
-    <string name="text_expander_error_text_before"></string>
     <string name="text_expander_error_empty_shortcut">Linia%d: brak skrótu</string>
     <string name="text_expander_error_space">Wiersz%1$d: w \"%2$s\" nie można spować</string>
     <string name="text_expander_error_empty_text">Linia%1$d: brak tekstu dla „%2$s”</string>

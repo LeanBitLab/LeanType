@@ -1539,7 +1539,6 @@ Metin düzeltme ve yeniden yazma için cihaz üzerinde GGUF / llama.cpp çıkar�
     <string name="fine_tune_key_previews_title">Önemli açılır pencereler ve önizlemeler</string>
     <string name="fine_tune_toolbar_title">Araç çubuğu davranışı</string>
     <string name="fine_tune_gesture_title">Hareketle yazma</string>
-    <string name="fine_tune_swipes_title"></string>
     <string name="fine_tune_advanced_title">Fiziksel klavyeler ve deneysel</string>
     <string name="layout_symbols_cjk">Semboller (Çince / CJK)</string>
     <string name="import_blocked_words">Engellenen kelimeleri içe aktar</string>

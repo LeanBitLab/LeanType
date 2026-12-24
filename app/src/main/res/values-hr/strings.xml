@@ -1498,7 +1498,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="keycodes_reference_title">Ključni kodovi i reference radnji</string>
     <string name="keycodes_reference_summary">Pregledajte potpune vrijednosti šifre tipki za prilagođene izglede i prečace alatne trake</string>
     <string name="keycodes_reference_button">Šifre tipki</string>
-    <string name="keycodes_link_text"></string>
     <string name="message_keycodes_reference">Referenca kodova ključeva i radnji:%s</string>
     <string name="updates_plugins_title">Popratni dodaci</string>
     <string name="updates_plugin_update_available">Dostupna je nova verzija%s</string>
@@ -1570,7 +1569,6 @@ Omogućuje lokalno GGUF / llama.cpp zaključivanje na uređaju za lekturu i prep
     <string name="text_expander_errors_title">Molimo ispravite</string>
     <string name="text_expander_error_text_before">Redak%d: tekst prije prvog === prečaca === retka</string>
     <string name="text_expander_error_empty_shortcut">Redak%d: nedostaje prečac</string>
-    <string name="text_expander_error_space"></string>
     <string name="text_expander_error_empty_text">Redak%1$d: nema teksta za \"%2$s\"</string>
     <string name="text_expander_error_duplicate">Redak%1$d: \"%2$s\" pojavljuje se dvaput</string>
     <string name="text_expander_error_regex">Redak%1$d: nevažeći regularni izraz \"%2$s\"</string>

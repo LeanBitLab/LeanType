@@ -1591,7 +1591,6 @@
     <string name="text_expander_all_as_text_summary">עריכה, ייצוא וייבוא קיצורי דרך בטקסט רגיל</string>
     <string name="text_expander_attach_image">צרף תמונה או תמונה</string>
     <string name="text_expander_attach_image_desc">בחר תמונה, דיאגרמה או תמונה מהאחסון</string>
-    <string name="text_expander_change_image"></string>
     <string name="text_expander_remove_image">הסר תמונה</string>
     <string name="text_expander_image_shortcut_badge">תַצלוּם</string>
     <string name="text_expander_image_optional_label">כיתוב או תווית אופציונליים</string>
