@@ -29,6 +29,7 @@ import helium314.keyboard.keyboard.KeyboardActionListenerImpl
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.TrainingModeHandler
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.LastComposedWord
@@ -361,6 +362,7 @@ class InputLogic(
                 mDictionaryFacilitator.recordGestureCorrection(rawSuggestion, replacedWord)
         }
 
+        TrainingModeHandler.onSuggestion(mLatinIME.mKeyboardSwitcher.keyboard)
         val event = Event.createSuggestionPickedEvent(suggestionInfo)
         val inputTransaction = InputTransaction(
             settingsValues,
@@ -487,6 +489,7 @@ class InputLogic(
         handler: LatinIME.UIHandler
     ): InputTransaction {
         val event = numberRowSlipToLetter(settingsValues, rawEvent)
+        TrainingModeHandler.clearUnnecessarySpace()
         mWordBeingCorrectedByCursor = null
         mResumedWordStart = -1
         mResumedWordEnd = -1
@@ -1639,6 +1642,9 @@ class InputLogic(
             mSpaceState = SpaceState.SWAP_PUNCTUATION
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip()
         } else if (Constants.CODE_SPACE == codePoint) {
+            if (settingsValues.mAutospaceAfterPunctuation && inputTransaction.spaceState == SpaceState.PHANTOM) {
+                TrainingModeHandler.noteUnnecessarySpace(mLatinIME.mKeyboardSwitcher.keyboard)
+            }
             if (DebugFlags.DEBUG_ENABLED) {
                 Log.i("SuggestTrace", "space: wasComposing=$wasComposingWord suggestedWordsEmpty=${mSuggestedWords.isEmpty}")
             }
@@ -2893,6 +2899,7 @@ class InputLogic(
             mConnection.finishComposingText()
             StatsUtils.onWordCommitUserTyped(typedWord, mWordComposer.isBatchMode())
         }
+        TrainingModeHandler.reset()
         mConnection.performEditorAction(actionId)
     }
 

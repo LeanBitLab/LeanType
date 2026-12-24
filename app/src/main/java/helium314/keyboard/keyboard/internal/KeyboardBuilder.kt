@@ -104,8 +104,11 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
     }
 
     open fun build(): Keyboard {
-        if (!mParams.isHexagonal && !mParams.mId.isKanaGrid && mParams.mId.mIsSplitLayout && mParams.mId.isAlphaOrSymbolKeyboard) {
-            addSplit()
+        if (mParams.mId.mIsSplitLayout && !mParams.isHexagonal && !mParams.mId.isKanaGrid) {
+            val hasSplitKeys = keysInRows.any { row -> row.any { it.duplicateOnSplit } }
+            if (!(hasSplitKeys && mParams.mId.isCompactLayout) &&
+                (mParams.mId.isAlphaOrSymbolKeyboard || hasSplitKeys)
+            ) addSplit(hasSplitKeys)
         }
         addKeysToParams()
         return Keyboard(mParams)
@@ -149,29 +152,39 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
         }
     }
 
-    private fun addSplit() {
+    private fun addSplit(hasSplitKeys: Boolean) {
         val spacerRelativeWidth = Settings.getValues().mSplitKeyboardSpacerRelativeWidth
         // adjust gaps for the whole keyboard, so it's the same for all rows
         mParams.mRelativeHorizontalGap *= 1f / (1f + spacerRelativeWidth)
         mParams.mHorizontalGap = (mParams.mRelativeHorizontalGap * mParams.mId.mWidth).toInt()
         var maxWidthBeforeSpacer = 0f
         var maxWidthAfterSpacer = 0f
+        var splitColumnWidth = 0f
         for (row in keysInRows) {
-            val y = row.first().yPos // all have the same y, so this is fine
+            val y = row.firstOrNull()?.yPos ?: continue
             val relativeWidthSum = row.sumOf { it.mWidth } // sum up relative widths
             val spacer = KeyParams.newSpacer(mParams, spacerRelativeWidth)
             // insert spacer before first key that starts right of the center (also consider gap)
             var insertIndex = row.indexOfFirst { it.xPos + it.mAbsoluteWidth / 3 > mParams.mOccupiedWidth / 2 }
                 .takeIf { it > -1 } ?: (row.size / 2) // fallback should never be needed, but better than having an error
+            val centerKey = if (hasSplitKeys) row.indexOfFirst { it.duplicateOnSplit && !it.isSpacer } else -1
+            if (centerKey >= 0) insertIndex = centerKey + 1
+            val firstRegularWidth = row.firstOrNull { !it.isSpacer && it.mCode != Constants.CODE_SPACE }?.mWidth
             val indexOfProperSpace = row.indexOfFirst { key ->
                 // should work reasonably with customizable layouts, where space key might be completely different:
                 // "normal" width space keys are ignored, and the possibility of space being first in row is considered
-                key.mCode == Constants.CODE_SPACE && key.mWidth > row.first { !it.isSpacer && it.mCode != Constants.CODE_SPACE }.mWidth * 1.5f
+                firstRegularWidth != null && key.mCode == Constants.CODE_SPACE && key.mWidth > firstRegularWidth * 1.5f
             }
-            if (indexOfProperSpace >= 0) {
+            val multipleWideSpaces = hasSplitKeys && indexOfProperSpace >= 0 && firstRegularWidth != null &&
+                row.subList(indexOfProperSpace + 1, row.size).any { it.mCode == Constants.CODE_SPACE && it.mWidth > firstRegularWidth * 1.5f }
+            if (centerKey < 0 && indexOfProperSpace >= 0 && !multipleWideSpaces) {
                 val spaceLeft = row[indexOfProperSpace]
                 reduceSymbolAndActionKeyWidth(row)
                 insertIndex = row.indexOf(spaceLeft) + 1
+                if (hasSplitKeys && splitColumnWidth > 0f) {
+                    row.subList(0, insertIndex - 1).forEach { it.mWidth = splitColumnWidth }
+                    row.subList(insertIndex, row.size).forEach { it.mWidth = splitColumnWidth }
+                }
                 val widthBeforeSpace = row.subList(0, insertIndex - 1).sumOf { it.mWidth }
                 val widthAfterSpace = row.subList(insertIndex, row.size).sumOf { it.mWidth }
                 val spaceLeftWidth = (maxWidthBeforeSpacer - widthBeforeSpace).coerceAtLeast(mParams.mDefaultKeyWidth)
@@ -190,10 +203,19 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
                     spaceLeft.mWidth += spacerWidth
                 }
             } else {
-                val widthBeforeSpacer = row.subList(0, insertIndex).sumOf { it.mWidth }
-                val widthAfterSpacer = row.subList(insertIndex, row.size).sumOf { it.mWidth }
-                maxWidthBeforeSpacer = maxWidthBeforeSpacer.coerceAtLeast(widthBeforeSpacer)
-                maxWidthAfterSpacer = maxWidthAfterSpacer.coerceAtLeast(widthAfterSpacer)
+                val center = row.getOrNull(centerKey)
+                if (center != null) row.add(insertIndex, KeyParams(center))
+                val left = row.subList(0, insertIndex)
+                val right = row.subList(insertIndex, row.size)
+                // Measure the duplicated row at the scale used for the space row.
+                val correction = if (center != null) {
+                    relativeWidthSum * (1f + spacerRelativeWidth) / (row.sumOf { it.mWidth } + spacer.mWidth)
+                } else 1f
+                maxWidthBeforeSpacer = maxWidthBeforeSpacer.coerceAtLeast(left.sumOf { it.mWidth } * correction)
+                maxWidthAfterSpacer = maxWidthAfterSpacer.coerceAtLeast(right.sumOf { it.mWidth } * correction)
+                if (center != null) {
+                    splitColumnWidth = maxOf(splitColumnWidth, center.mWidth * correction)
+                }
                 row.add(insertIndex, spacer)
             }
             // re-calculate relative widths

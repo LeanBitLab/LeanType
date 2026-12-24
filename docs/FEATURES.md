@@ -1279,9 +1279,9 @@ graph LR
   g3 --> n_About["About"]
 ```
 
-<details><summary><b>Settings → Languages & Layouts</b> (8)</summary>
+<details><summary><b>Settings → Languages & Layouts</b> (9)</summary>
 
-- Remember language per app, App Language
+- Remember language per app, App Language, Two-Hands Swipe training
 - App translation, Active Keyboards, Add language, Configuration, Secondary layouts, Dictionaries
 
 </details>

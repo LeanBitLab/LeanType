@@ -70,6 +70,7 @@ import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.MainKeyboardView
+import helium314.keyboard.keyboard.TrainingModeHandler
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -875,6 +876,7 @@ class LatinIME : InputMethodService(),
 
     fun onStartInputViewInternal(editorInfo: EditorInfo, restarting: Boolean) {
         super.onStartInputView(editorInfo, restarting)
+        if (!restarting) TrainingModeHandler.reset()
         mShownKeyChoices = null // the strip is set up again below
         refreshDeviceLocked(this)
         ProofreadHelper.preloadModel(this)
@@ -1148,6 +1150,7 @@ class LatinIME : InputMethodService(),
     fun onFinishInputInternal() {
         super.onFinishInput()
         Log.i(TAG, "onFinishInput")
+        TrainingModeHandler.reset()
         floatingKeyboardManager?.resetDragAndResizeState()
         dictionaryFacilitator.onFinishInput()
         keyboardSwitcher.mainKeyboardView?.closing()
@@ -1157,6 +1160,7 @@ class LatinIME : InputMethodService(),
     fun onFinishInputViewInternal(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
         Log.i(TAG, "onFinishInputView")
+        TrainingModeHandler.reset()
         keyboardSwitcher.hideGifPicker()
         if (keyboardSwitcher.isOcrShowing) {
             keyboardSwitcher.hideOcrPanels()

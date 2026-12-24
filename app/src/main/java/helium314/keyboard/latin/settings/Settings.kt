@@ -139,7 +139,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
 
     fun toggleAutoCorrect() {
         val prefs = mPrefs ?: return
-        val oldValue = prefs.getBoolean(PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION)
+        val oldValue = readAutoCorrection(prefs)
         prefs.edit().putBoolean(PREF_AUTO_CORRECTION, !oldValue).apply()
     }
 
@@ -585,6 +585,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_VERSION_CODE = "version_code"
         const val PREF_LIBRARY_CHECKSUM = "lib_checksum"
         const val PREF_SAVE_SUBTYPE_PER_APP = "save_subtype_per_app"
+        const val PREF_THUMBKEY_TRAINING_MODE = "thumbkey_training_mode"
         const val PREF_SAVED_APP_SUBTYPE_PREFIX = "saved_app_subtype_"
         const val PREF_DONT_SHOW_SPONSOR_DIALOG = "dont_show_sponsor_dialog"
         const val PREF_LAST_SPONSOR_DIALOG_SHOWN = "last_sponsor_dialog_shown"
@@ -662,6 +663,14 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
             val raw = prefs.getString(PREF_TOOLBAR_MODE, Defaults.PREF_TOOLBAR_MODE) ?: Defaults.PREF_TOOLBAR_MODE
             return runCatching { ToolbarMode.valueOf(raw) }.getOrDefault(ToolbarMode.valueOf(Defaults.PREF_TOOLBAR_MODE))
         }
+
+        fun defaultAutoCorrection(prefs: SharedPreferences): Boolean =
+            Defaults.PREF_AUTO_CORRECTION || prefs.getString(PREF_SELECTED_SUBTYPE, Defaults.PREF_SELECTED_SUBTYPE)
+                ?.toSettingsSubtype()?.mainLayoutName() == "thumbkey_twohands_english"
+
+        fun readAutoCorrection(prefs: SharedPreferences): Boolean =
+            if (prefs.contains(PREF_AUTO_CORRECTION)) prefs.getBoolean(PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION)
+            else defaultAutoCorrection(prefs)
 
         fun readHorizontalSpaceSwipe(prefs: SharedPreferences): Int {
             return when (prefs.getString(PREF_SPACE_HORIZONTAL_SWIPE, Defaults.PREF_SPACE_HORIZONTAL_SWIPE)) {

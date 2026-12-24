@@ -42,6 +42,7 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
     val mHasShortcutKey: Boolean = params.mVoiceInputKeyEnabled
     val mIsSplitLayout: Boolean = params.mIsSplitLayoutEnabled
     val mOneHandedModeEnabled: Boolean = params.mOneHandedModeEnabled
+    val isCompactLayout: Boolean = mOneHandedModeEnabled || params.mFloatingModeEnabled
     val mInternalAction: KeyboardLayoutSet.InternalAction? = params.mInternalAction
 
     private val mHashCode: Int = computeHashCode(this)
@@ -65,6 +66,8 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
                 && other.navigatePrevious() == navigatePrevious()
                 && other.mSubtype == mSubtype
                 && other.mIsSplitLayout == mIsSplitLayout
+                && other.isCompactLayout == isCompactLayout
+                && other.mOneHandedModeEnabled == mOneHandedModeEnabled
                 && Objects.equals(other.mInternalAction, mInternalAction)
     }
 
@@ -245,6 +248,8 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
                 id.navigatePrevious(),
                 id.mSubtype,
                 id.mIsSplitLayout,
+                id.isCompactLayout,
+                id.mOneHandedModeEnabled,
                 id.mInternalAction
             ).contentHashCode()
         }
