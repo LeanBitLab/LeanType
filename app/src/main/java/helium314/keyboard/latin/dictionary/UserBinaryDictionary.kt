@@ -15,6 +15,7 @@ import android.provider.UserDictionary.Words
 import android.text.TextUtils
 import com.android.inputmethod.latin.BinaryDictionary
 import helium314.keyboard.latin.NgramContext
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils
 import java.io.File
@@ -55,6 +56,7 @@ class UserBinaryDictionary protected constructor(
         val observer = object : ContentObserver(null) {
             override fun onChange(self: Boolean, uri: Uri?) {
                 setNeedsToRecreate()
+                SwipeDecoder.personalWordsChanged()
             }
         }
         mObserver = observer

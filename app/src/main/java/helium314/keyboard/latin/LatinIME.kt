@@ -2156,6 +2156,7 @@ class LatinIME : InputMethodService(),
     override fun removeSuggestion(word: String?) {
         if (word == null) return
         dictionaryFacilitator.removeWord(word)
+        prepareBuiltInSwipe()
         inputLogic.suggest.clearNextWordSuggestionsCache()
         handler.postUpdateSuggestionStrip(SuggestedWords.INPUT_STYLE_TYPING)
     }
@@ -2168,6 +2169,7 @@ class LatinIME : InputMethodService(),
     fun clearUserHistory() {
         PersonalizationHelper.removeAllUserHistoryDictionaries(this)
         dictionaryFacilitator.clearUserHistoryDictionary(this)
+        prepareBuiltInSwipe()
         inputLogic.suggest.clearNextWordSuggestionsCache()
         handler.postUpdateSuggestionStrip(SuggestedWords.INPUT_STYLE_TYPING)
     }

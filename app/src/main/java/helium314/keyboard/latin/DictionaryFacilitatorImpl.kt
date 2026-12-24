@@ -30,6 +30,7 @@ import helium314.keyboard.latin.dictionary.DictionaryStats
 import helium314.keyboard.latin.dictionary.ExpandableBinaryDictionary
 import helium314.keyboard.latin.dictionary.UserBinaryDictionary
 import helium314.keyboard.latin.dictionary.WordConsumer
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.permissions.PermissionsUtil
 import helium314.keyboard.latin.personalization.GestureWordBias
 import helium314.keyboard.latin.personalization.SessionWordBoost
@@ -638,7 +639,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     }
 
     override fun forEachWord(dictType: String, consumer: WordConsumer) {
-        dictionaryGroups.forEach { it.getSubDict(dictType)?.forEachWord(consumer) }
+        dictionaryGroups.forEach { group ->
+            group.getSubDict(dictType)?.let {
+                it.awaitChanges()
+                it.forEachWord(consumer)
+            }
+        }
     }
 
     // TODO: Revise the way to fusion suggestion results.
@@ -1050,6 +1056,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.removeWord(word, block)
         }
+        SwipeDecoder.personalWordsChanged()
         clearSpellingCaches()
     }
 
@@ -1079,6 +1086,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             dict.removeUnigramEntryDynamically(word)
             dict.onFinishInput() // write it now, a history that is not used for typing is not flushed otherwise
         }
+        SwipeDecoder.personalWordsChanged()
         sessionWordBoost?.removeWord(word)
         clearSpellingCaches()
     }
@@ -1089,6 +1097,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)?.clear()
         }
+        SwipeDecoder.personalWordsChanged()
         clearSpellingCaches()
     }
 
