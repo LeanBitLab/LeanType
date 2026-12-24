@@ -115,7 +115,7 @@ class InputAttributes(
         get() = InputType.TYPE_NULL == mInputType
 
     fun isSameInputType(editorInfo: EditorInfo): Boolean {
-        return editorInfo.inputType == mInputType && mEditorInfo != null &&
+        return AppQuirksManager.adjustInputType(editorInfo.inputType, editorInfo.packageName) == mInputType && mEditorInfo != null &&
                 (mEditorInfo.imeOptions and EditorInfo.IME_FLAG_FORCE_ASCII) == (editorInfo.imeOptions and EditorInfo.IME_FLAG_FORCE_ASCII)
     }
 

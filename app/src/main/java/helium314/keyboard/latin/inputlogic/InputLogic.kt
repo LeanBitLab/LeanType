@@ -519,7 +519,8 @@ class InputLogic(
                 mIsAutoCorrectionIndicatorOn = false
             }
 
-            if (processedEvent.codePoint != Constants.CODE_SPACE && event.codePoint != Constants.CODE_SPACE) {
+            // not processedEvent: the Hangul combiner turns some deletes into a space and a delete
+            if (event.codePoint != Constants.CODE_SPACE) {
                 cancelDoubleSpacePeriodCountdown()
             }
 
@@ -680,6 +681,11 @@ class InputLogic(
                 mSpaceState = SpaceState.NONE
             }
             setComposingTextInternal(mWordComposer.getTypedWord(), 1)
+            inputTransaction.setDidAffectContents()
+            inputTransaction.setRequiresUpdateSuggestions()
+        } else if (mConnection.hasComposingText()) {
+            // the only dead key was deleted
+            mConnection.commitText("", 1)
             inputTransaction.setDidAffectContents()
             inputTransaction.setRequiresUpdateSuggestions()
         }
@@ -1646,7 +1652,7 @@ class InputLogic(
                 mSpaceState = SpaceState.WEAK
             }
 
-            startDoubleSpacePeriodCountdown(inputTransaction)
+            if (event.nextEvent?.keyCode != KeyCode.DELETE) startDoubleSpacePeriodCountdown(inputTransaction)
             if (wasComposingWord || mSuggestedWords.isEmpty) {
                 inputTransaction.setRequiresUpdateSuggestions()
             }

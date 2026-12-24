@@ -1662,6 +1662,54 @@ class InputLogicTest {
         assertEquals("hello ", text)
     }
 
+    @Test fun `deleting a lone Hangul letter does not start the double space period`() {
+        reset()
+        chainInput("word")
+        currentScript = ScriptUtils.SCRIPT_HANGUL
+        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
+        setText("word ")
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(5)) // the timeout also counts from 0
+        chainInput("ㄱ")
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("word ", text)
+        input(' ')
+        assertEquals("word  ", text)
+    }
+
+    @Test fun `delete removes a lone dead key and then the character before it`() {
+        reset()
+        setText("a ")
+        latinIME.onEvent(Event.createDeadEvent(0xB4, KeyCode.UNSPECIFIED, 0, null))
+        handleMessages()
+        assertEquals("a \u00B4", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("a ", text)
+        assertFalse(connection.hasComposingText())
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("a", text)
+    }
+
+    @Test fun `a cursor move ends the word of a physical keyboard while nothing is shown`() {
+        reset()
+        setText("hi ")
+        chainInput("hel")
+        assertEquals("hel", composingText)
+        inputViewShown = false
+        try {
+            latinIME.settings.current.let { settings ->
+                val field = settings.javaClass.getDeclaredField("mHasHardwareKeyboard").apply { isAccessible = true }
+                val old = field.getBoolean(settings)
+                field.setBoolean(settings, true)
+                setCursorPosition(0)
+                field.setBoolean(settings, old)
+            }
+            input('x')
+            assertEquals("xhi hel", text)
+        } finally {
+            inputViewShown = true
+        }
+    }
+
     @Test fun `no weird space inside multi-"`() {
         reset()
         chainInput("\"\"\"")
@@ -3040,6 +3088,7 @@ class InputLogicTest {
 }
 
 private var currentInputType = InputType.TYPE_CLASS_TEXT
+private var inputViewShown = true
 private var editorInfoOverride: EditorInfo? = null
 private var currentScript = ScriptUtils.SCRIPT_LATIN
 // the script the layout set gets once the keyboard is reloaded, like the real keyboard switcher
@@ -3255,7 +3304,7 @@ class ShadowInputMethodService {
     @Implementation
     fun getCurrentInputConnection() = ic
     @Implementation
-    fun isInputViewShown() = true // otherwise selection updates will do nothing
+    fun isInputViewShown() = inputViewShown // if false, selection updates do nothing without a physical keyboard
 }
 
 @Implements(Handler::class)

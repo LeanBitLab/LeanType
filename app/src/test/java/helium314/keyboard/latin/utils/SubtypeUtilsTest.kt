@@ -1,7 +1,10 @@
 package helium314.keyboard.latin.utils
 
 import android.view.inputmethod.InputMethodSubtype
+import helium314.keyboard.latin.RichInputMethodManager
+import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -61,5 +64,30 @@ class SubtypeUtilsTest {
         val extraValue = "SomeOtherValue=test"
         val locales = getSecondaryLocales(extraValue)
         assertEquals(0, locales.size)
+    }
+
+    private fun afterTwoHints(manual: Boolean): InputMethodSubtype? {
+        fun subtype(tag: String) = RichInputMethodSubtype.get(SubtypeSettings.getResourceSubtypesForLocale(tag.constructLocale()).first())
+        val en = subtype("en-US"); val fr = subtype("fr"); val de = subtype("de")
+        val richImm = org.mockito.Mockito.mock(RichInputMethodManager::class.java)
+        fun current(subtype: RichInputMethodSubtype) = org.mockito.Mockito.`when`(richImm.currentSubtype).thenReturn(subtype)
+        val state = SubtypeState { }
+        current(en)
+        assertEquals(fr.rawSubtype, state.getSubtypeForLocales(richImm, mutableListOf(), fr))
+        state.onSubtypeChanged(isAutomatic = true)
+        current(fr)
+        assertEquals(de.rawSubtype, state.getSubtypeForLocales(richImm, mutableListOf(), de))
+        state.onSubtypeChanged(isAutomatic = !manual)
+        current(de)
+        val back = state.getSubtypeForLocales(richImm, mutableListOf(), null)
+        if (!manual) assertEquals(en.rawSubtype, back)
+        return back
+    }
+
+    @Test
+    fun testSeveralAutomaticSwitchesReturnToTheFirstLanguage() {
+        SubtypeSettings.init(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+        afterTwoHints(manual = false)
+        assertNull(afterTwoHints(manual = true))
     }
 }

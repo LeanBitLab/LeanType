@@ -179,9 +179,9 @@ class SubtypeState(private val switchToSubtype: (InputMethodSubtype?) -> Unit) {
         return null
     }
 
-    fun onSubtypeChanged(oldSubtype: InputMethodSubtype?, newSubtype: InputMethodSubtype?) {
-        if (oldSubtype != overriddenByLocale) {
-            // Whenever the subtype is changed, clear tracking
+    fun onSubtypeChanged(isAutomatic: Boolean) {
+        if (!isAutomatic) {
+            // Whenever the user changes the subtype, clear tracking
             // the subtype that is overridden by a HintLocale as
             // we no longer have a subtype to automatically switch back to.
             overriddenByLocale = null
