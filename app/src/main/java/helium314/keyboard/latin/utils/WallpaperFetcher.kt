@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.os.Build
 
 object WallpaperFetcher {
 
@@ -22,6 +23,17 @@ object WallpaperFetcher {
             null
         } catch (e: Throwable) {
             Log.w("WallpaperFetcher", "Failed to retrieve system wallpaper: ${e.message}")
+            null
+        }
+    }
+
+    /** Changes with every new wallpaper, null if it is not known (always on Android 6). */
+    fun getSystemWallpaperId(context: Context): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
+        return try {
+            WallpaperManager.getInstance(context).getWallpaperId(WallpaperManager.FLAG_SYSTEM).takeIf { it > 0 }
+        } catch (e: Exception) {
+            Log.w("WallpaperFetcher", "Failed to get the wallpaper id: ${e.message}")
             null
         }
     }
