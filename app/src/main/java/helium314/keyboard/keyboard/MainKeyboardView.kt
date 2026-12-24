@@ -247,6 +247,11 @@ class MainKeyboardView @JvmOverloads constructor(
         if (withPreview && key.hasPreview() && mKeyPreviewDrawParams.isPopupEnabled()) showKeyPreview(key)
     }
 
+    override fun onSwipeDirectionChanged(key: Key, label: String?) {
+        invalidateKey(key)
+        mKeyPreviewChoreographer.updateSwipeLabel(key, label)
+    }
+
     private fun showKeyPreview(key: Key) {
         val kbd = keyboard ?: return
         locatePreviewPlacerView()

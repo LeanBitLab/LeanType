@@ -7,6 +7,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShortWordGuardTest {
+    @Test fun apostropheReplacementRequiresSwipeProximityAndConfidence() {
+        val swipe = { first: Char, second: Char -> first == 'f' && second == '\'' }
+        val noNeighbor = { _: Char, _: Char -> false }
+        assertTrue(ShortWordGuard.isTypingSlip("ifm", "I'm", noNeighbor, swipe) { 0.25f })
+        assertFalse(ShortWordGuard.isTypingSlip("ifm", "I'm", noNeighbor) { 0.25f })
+        assertFalse(ShortWordGuard.isTypingSlip("ifm", "I'm", noNeighbor, swipe) { 0.10f })
+        assertFalse(ShortWordGuard.isTypingSlip("ifx", "I'm", noNeighbor, swipe) { 0.25f })
+    }
+
     @Test
     fun swappedNeighborsAreFound() {
         for ((typed, word) in listOf("dsa" to "das", "ihc" to "ich", "dei" to "die", "nud" to "und", "teh" to "the",

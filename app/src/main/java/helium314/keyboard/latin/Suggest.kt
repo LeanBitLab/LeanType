@@ -125,14 +125,16 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             removeTitleCaseVariants(typedWordFirstOccurrenceWordInfo, suggestionsContainer, mDictionaryFacilitator.currentLocale)
         }
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
-        promoteMissingApostropheContraction(typedWordString.dropLast(trailingSingleQuotesCount),
-            typedWordFirstOccurrenceWordInfo, suggestionsContainer)
-        promoteLikelySlip(typedWordString.dropLast(trailingSingleQuotesCount),
-            typedWordFirstOccurrenceWordInfo, suggestionsContainer)
-        promoteSwappedLetters(typedWordString.dropLast(trailingSingleQuotesCount),
-            typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+        val spelling = typedWordString.dropLast(trailingSingleQuotesCount)
+        promoteMissingApostropheContraction(spelling, typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+        val swipeCorrection = isCorrectionEnabled && trailingSingleQuotesCount == 0 &&
+            promoteSwipeNeighbor(spelling, typedWordFirstOccurrenceWordInfo, wordComposer, keyboard, suggestionsContainer)
+        if (!swipeCorrection) {
+            promoteLikelySlip(spelling, typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+            promoteSwappedLetters(spelling, typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+        }
         promoteExactShortcut(suggestionsContainer)
-        applyCapitalSlipCasing(typedWordString.dropLast(trailingSingleQuotesCount),
+        applyCapitalSlipCasing(spelling,
             typedWordFirstOccurrenceWordInfo, suggestionsContainer)
         val ruleApplies = trailingSingleQuotesCount == 0
                 && promoteRuleCorrection(typedWordString, typedWordFirstOccurrenceWordInfo, suggestionsContainer)
@@ -155,8 +157,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             wordComposer,
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,
-            typedWordFirstOccurrenceWordInfo,
-            sureCorrection
+            if (swipeCorrection && !sureCorrection) null else typedWordFirstOccurrenceWordInfo,
+            sureCorrection,
+            keyboard.proximityInfo::areSwipeTypingNeighbors
         ) { first, second -> ShortWordGuard.areNeighborKeys(keyboard, first, second) }
          val typedWordInfo = SuggestedWordInfo(capitalizedTypedWord, "", SuggestedWordInfo.MAX_SCORE,
             SuggestedWordInfo.KIND_TYPED, typedWordFirstOccurrenceWordInfo?.mSourceDict ?: Dictionary.DICTIONARY_USER_TYPED,
@@ -289,6 +292,47 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         }.distinct()
     }
 
+    private fun promoteSwipeNeighbor(
+        typed: String,
+        typedInfo: SuggestedWordInfo?,
+        composer: WordComposer,
+        keyboard: Keyboard,
+        candidates: MutableList<SuggestedWordInfo>,
+    ): Boolean {
+        if (!keyboard.proximityInfo.hasSwipeTypingNeighbors || typed.length != ShortWordGuard.LENGTH ||
+            !typed.all { it.isLetter() } ||
+            COMMON_CONTRACTIONS.containsKey(typed.lowercase(Locale.ROOT))
+        ) return false
+        val first = candidates.firstOrNull() ?: return false
+        if (first.isKindOf(SuggestedWordInfo.KIND_WHITELIST) ||
+            first.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) ||
+            first.mSourceDict.mDictType == Dictionary.TYPE_USER ||
+            first.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY
+        ) return false
+        if (typedInfo != null) {
+            // Auto caps can turn an unknown word into a dictionary name. Check the spelling
+            // without auto caps before treating it as deliberately entered.
+            val dictionary = typedInfo.mSourceDict
+            if (!composer.wasAutoCapitalized() || dictionary.mDictType != Dictionary.TYPE_MAIN ||
+                dictionary.getFrequency(typed.lowercase(dictionary.mLocale ?: Locale.ROOT)) >= 0
+            ) return false
+        }
+        val points = composer.getInputPointers()
+        val minimum = maxOf(mAutoCorrectionThreshold, ShortWordGuard.MIN_NEIGHBOR_KEY_SCORE)
+        val index = candidates.indexOfFirst { info ->
+            val word = info.mWord
+            if (word.length != typed.length || !info.isKindOf(SuggestedWordInfo.KIND_CORRECTION)) return@indexOfFirst false
+            val slip = ShortWordGuard.singleCaseInsensitiveDifference(typed, word)
+                ?: return@indexOfFirst false
+            slip < points.pointerSize && points.xCoordinates[slip] >= 0 && points.yCoordinates[slip] >= 0 &&
+                keyboard.proximityInfo.areSwipeTypingNeighbors(typed[slip], word[slip]) &&
+                BinaryDictionaryUtils.calcNormalizedScore(typed, word, info.mScore) >= minimum
+        }
+        if (index < 0) return false
+        if (index > 0) candidates.add(0, candidates.removeAt(index))
+        return true
+    }
+
     // returns [allowsToBeAutoCorrected, hasAutoCorrection]
     // public for testing
     fun shouldBeAutoCorrected(
@@ -302,6 +346,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         firstOccurrenceOfTypedWordInSuggestions: Int,
         typedWordInfo: SuggestedWordInfo?,
         sureCorrection: Boolean = false,
+        areSwipeNeighbors: (Char, Char) -> Boolean = { _, _ -> false },
         areNeighborKeys: (Char, Char) -> Boolean = { _, _ -> false }
     ): Pair<Boolean, Boolean> {
         val consideredWord = typedWordString.dropLast(trailingSingleQuotesCount)
@@ -406,7 +451,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 val isWhitelist = firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
                 val isShortcut = firstSuggestion.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) && Settings.getValues().mAutoCorrectShortcuts
                 if (!isExactOrCaseMatch && !isUserHistory && !isWhitelist && !isShortcut && expectedContraction == null
-                    && !ShortWordGuard.isTypingSlip(consideredWord, firstSuggestion.mWord, areNeighborKeys) {
+                    && !ShortWordGuard.isTypingSlip(consideredWord, firstSuggestion.mWord, areNeighborKeys, areSwipeNeighbors) {
                         BinaryDictionaryUtils.calcNormalizedScore(consideredWord, firstSuggestion.mWord, firstSuggestion.mScore)
                     }) {
                     return true to false

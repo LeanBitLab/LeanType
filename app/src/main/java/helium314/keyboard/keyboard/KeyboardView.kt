@@ -72,6 +72,9 @@ open class KeyboardView @JvmOverloads constructor(
     private var mIconScaleFactor = 1f
     private val mOffscreenCanvas = Canvas()
     private val mPaint = Paint()
+    private val swipeHintIcons = HashMap<String, Drawable?>()
+    private val swipeHintColors = android.util.SparseArray<android.graphics.PorterDuffColorFilter>()
+    private var hasSwipeHints = false
     private val mFontMetrics = Paint.FontMetrics()
     protected var mTypeface: Typeface?
     protected val mEmojiTypeface: Typeface?
@@ -183,6 +186,9 @@ open class KeyboardView @JvmOverloads constructor(
     protected fun updateKeyDrawParams(keyHeight: Int) { keyDrawParams.updateParams(keyHeight, mKeyVisualAttributes) }
 
     open fun setKeyboard(keyboard: Keyboard) {
+        swipeHintIcons.clear()
+        swipeHintColors.clear()
+        hasSwipeHints = keyboard.sortedKeys.any { it.swipeKeys != null }
         mKeyCustomBgColors.clear()
         when (keyboard) {
             is MoreSuggestions -> mColors.setBackground(this, ColorType.MORE_SUGGESTIONS_BACKGROUND)
@@ -620,7 +626,7 @@ open class KeyboardView @JvmOverloads constructor(
         }
 
         val hintLabel = key.hintLabel
-        if (hintLabel != null && mShowsHints) {
+        if (!hasSwipeHints && hintLabel != null && mShowsHints) {
             val sv = mSettingsValues ?: Settings.getValues()
             paint.textSize = key.selectHintTextSize(params) * sv.mSecondaryFontScale
             if (helium314.keyboard.latin.utils.ResourceUtils.getFloatingKeyboardScale() > 0.0f
@@ -678,7 +684,10 @@ open class KeyboardView @JvmOverloads constructor(
             drawIcon(canvas, icon, iconX, iconY, iconWidth, iconHeight)
         }
 
-        if (key.hasPopupHint() && key.popupKeys != null) drawKeyPopupHint(key, canvas, paint, params)
+        if (key.swipeKeys == null && key.hasPopupHint() && key.popupKeys != null) {
+            drawKeyPopupHint(key, canvas, paint, params)
+        }
+        if (mShowsHints && kb != null) key.swipeKeys?.let { drawSwipeHints(key, it, kb, canvas, paint, params) }
         if (kb?.mId?.mElementId == KeyboardId.ELEMENT_TEXT_EDIT && key.popupKeys != null && this !is PopupKeysKeyboardView
             && context.prefs().getBoolean(Settings.PREF_TOOLBAR_LONG_PRESS_HINT, Defaults.PREF_TOOLBAR_LONG_PRESS_HINT))
             drawLongPressBar(key, canvas, paint)
@@ -695,6 +704,55 @@ open class KeyboardView @JvmOverloads constructor(
         val color = mColors.get(if (key.hasFunctionalBackground()) ColorType.KEY_BACKGROUND else ColorType.CLIPBOARD_PIN)
         paint.color = (color and 0x00FFFFFF) or ((Color.alpha(color) / 3) shl 24)
         canvas.drawRoundRect(left, bottom - height, left + width, bottom, height / 2, height / 2, paint)
+    }
+
+    private fun drawSwipeHints(
+        key: Key, swipes: SwipeKeys, keyboard: Keyboard, canvas: Canvas, paint: Paint, params: KeyDrawParams
+    ) {
+        val symbolPage = !keyboard.mId.isAlphabetKeyboard
+        val scale = (mSettingsValues ?: Settings.getValues()).mSecondaryFontScale
+        val baseSize = params.mHintLetterSize * 0.72f * scale
+        paint.textAlign = Paint.Align.CENTER
+        paint.textScaleX = 1f
+        paint.typeface = mTypeface ?: Typeface.DEFAULT_BOLD
+        for (direction in SwipeDirection.entries) {
+            val action = swipes[direction] ?: continue
+            if (action.code == KeyCode.NOT_SPECIFIED) continue
+            val active = direction == key.activeSwipeDirection
+            val color = when {
+                active -> params.mTextColor
+                symbolPage || action.code < 0 || Character.isLetterOrDigit(action.code) -> params.mFunctionalTextColor
+                else -> params.mHintLetterColor
+            }
+            val x = key.drawWidth * when (direction) {
+                SwipeDirection.NW, SwipeDirection.W, SwipeDirection.SW -> 1f / 6f
+                SwipeDirection.NE, SwipeDirection.E, SwipeDirection.SE -> 5f / 6f
+                else -> 0.5f
+            }
+            val y = key.height * when (direction) {
+                SwipeDirection.NW, SwipeDirection.N, SwipeDirection.NE -> 1f / 6f
+                SwipeDirection.SW, SwipeDirection.S, SwipeDirection.SE -> 5f / 6f
+                else -> 0.5f
+            }
+            paint.textSize = if (active) baseSize * 1.25f else baseSize
+            val icon = (action.icon ?: swipeActionIcon(action.code))?.let { name ->
+                if (name !in swipeHintIcons) {
+                    swipeHintIcons[name] = keyboard.mIconsSet.getNewDrawable(name, context)
+                }
+                swipeHintIcons[name]
+            }
+            if (icon != null) {
+                icon.colorFilter = swipeHintColors[color] ?: android.graphics.PorterDuffColorFilter(
+                    color, android.graphics.PorterDuff.Mode.MULTIPLY
+                ).also { swipeHintColors.put(color, it) }
+                val size = TypefaceUtils.getReferenceCharHeight(paint).toInt().coerceAtLeast(1)
+                drawIcon(canvas, icon, (x - size / 2f).toInt(), (y - size / 2f).toInt(), size, size)
+            } else {
+                paint.color = color
+                blendAlpha(paint, params.mAnimAlpha)
+                canvas.drawText(action.displayText, x, y - (paint.ascent() + paint.descent()) / 2, paint)
+            }
+        }
     }
 
     protected open fun drawKeyPopupHint(key: Key, canvas: Canvas, paint: Paint, params: KeyDrawParams) {

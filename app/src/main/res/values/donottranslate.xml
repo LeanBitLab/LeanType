@@ -39,6 +39,7 @@
         <item>bepo</item>
         <item>pcqwerty</item>
         <item>hex_typewise</item>
+        <item>thumbkey_twohands_english</item>
     </string-array>
     <!-- Predefined keyboard layout display names -->
     <string-array name="predefined_layout_display_names">
@@ -53,6 +54,7 @@
         <item>Bépo</item>
         <item>PC</item>
         <item>Typewise Honeycomb</item>
+        <item>Two-Hands Swipe</item>
     </string-array>
 
     <!-- Description for Bulgarian (BDS) subtype. -->

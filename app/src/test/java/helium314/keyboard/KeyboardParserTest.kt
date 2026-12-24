@@ -10,6 +10,7 @@ import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.SwipeDirection
 import helium314.keyboard.keyboard.internal.KeySpecParser.KeySpecParserError
 import helium314.keyboard.keyboard.internal.KeyboardBottomRowGeometry
 import helium314.keyboard.keyboard.internal.KeyboardBuilder
@@ -885,9 +886,124 @@ f""", // no newline at the end
         assertTrue(codes.containsAll(listOf(KeyCode.DELETE, KeyCode.SYMBOL_ALPHA, Constants.CODE_SPACE)), "$codes")
     }
 
-    private fun buildKeyboard(editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int, split: Boolean = false): Pair<Keyboard, List<List<KeyParams>>> {
+    @Test fun twoHandsCenterShiftSwipesAndSplitCopies() {
+        val layoutSet = LayoutType.getLayoutMap(null).apply {
+            put(LayoutType.MAIN, "thumbkey_twohands_english")
+            put(LayoutType.FUNCTIONAL, "thumbkey_twohands_functional")
+        }.toExtraValue()
+        val subtype = SubtypeUtilsAdditional.createAdditionalSubtype(
+            Locale.ENGLISH, "${Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET}=$layoutSet", true, true
+        )
+        for (split in listOf(false, true)) {
+            val (keyboard, rows) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split)
+            assertEquals(4, rows.size)
+            val letters = keyboard.sortedKeys.filter { it.swipeKeys != null && it.code in 'a'.code..'z'.code }
+            assertEquals(18, letters.size)
+            for (key in letters) {
+                assertEquals(null, key.popupKeys, key.label.orEmpty())
+                assertFalse(key.isLongPressEnabled, key.label.orEmpty())
+            }
+            val centerKeys = keyboard.sortedKeys.filter { it.code == KeyCode.SHIFT }
+            assertEquals(if (split) 2 else 1, centerKeys.size)
+            if (split) {
+                val middle = keyboard.mOccupiedWidth / 2
+                assertTrue(centerKeys.any { it.x + it.width <= middle })
+                assertTrue(centerKeys.any { it.x >= middle })
+            }
+            for (key in centerKeys) {
+                val directions = checkNotNull(key.swipeKeys)
+                for (blank in listOf(SwipeDirection.E, SwipeDirection.W)) {
+                    assertEquals(blank, directions.resolve(blank))
+                    assertEquals(KeyCode.NOT_SPECIFIED, directions[blank]?.code)
+                    assertEquals(null, directions[blank]?.label)
+                    assertEquals(null, directions[blank]?.icon)
+                }
+                assertEquals(KeyCode.UNDO, directions[SwipeDirection.SW]?.code)
+                assertEquals(KeyCode.REDO, directions[SwipeDirection.SE]?.code)
+                assertEquals(KeyCode.CLIPBOARD_PASTE, directions[SwipeDirection.S]?.code)
+                assertEquals(listOf(KeyCode.CAPS_LOCK), key.popupKeys?.map { it.mCode })
+            }
+            val numpad = keyboard.sortedKeys.filter { it.code == KeyCode.NUMPAD }
+            assertEquals(if (split) 2 else 1, numpad.size)
+            assertTrue(numpad.all { it.popupKeys?.singleOrNull()?.mCode == KeyCode.EMOJI })
+        }
+    }
+
+    @Test fun twoHandsCompactModesKeepOneCopyAndAllNumberFlicks() {
+        val layoutSet = LayoutType.getLayoutMap(null).apply {
+            put(LayoutType.MAIN, "thumbkey_twohands_english")
+            put(LayoutType.FUNCTIONAL, "thumbkey_twohands_functional")
+            put(LayoutType.NUMPAD, "thumbkey_twohands_numpad")
+        }.toExtraValue()
+        val subtype = SubtypeUtilsAdditional.createAdditionalSubtype(
+            Locale.ENGLISH, "${Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET}=$layoutSet", true, true
+        )
+        val regular = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+        for (floating in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET,
+                split = true, oneHanded = !floating, floating = floating).first
+            assertTrue(keyboard.mId.isCompactLayout)
+            assertFalse(keyboard.mId == regular.mId)
+            val letters = keyboard.sortedKeys.filter { it.swipeKeys != null && it.code in 'a'.code..'z'.code }
+            assertEquals(9, letters.size)
+            val digits = letters.flatMap { key ->
+                SwipeDirection.entries.mapNotNull { key.swipeKeys?.get(it)?.code?.toChar() }
+            }.filter { it in '0'..'9' }
+            assertEquals(('0'..'9').toSet(), digits.toSet())
+            for (code in listOf(KeyCode.SHIFT, KeyCode.NUMPAD, Constants.CODE_SPACE)) {
+                assertEquals(1, keyboard.sortedKeys.count { it.code == code }, "$code")
+            }
+            val numpad = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_NUMPAD,
+                oneHanded = !floating, floating = floating).first
+            for (number in '0'..'9') assertEquals(1, numpad.sortedKeys.count { it.code == number.code })
+        }
+    }
+
+    @Test fun twoHandsDictionariesSeeAdjacentSwipeDirections() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        for (split in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split).first
+            val info = keyboard.proximityInfo
+            assertTrue(info.areSwipeTypingNeighbors('p', 'y'))
+            assertTrue(info.areSwipeTypingNeighbors('Y', 'P'))
+            assertTrue(info.areSwipeTypingNeighbors('f', '\''))
+            assertTrue(info.areSwipeTypingNeighbors('\'', 'F'))
+            assertFalse(info.areSwipeTypingNeighbors('f', 'z'))
+            assertFalse(info.areSwipeTypingNeighbors('p', 'k'))
+        }
+        val stock = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        assertFalse(buildKeyboard(EditorInfo(), stock, KeyboardId.ELEMENT_ALPHABET)
+            .first.proximityInfo.areSwipeTypingNeighbors('f', '\''))
+    }
+
+    @Test fun twoHandsAutocorrectDefaultRespectsExplicitChoice() {
+        val prefs = latinIME.prefs()
+        fun select(layout: String) {
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, layout, true)
+            helium314.keyboard.latin.utils.SubtypeSettings.setSelectedSubtype(prefs, subtype)
+        }
+        prefs.edit { remove(Settings.PREF_AUTO_CORRECTION) }
+        select("qwerty")
+        assertFalse(Settings.readAutoCorrection(prefs))
+        select("thumbkey_twohands_english")
+        assertTrue(Settings.readAutoCorrection(prefs))
+        prefs.edit { putBoolean(Settings.PREF_AUTO_CORRECTION, false) }
+        assertFalse(Settings.readAutoCorrection(prefs))
+        select("qwerty")
+        prefs.edit { putBoolean(Settings.PREF_AUTO_CORRECTION, true) }
+        assertTrue(Settings.readAutoCorrection(prefs))
+    }
+
+    private fun buildKeyboard(
+        editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int,
+        split: Boolean = false, oneHanded: Boolean = false, floating: Boolean = false,
+    ): Pair<Keyboard, List<List<KeyParams>>> {
         val layoutParams = KeyboardLayoutSet.Params()
         layoutParams.mIsSplitLayoutEnabled = split
+        layoutParams.mOneHandedModeEnabled = oneHanded
+        layoutParams.mFloatingModeEnabled = floating
         val editorInfoField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mEditorInfo").apply { isAccessible = true }
         editorInfoField.set(layoutParams, editorInfo)
         val modeField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mMode").apply { isAccessible = true }
