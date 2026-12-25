@@ -51,6 +51,7 @@ import helium314.keyboard.latin.utils.TextExpanderImageUtils
 import helium314.keyboard.latin.utils.ViewLayoutUtils
 import helium314.keyboard.latin.utils.dpToPx
 import java.util.WeakHashMap
+import kotlin.math.ceil
 
 internal class SuggestionStripLayoutHelper(
     context: Context,
@@ -64,6 +65,8 @@ internal class SuggestionStripLayoutHelper(
     val mDividerWidth: Int
     val mSuggestionsStripHeight: Int
     private var mSuggestionsCountInStrip: Int
+    /** the share of the strip each word gets if they don't fit into the usual shares, only used in auto mode */
+    private var mWeightsByTextWidth: List<Float>? = null
     /** visible height of text expander chips, set by the strip view as it depends on the toolbar key size */
     var chipHeight = 0
     val mMoreSuggestionsRowHeight: Int
@@ -159,6 +162,7 @@ internal class SuggestionStripLayoutHelper(
 
     fun setSuggestionsCountInStrip(count: Int) {
         mSuggestionsCountInStrip = count.coerceAtLeast(1)
+        mWeightsByTextWidth = null
         if (mSuggestionsCountInStrip > 3) {
             mCenterSuggestionWeight = 1.0f / mSuggestionsCountInStrip
         } else if (mSuggestionsCountInStrip == 2) {
@@ -265,15 +269,18 @@ internal class SuggestionStripLayoutHelper(
         ViewLayoutUtils.placeViewAt(debugInfoView, x - infoWidth, 0, infoWidth, debugInfoView.measuredHeight)
     }
 
-    private fun getSuggestionWidth(positionInStrip: Int, maxWidth: Int): Int {
+    private fun getSuggestionWidth(positionInStrip: Int, maxWidth: Int) =
+        (getAvailableWidth(maxWidth) * getSuggestionWeight(positionInStrip)).toInt()
+
+    private fun getAvailableWidth(maxWidth: Int): Int {
         val paddings = mPadding * mSuggestionsCountInStrip
         val dividers = mDividerWidth * (mSuggestionsCountInStrip - 1)
-        val availableWidth = maxWidth - paddings - dividers
-        return (availableWidth * getSuggestionWeight(positionInStrip)).toInt()
+        return maxWidth - paddings - dividers
     }
 
     private fun getSuggestionWeight(positionInStrip: Int): Float {
         if (mSuggestionsCountInStrip <= 1) return 1.0f
+        mWeightsByTextWidth?.let { return it[positionInStrip] }
         if (positionInStrip == mCenterPositionInStrip) {
             return mCenterSuggestionWeight
         }
@@ -357,11 +364,27 @@ internal class SuggestionStripLayoutHelper(
         return countInStrip
     }
 
-    /** Whether a strip with [count] words shows all of them without cutting any */
-    private fun allWordsFit(count: Int, suggestedWords: SuggestedWords, stripWidth: Int): Boolean {
+    private fun placeWords(count: Int, suggestedWords: SuggestedWords) {
         setSuggestionsCountInStrip(count)
         mCenterTypedWord = shouldCenterTypedWord(suggestedWords)
         setupWordViewsAndReturnStartIndexOfMoreSuggestions(suggestedWords, count)
+    }
+
+    /** Whether [count] words fit if a long word may take room from a short one. If so, the strip is set up for it. */
+    private fun fitByTextWidth(count: Int, suggestedWords: SuggestedWords, stripWidth: Int): Boolean {
+        placeWords(count, suggestedWords)
+        val textWidths = mWordViews.take(count).map {
+            it.paint.textScaleX = 1.0f
+            getTextWidth(it.text, it.paint)
+        }
+        val minSlotWidth = AUTO_MIN_SLOT_WIDTH_DP.dpToPx(mWordViews[0].resources) - mPadding
+        mWeightsByTextWidth = weightsByTextWidth(textWidths, getAvailableWidth(stripWidth), minSlotWidth)
+        return mWeightsByTextWidth != null
+    }
+
+    /** Whether a strip with [count] words shows all of them without cutting any */
+    private fun allWordsFit(count: Int, suggestedWords: SuggestedWords, stripWidth: Int): Boolean {
+        placeWords(count, suggestedWords)
         return (0 until count).all {
             val wordView = mWordViews[it]
             getTextScaleX(wordView.text, getSuggestionWidth(it, stripWidth), wordView.paint) >= MIN_TEXT_XSCALE
@@ -409,8 +432,11 @@ internal class SuggestionStripLayoutHelper(
                 (maxSlots - 1) or 1
             else
                 autoSuggestionCount(maxSlots, wordCountToShow) { allWordsFit(it, suggestedWords, stripView.width) }
-            onlyCenterFits = count == 1
-            setSuggestionsCountInStrip(maxOf(count, 3)) // a single word is shown in the center of 3
+            // rather than a single word, show 3 or 2 with a width that depends on their length
+            if (count > 1 || (minOf(3, wordCountToShow) downTo 2).none { fitByTextWidth(it, suggestedWords, stripView.width) }) {
+                onlyCenterFits = count == 1
+                setSuggestionsCountInStrip(maxOf(count, 3)) // a single word is shown in the center of 3
+            }
         }
         val maxSuggestions = if (promptView != null) maxOf(1, mSuggestionsCountInStrip - 1) else mSuggestionsCountInStrip
         mCenterTypedWord = shouldCenterTypedWord(suggestedWords)
@@ -732,6 +758,14 @@ internal class SuggestionStripLayoutHelper(
             var count = (minOf(maxSlots, needed) - 1) or 1
             while (count > 1 && !fits(count)) count -= 2
             return count.coerceAtLeast(1)
+        }
+
+        /** The share of [available] for each word so that none is cut, or null if they need more room. */
+        fun weightsByTextWidth(textWidths: List<Int>, available: Int, minWidth: Int): List<Float>? {
+            // 1 more, as the final width is rounded down
+            val needed = textWidths.map { maxOf(ceil(it * MIN_TEXT_XSCALE) + 1, minWidth.toFloat()) }
+            val sum = needed.sum()
+            return if (sum > available) null else needed.map { it / sum }
         }
 
         private const val MORE_SUGGESTIONS_HINT = "…"
