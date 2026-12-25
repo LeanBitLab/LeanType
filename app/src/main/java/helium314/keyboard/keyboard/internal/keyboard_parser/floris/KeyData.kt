@@ -195,6 +195,7 @@ data class VariationSelector(
  *
  * @property emojiKeyEnabled The key data to use if [KeyboardId.mEmojiKeyEnabled] is true.
  * @property languageKeyEnabled The key data to use if [KeyboardId.mLanguageSwitchKeyEnabled] is true.
+ * @property split The key data to use if [KeyboardId.mIsSplitLayout] is true.
  * @property symbols The key data to use if [KeyboardId.mElementId] is [KeyboardId.ELEMENT_SYMBOLS].
  * @property moreSymbols The key data to use if [KeyboardId.mElementId] is [KeyboardId.ELEMENT_SYMBOLS_SHIFTED].
  * @property alphabet The key data to use if [KeyboardId.isAlphabetKeyboard] is true.
@@ -206,6 +207,7 @@ data class VariationSelector(
 class KeyboardStateSelector(
     val emojiKeyEnabled: AbstractKeyData? = null,
     val languageKeyEnabled: AbstractKeyData? = null,
+    val split: AbstractKeyData? = null,
     val symbols: AbstractKeyData? = null,
     val moreSymbols: AbstractKeyData? = null,
     val alphabet: AbstractKeyData? = null,
@@ -216,6 +218,8 @@ class KeyboardStateSelector(
             emojiKeyEnabled?.compute(params)?.let { return it }
         if (params.mId.mLanguageSwitchKeyEnabled)
             languageKeyEnabled?.compute(params)?.let { return it }
+        if (params.mId.mIsSplitLayout)
+            split?.compute(params)?.let { return it }
         if (params.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS)
             symbols?.compute(params)?.let { return it }
         if (params.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS_SHIFTED)
