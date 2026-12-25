@@ -64,16 +64,9 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Fixed: a tap outside the suggestion popup only closes it",
-    "• Fixed: a typed space is kept before brackets, colon and semicolon",
-    "• Fixed: memory use kept growing after theme, day/night or settings changes",
-    "• Fixed: dismissed clips and typed text stay out of backups and logs",
-    "• Fixed: AI results keep the text typed during a request",
-    "• Fixed: keyboard stuck after docking or a cancelled swipe",
-    "• Fixed: delete word and swipe typing in more scripts",
-    "• Fixed: voice typing keeps your word, handwriting drops late results",
-    "• Fixed: clipboard images and recent clips are in backups",
-    "• Changed: back on the custom AI key screen discards changes"
+    "• Fixed: deleted words are forgotten without a restart",
+    "• Fixed: handwriting keeps earlier text around a backspace",
+    "• Fixed: Auto suggestion count shows more than one word again"
 )
 
 @Composable

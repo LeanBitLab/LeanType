@@ -1,9 +1,3 @@
-- Fixed: tap outside suggestion popup only closes it
-- Fixed: typed space kept before brackets and colons
-- Fixed: memory use kept growing over the day
-- Privacy: dismissed clips and typed text not stored or logged
-- Fixed: AI results no longer overwrite new typing
-- Fixed: keyboard stuck states, delete word and swipe in more scripts
-- Fixed: voice typing and handwriting
-- Fixed: backup, clipboard, text expander and settings
-- Fixed: layouts, sounds, GIFs and downloads
+- Fixed: deleted personal and learned words are forgotten without a restart
+- Fixed: handwriting keeps earlier text when you delete or write after a backspace
+- Fixed: Auto suggestion count shows more than one word when a long word needs room
