@@ -38,7 +38,7 @@ Built on [HeliBoard](https://github.com/Helium314/HeliBoard). No tracking, and a
 - **Voice, handwriting and camera text**: on-device Whisper voice typing, handwriting recognition and OCR from the camera or screenshots, all offline.
 - **Fast typing**: gesture typing, clipboard history, a text expander, inline math (`25*4=`) and full physical keyboard support.
 - **Make it yours**: themes, wallpaper blur, downloadable key sound packs, hexagonal layouts, a floating keyboard and per-app profiles.
-- **Many languages**: LeanType dictionaries for 73 languages, 24 of them beta (autocorrect and next-word suggestions in one download) next to the HeliBoard ones, built-in Korean Hangul, and Chinese and Japanese input through the CJK plugin.
+- **Many languages**: LeanType dictionaries for 80 languages, 28 of them beta (autocorrect and next-word suggestions in one download) next to the HeliBoard ones, built-in Korean Hangul, and Chinese and Japanese input through the CJK plugin.
 
 ## Download
 
@@ -112,7 +112,7 @@ Downloadable content, not separate plugins:
 
 | Download | Adds | Where to get it |
 |---|---|---|
-| [LeanType dictionaries](https://github.com/LeanBitLab/LeanType-Dictionaries) | Autocorrect and next-word suggestions for 73 languages | **Settings → Languages & Layouts → Dictionaries** |
+| [LeanType dictionaries](https://github.com/LeanBitLab/LeanType-Dictionaries) | Autocorrect and next-word suggestions for 80 languages | **Settings → Languages & Layouts → Dictionaries** |
 | [Sound packs](https://github.com/LeanBitLab/LeanType-SoundPacks) | Key press sounds | **Settings → Preferences → Input, sound & vibration → Keypress Audio** |
 | [Language packs](https://github.com/LeanBitLab/LeanType-Language-Packs) | App translations for the Lite builds (Android 11+) | **Settings → Languages & Layouts → App translation** |
 
