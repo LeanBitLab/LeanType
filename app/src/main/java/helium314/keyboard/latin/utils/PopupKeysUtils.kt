@@ -2,6 +2,7 @@
 package helium314.keyboard.latin.utils
 
 import helium314.keyboard.keyboard.Key
+import helium314.keyboard.keyboard.SwipeKeyUtils
 import helium314.keyboard.keyboard.internal.KeySpecParser
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel
@@ -23,7 +24,9 @@ const val POPUP_KEYS_ORDER_DEFAULT = POPUP_KEYS_LANGUAGE_PRIORITY + Separators.K
 
 private val allPopupKeyTypes = listOf(POPUP_KEYS_NUMBER, POPUP_KEYS_LAYOUT, POPUP_KEYS_SYMBOLS, POPUP_KEYS_LANGUAGE, POPUP_KEYS_LANGUAGE_PRIORITY)
 
-fun createPopupKeysArray(popupSet: PopupSet<*>?, params: KeyboardParams, label: String): Array<String>? {
+fun createPopupKeysArray(popupSet: PopupSet<*>?, params: KeyboardParams, label: String,
+    layoutPopups: Collection<String>? = popupSet?.getPopupKeyLabels(params)
+): Array<String>? {
     // often PopupKeys are empty, so we want to avoid unnecessarily creating sets
     val popupKeysDelegate = lazy { mutableSetOf<String>() }
     val popupKeys by popupKeysDelegate
@@ -37,7 +40,7 @@ fun createPopupKeysArray(popupSet: PopupSet<*>?, params: KeyboardParams, label: 
     types.forEach { type ->
         when (type) {
             POPUP_KEYS_NUMBER -> popupSet?.numberLabel?.let { popupKeys.add(it) }
-            POPUP_KEYS_LAYOUT -> popupSet?.getPopupKeyLabels(params)?.let { popupKeys.addAll(it) }
+            POPUP_KEYS_LAYOUT -> layoutPopups?.forEach { if (!it.startsWith(SwipeKeyUtils.PREFIX)) popupKeys.add(it) }
             POPUP_KEYS_SYMBOLS -> popupSet?.symbols?.let { popupKeys.addAll(it) }
             POPUP_KEYS_LANGUAGE -> params.mLocaleKeyboardInfos.getPopupKeys(label)?.let { popupKeys.addAll(it) }
             POPUP_KEYS_LANGUAGE_PRIORITY -> params.mLocaleKeyboardInfos.getPriorityPopupKeys(label)?.let { popupKeys.addAll(it) }
@@ -75,7 +78,9 @@ fun createPopupKeysArray(popupSet: PopupSet<*>?, params: KeyboardParams, label: 
     return array
 }
 
-fun getHintLabel(popupSet: PopupSet<*>?, params: KeyboardParams, label: String): String? {
+fun getHintLabel(popupSet: PopupSet<*>?, params: KeyboardParams, label: String,
+    layoutPopups: Collection<String>? = popupSet?.getPopupKeyLabels(params)
+): String? {
     if (params.mId.isAlphabetKeyboard
         && (label == "." || label == KeyLabel.PERIOD || label == params.mLocaleKeyboardInfos.labelPeriod)
         && params.mLocaleKeyboardInfos.labelPeriodHint != null
@@ -91,7 +96,7 @@ fun getHintLabel(popupSet: PopupSet<*>?, params: KeyboardParams, label: String):
     for (type in sources) {
         when (type) {
             POPUP_KEYS_NUMBER -> popupSet?.numberLabel?.let { hintLabel = it }
-            POPUP_KEYS_LAYOUT -> popupSet?.getPopupKeyLabels(params)?.let { hintLabel = it.firstOrNull() }
+            POPUP_KEYS_LAYOUT -> hintLabel = layoutPopups?.firstOrNull { !it.startsWith(SwipeKeyUtils.PREFIX) }
             POPUP_KEYS_SYMBOLS -> popupSet?.symbols?.let {
                 val filtered = if (params.mId.locale.language == "fa" && label == "ا") it.filterNot { s -> s == "&" } else it
                 hintLabel = filtered.firstOrNull()
