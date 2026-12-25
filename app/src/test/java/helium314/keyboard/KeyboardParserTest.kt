@@ -391,6 +391,28 @@ f""", // no newline at the end
     }]]""", Expected('\''.code, "'", popups = listOf("!", "\"").map { it to it.first().code }))
     }
 
+    @Test fun keyboardStateSelectorSplit() {
+        val json = """[[
+      { "label": "c" },
+      { "$": "keyboard_state_selector", "split": { "label": "v" } },
+      { "$": "keyboard_state_selector", "split": { "label": "delete", "width": 0.1 }, "default": { "label": "delete", "width": 0.2 } }
+    ]]"""
+        fun parse() = LayoutParser.parseJsonString(json).flatten().mapNotNull { it.compute(params) }
+
+        val notSplit = parse()
+        assertEquals(listOf("c", "delete"), notSplit.map { it.label })
+        assertEquals(0.2f, notSplit[1].width)
+
+        params.mId = KeyboardId(KeyboardId.ELEMENT_ALPHABET, KeyboardLayoutSet.Params().apply {
+            mEditorInfo = EditorInfo()
+            mSubtype = RichInputMethodSubtype.emojiSubtype
+            mIsSplitLayoutEnabled = true
+        })
+        val split = parse()
+        assertEquals(listOf("c", "v", "delete"), split.map { it.label })
+        assertEquals(0.1f, split[2].width)
+    }
+
     @Test fun layoutDirectionSelector() {
         assertIsExpected("""[[{ "$": "layout_direction_selector",
       "ltr": { "code":   40, "label": "(", "popup": {
