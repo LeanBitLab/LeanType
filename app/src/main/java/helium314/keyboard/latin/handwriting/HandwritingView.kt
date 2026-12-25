@@ -20,7 +20,6 @@ import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputConnection
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
-import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
@@ -333,6 +332,10 @@ class HandwritingView @JvmOverloads constructor(
                     val latinIME = KeyboardSwitcher.getInstance().latinIME ?: return@post
                     val ic = latinIME.currentInputConnection ?: return@post
 
+                    // a word reopened for correction (after a backspace or a cursor move) would be replaced by the written one
+                    latinIME.mHandler.cancelResumeSuggestions()
+                    latinIME.inputLogic.finishInput()
+
                     if (currentComposingText.isNotEmpty()) {
                         ic.finishComposingText()
                         val textBefore = ic.getTextBeforeCursor(1, 0)
@@ -419,10 +422,9 @@ class HandwritingView @JvmOverloads constructor(
             return
         }
         
-        // For other keys, commit the composition first when relevant
-        if (primaryCode == Constants.CODE_SPACE || primaryCode == Constants.CODE_ENTER) {
-            commitCurrentComposition()
-        }
+        // Commit first: the written word is composing text the input logic does not know about,
+        // so backspace would delete the text before it
+        commitCurrentComposition()
         
         keyboardActionListener?.onCodeInput(primaryCode, x, y, isKeyRepeat)
     }
