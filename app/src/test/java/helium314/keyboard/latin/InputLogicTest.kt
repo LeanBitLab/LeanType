@@ -876,6 +876,20 @@ class InputLogicTest {
         assertEquals("brb", text)
     }
 
+    @Test fun `shortcuts are not expanded in a password field`() {
+        for (immediate in listOf(true, false)) {
+            setUpRevertableShortcut(immediate)
+            setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+            typeNoAssert("brb ")
+            assertEquals("brb ", text)
+            // terminals use this type for normal text
+            setUpRevertableShortcut(immediate)
+            setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
+            typeNoAssert("brb ")
+            assertEquals("be right back ", text)
+        }
+    }
+
     @Test fun `space does not expand a shortcut reverted by backspace`() {
         setUpRevertableShortcut(immediate = true)
         revertExpansion()

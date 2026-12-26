@@ -49,6 +49,13 @@ class TextExpanderAuditTest {
     }
 
     @Test
+    fun regexTemplateWithDollarSign() {
+        shortcuts(TextExpanderUtils.REGEX_PREFIX + "(\\d+)usd" to "$1 = $50\\")
+        assertEquals("7 = $50\\", TextExpanderUtils.getExpandedWordForTyped(null, "7usd", context)?.expandedText)
+        assertEquals("7 = $50\\", TextExpanderUtils.getMatchingSuggestions("7usd", "7usd", context).single().template)
+    }
+
+    @Test
     fun clipboardTextIsNotSearchedForPlaceholders() {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("t", "%year% %day%"))

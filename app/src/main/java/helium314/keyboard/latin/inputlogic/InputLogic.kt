@@ -729,6 +729,10 @@ class InputLogic(
     }
 
     // the AI keys send the text of the field away, which must not happen with a password
+    /** Shortcuts are for text, a hidden password must stay as typed. Apps like terminals use visible password fields for text. */
+    private fun isTextExpanderEnabled() = TextExpanderUtils.isEnabled(mLatinIME) &&
+        !InputTypeUtils.isPasswordInputType(Settings.getValues().mInputAttributes.mInputType)
+
     private fun isPasswordField() = Settings.getValues().mInputAttributes.mIsPasswordField
 
     private fun handleProofread() {
@@ -1327,7 +1331,7 @@ class InputLogic(
             var didSetComposingText = false
             var didExpand = false
             var shouldDeferSegmentation = false
-            if (TextExpanderUtils.isEnabled(mLatinIME)
+            if (isTextExpanderEnabled()
                 && TextExpanderUtils.isImmediateEnabled(mLatinIME)
                 && !TextExpanderUtils.isSuggestionsOnly(mLatinIME)
             ) {
@@ -1391,7 +1395,7 @@ class InputLogic(
                     showDigitShortcutSuggestions(settingsValues)
                 }
             }
-            if (TextExpanderUtils.isEnabled(mLatinIME)
+            if (isTextExpanderEnabled()
                 && TextExpanderUtils.isImmediateEnabled(mLatinIME)
                 && !TextExpanderUtils.isSuggestionsOnly(mLatinIME)
             ) {
@@ -1481,7 +1485,7 @@ class InputLogic(
         val shown = mSuggestedWords.size() > 1 && mSuggestedWords.getInfo(1).isKindOf(SuggestedWordInfo.KIND_SHORTCUT)
         if (!settingsValues.needsToLookupSuggestions()
             || (settingsValues.mInputAttributes.mInputType and InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT
-            || !TextExpanderUtils.isEnabled(mLatinIME) || !TextExpanderUtils.isSuggestionsEnabled(mLatinIME)
+            || !isTextExpanderEnabled() || !TextExpanderUtils.isSuggestionsEnabled(mLatinIME)
         ) return false
         val digits = trailingDigits()
         val textBefore = mConnection.getTextBeforeCursor(50, 0)?.toString() ?: ""
@@ -1612,7 +1616,7 @@ class InputLogic(
                 inputTransaction.setRequiresUpdateSuggestions()
                 return
             }
-        } else if (TextExpanderUtils.isEnabled(mLatinIME) && !TextExpanderUtils.isSuggestionsOnly(mLatinIME)) {
+        } else if (isTextExpanderEnabled() && !TextExpanderUtils.isSuggestionsOnly(mLatinIME)) {
             val textBefore = mConnection.getTextBeforeCursor(50, 0)
             if (textBefore != null) {
                 val result = TextExpanderUtils.getExpandedWordForTyped(null, textBefore.toString(), mLatinIME)
@@ -1960,7 +1964,7 @@ class InputLogic(
             if (mWordComposer.isComposingWord()) {
                 val typedWord = mWordComposer.getTypedWord()
                 setComposingTextInternal(getTextWithUnderline(typedWord), 1)
-                if (TextExpanderUtils.isEnabled(mLatinIME)
+                if (isTextExpanderEnabled()
                     && TextExpanderUtils.isImmediateEnabled(mLatinIME)
                     && !TextExpanderUtils.isSuggestionsOnly(mLatinIME)
                 ) {
@@ -3146,7 +3150,7 @@ class InputLogic(
             startTimeMillis = System.currentTimeMillis()
             Log.d(TAG, "commitChosenWord() : [$chosenWord]")
         }
-        val isEnabled = TextExpanderUtils.isEnabled(mLatinIME) && !TextExpanderUtils.isSuggestionsOnly(mLatinIME)
+        val isEnabled = isTextExpanderEnabled() && !TextExpanderUtils.isSuggestionsOnly(mLatinIME)
         if (isEnabled) {
             val textBefore = mConnection.getTextBeforeCursor(50, 0)
             if (textBefore != null) {
