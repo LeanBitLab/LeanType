@@ -46,7 +46,7 @@ Built on [HeliBoard](https://github.com/Helium314/HeliBoard). No tracking, and a
   <tr>
     <td align="center"><a href="https://github.com/LeanBitLab/LeanType/releases/latest"><img alt="Get it on GitHub" src="docs/images/get-it-on-github.png" height="70"></a></td>
     <td align="center"><a href="https://f-droid.org/en/packages/com.leanbitlab.leantype/index.html"><img alt="Get it on F-Droid" src="docs/images/get-it-on-fdroid.png" height="70"></a></td>
-    <td align="center"><a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/LeanBitLab/LeanType"><img alt="Get it on Obtainium" src="docs/images/get-it-on-obtainium.png" height="48"></a></td>
+    <td align="center"><a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/LeanBitLab/LeanType"><img alt="Get it on Obtainium" src="docs/images/get-it-on-obtainium.png" height="48"></a></td>
     <td align="center"><a href="https://github.com/LeanBitLab/LeanType/releases"><img alt="Get Pre-release" src="docs/badges/get-pre-release.svg" height="48"></a></td>
   </tr>
 </table>
