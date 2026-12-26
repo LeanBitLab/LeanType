@@ -283,11 +283,19 @@ class OcrCameraView @JvmOverloads constructor(
         if (!isCameraStarted || isLoadingAnimationActive) return
         showLoading(true)
 
+        // ignore results after the camera was closed
+        val request = cameraRequest
         cameraManager?.capturePhoto(
-            onCaptured = { bitmap ->
-                pipeline?.processImage(
+            onCaptured = onCaptured@{ bitmap ->
+                val pipeline = pipeline
+                if (request != cameraRequest || pipeline == null) {
+                    bitmap.recycle()
+                    return@onCaptured
+                }
+                pipeline.processImage(
                     bitmap = bitmap,
-                    onSuccess = { lines ->
+                    onSuccess = onSuccess@{ lines ->
+                        if (request != cameraRequest) return@onSuccess
                         showLoading(false)
                         if (lines.isEmpty()) {
                             showNoTextDetected()
@@ -295,13 +303,15 @@ class OcrCameraView @JvmOverloads constructor(
                             listener?.onOcrTextExtracted(lines)
                         }
                     },
-                    onError = { errorMsg ->
+                    onError = onError@{ errorMsg ->
+                        if (request != cameraRequest) return@onError
                         showLoading(false)
                         Toast.makeText(context, errorMsg, Toast.LENGTH_SHORT).show()
                     }
                 )
             },
-            onError = { e ->
+            onError = onError@{ e ->
+                if (request != cameraRequest) return@onError
                 showLoading(false)
                 Toast.makeText(context, "Capture failed: ${e.message}", Toast.LENGTH_SHORT).show()
             }
