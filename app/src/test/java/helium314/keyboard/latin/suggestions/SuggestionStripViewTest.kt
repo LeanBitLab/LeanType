@@ -3,10 +3,13 @@ package helium314.keyboard.latin.suggestions
 
 import android.content.Context
 import android.view.ContextThemeWrapper
-import android.widget.LinearLayout
+import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.children
 import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.PhysicalKeyChoices
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.SuggestedWords
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.dictionary.Dictionary
@@ -17,6 +20,7 @@ import org.mockito.Mockito.verify
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -40,19 +44,37 @@ class SuggestionStripViewTest {
         assertEquals(false, view.isExternalSuggestionVisible)
     }
 
-    @Test fun `all words are shown next to the missing dictionary button`() {
-        val strip = LinearLayout(context).apply { layout(0, 0, 1000, 80) }
-        val helper = get<SuggestionStripLayoutHelper>("layoutHelper")
-        for (count in 2..6) {
-            helper.setSuggestionsCountInStrip(5)
-            strip.removeAllViews()
-            val all = listOf("one", "two", "three", "four", "five", "six").take(count)
-            val button = TextView(context)
-            helper.layoutAndReturnStartIndexOfMoreSuggestions(context, words("typed", *all.toTypedArray()), strip, view, button)
-            val shown = (0 until strip.childCount).map { strip.getChildAt(it) }.filterIsInstance<TextView>().filter { it.tag is Int || it === button }
-            assertEquals(all.take(4).toSet() + "", shown.map { it.text.toString() }.toSet())
-            assertEquals(minOf(count, 4) + 1, shown.size)
-            assertEquals(button, strip.getChildAt(strip.childCount - 1))
+    @Suppress("UNCHECKED_CAST")
+    @Test fun `only the download button is shown while the dictionary is missing`() {
+        view // initializes the settings
+        RichInputMethodManager.init(context)
+        val locale = RichInputMethodManager.getInstance().currentSubtypeLocale
+        val missing = Class.forName("helium314.keyboard.latin.utils.DictionaryUtilsKt").getDeclaredField("missingDictCache")
+            .apply { isAccessible = true }.get(null) as MutableMap<String, Boolean>
+        val strip = get<ViewGroup>("suggestionsStrip")
+        fun shown() = strip.children.filterIsInstance<TextView>().map { it.text.toString() }.toList()
+        val button = context.getString(R.string.download_dictionary_chip)
+        try {
+            missing[locale.toLanguageTag()] = true
+            for (suggestions in listOf(words("typed", "one"), words("typed", "one", "two", "three"), SuggestedWords.getEmptyInstance())) {
+                view.setSuggestions(suggestions, false)
+                assertEquals(listOf(button), shown())
+            }
+            view.setSuggestions(PhysicalKeyChoices(listOf("a", "b")), false)
+            assertFalse(button in shown())
+            val typed = SuggestedWordInfo("typed", "", 1, SuggestedWordInfo.KIND_TYPED, Dictionary.DICTIONARY_USER_TYPED, 0, 0)
+            val handwritten = SuggestedWordInfo("other", "", 1, SuggestedWordInfo.KIND_TYPED, Dictionary.DICTIONARY_USER_TYPED, 0, 0)
+            val offer = SuggestedWordInfo("template", "", 1, SuggestedWordInfo.KIND_SHORTCUT, Dictionary.DICTIONARY_USER_TYPED, 0, 0, "label", 0, null)
+            for (info in listOf(handwritten, offer)) {
+                view.setSuggestions(SuggestedWords(arrayListOf(typed, info), null, typed, false, false, false, SuggestedWords.INPUT_STYLE_TYPING, 0), false)
+                assertFalse(button in shown())
+                assertTrue(shown().any { it == info.mWord || it == info.mDisplayLabel }, shown().toString())
+            }
+            missing[locale.toLanguageTag()] = false
+            view.setSuggestions(words("typed", "one", "two", "three"), false)
+            assertTrue("one" in shown() && button !in shown())
+        } finally {
+            missing.clear()
         }
     }
 

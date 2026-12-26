@@ -52,6 +52,7 @@ import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.FloatingKeyboardManager
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.PhysicalKeyChoices
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.SuggestedWords
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
@@ -576,16 +577,16 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         clear()
         isExternalSuggestionVisible = false
         setRtl(isRtlLanguage)
-        suggestedWords = suggestions
 
         val settingsValues = Settings.getValues()
         val currentLocale = KeyboardSwitcher.getInstance().keyboard?.mId?.mSubtype?.locale
             ?: RichInputMethodManager.getInstance().currentSubtypeLocale
-        val isMissingDict = settingsValues.mShowDownloadButtonInToolbar && isMainDictionaryMissing(context, currentLocale)
-        val promptView = if (isMissingDict) {
-            val isCompact = !suggestions.isEmpty && !suggestions.isPunctuationSuggestions && suggestions.getWordCountToShow() > 0
-            getMissingDictPromptView(currentLocale, isCompact)
-        } else null
+        // a secondary language with a dictionary still gives useful words (and auto-corrects), so they stay visible
+        val isMissingDict = settingsValues.mShowDownloadButtonInToolbar && suggestions !is PhysicalKeyChoices && !hasOffersWithoutDictionary(suggestions)
+                && (settingsValues.mSecondaryLocales + currentLocale).all { isMainDictionaryMissing(context, it) }
+        val promptView = if (isMissingDict) getMissingDictPromptView(currentLocale) else null
+        // the few learned words or emojis found without a dictionary would only squeeze the prompt
+        suggestedWords = if (isMissingDict) SuggestedWords.getEmptyInstance() else suggestions
 
         layoutHelper.chipHeight = SuggestionChip.height(getEffectiveKeyDimension(), resources)
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
@@ -604,6 +605,12 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             setToolbarVisibility(shouldShow, saveState = false)
         }
         updateSplitToolbarState()
+    }
+
+    // text expander offers, and the alternatives of handwriting (all of them are typed words) need no dictionary
+    private fun hasOffersWithoutDictionary(suggestions: SuggestedWords) = (1 until suggestions.size()).any {
+        val info = suggestions.getInfo(it)
+        info.isKindOf(SuggestedWordInfo.KIND_TYPED) || info.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) && info.mDisplayLabel != null
     }
 
     fun pickSuggestionByVisualPosition(positionInStrip: Int): Boolean {
@@ -1538,7 +1545,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
     }
 
-    private fun getMissingDictPromptView(currentLocale: Locale, isCompact: Boolean): TextView {
+    private fun getMissingDictPromptView(currentLocale: Locale): TextView {
         val colors = Settings.getValues().mColors
         val accentColor = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
         val bgColor = colors.get(ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
@@ -1558,23 +1565,19 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             ellipsize = TextUtils.TruncateAt.END
 
             val langName = currentLocale.localizedDisplayName(context.resources)
-            val paddingH = if (isCompact) 10.dpToPx(resources) else 16.dpToPx(resources)
+            val paddingH = 10.dpToPx(resources)
             val paddingV = 4.dpToPx(resources)
             setPadding(paddingH, paddingV, paddingH, paddingV)
 
-            text = if (isCompact) {
-                context.getString(R.string.download_dictionary_chip)
-            } else {
-                context.getString(R.string.download_dictionary_for_language, langName)
-            }
+            text = context.getString(R.string.download_dictionary_chip)
             setTextColor(accentColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isCompact) 13f else 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             typeface = Typeface.DEFAULT_BOLD
 
             val icon = ContextCompat.getDrawable(context, R.drawable.ic_dictionary_download)?.mutate()
             if (icon != null) {
                 colors.setColor(icon, ColorType.SUGGESTION_AUTO_CORRECT)
-                val iconSize = if (isCompact) 18.dpToPx(resources) else 20.dpToPx(resources)
+                val iconSize = 18.dpToPx(resources)
                 icon.setBounds(0, 0, iconSize, iconSize)
                 setCompoundDrawablesRelative(icon, null, null, null)
                 compoundDrawablePadding = 6.dpToPx(resources)
