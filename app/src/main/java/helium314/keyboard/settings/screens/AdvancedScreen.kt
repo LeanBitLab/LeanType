@@ -299,6 +299,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
             items = items,
             isLoading = isLoading,
             default = selectedModel,
+            persist = false,
             onChanged = { newModel ->
                 service.setModelName(newModel)
                 selectedModel = newModel
@@ -318,6 +319,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
             setting = setting,
             items = items,
             default = selectedProvider,
+            persist = false,
             onChanged = { newProvider ->
                 service.setProvider(helium314.keyboard.latin.utils.ProofreadService.AIProvider.valueOf(newProvider))
                 selectedProvider = newProvider
@@ -431,6 +433,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
             items = items,
             isLoading = isLoading,
             default = selectedModel,
+            persist = false,
             onChanged = { newModel ->
                 service.setGroqModel(newModel)
                 selectedModel = newModel
@@ -878,6 +881,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
             items = items,
             isLoading = isLoading,
             default = selectedModel,
+            persist = false,
             onChanged = { newModel ->
                 service.setTranslateModelName(newModel)
                 selectedModel = newModel
@@ -903,6 +907,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
             items = items,
             isLoading = isLoading,
             default = selectedModel,
+            persist = false,
             onChanged = { newModel ->
                 service.setTranslateGroqModel(newModel)
                 selectedModel = newModel
@@ -949,6 +954,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
             items = items,
             isLoading = isLoading,
             default = selectedModel,
+            persist = false,
             onChanged = { newModel ->
                 service.setVoiceGeminiModel(newModel)
                 selectedModel = newModel
@@ -975,6 +981,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
             items = items,
             isLoading = isLoading,
             default = selectedModel,
+            persist = false,
             onChanged = { newModel ->
                 service.setVoiceGroqModel(newModel)
                 selectedModel = newModel
