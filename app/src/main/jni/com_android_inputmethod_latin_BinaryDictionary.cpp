@@ -537,7 +537,7 @@ static DictionaryStructureWithBufferPolicy::StructurePolicyPtr runGCAndGetNewStr
         DictionaryStructureWithBufferPolicy::StructurePolicyPtr structurePolicy,
         const char *const dictFilePath) {
     structurePolicy->flushWithGC(dictFilePath);
-    structurePolicy.release();
+    structurePolicy.reset();
     return DictionaryStructureWithBufferPolicyFactory::newPolicyForExistingDictFile(
             dictFilePath, 0 /* offset */, 0 /* size */, true /* isUpdatable */);
 }
