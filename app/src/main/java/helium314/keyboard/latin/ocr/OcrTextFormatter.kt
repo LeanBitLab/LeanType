@@ -66,7 +66,7 @@ object OcrTextFormatter {
                     val merged = carry.dropLast(1) + line.trimStart()
                     result.add(merged)
                     carry = null
-                } else if (line.endsWith("-") || line.endsWith("—") || line.endsWith("–")) {
+                } else if (line.endsWith("-")) {
                     carry = line
                 } else {
                     result.add(line)
