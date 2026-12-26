@@ -75,4 +75,14 @@ class LanguageDetectorTest {
         assertEquals("auto", LanguageDetector.detect(null, "", "en"))
         assertEquals("auto", LanguageDetector.detect(null, "   ", "en"))
     }
+
+    @Test
+    fun testMixedScripts() {
+        assertEquals("ko", LanguageDetector.detect(null, "大韓民國 서울", "en"))
+        assertEquals("uk", LanguageDetector.detect(null, "Привіт, як справи?", "ru"))
+        assertEquals("sr", LanguageDetector.detect(null, "Љубав је лепа", "en"))
+        assertEquals("be", LanguageDetector.detect(null, "Добры дзень, як маешся, ўсё добра", "en"))
+        assertEquals("kk", LanguageDetector.detect(null, "Сәлем, қалайсың, бәрі жақсы ма", "en"))
+        assertEquals("ru", LanguageDetector.detect(null, "Съешь ещё этих мягких булок", "en"))
+    }
 }
