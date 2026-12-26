@@ -3,6 +3,8 @@ package helium314.keyboard.latin.gesture
 
 import android.content.Context
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import androidx.core.os.UserManagerCompat
 import helium314.keyboard.keyboard.Keyboard
@@ -140,6 +142,25 @@ object SwipeDecoder {
         generation++
     }
 
+    // long enough that opening the keyboard now and then does not wait for a load (about 2.5 s for German) every time
+    internal const val IDLE_RELEASE_MILLIS = 15 * 60 * 1000L
+    private val idleHandler by lazy { Handler(Looper.getMainLooper()) }
+    private val idleRelease = Runnable {
+        Log.i(TAG, "keyboard hidden for a while, freeing the engines")
+        release()
+    }
+
+    /**
+     * The keyboard is hidden: frees the engines, up to 110 MB each, unless it shows again soon. The timer is here and
+     * not in the service, which may be gone while the process keeps the engines.
+     */
+    fun releaseWhenIdle() {
+        cancelIdleRelease()
+        idleHandler.postDelayed(idleRelease, IDLE_RELEASE_MILLIS)
+    }
+
+    fun cancelIdleRelease() = idleHandler.removeCallbacks(idleRelease)
+
     /** Loads the engine for this keyboard in the background, unless it is loaded already. */
     @Synchronized
     fun prepare(context: Context, keyboard: Keyboard, facilitator: DictionaryFacilitator) {
@@ -168,13 +189,14 @@ object SwipeDecoder {
 
     /**
      * For a service that ends while the process stays, as when switching to another keyboard: the engines are kept and
-     * serve right away in the next service, where [prepare] builds them again with the words learned meanwhile.
+     * serve right away in a next service that starts soon, where [prepare] builds them again with the words learned meanwhile.
      */
     @Synchronized
     fun markStale() {
         loadedId = null
         wantedId = null
         pendingId = null
+        releaseWhenIdle()
     }
 
     /** Frees the engine, the next [prepare] loads it again. */

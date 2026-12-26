@@ -1046,6 +1046,7 @@ class LatinIME : InputMethodService(),
         
         mainKeyboardView.setMainDictionaryAvailability(dictionaryFacilitator.hasAtLeastOneInitializedMainDictionary())
         prepareBuiltInSwipe()
+        SwipeDecoder.cancelIdleRelease()
         mainKeyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)
         mainKeyboardView.setSlidingKeyInputPreviewEnabled(currentSettingsValues.mSlidingKeyInputPreviewEnabled)
         mainKeyboardView.setGestureHandlingEnabledByUser(
@@ -1171,6 +1172,7 @@ class LatinIME : InputMethodService(),
         voiceInputManager?.cancelVoice()
         updateVoiceKeepScreenOn(VoiceInputManager.VoiceState.IDLE)
         releaseVoicePluginOnIdle(preserveExistingSchedule = true)
+        SwipeDecoder.releaseWhenIdle()
         clipboardHistoryManager.onFinishInputView()
         AudioAndHapticFeedbackManager.getInstance().onFinishInputView()
         cjkCandidateStripView?.clear()
@@ -1916,6 +1918,7 @@ class LatinIME : InputMethodService(),
             return
         }
         keyboardSwitcher.keyboard?.let { SwipeDecoder.prepare(this, it, dictionaryFacilitator) }
+        if (!isInputViewShown) SwipeDecoder.releaseWhenIdle() // loaded while hidden, as after a dictionary update
     }
 
     // needs no keyboard, so it runs as soon as the service has its dictionaries
