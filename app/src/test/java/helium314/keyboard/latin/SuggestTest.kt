@@ -427,6 +427,24 @@ class SuggestTest {
         assertEquals(listOf("Noe"), candidates.map { it.mWord })
     }
 
+    @Test fun `a swiped noun is followed by the lowercase word it also is`() {
+        fun swiped(vararg words: String) = words.mapIndexed { i, word -> suggestion(word, 1000000 - i * 1000, Locale.GERMAN) }.toMutableList()
+        fun words(candidates: MutableList<SuggestedWordInfo>): List<String> {
+            Suggest.addLowercaseForm(candidates, Locale.GERMAN) { it.lowercase(Locale.GERMAN) in setOf("unternehmen", "übel", "us", "i") }
+            return candidates.map { it.mWord }
+        }
+        assertEquals(listOf("Unternehmen", "unternehmen", "Unternehmer"), words(swiped("Unternehmen", "Unternehmer")))
+        assertEquals(listOf("Übel", "übel"), words(swiped("Übel")))
+        // already offered further down: moved, not doubled
+        assertEquals(listOf("Unternehmen", "unternehmen", "Unternehmer"), words(swiped("Unternehmen", "Unternehmer", "unternehmen")))
+        // no such word in lowercase, already lowercase, all caps, a single letter, nothing
+        assertEquals(listOf("Berlin"), words(swiped("Berlin")))
+        assertEquals(listOf("unternehmen", "Unternehmer"), words(swiped("unternehmen", "Unternehmer")))
+        assertEquals(listOf("US"), words(swiped("US")))
+        assertEquals(listOf("I"), words(swiped("I")))
+        assertEquals(emptyList(), words(mutableListOf()))
+    }
+
     @Test fun `no autocorrect into three or more words with several languages`() {
         val en = Locale.ENGLISH
         fun corrects(word: String) = shouldBeAutoCorrected("hotovogratulujem", listOf(suggestion(word, 1500000, en)),
