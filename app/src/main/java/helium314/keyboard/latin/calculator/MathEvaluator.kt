@@ -31,6 +31,7 @@ object MathEvaluator {
 
     private val MATH_CONTEXT = MathContext(16, RoundingMode.HALF_UP)
     private val HUNDRED = BigDecimal("100")
+    private const val UNARY_MINUS = '~'
 
     private val INLINE_MATH_REGEX = Regex(
         """(?:^|[\s=;,(])((?:[0-9]+(?:\.[0-9]+)?|\([0-9+\-*/^%.()×÷− ]+\))[0-9+\-*/^%.()×÷− ]*[0-9%)])\s*=$"""
@@ -68,14 +69,15 @@ object MathEvaluator {
         val trimmed = text.trim()
         val match = INLINE_MATH_REGEX.find(trimmed) ?: return null
 
-        val exprGroup = match.groups[1]?.value?.trim() ?: return null
+        val group = match.groups[1] ?: return null
+        val exprGroup = group.value.trim()
         // Ensure the expression actually contains at least one operator so pure "5=" doesn't trigger
         if (!exprGroup.any { it in "+-*/×÷−^%" }) return null
 
         val result = evaluate(exprGroup, previousAnswer)
         if (result is MathResult.Success) {
             return InlineMathMatch(
-                fullMatchedText = match.value.trimStart(),
+                fullMatchedText = trimmed.substring(group.range.first), // without the character before the sum
                 expression = exprGroup,
                 resultFormatted = result.formatted,
                 resultValue = result.value
@@ -157,7 +159,7 @@ object MathEvaluator {
                     i++
                     while (i < expr.length && (expr[i].isDigit() || expr[i] == '.')) {
                         if (expr[i] == '.') {
-                            if (hasDot) break
+                            if (hasDot) throw IllegalArgumentException("Invalid number")
                             hasDot = true
                         }
                         i++
@@ -189,9 +191,8 @@ object MathEvaluator {
                 c == '+' || c == '-' || c == '*' || c == '/' || c == '^' -> {
                     if (expectUnary) {
                         if (c == '-') {
-                            // Unary minus: represented as 0 - x or negated token
-                            tokens.add(Token.Number(BigDecimal.ZERO))
-                            tokens.add(Token.Op('-', 1))
+                            // binds like * and /, so -2^2 is -4
+                            tokens.add(Token.Op(UNARY_MINUS, 2))
                             i++
                             expectUnary = true
                             continue
@@ -231,6 +232,8 @@ object MathEvaluator {
             when (token) {
                 is Token.Number -> output.add(token)
                 is Token.Percent -> output.add(token)
+                // comes before its operand, so nothing on the stack is complete yet
+                is Token.Op if token.symbol == UNARY_MINUS -> opStack.push(token)
                 is Token.Op -> {
                     while (opStack.isNotEmpty()) {
                         val top = opStack.peek()
@@ -290,6 +293,10 @@ object MathEvaluator {
                         stack.push(current.divide(HUNDRED, MATH_CONTEXT))
                     }
                 }
+                is Token.Op if token.symbol == UNARY_MINUS -> {
+                    if (stack.isEmpty()) throw IllegalArgumentException("Invalid expression format")
+                    stack.push(stack.pop().negate())
+                }
                 is Token.Op -> {
                     if (stack.size < 2) throw IllegalArgumentException("Invalid expression format")
                     val b = stack.pop()
@@ -329,7 +336,7 @@ object MathEvaluator {
             }
         }
 
-        if (stack.isEmpty()) throw IllegalArgumentException("Empty evaluation result")
+        if (stack.size != 1) throw IllegalArgumentException("Invalid expression")
         return stack.pop()
     }
 }
