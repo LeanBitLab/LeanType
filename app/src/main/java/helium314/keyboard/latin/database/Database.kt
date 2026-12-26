@@ -26,7 +26,7 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
         const val NAME = "leantype.db"
         private var instance: Database? = null
         fun getInstance(context: Context): Database {
-            return instance ?: Database(context).also { instance = it }
+            return instance ?: Database(context.applicationContext).also { instance = it }
         }
 
         /** Throws if [file] is not a clipboard database that this version can read. */

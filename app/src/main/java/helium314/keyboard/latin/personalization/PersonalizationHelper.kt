@@ -38,7 +38,7 @@ object PersonalizationHelper {
                 dict.reloadDictionaryIfRequired()
                 return dict
             }
-            val newDict = UserHistoryDictionary(context, locale)
+            val newDict = UserHistoryDictionary(context.applicationContext, locale) // kept longer than the service
             sLangUserHistoryDictCache[lookupStr] = SoftReference(newDict)
             return newDict
         }

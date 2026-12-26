@@ -269,7 +269,8 @@ class ClipboardHistoryManager(
     }
 
     fun onCreate() {
-        clipboardManager = latinIME.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        // the system can hold on to the manager long after the listener is removed, so it must not know this service
+        clipboardManager = latinIME.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         updateListener()
         clipboardDao = ClipboardDao.getInstance(latinIME)
         // versions up to 4.4.6-beta4 stored the text of a dismissed suggestion, which can be a password
