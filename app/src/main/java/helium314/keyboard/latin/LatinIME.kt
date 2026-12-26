@@ -445,6 +445,7 @@ class LatinIME : InputMethodService(),
         handler.removeCallbacksAndMessages(null)
         floatingKeyboardManager?.destroy()
         clipboardHistoryManager.onDestroy()
+        KeyboardLayoutSet.clearKeyboardCache() // the cached keyboards know this service
         
         ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
             dictionaryFacilitator.closeDictionaries()

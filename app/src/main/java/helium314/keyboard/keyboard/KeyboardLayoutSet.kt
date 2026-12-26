@@ -308,6 +308,7 @@ class KeyboardLayoutSet internal constructor(
 
         fun clearKeyboardCache() {
             sKeyboardCache.clear()
+            sForcibleKeyboardCache.fill(null)
             sUniqueKeysCache.clear()
             LayoutParser.clearCache()
             KeyboardIconsSet.needsReload = true

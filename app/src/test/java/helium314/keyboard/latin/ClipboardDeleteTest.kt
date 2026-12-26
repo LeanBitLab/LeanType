@@ -8,6 +8,9 @@ import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.settings.Settings
 import org.junit.runner.RunWith
+import org.mockito.Mockito.never
+import org.mockito.Mockito.spy
+import org.mockito.Mockito.verify
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -32,5 +35,13 @@ class ClipboardDeleteTest {
         manager.deleteEntryById(dao.getClips().first { it.imageUri != null }.id)
 
         assertEquals("keep me", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+    }
+
+    // the system keeps the manager of a removed listener for a while, and with it a whole keyboard per keyboard switch
+    @Test fun theListenerDoesNotLeadToTheService() {
+        Settings.init(ApplicationProvider.getApplicationContext())
+        val ime = spy(Robolectric.buildService(LatinIME::class.java).create().get())
+        ClipboardHistoryManager(ime).onCreate()
+        verify(ime, never()).getSystemService(Context.CLIPBOARD_SERVICE)
     }
 }
