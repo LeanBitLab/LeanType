@@ -112,6 +112,14 @@ class DictionaryStructureWithBufferPolicy {
     virtual int getNextWordAndNextToken(const int token, int *const outCodePoints,
             int *const outCodePointCount) = 0;
 
+    // Fast iteration of all words, in the order of getNextWordAndNextToken(): fills outWords with
+    // the next words, each as probability, code point count and code points. maxSize has to be at
+    // least MAX_WORD_LENGTH + 2. Entries that are not words are left out.
+    // Returns the used size, 0 after the last word, or -1 if this structure does not support it.
+    virtual int getNextWords(const bool restart, int *const outWords, const int maxSize) {
+        return -1;
+    }
+
     virtual bool isCorrupted() const = 0;
 
  protected:

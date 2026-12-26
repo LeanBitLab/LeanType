@@ -14,6 +14,7 @@ import helium314.keyboard.latin.makedict.WordProperty
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import java.util.Locale
 import java.util.concurrent.locks.ReentrantReadWriteLock
+import kotlin.concurrent.read
 
 /**
  * This class provides binary dictionary reading operations with locking. An instance of this class
@@ -116,55 +117,14 @@ class ReadOnlyBinaryDictionary(
     }
 
     override fun getAllWordsWithFrequency(): Map<String, Int> {
-        synchronized(mIterationLock) {
-            val words = HashMap<String, Int>()
-            var token = 0
-            var count = 0
-            do {
-                if (!mLock.readLock().tryLock()) {
-                    try {
-                        Thread.sleep(5)
-                    } catch (e: InterruptedException) {
-                        Thread.currentThread().interrupt()
-                        break
-                    }
-                    continue
-                }
-                try {
-                    if (isClosed || !mBinaryDictionary.isValidDictionary) {
-                        break
-                    }
-                    val result = mBinaryDictionary.getNextWordAndFrequency(token)
-                    if (result.mWordAndFrequency == null) break
-                    val word = result.mWordAndFrequency.mWord
-                    val freq = result.mWordAndFrequency.mFrequency
-                    if (!word.isNullOrEmpty() && freq >= 0) {
-                        words[word] = freq
-                    }
-                    token = result.mNextToken
-                } finally {
-                    mLock.readLock().unlock()
-                }
-
-                count++
-                if (count % 200 == 0) {
-                    Thread.yield()
-                }
-                if (count % 2000 == 0) {
-                    try {
-                        Thread.sleep(1)
-                    } catch (e: InterruptedException) {
-                        Thread.currentThread().interrupt()
-                        break
-                    }
-                }
-            } while (token != 0)
-            return words
-        }
+        val words = HashMap<String, Int>()
+        forEachWord { word, frequency -> words[word] = frequency }
+        return words
     }
 
     override fun forEachWord(consumer: WordConsumer) {
         synchronized(mIterationLock) {
+            if (forEachWordInBatches(consumer)) return
             var token = 0
             var count = 0
             do {
@@ -201,6 +161,29 @@ class ReadOnlyBinaryDictionary(
         }
     }
 
+    /** Returns false if the dictionary can only be read word by word. */
+    private fun forEachWordInBatches(consumer: WordConsumer): Boolean {
+        val words = IntArray(WORD_BATCH_SIZE)
+        var restart = true
+        while (true) {
+            // only the reading needs the lock, so closing never waits for the consumer
+            val size = mLock.read {
+                if (isClosed || !mBinaryDictionary.isValidDictionary) return true
+                mBinaryDictionary.getNextWords(restart, words)
+            }
+            if (size < 0) return false
+            if (size == 0) return true
+            restart = false
+            var pos = 0
+            while (pos < size) {
+                val frequency = words[pos]
+                val length = words[pos + 1]
+                if (frequency >= 0) consumer.accept(String(words, pos + 2, length), frequency)
+                pos += 2 + length
+            }
+        }
+    }
+
     override fun getWordProperty(word: String, isBeginningOfSentence: Boolean): WordProperty? {
         if (mLock.readLock().tryLock()) {
             try {
@@ -221,5 +204,10 @@ class ReadOnlyBinaryDictionary(
         } finally {
             mLock.writeLock().unlock()
         }
+    }
+
+    private companion object {
+        /** Space for at least 160 words of the maximum length, usually for more than 600. */
+        const val WORD_BATCH_SIZE = 8192
     }
 }

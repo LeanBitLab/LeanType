@@ -2,6 +2,7 @@
 package helium314.keyboard.latin.dictionary
 
 import com.android.inputmethod.latin.BinaryDictionary
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,13 +20,32 @@ class ReadOnlyBinaryDictionaryTest {
     private val lock = ReentrantReadWriteLock()
     private val closed = CountDownLatch(1)
 
-    // the constructor needs the native library, so the real methods run on a mock with these two fields set
+    /** What the native code returns: null if it can only read word by word. */
+    private var firstBatch: IntArray? = null
+    private val laterBatches = ArrayDeque<IntArray>()
+    private val singleWords = listOf("one" to 1, "hidden" to -1, "two" to 2)
+
+    // the constructor needs the native library, so the real methods run on a mock with these fields set
     private val dictionary = mock(ReadOnlyBinaryDictionary::class.java, CALLS_REAL_METHODS).also {
         val binaryDictionary = mock(BinaryDictionary::class.java) { call ->
-            if (call.method.name == "close") closed.countDown()
-            null
+            when (call.method.name) {
+                "close" -> closed.countDown()
+                "isValidDictionary" -> true
+                "getNextWords" -> {
+                    val batch = if (call.getArgument(0)) firstBatch else laterBatches.removeFirstOrNull() ?: intArrayOf()
+                    batch?.copyInto(call.getArgument(1))
+                    batch?.size ?: -1
+                }
+                "getNextWordAndFrequency" -> {
+                    val token = call.getArgument<Int>(0)
+                    val (word, frequency) = singleWords[token]
+                    BinaryDictionary.GetNextWordAndFrequencyResult(
+                        BinaryDictionary.WordAndFrequency(word, frequency), (token + 1) % singleWords.size)
+                }
+                else -> null
+            }
         }
-        for ((name, value) in listOf("mLock" to lock, "mBinaryDictionary" to binaryDictionary)) {
+        for ((name, value) in listOf("mLock" to lock, "mIterationLock" to Any(), "mBinaryDictionary" to binaryDictionary)) {
             ReadOnlyBinaryDictionary::class.java.getDeclaredField(name).apply { isAccessible = true }.set(it, value)
         }
     }
@@ -45,4 +65,39 @@ class ReadOnlyBinaryDictionaryTest {
 
     @Test
     fun closeWaitsAlsoWhenInterrupted() = checkCloseWaits(interrupt = true)
+
+    private fun batch(vararg words: Pair<String, Int>) = words.flatMap { (word, frequency) ->
+        val codePoints = word.codePoints().toArray().toList()
+        listOf(frequency, codePoints.size) + codePoints
+    }.toIntArray()
+
+    private fun readWords() = mutableListOf<Pair<String, Int>>().also { read ->
+        dictionary.forEachWord { word, frequency -> read.add(word to frequency) }
+    }
+
+    @Test
+    fun readsAllBatchesInOrder() {
+        firstBatch = batch("știință" to 120, "offensive" to 0)
+        laterBatches += batch("a" to 5, "😀b" to 255)
+        assertEquals(listOf("știință" to 120, "offensive" to 0, "a" to 5, "😀b" to 255), readWords())
+    }
+
+    @Test
+    fun readsWordByWordWhenBatchesAreNotSupported() {
+        assertEquals(listOf("one" to 1, "two" to 2), readWords())
+        assertEquals(mapOf("one" to 1, "two" to 2), dictionary.getAllWordsWithFrequency())
+    }
+
+    @Test
+    fun closingWhileReadingDoesNotWaitForTheReader() {
+        firstBatch = batch("one" to 1)
+        laterBatches += batch("two" to 2)
+        val read = mutableListOf<String>()
+        dictionary.forEachWord { word, _ ->
+            thread { dictionary.close() }
+            assertTrue(closed.await(5, TimeUnit.SECONDS))
+            read.add(word)
+        }
+        assertEquals(listOf("one"), read)
+    }
 }
