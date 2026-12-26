@@ -605,6 +605,18 @@ object TextExpanderUtils {
             }
         }
 
+    private val TEMPLATE_REFERENCE_REGEX = Regex("""\\[\s\S]?|\$[{0-9]?""")
+
+    /** Keeps the `$1` of existing groups, and makes any other `$` (like in "$50") plain text instead of an error. */
+    private fun safeTemplate(regex: Regex, template: String): String {
+        val groups = regex.toPattern().matcher("").groupCount()
+        return TEMPLATE_REFERENCE_REGEX.replace(template) {
+            val reference = it.value
+            val isValid = reference.length == 2 && (reference[0] == '\\' || (reference[1].digitToIntOrNull() ?: 0) <= groups)
+            if (isValid) reference else "\\" + reference
+        }
+    }
+
     fun getExpandedWordForTyped(word: String?, textBeforeCursor: String?, context: Context): ExpandedResult? {
         if (textBeforeCursor == null || !isEnabled(context)) return null
         val compiledList = getSnapshotLocked(context).second
@@ -622,7 +634,7 @@ object TextExpanderUtils {
                 if (word != null) {
                     if (regex.matches(fullText)) {
                         try {
-                            val replaced = regex.replace(fullText, entry.template)
+                            val replaced = regex.replace(fullText, safeTemplate(regex, entry.template))
                             val prefixLength = if (fullText.length > word.length) fullText.length - word.length else prefix.length
                             return ExpandedResult(expand(replaced, context), prefixLength, fullText, entry.imageUri?.takeIf { it.isNotBlank() })
                         } catch (e: java.lang.Exception) {
@@ -634,7 +646,7 @@ object TextExpanderUtils {
                     val match = regex.findAll(fullText).lastOrNull { it.range.last == fullText.length - 1 }
                     if (match != null && match.value.isNotEmpty()) {
                         val matchedString = match.value
-                        val replaced = regex.replace(matchedString, entry.template)
+                        val replaced = regex.replace(matchedString, safeTemplate(regex, entry.template))
                         // a match on only the end of the word keeps the start, as the whole word gets replaced
                         if (word != null && word.length > matchedString.length) {
                             val head = word.dropLast(matchedString.length)
@@ -710,11 +722,11 @@ object TextExpanderUtils {
                         val label = if (isImage) {
                             if (entry.template.isNotBlank()) formatPreview(entry.template) else ""
                         } else {
-                            formatPreview(regex.replace(match.value, entry.template))
+                            formatPreview(regex.replace(match.value, safeTemplate(regex, entry.template)))
                         }
                         // picking replaces the typed word: keep what's before the match, and remove what's before the word
                         val head = if (isImage) "" else typedWord.dropLast(match.value.length)
-                        val template = if (isImage) entry.template else head + regex.replace(match.value, entry.template)
+                        val template = if (isImage) entry.template else head + regex.replace(match.value, safeTemplate(regex, entry.template))
                         val prefixLength = maxOf(0, match.value.length - typedWord.length)
                         matches.add(
                             RankedSuggestion(
