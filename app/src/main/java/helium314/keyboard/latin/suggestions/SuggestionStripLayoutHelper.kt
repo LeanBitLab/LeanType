@@ -410,7 +410,7 @@ internal class SuggestionStripLayoutHelper(
 
         val wordCountToShow = suggestedWords.getWordCountToShow()
 
-        if (promptView != null && wordCountToShow == 0) {
+        if (promptView != null) { // shown alone
             val lp = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -425,7 +425,7 @@ internal class SuggestionStripLayoutHelper(
         }
 
         var onlyCenterFits = false
-        if (Settings.getValues().mAutoSuggestionCount && promptView == null && stripView.width > 0) {
+        if (Settings.getValues().mAutoSuggestionCount && stripView.width > 0) {
             val maxSlots = (stripView.width / AUTO_MIN_SLOT_WIDTH_DP.dpToPx(context.resources)).coerceAtMost(mWordViews.size)
             // with a text preview every word is placed, as that layout decides itself how many fit
             val count = if (!showsNumberHints() && (0 until suggestedWords.size()).any { isTextPreview(suggestedWords.getInfo(it)) })
@@ -438,68 +438,12 @@ internal class SuggestionStripLayoutHelper(
                 setSuggestionsCountInStrip(maxOf(count, 3)) // a single word is shown in the center of 3
             }
         }
-        val maxSuggestions = if (promptView != null) maxOf(1, mSuggestionsCountInStrip - 1) else mSuggestionsCountInStrip
         mCenterTypedWord = shouldCenterTypedWord(suggestedWords)
         var startIndexOfMoreSuggestions = setupWordViewsAndReturnStartIndexOfMoreSuggestions(
-            suggestedWords, maxSuggestions
+            suggestedWords, mSuggestionsCountInStrip
         )
         val centerWordView = mWordViews[mCenterPositionInStrip]
         val stripWidth = stripView.width
-
-        if (promptView != null) {
-            val promptLp = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            ).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                val marginV = 5.dpToPx(context.resources)
-                val marginH = 4.dpToPx(context.resources)
-                setMargins(marginH, marginV, marginH, marginV)
-            }
-            promptView.layoutParams = promptLp
-
-            if (wordCountToShow <= 1) {
-                mMoreSuggestionsAvailable = false
-                val availableWidth = (stripWidth - mPadding - mDividerWidth) / 2
-                layoutWord(context, mCenterPositionInStrip, availableWidth, suggestedWords)
-                stripView.addView(centerWordView)
-                setLayoutWeight(centerWordView, 1.0f, ViewGroup.LayoutParams.MATCH_PARENT)
-                val divider = mDividerViews[0]
-                addDivider(stripView, divider)
-                stripView.addView(promptView)
-                if (SuggestionStripView.DEBUG_SUGGESTIONS) {
-                    layoutDebugInfo(mCenterPositionInStrip, placerView, stripWidth)
-                }
-                val lastIndex = centerWordView.tag as? Int
-                return (lastIndex ?: 0) + 1
-            } else {
-                // words are placed around the center, so with few of them the outer positions are empty
-                val positions = mWordViews.indices.filter { mWordViews[it].tag != null }
-                val countInStrip = positions.size
-                mMoreSuggestionsAvailable = wordCountToShow > countInStrip
-                var x = 0
-                val availableWordWidth = (stripWidth - mPadding - (mDividerWidth * countInStrip)) / (countInStrip + 1)
-                positions.forEachIndexed { i, positionInStrip ->
-                    if (i != 0) {
-                        val divider = mDividerViews[i]
-                        addDivider(stripView, divider)
-                        x += divider.measuredWidth
-                    }
-                    val wordView = layoutWord(context, positionInStrip, availableWordWidth, suggestedWords)
-                    stripView.addView(wordView)
-                    setLayoutWeight(wordView, 1.0f, ViewGroup.LayoutParams.MATCH_PARENT)
-                    x += wordView.measuredWidth
-
-                    if (SuggestionStripView.DEBUG_SUGGESTIONS) {
-                        layoutDebugInfo(positionInStrip, placerView, stripView.x.toInt() + x)
-                    }
-                }
-                val divider = mDividerViews[countInStrip]
-                addDivider(stripView, divider)
-                stripView.addView(promptView)
-                return startIndexOfMoreSuggestions
-            }
-        }
 
         // the text previews among the placed words, at most two, as more would be too narrow to read
         val textPreviews = (0 until suggestedWords.size()).filter { index ->
@@ -516,7 +460,7 @@ internal class SuggestionStripLayoutHelper(
             // the auto-correction, as otherwise the user can't see what will be entered: use the default order.
             mCenterTypedWord = false
             startIndexOfMoreSuggestions = setupWordViewsAndReturnStartIndexOfMoreSuggestions(
-                suggestedWords, maxSuggestions
+                suggestedWords, mSuggestionsCountInStrip
             )
         }
         val centerInfo = (centerWordView.tag as? Int)?.let { suggestedWords.getInfo(it) }
