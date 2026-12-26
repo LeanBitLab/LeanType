@@ -280,8 +280,11 @@ private fun backupLauncher(
                             zipStream.closeEntry()
                         }
                     }
+                    val proofreadService = ProofreadService(ctx)
+                    // Ensure legacy non-secret AI settings are in main prefs before snapshotting them.
+                    proofreadService.migrateNonSecretSettings()
                     if (selectedCategories.contains(BackupCategory.API_KEYS)) {
-                        val secureSettings = ProofreadService(ctx).getSecureSettings()
+                        val secureSettings = proofreadService.getSecureSettings()
                         if (secureSettings.isNotEmpty()) {
                             zipStream.putNextEntry(ZipEntry(API_KEYS_FILE_NAME))
                             settingsToJsonStream(secureSettings, zipStream)
@@ -454,10 +457,6 @@ private fun restoreLauncher(
                 moveFilesInto(unpacked, filesDir)
                 moveFilesInto(unpackedProtected, deviceProtectedFilesDir)
                 LayoutUtilsCustom.onLayoutFileChanged()
-                apiKeys?.let {
-                    ProofreadService(ctx).clearSecureSettings()
-                    ProofreadService(ctx).restoreSecureSettings(it)
-                }
                 // adds the words that are not in the user dictionary yet, existing words are kept
                 if (personalWords.isNotEmpty()) PersonalDictionaryTransfer.insert(ctx, personalWords, skipExisting = true)
                 for ((name, lines) in auxiliaryPreferenceLines) {
@@ -466,6 +465,11 @@ private fun restoreLauncher(
                     }
                 }
                 restoreMainPreferences(ctx, preferenceLines, protectedPreferenceLines, selectedCategories, categories)
+                // Restore after main preferences so legacy api_keys.json entries only fill missing non-secret settings.
+                apiKeys?.let {
+                    ProofreadService(ctx).clearSecureSettings()
+                    ProofreadService(ctx).restoreSecureSettings(it)
+                }
                 if (restoredDb.exists()) {
                     ClipboardDao.closeInstance()
                     Database.closeInstance()
