@@ -260,8 +260,9 @@ object HandwritingLoader {
     private fun getOrCreateClassLoader(context: Context, apkFile: File): ClassLoader {
         val apkModified = apkFile.lastModified()
         cachedClassLoader?.let { if (cachedApkModified == apkModified) return it }
-        val nativeLibDir = getNativeLibDir(context, apkFile)
+        // first, as getNativeLibDir deletes the libraries of the installed plugin
         helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
+        val nativeLibDir = getNativeLibDir(context, apkFile)
         helium314.keyboard.latin.utils.extractPluginLibs(context, apkFile, nativeLibDir)
         val nativeLoaderDex = getNativeLoaderDex(context)
         val dexPaths = "${apkFile.absolutePath}${File.pathSeparator}${nativeLoaderDex.absolutePath}"

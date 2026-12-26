@@ -210,9 +210,9 @@ object CjkPluginLoader {
         return try {
             val sharedDir = File(context.filesDir, "cjk/shared").apply { mkdirs() }
             val userDir = File(context.filesDir, "cjk/user").apply { mkdirs() }
-            val nativeLibDir = getNativeLibDir(context, apkFile)
-
+            // first, as getNativeLibDir deletes the libraries of the installed plugin
             helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
+            val nativeLibDir = getNativeLibDir(context, apkFile)
             helium314.keyboard.latin.utils.extractPluginLibs(context, apkFile, nativeLibDir)
             extractPluginAssets(apkFile, sharedDir)
 
@@ -309,6 +309,8 @@ object CjkPluginLoader {
                 } ?: error("the file can't be opened")
             }) {
                 targetFile.setReadOnly()
+                // a rejected file must not stop the engine in use
+                helium314.keyboard.latin.utils.PluginTrust.require(context, targetFile)
                 activeEngine?.cleanup()
                 activeEngine = null
 
@@ -347,6 +349,8 @@ object CjkPluginLoader {
                 tempFile.delete()
             }) {
                 targetFile.setReadOnly()
+                // a rejected file must not stop the engine in use
+                helium314.keyboard.latin.utils.PluginTrust.require(context, targetFile)
                 activeEngine?.cleanup()
                 activeEngine = null
 

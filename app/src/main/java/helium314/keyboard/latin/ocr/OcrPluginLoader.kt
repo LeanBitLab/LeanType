@@ -175,8 +175,9 @@ object OcrPluginLoader {
         return try {
             ensureWorkManagerInitialized(context)
             val apkLastModified = apkFile.lastModified()
-            val nativeLibDir = getNativeLibDir(context, apkFile)
+            // first, as getNativeLibDir deletes the libraries of the installed plugin
             helium314.keyboard.latin.utils.PluginTrust.require(context, apkFile)
+            val nativeLibDir = getNativeLibDir(context, apkFile)
             helium314.keyboard.latin.utils.extractPluginLibs(context, apkFile, nativeLibDir)
 
             val cachedLoader = cachedClassLoader
