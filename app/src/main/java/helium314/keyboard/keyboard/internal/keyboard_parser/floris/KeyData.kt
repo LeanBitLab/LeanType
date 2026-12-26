@@ -195,7 +195,7 @@ data class VariationSelector(
  *
  * @property emojiKeyEnabled The key data to use if [KeyboardId.mEmojiKeyEnabled] is true.
  * @property languageKeyEnabled The key data to use if [KeyboardId.mLanguageSwitchKeyEnabled] is true.
- * @property split The key data to use if [KeyboardId.mIsSplitLayout] is true.
+ * @property split The key data to use if [KeyboardId.isSplit] is true.
  * @property symbols The key data to use if [KeyboardId.mElementId] is [KeyboardId.ELEMENT_SYMBOLS].
  * @property moreSymbols The key data to use if [KeyboardId.mElementId] is [KeyboardId.ELEMENT_SYMBOLS_SHIFTED].
  * @property alphabet The key data to use if [KeyboardId.isAlphabetKeyboard] is true.
@@ -218,7 +218,7 @@ class KeyboardStateSelector(
             emojiKeyEnabled?.compute(params)?.let { return it }
         if (params.mId.mLanguageSwitchKeyEnabled)
             languageKeyEnabled?.compute(params)?.let { return it }
-        if (params.mId.mIsSplitLayout)
+        if (params.mId.isSplit)
             split?.compute(params)?.let { return it }
         if (params.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS)
             symbols?.compute(params)?.let { return it }

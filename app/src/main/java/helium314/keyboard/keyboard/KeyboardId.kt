@@ -84,6 +84,10 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
     val isKanaGrid: Boolean
         get() = isAlphabetKeyboard && LayoutParser.isKanaGridLayout(mSubtype.mainLayoutName, mContext)
 
+    /** Whether this keyboard is really split: hexagonal, kana and number layouts stay whole when split mode is on. */
+    val isSplit: Boolean
+        get() = mIsSplitLayout && isAlphaOrSymbolKeyboard && !isHexagonal && !isKanaGrid
+
     fun navigateNext(): Boolean {
         return (mEditorInfo.imeOptions and EditorInfo.IME_FLAG_NAVIGATE_NEXT) != 0 ||
                 imeAction() == EditorInfo.IME_ACTION_NEXT

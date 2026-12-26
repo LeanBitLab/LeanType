@@ -411,6 +411,14 @@ f""", // no newline at the end
         val split = parse()
         assertEquals(listOf("c", "v", "delete"), split.map { it.label })
         assertEquals(0.1f, split[2].width)
+
+        // number layouts are never split, also not in split mode
+        params.mId = KeyboardId(KeyboardId.ELEMENT_NUMPAD, KeyboardLayoutSet.Params().apply {
+            mEditorInfo = EditorInfo()
+            mSubtype = RichInputMethodSubtype.emojiSubtype
+            mIsSplitLayoutEnabled = true
+        })
+        assertEquals(listOf("c", "delete"), parse().map { it.label })
     }
 
     @Test fun layoutDirectionSelector() {
