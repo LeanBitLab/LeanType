@@ -173,6 +173,7 @@ class ProofreadService(private val context: Context) {
     fun getSecureSettings(): Map<String, Any?> = emptyMap()
     fun restoreSecureSettings(map: Map<String, Any?>) { /* No-op */ }
     fun clearSecureSettings() { /* No-op */ }
+    fun migrateNonSecretSettings() { /* No-op */ }
     
     // HuggingFace stubs
     fun getHuggingFaceToken(): String? = null
