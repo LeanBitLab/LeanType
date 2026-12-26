@@ -638,10 +638,11 @@ class FloatingKeyboardManager(private val context: Context, private val latinIME
                         val newIndex = if (pointerIndex == 0) 1 else 0
                         if (newIndex < event.pointerCount) {
                             activeResizePointerId = event.getPointerId(newIndex)
-                            initialResizeTouchX = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) event.getRawX(newIndex) else event.rawX
-                            initialResizeTouchY = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) event.getRawY(newIndex) else event.rawY
-                            initialResizeWidth = lastTargetWidth
-                            initialResizeHeight = lastTargetHeight
+                            // the initial size stays, as the frame is only scaled until the end: continue from the current size
+                            val rawX = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) event.getRawX(newIndex) else event.rawX
+                            val rawY = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) event.getRawY(newIndex) else event.rawY
+                            initialResizeTouchX = rawX - (lastTargetWidth - initialResizeWidth)
+                            initialResizeTouchY = rawY - (lastTargetHeight - initialResizeHeight)
                         }
                     }
                     true
