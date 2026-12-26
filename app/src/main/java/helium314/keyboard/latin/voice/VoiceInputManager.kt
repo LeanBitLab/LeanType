@@ -1306,11 +1306,8 @@ class VoiceInputManager(
         val current = sessionEmittedText
 
         // Find longest common prefix between what's in the editor from this utterance and the new target
-        var commonPrefixLen = 0
-        val minLen = minOf(current.length, fullTargetText.length)
-        while (commonPrefixLen < minLen && current[commonPrefixLen] == fullTargetText[commonPrefixLen]) {
-            commonPrefixLen++
-        }
+        // (commonPrefixWith doesn't split an emoji)
+        val commonPrefixLen = current.commonPrefixWith(fullTargetText).length
 
         val charsToDelete = current.length - commonPrefixLen
         val textToAppend = fullTargetText.substring(commonPrefixLen)
