@@ -1,3 +1,7 @@
-- Fixed: deleted personal and learned words are forgotten without a restart
-- Fixed: handwriting keeps earlier text when you delete or write after a backspace
-- Fixed: Auto suggestion count shows more than one word when a long word needs room
+- Fixed: memory grew each time you switched keyboards
+- Faster: swipe typing loads dictionary words much quicker
+- Less memory: swipe word lists are freed after 15 minutes hidden
+- Fixed: swiping also offers the lowercase form of a noun, e.g. in German
+- Fixed: a missing dictionary shows only the download button in the bar
+- New: split keyboard condition for custom layouts, thanks to gnacho
+- Swipe plugin users: update to 1.1.1 to halve its memory for big languages

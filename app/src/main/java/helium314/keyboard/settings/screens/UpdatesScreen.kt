@@ -64,9 +64,13 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Fixed: deleted words are forgotten without a restart",
-    "• Fixed: handwriting keeps earlier text around a backspace",
-    "• Fixed: Auto suggestion count shows more than one word again"
+    "• Fixed: memory grew each time you switched keyboards",
+    "• Faster: swipe typing reads dictionary words much quicker the first time",
+    "• Less memory: swipe word lists are freed after 15 minutes hidden",
+    "• Fixed: swiping also offers the lowercase form of a noun",
+    "• Fixed: a missing dictionary shows only the download button",
+    "• New: split keyboard condition for custom layouts",
+    "• Swipe plugin users: update to 1.1.1 to halve memory for big languages"
 )
 
 @Composable
