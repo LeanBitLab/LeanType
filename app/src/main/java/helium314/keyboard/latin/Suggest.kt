@@ -609,6 +609,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             val capitalizeFirst = shouldMakeSuggestionsOnlyFirstCharCapitalized
                 || keyboardShiftMode != WordComposer.CAPS_MODE_OFF || wordComposer.wasAutoCapitalized()
             putNonAllCapsFirst(suggestionsContainer, capitalizeFirst, mDictionaryFacilitator.currentLocale)
+            if (!capitalizeFirst)
+                addLowercaseForm(suggestionsContainer, mDictionaryFacilitator.currentLocale, mDictionaryFacilitator::isLowercaseFormMainDictWord)
         }
 
         // For some reason some suggestions with MIN_VALUE are making their way here.
@@ -867,6 +869,22 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             if (!isAllCapsVariant(word, first.mWord) || isWantedAllCaps(first)) return
             candidates.removeAll { it.mWord == word }
             candidates.add(0, SuggestedWordInfo(word, first.mPrevWordsContext, first.mScore, first.mKindAndFlags,
+                first.mSourceDict, first.mIndexOfTouchPointOfSecondWord, first.mAutoCommitFirstWordConfidence))
+        }
+
+        /**
+         * If the first candidate of a swipe is capitalized ("Unternehmen") and also a word in lowercase, puts the
+         * lowercase word second. The swipe engine only knows the more frequent form of such words (#1243).
+         */
+        // public for testing
+        fun addLowercaseForm(candidates: MutableList<SuggestedWordInfo>, currentLocale: Locale, isLowercaseFormValid: (String) -> Boolean) {
+            val first = candidates.firstOrNull() ?: return
+            val word = first.mWord
+            if (word.length < 2 || !word[0].isUpperCase() || word.drop(1).any { it.isUpperCase() }) return
+            if (!isLowercaseFormValid(word)) return
+            val lowercase = word.lowercase(first.mSourceDict.mLocale ?: currentLocale)
+            candidates.removeAll { it.mWord == lowercase }
+            candidates.add(1, SuggestedWordInfo(lowercase, first.mPrevWordsContext, (first.mScore - 1).coerceAtLeast(1), first.mKindAndFlags,
                 first.mSourceDict, first.mIndexOfTouchPointOfSecondWord, first.mAutoCommitFirstWordConfidence))
         }
 
