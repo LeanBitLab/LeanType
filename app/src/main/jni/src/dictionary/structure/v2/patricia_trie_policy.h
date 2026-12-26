@@ -50,6 +50,7 @@ class PatriciaTriePolicy : public DictionaryStructureWithBufferPolicy {
               mPtNodeReader(mBuffer, &mBigramListPolicy, &mShortcutListPolicy,
                       mHeaderPolicy.getCodePointTable()),
               mPtNodeArrayReader(mBuffer), mTerminalPtNodePositionsForIteratingWords(),
+              mWordReadingStates(), mWordReadingCodePoints(), mReadPtNodeCount(0),
               mIsCorrupted(false) {}
 
     AK_FORCE_INLINE int getRootPosition() const {
@@ -146,12 +147,22 @@ class PatriciaTriePolicy : public DictionaryStructureWithBufferPolicy {
     int getNextWordAndNextToken(const int token, int *const outCodePoints,
             int *const outCodePointCount);
 
+    int getNextWords(const bool restart, int *const outWords, const int maxSize);
+
     bool isCorrupted() const {
         return mIsCorrupted;
     }
 
  private:
     DISALLOW_IMPLICIT_CONSTRUCTORS(PatriciaTriePolicy);
+
+    // Where getNextWords() is in one PtNode array on the way from the root to the current PtNode.
+    struct WordReadingState {
+        int mPtNodePos;
+        int mRemainingPtNodeCount;
+        int mPrefixLength;
+        bool mAreChildrenRead;
+    };
 
     const MmappedBuffer::MmappedBufferPtr mMmappedBuffer;
     const HeaderPolicy mHeaderPolicy;
@@ -161,6 +172,9 @@ class PatriciaTriePolicy : public DictionaryStructureWithBufferPolicy {
     const Ver2ParticiaTrieNodeReader mPtNodeReader;
     const Ver2PtNodeArrayReader mPtNodeArrayReader;
     std::vector<int> mTerminalPtNodePositionsForIteratingWords;
+    std::vector<WordReadingState> mWordReadingStates;
+    int mWordReadingCodePoints[MAX_WORD_LENGTH];
+    int mReadPtNodeCount;
     mutable bool mIsCorrupted;
 
     int getCodePointsAndProbabilityAndReturnCodePointCount(const int wordId,
@@ -175,6 +189,8 @@ class PatriciaTriePolicy : public DictionaryStructureWithBufferPolicy {
     const WordAttributes getWordAttributes(const int probability,
             const PtNodeParams &ptNodeParams) const;
     bool isValidPos(const int pos) const;
+    bool startReadingPtNodeArray(const int ptNodeArrayPos, const int prefixLength);
+    int stopReadingCorruptedWords(const int size);
 };
 } // namespace latinime
 #endif // LATINIME_PATRICIA_TRIE_POLICY_H

@@ -112,6 +112,11 @@ class Dictionary {
     int getNextWordAndNextToken(const int token, int *const outCodePoints,
             int *const outCodePointCount);
 
+    // See DictionaryStructureWithBufferPolicy::getNextWords().
+    int getNextWords(const bool restart, int *const outWords, const int maxSize) {
+        return mDictionaryStructureWithBufferPolicy->getNextWords(restart, outWords, maxSize);
+    }
+
     const DictionaryStructureWithBufferPolicy *getDictionaryStructurePolicy() const {
         return mDictionaryStructureWithBufferPolicy.get();
     }

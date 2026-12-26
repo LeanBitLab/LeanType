@@ -95,6 +95,8 @@ class BinaryDictionary : Dictionary {
         @JvmStatic
         private external fun getNextWordNative(dict: Long, token: Int, outCodePoints: IntArray, outIsBeginningOfSentence: BooleanArray): Int
         @JvmStatic
+        private external fun getNextWordsNative(dict: Long, restart: Boolean, outWords: IntArray): Int
+        @JvmStatic
         private external fun getSuggestionsNative(dict: Long, proximityInfo: Long, traverseSession: Long, xCoordinates: IntArray, yCoordinates: IntArray, times: IntArray, pointerIds: IntArray, inputCodePoints: IntArray, inputSize: Int, suggestOptions: IntArray, prevWordCodePointArrays: Array<IntArray?>, isBeginningOfSentenceArray: BooleanArray, prevWordCount: Int, outputSuggestionCount: IntArray, outputCodePoints: IntArray, outputScores: IntArray, outputIndices: IntArray, outputTypes: IntArray, outputAutoCommitFirstWordConfidence: IntArray, inOutWeightOfLangModelVsSpatialModel: FloatArray)
         @JvmStatic
         private external fun addUnigramEntryNative(dict: Long, word: IntArray, probability: Int, shortcutTarget: IntArray?, shortcutProbability: Int, isBeginningOfSentence: Boolean, isNotAWord: Boolean, isPossiblyOffensive: Boolean, timestamp: Int): Boolean
@@ -370,6 +372,19 @@ class BinaryDictionary : Dictionary {
         val probability = getFrequency(word)
         return GetNextWordAndFrequencyResult(WordAndFrequency(word, probability), nextToken)
     }
+
+    /**
+     * Fills [outWords] with the next words, each as frequency, length and code points. Much faster than
+     * [getNextWordAndFrequency], which searches every word from the start of the dictionary.
+     * Returns the used size, 0 after the last word, or -1 if it is not supported: by an updatable dictionary, or by
+     * an imported gesture library, which replaces the native code of the app.
+     */
+    fun getNextWords(restart: Boolean, outWords: IntArray): Int =
+        try {
+            getNextWordsNative(mNativeDict, restart, outWords)
+        } catch (_: UnsatisfiedLinkError) {
+            -1
+        }
 
     fun addUnigramEntry(word: String?, probability: Int, shortcutTarget: String?, shortcutProbability: Int, isBeginningOfSentence: Boolean, isNotAWord: Boolean, isPossiblyOffensive: Boolean, timestamp: Int): Boolean {
         if (word == null || (word.isEmpty() && !isBeginningOfSentence)) return false
