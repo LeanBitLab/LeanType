@@ -25,6 +25,7 @@ a = ap.parse_args()
 BANNERS = "https://raw.githubusercontent.com/LeanBitLab/LeanType/main/docs/images/"
 APPS = {  # app: (tagline, banner file in LeanType docs/images)
     "LeanType": ("Fast, private, open-source keyboard", "telegram_banner.png"),
+    "LeanFiles": ("Lightweight open-source Android file manager", "telegram_banner_leanfiles.png"),
     "LtvLauncher": ("Minimal open-source Android TV launcher", "telegram_banner_ltvlauncher.png"),
     "Lwidget": ("Modern, minimal Android dashboard", "telegram_banner_lwidget.png"),
     "RdTube": ("Reddit videos with a YouTube-like UI", "telegram_banner_rdtube.png"),
@@ -32,7 +33,7 @@ APPS = {  # app: (tagline, banner file in LeanType docs/images)
 SECTIONS = ("Added", "Changed", "Fixed", "Removed", "Security")
 
 def parse_notes(md):
-    """Release notes markdown -> lines "Added: Title". Bullets keep their bold title (issue numbers dropped) or their first sentence."""
+    """Release notes markdown -> lines "Added: Title". Bullets keep their bold title (issue numbers dropped), with the first sentence after it when the title is one or two words, or their first sentence."""
     out, cur = [], None
     for l in md.splitlines():
         l = l.strip()
@@ -41,7 +42,13 @@ def parse_notes(md):
         elif cur and l[:2] in ("- ", "* "):
             t = l[2:].strip()
             m = re.match(r"\*\*(.+?)\*\*:?\s*(.*)", t)
-            t = m.group(1) if m else re.split(r"(?<=[.!?])\s", t)[0][:90]
+            first = lambda x: re.split(r"(?<=[.!?])\s", x)[0]
+            if not m:
+                t = first(t)[:90]
+            elif len(m[1].split()) <= 2 and m[2]:  # "Paging" alone says nothing
+                t = f"{m[1]} - {first(m[2]).rstrip('.')}"
+            else:
+                t = m[1]
             out.append(f"{cur}: " + re.sub(r"\s*\(#\d+(?:,\s*#\d+)*\)", "", t).strip())
     return "\n".join(dict.fromkeys(out))  # same title twice in a release adds nothing
 
@@ -103,12 +110,13 @@ text += (f'\n\U0001F517 <a href="{html.escape(url)}">Release page</a> \u00b7 <a 
 buttons = [[{"text": "Download", "url": url}],
            [{"text": "GitHub Sponsors", "url": "https://github.com/sponsors/LeanBitLab"},
             {"text": "Open Collective", "url": "https://opencollective.com/leanbitlab-org"}]]
-CAPTION_LIMIT = 1024  # Telegram limit for a photo caption
+CAPTION_LIMIT = 1024  # Telegram limit for a photo caption, counted without the HTML tags
+visible = len(html.unescape(re.sub(r"<[^>]+>", "", text)).encode("utf-16-le")) // 2
 assert len(text) < 4000, "post too long for one Telegram message"
 
 if a.dry_run:
     print(text)
-    print(f"[{len(text)} chars; photo caption: {image is not None and len(text) <= CAPTION_LIMIT}; image: {image}]")
+    print(f"[{visible} visible chars; photo caption: {image is not None and visible <= CAPTION_LIMIT}; image: {image}]")
     print(json.dumps(buttons))
     sys.exit(0)
 
@@ -122,7 +130,7 @@ def call(method, fields):
     return urllib.request.urlopen(req, timeout=30).status
 
 markup = {"inline_keyboard": buttons}
-if image and len(text) <= CAPTION_LIMIT:
+if image and visible <= CAPTION_LIMIT:
     try:
         print(call("sendPhoto", {"chat_id": chat, "photo": image, "caption": text, "parse_mode": "HTML", "reply_markup": markup}), "posted to Telegram with the banner")
         sys.exit(0)
