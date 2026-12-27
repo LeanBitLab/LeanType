@@ -928,6 +928,7 @@ class GifPickerView @JvmOverloads constructor(
     }
 
     private fun showStatus(msg: String, actionText: String? = null, onAction: (() -> Unit)? = null) {
+        adapter.submit(emptyList()) // the message is drawn over the grid, so tiles of an earlier list must not stay
         statusText.text = msg
         if (actionText != null && onAction != null) {
             statusAction.text = actionText
