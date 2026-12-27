@@ -64,13 +64,16 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Fixed: memory grew each time you switched keyboards",
-    "• Faster: swipe typing reads dictionary words much quicker the first time",
-    "• Less memory: swipe word lists are freed after 15 minutes hidden",
-    "• Fixed: swiping also offers the lowercase form of a noun",
-    "• Fixed: a missing dictionary shows only the download button",
-    "• New: split keyboard condition for custom layouts",
-    "• Swipe plugin users: update to 1.1.1 to halve memory for big languages"
+    "• Less memory: old keyboards and unused swipe word lists are freed",
+    "• Faster: swipe dictionaries load much quicker (update the plugin to 1.1.1)",
+    "• Fixed: words typed twice in forms, deleted words coming back",
+    "• Fixed: many voice, AI, clipboard and backup bugs",
+    "• Fixed: start crash on Android 6, downloads on Android 6 to 7.1",
+    "• New: allow switching by other apps (Tasker, MacroDroid) in Advanced",
+    "• Color editor: every color in one view, in sections",
+    "• New: loading bar while files are imported",
+    "• Allow insecure connections now covers local servers only",
+    "• New: split keyboard condition for custom layouts"
 )
 
 @Composable
