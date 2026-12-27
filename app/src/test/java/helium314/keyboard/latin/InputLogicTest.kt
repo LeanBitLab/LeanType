@@ -2475,6 +2475,37 @@ class InputLogicTest {
         handleMessages()
     }
 
+    private fun shownSumResult() = MathSuggestionManager(latinIME)
+        .getMathSuggestionView(android.widget.FrameLayout(latinIME))!!
+        .findViewById<android.view.View>(R.id.inline_suggestion_text)
+
+    @Test fun `the calculator result replaces the sum`() {
+        reset()
+        setText("Test is 12+30=")
+        shownSumResult().performClick()
+        assertEquals("Test is 42", text)
+        checkConnectionConsistency()
+    }
+
+    @Test fun `the calculator result replaces the whole sum when a space follows it`() {
+        reset()
+        setText("Test is 12+30= ")
+        shownSumResult().performClick()
+        assertEquals("Test is 42 ", text)
+        checkConnectionConsistency()
+    }
+
+    @Test fun `the calculator result changes nothing after the cursor moved away from the sum`() {
+        reset()
+        setText("Test is 12+30=")
+        val result = shownSumResult()
+        setCursorPosition(7)
+        result.performClick()
+        result.performLongClick()
+        assertEquals("Test is 12+30=", text)
+        checkConnectionConsistency()
+    }
+
     // an on-screen keyboard, a visible suggestion strip and the option, so held keys can show their popup
     private fun setUpPhysicalKeyChoices(): SuggestionStripView {
         ShadowKeyboardSwitcher.keyboard = KeyboardLayoutSet.Builder(latinIME, latinIME.currentInputEditorInfo)
