@@ -25,12 +25,11 @@ class PointerTrackerCancelTest {
         val swiping = PointerTracker.getPointerTracker(1)
         field("mKeySwipeAllowed").setBoolean(swiping, true)
         field("mInHorizontalSwipe").setBoolean(swiping, true)
-        field("sInKeySwipe").setBoolean(null, true)
 
         PointerTracker::class.java.getDeclaredMethod("onCancelEvent", Int::class.java, Int::class.java, Long::class.java)
             .apply { isAccessible = true }.invoke(cancelled, 0, 0, 0L)
 
-        assertFalse(field("sInKeySwipe").getBoolean(null))
+        assertFalse(field("mInHorizontalSwipe").getBoolean(swiping))
         assertFalse(field("mKeySwipeAllowed").getBoolean(swiping))
         verify(listener).onEndSpaceSwipe()
     }

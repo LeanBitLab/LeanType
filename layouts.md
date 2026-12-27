@@ -44,6 +44,7 @@ If the layout has exactly 2 keys in the bottom row, these keys will replace comm
     * `layout_direction_selector`: keys for `ltr` and `rtl` (both mandatory)
 ### Properties
 * A (non-selector) key can have the following properties:
+* Set `"duplicateOnSplit": true` on one central text key in a row to put a copy on each side of the split, including on a phone layout or number pad. Both copies share the same actions and popups. See the [Two-Hands Swipe layout](app/src/flick/assets/layouts/main/thumbkey_twohands_english.json).
 * `type`: only specific values, LeanType mostly uses this to determine background color and type, determined automatically by default
   * `normal`: normal key color
   * `function`: functional key color
@@ -148,3 +149,17 @@ Customizing functional keys mostly works like other layouts, with some specific 
   * more symbols will fall back to symbols, then normal
   * symbols will fall back to normal, then default (if you only customized more symbols functional layout)
   * normal will fall back to default (if you only customized symbols and/or more symbols functional layout)
+
+### Flick actions in the Flick build (`-Pflick`)
+
+To give a key another action when you flick it, add a `!swipe_<direction>!` entry to its popup list. The part after the marker is an ordinary key specification. The marker works in both simple and JSON layouts and stays out of the long-press panel.
+
+```text
+a !swipe_n!á !swipe_ne!æ !swipe_s!_|!code/key_clipboard_paste !swipe_w!
+```
+
+Tap for **a**, flick up for **á**, up and right for **æ**, or down to paste. A flick to the left does nothing. Use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` and `nw` in clockwise order. An omitted direction uses the closest entry. A tie goes to the later direction in this list. An empty entry reserves a direction. For repeated directions the last entry wins.
+
+In `_|!code/key_clipboard_paste`, the underscore lets LeanType show the Paste icon and use its translated name for previews and screen readers. This action always pastes, even if you remap the toolbar button. Use `!swipe_s!paste` to follow that remapping, or `!swipe_s!_` to type an underscore.
+
+Flicks on a key with these entries take priority over the usual Space or Backspace gestures. Once you move far enough to choose a direction, you can change direction before lifting. Moving back to the center keeps your last choice.

@@ -82,6 +82,7 @@ class KeyFlickTest {
     }
 
     @Test fun `other builds have no flicks`() {
+        org.junit.Assume.assumeFalse(helium314.keyboard.latin.BuildConfig.FLICK)
         assertNull(KeyFlick.allOf(key('a'.code, "@"), mock(Keyboard::class.java)))
     }
 }

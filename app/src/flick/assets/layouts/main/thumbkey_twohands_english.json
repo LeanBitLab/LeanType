@@ -1,0 +1,646 @@
+[
+  [
+    {
+      "label": "s",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_ne!$"
+          },
+          {
+            "label": "!swipe_e!="
+          },
+          {
+            "label": "!swipe_se!w"
+          },
+          {
+            "label": "!swipe_s!{"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "r",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!^"
+          },
+          {
+            "label": "!swipe_ne!´"
+          },
+          {
+            "label": "!swipe_e!!"
+          },
+          {
+            "label": "!swipe_se!\\"
+          },
+          {
+            "label": "!swipe_s!g"
+          },
+          {
+            "label": "!swipe_sw!/"
+          },
+          {
+            "label": "!swipe_w!+"
+          },
+          {
+            "label": "!swipe_nw!`"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "o",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_nw!£"
+          },
+          {
+            "label": "!swipe_w!?"
+          },
+          {
+            "label": "!swipe_sw!u"
+          },
+          {
+            "label": "!swipe_s!}"
+          },
+          {
+            "label": "!swipe_n!0"
+          },
+          {
+            "label": "!swipe_ne!1"
+          },
+          {
+            "label": "!swipe_e!2"
+          },
+          {
+            "label": "!swipe_se!3"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "numpad",
+      "labelFlags": 2097152,
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!icon/emoji_normal_key|!code/key_emoji"
+          },
+          {
+            "label": "!swipe_n!_|!code/key_arrow_up"
+          },
+          {
+            "label": "!swipe_s!_|!code/key_arrow_down"
+          },
+          {
+            "label": "!swipe_w!_|!code/key_move_start_of_line"
+          },
+          {
+            "label": "!swipe_e!_|!code/key_move_end_of_line"
+          }
+        ]
+      },
+      "width": 0.14285714285714285,
+      "duplicateOnSplit": true
+    },
+    {
+      "label": "s",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_ne!$"
+          },
+          {
+            "label": "!swipe_e!="
+          },
+          {
+            "label": "!swipe_se!w"
+          },
+          {
+            "label": "!swipe_s!{"
+          },
+          {
+            "label": "!swipe_n!0"
+          },
+          {
+            "label": "!swipe_nw!1"
+          },
+          {
+            "label": "!swipe_w!2"
+          },
+          {
+            "label": "!swipe_sw!3"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "r",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!^"
+          },
+          {
+            "label": "!swipe_ne!´"
+          },
+          {
+            "label": "!swipe_e!!"
+          },
+          {
+            "label": "!swipe_se!\\"
+          },
+          {
+            "label": "!swipe_s!g"
+          },
+          {
+            "label": "!swipe_sw!/"
+          },
+          {
+            "label": "!swipe_w!+"
+          },
+          {
+            "label": "!swipe_nw!`"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "o",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_nw!£"
+          },
+          {
+            "label": "!swipe_w!?"
+          },
+          {
+            "label": "!swipe_sw!u"
+          },
+          {
+            "label": "!swipe_s!}"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    }
+  ],
+  [
+    {
+      "label": "n",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!("
+          },
+          {
+            "label": "!swipe_ne!%"
+          },
+          {
+            "label": "!swipe_e!m"
+          },
+          {
+            "label": "!swipe_se!_"
+          },
+          {
+            "label": "!swipe_s!["
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "h",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_nw!j"
+          },
+          {
+            "label": "!swipe_n!q"
+          },
+          {
+            "label": "!swipe_ne!b"
+          },
+          {
+            "label": "!swipe_e!p"
+          },
+          {
+            "label": "!swipe_se!y"
+          },
+          {
+            "label": "!swipe_s!x"
+          },
+          {
+            "label": "!swipe_sw!v"
+          },
+          {
+            "label": "!swipe_w!k"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "a",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!)"
+          },
+          {
+            "label": "!swipe_s!]"
+          },
+          {
+            "label": "!swipe_w!l"
+          },
+          {
+            "label": "!swipe_sw!@"
+          },
+          {
+            "label": "!swipe_nw!°"
+          },
+          {
+            "label": "!swipe_ne!4"
+          },
+          {
+            "label": "!swipe_e!5"
+          },
+          {
+            "label": "!swipe_se!6"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "shift",
+      "labelFlags": 2097152,
+      "popup": {
+        "relevant": [
+          {
+            "label": "!swipe_nw!_|!code/key_clipboard_select_all"
+          },
+          {
+            "label": "!swipe_n!_|!code/key_clipboard_copy"
+          },
+          {
+            "label": "!swipe_ne!_|!code/key_clipboard_cut"
+          },
+          {
+            "label": "!swipe_e!"
+          },
+          {
+            "label": "!swipe_w!"
+          },
+          {
+            "label": "!swipe_sw!_|!code/key_undo"
+          },
+          {
+            "label": "!swipe_se!_|!code/key_redo"
+          },
+          {
+            "label": "!swipe_s!_|!code/key_clipboard_paste"
+          }
+        ]
+      },
+      "width": 0.14285714285714285,
+      "duplicateOnSplit": true
+    },
+    {
+      "label": "n",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!("
+          },
+          {
+            "label": "!swipe_ne!%"
+          },
+          {
+            "label": "!swipe_e!m"
+          },
+          {
+            "label": "!swipe_se!_"
+          },
+          {
+            "label": "!swipe_s!["
+          },
+          {
+            "label": "!swipe_nw!4"
+          },
+          {
+            "label": "!swipe_w!5"
+          },
+          {
+            "label": "!swipe_sw!6"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "h",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_nw!j"
+          },
+          {
+            "label": "!swipe_n!q"
+          },
+          {
+            "label": "!swipe_ne!b"
+          },
+          {
+            "label": "!swipe_e!p"
+          },
+          {
+            "label": "!swipe_se!y"
+          },
+          {
+            "label": "!swipe_s!x"
+          },
+          {
+            "label": "!swipe_sw!v"
+          },
+          {
+            "label": "!swipe_w!k"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "a",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!)"
+          },
+          {
+            "label": "!swipe_s!]"
+          },
+          {
+            "label": "!swipe_w!l"
+          },
+          {
+            "label": "!swipe_sw!@"
+          },
+          {
+            "label": "!swipe_nw!°"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    }
+  ],
+  [
+    {
+      "label": "t",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!~"
+          },
+          {
+            "label": "!swipe_ne!c"
+          },
+          {
+            "label": "!swipe_e!|"
+          },
+          {
+            "label": "!swipe_se!:"
+          },
+          {
+            "label": "!swipe_s!<"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "i",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!f"
+          },
+          {
+            "label": "!swipe_e!z"
+          },
+          {
+            "label": "!swipe_nw!\""
+          },
+          {
+            "label": "!swipe_ne!'"
+          },
+          {
+            "label": "!swipe_se!-"
+          },
+          {
+            "label": "!swipe_s!."
+          },
+          {
+            "label": "!swipe_sw!*"
+          },
+          {
+            "label": "!swipe_w!,"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "e",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_nw!d"
+          },
+          {
+            "label": "!swipe_n!&"
+          },
+          {
+            "label": "!swipe_s!>"
+          },
+          {
+            "label": "!swipe_sw!;"
+          },
+          {
+            "label": "!swipe_w!#"
+          },
+          {
+            "label": "!swipe_ne!7"
+          },
+          {
+            "label": "!swipe_e!8"
+          },
+          {
+            "label": "!swipe_se!9"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "delete",
+      "labelFlags": 2097152,
+      "width": 0.14285714285714285,
+      "duplicateOnSplit": true
+    },
+    {
+      "label": "t",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!~"
+          },
+          {
+            "label": "!swipe_ne!c"
+          },
+          {
+            "label": "!swipe_e!|"
+          },
+          {
+            "label": "!swipe_se!:"
+          },
+          {
+            "label": "!swipe_s!<"
+          },
+          {
+            "label": "!swipe_nw!7"
+          },
+          {
+            "label": "!swipe_w!8"
+          },
+          {
+            "label": "!swipe_sw!9"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "i",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_n!f"
+          },
+          {
+            "label": "!swipe_e!z"
+          },
+          {
+            "label": "!swipe_nw!\""
+          },
+          {
+            "label": "!swipe_ne!'"
+          },
+          {
+            "label": "!swipe_se!-"
+          },
+          {
+            "label": "!swipe_s!."
+          },
+          {
+            "label": "!swipe_sw!*"
+          },
+          {
+            "label": "!swipe_w!,"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    },
+    {
+      "label": "e",
+      "popup": {
+        "relevant": [
+          {
+            "label": "!noPanelAutoPopupKey!"
+          },
+          {
+            "label": "!swipe_nw!d"
+          },
+          {
+            "label": "!swipe_n!&"
+          },
+          {
+            "label": "!swipe_s!>"
+          },
+          {
+            "label": "!swipe_sw!;"
+          },
+          {
+            "label": "!swipe_w!#"
+          }
+        ]
+      },
+      "width": 0.14285714285714285
+    }
+  ]
+]

@@ -9,6 +9,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.CaseSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.CharWidthSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KanaSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyData
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyboardStateSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.LayoutDirectionSelector
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.MultiTextKeyData
@@ -25,48 +26,45 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.ScriptUtils.script
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.sumOf
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import java.util.concurrent.ConcurrentHashMap
 
 object LayoutParser {
     private const val TAG = "LayoutParser"
     private val layoutCache = hashMapOf<String, (KeyboardParams) -> MutableList<MutableList<KeyData>>>()
-    private val hexLayoutCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
-    private val kanaGridCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
-    // a comment line in the layout file, so copies of the layout keep the behaviour whatever their name is
-    private const val KANA_GRID_MARKER = "// kana-grid"
+    private val mainLayoutFlags = ConcurrentHashMap<String, MainLayoutFlags>()
+
+    // A copied layout keeps its geometry even if the user gives it a different name.
+    private class MainLayoutFlags(content: String) {
+        val hexagonal = "hexVariant" in content
+        val kanaGrid = content.lineSequence().any { it.startsWith("// kana-grid") }
+    }
 
     fun clearCache() {
         layoutCache.clear()
-        hexLayoutCache.clear()
-        kanaGridCache.clear()
+        mainLayoutFlags.clear()
     }
 
-    /** True for a main layout that is a complete kana grid, see [KANA_GRID_MARKER] */
-    fun isKanaGridLayout(layoutName: String, context: Context?): Boolean {
-        if (context == null) return false
-        return kanaGridCache[layoutName] ?: runCatching {
-            getLayoutFileContent(LayoutType.MAIN, layoutName.substringBefore("+"), context)
-                .lineSequence().any { it.startsWith(KANA_GRID_MARKER) }
-        }.getOrDefault(false).also { kanaGridCache[layoutName] = it }
-    }
-
-    fun isHexLayout(layoutName: String, context: Context?): Boolean {
-        if (layoutName.contains("hex", ignoreCase = true)) return true
-        if (context == null) return false
-        val cached = hexLayoutCache[layoutName]
-        if (cached != null) return cached
-        val isHex = try {
-            val content = getLayoutFileContent(LayoutType.MAIN, layoutName.substringBefore("+"), context)
-            content.contains("hexVariant")
-        } catch (_: Exception) {
-            false
+    // KeyboardId can ask about geometry before the layout has been parsed.
+    private fun flags(layoutName: String, context: Context?): MainLayoutFlags? {
+        if (context == null) return null
+        return mainLayoutFlags.getOrPut(layoutName) {
+            val content = runCatching {
+                getLayoutFileContent(LayoutType.MAIN, layoutName.substringBefore("+"), context)
+            }.getOrDefault("")
+            MainLayoutFlags(content)
         }
-        hexLayoutCache[layoutName] = isHex
-        return isHex
     }
+
+    fun isKanaGridLayout(layoutName: String, context: Context?): Boolean =
+        flags(layoutName, context)?.kanaGrid == true
+
+    fun isHexLayout(layoutName: String, context: Context?): Boolean =
+        layoutName.contains("hex", ignoreCase = true) || flags(layoutName, context)?.hexagonal == true
 
     fun parseLayout(layoutType: LayoutType, params: KeyboardParams, context: Context): MutableList<MutableList<KeyData>> {
         if (layoutType == LayoutType.FUNCTIONAL && !params.mId.isAlphaOrSymbolKeyboard)
@@ -91,9 +89,32 @@ object LayoutParser {
         } else {
             explicit ?: Settings.readDefaultLayoutName(layoutType, context.prefs())
         }
-        return layoutCache.getOrPut(layoutType.name + layoutName) {
+        val rows = layoutCache.getOrPut(layoutType.name + layoutName) {
             createCacheLambda(layoutType, layoutName, context)
         }(params)
+        if (params.mId.isCompactLayout && layoutName.startsWith(LayoutUtils.TWO_HANDS_PREFIX)) {
+            val sharedSpace = layoutType == LayoutType.FUNCTIONAL && params.mId.isAlphabetKeyboard
+            for (i in rows.indices) rows[i] = compactTwoHandsRow(rows[i], sharedSpace)
+        }
+        return rows
+    }
+
+    private fun compactTwoHandsRow(row: MutableList<KeyData>, sharedSpace: Boolean): MutableList<KeyData> {
+        val keys = ArrayList<KeyData>()
+        for (key in row) {
+            // A missing layout can resolve to a default keyboard with automatic key widths.
+            if (key.width <= 0f) return row
+            val index = keys.indexOfFirst { it.label == key.label }
+            // The two copies have identical actions except for extra digit flicks on one side.
+            if (index < 0) keys.add(key)
+            else if (key.popup.relevant.orEmpty().size > keys[index].popup.relevant.orEmpty().size)
+                keys[index] = key
+        }
+        // The alphabet's single space bar spans both halves. Each numeric half has its own.
+        fun width(key: KeyData) = if (sharedSpace && key.label == KeyLabel.SPACE) key.width / 2 else key.width
+        val total = keys.sumOf { width(it) }
+        for (i in keys.indices) keys[i] = keys[i].copy(newWidth = width(keys[i]) / total)
+        return keys
     }
 
     /**
@@ -125,7 +146,9 @@ object LayoutParser {
 
     private fun createCacheLambda(layoutType: LayoutType, layoutName: String, context: Context):
                 (KeyboardParams) -> MutableList<MutableList<KeyData>> {
-        val layoutFileContent = getLayoutFileContent(layoutType, layoutName.substringBefore("+"), context).trimStart()
+        val content = getLayoutFileContent(layoutType, layoutName.substringBefore("+"), context)
+        if (layoutType == LayoutType.MAIN) mainLayoutFlags[layoutName] = MainLayoutFlags(content)
+        val layoutFileContent = content.trimStart()
         if (layoutFileContent.startsWith("[") || (LayoutUtilsCustom.isCustomLayout(layoutName) && layoutFileContent.startsWith("//"))) {
             try {
                 val florisKeyData = parseJsonString(layoutFileContent, false)

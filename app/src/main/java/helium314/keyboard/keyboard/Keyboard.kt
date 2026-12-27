@@ -15,6 +15,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.CoordinateUtils
 import java.util.Collections
+import java.util.IdentityHashMap
 
 /**
  * Loads an XML description of a keyboard and stores the attributes of the keys. A keyboard
@@ -22,6 +23,7 @@ import java.util.Collections
  */
 open class Keyboard {
     val mId: KeyboardId
+    val isHexagonal: Boolean
     val mThemeId: Int
 
     /** Total height of the keyboard, including the padding and keys */
@@ -57,6 +59,12 @@ open class Keyboard {
     val mAltCodeKeysWhileTyping: List<Key>
     val mIconsSet: KeyboardIconsSet
 
+    // Preview and touch handling must share the same generated actions for each key.
+    private val letterFlicks by lazy(LazyThreadSafetyMode.NONE) { IdentityHashMap<Key, List<KeyFlick?>>() }
+
+    internal fun letterFlicksFor(key: Key): List<KeyFlick?> =
+        letterFlicks.getOrPut(key) { KeyFlick.letterFlicks(key, mId.locale) }
+
     private val mKeyCache = SparseArray<Key?>()
 
     private val mProximityInfo: ProximityInfo
@@ -65,6 +73,7 @@ open class Keyboard {
 
     constructor(params: KeyboardParams) {
         mId = params.mId
+        isHexagonal = params.isHexagonal
         mThemeId = params.mThemeId
         mOccupiedHeight = params.mOccupiedHeight
         mOccupiedWidth = params.mOccupiedWidth
@@ -93,6 +102,7 @@ open class Keyboard {
 
     protected constructor(keyboard: Keyboard) {
         mId = keyboard.mId
+        isHexagonal = keyboard.isHexagonal
         mThemeId = keyboard.mThemeId
         mOccupiedHeight = keyboard.mOccupiedHeight
         mOccupiedWidth = keyboard.mOccupiedWidth
@@ -125,9 +135,6 @@ open class Keyboard {
         )
         return canAssumeNativeHasProximityCharsInfoOfAllKeys || Character.isLetter(code)
     }
-
-    val isHexagonal: Boolean
-        get() = mId.isHexagonal
 
     val proximityInfo: ProximityInfo
         get() = mProximityInfo

@@ -91,6 +91,7 @@ The features most people use, each with the section that explains it. Everything
 | **Custom Sound Packs** | Zero-latency key audio engine with downloadable packs from an online catalog, and `.zip` import. | `Preferences > Input, sound & vibration > Keypress Audio` |
 | **GIF Search & Media Picker** | Search GIFs and stickers via GIPHY/KLIPY with live preview and WhatsApp sticker insertion. | `Plugins > GIF Search` / `Toolbar > Select toolbar keys` |
 | **CJK Plugin Engine** | Chinese Pinyin, Japanese Romaji/Kana, and Korean Hangul with dedicated candidate strip UI. | `Plugins > CJK Input` |
+| **[Two-Hands Swipe](#two-hands-swipe)** | Tap the main letter or flick toward a hint. Both halves have the same letters. Floating and one-handed keyboards keep one half with all ten digit flicks. | `Languages & Layouts` |
 | **Hexagonal Honeycomb Layouts** | Typewise-style hexagonal layout with hexagon-shaped hit testing and landscape ergonomic thumb split. | `Languages & Layouts` (`hex_typewise`) |
 | **Full Keyboard Swipe Gestures** | Horizontal swipe across entire keyboard to switch languages, move cursor, or toggle numpad. | `Gestures & swipes > Advanced Gestures > Full keyboard swipe gesture` |
 | **2D Backspace Swipe Gesture** | Diagonal and vertical line/word selection adjustments from the Backspace key. | `Gestures & swipes > Advanced Gestures > Delete swipe` |
@@ -1228,6 +1229,12 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 - **Swipe plugin in Updates**: **Settings → Updates** lists the swipe plugin with its version, so it can be updated like the other plugins.
 - **Restart keyboard**: **Settings → About → Restart keyboard** restarts the keyboard process and reloads all models, plugins and background services.
 - **Language switch on space long press**: **Settings → Preferences → Additional keys → Change input method with space key** offers Choose input method (default), Switch language (follows **Language switch key behavior**) or None. It applies when the space key has no popup keys of its own.
+
+### Two-Hands Swipe
+
+In the Flick build (`-Pflick`), choose **Two-Hands Swipe** for a Latin alphabet keyboard under **Settings → Languages & Layouts**. Choose the matching functional keys, number, phone and both number pad layouts under **Secondary layouts**. These choices are independent. Auto-correction starts enabled for this layout unless you have already made a choice. Per-app settings still apply.
+
+Tap Shift for capitals or hold it for Caps Lock. Flick up from Shift to copy, down to paste, down-left to undo or down-right to redo. Flicking straight left or right from Shift does nothing on the alphabet keyboard. Splitting the layout puts Shift and the number pad key on both sides. On the number pad, Shift returns to capital letters.
 
 ---
 

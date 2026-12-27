@@ -258,8 +258,8 @@ class MainKeyboardView @JvmOverloads constructor(
     override fun showFlick(key: Key, flick: KeyFlick?) {
         key.activeFlick = flick
         if (key.flicks != null) invalidateKey(key)
-        if (key.iconName != null) return // no character preview to change
-        val icon = if (flick?.label == null) newFlickIcon(flick?.icon) else null
+        if (key.iconName != null && key.layoutFlicks == null) return
+        val icon = if (key.layoutFlicks == null && flick?.label == null) newFlickIcon(flick?.icon) else null
         icon?.setTint(keyDrawParams.mPreviewTextColor)
         mKeyPreviewChoreographer.showFlick(key, flick, icon)
     }

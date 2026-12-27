@@ -22,6 +22,7 @@ val betaSuffix = Regex("beta-\\d+-(\\d+)").matchEntire(providers.environmentVari
 
 android {
     compileSdk = 36
+    if (providers.gradleProperty("flick").isPresent) sourceSets["main"].assets.srcDir("src/flick/assets")
 
     defaultConfig {
         applicationId = "com.leanbitlab.leantype"

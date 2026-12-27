@@ -70,6 +70,7 @@ class KeyboardLayoutSet internal constructor(
         var mLanguageSwitchKeyEnabled: Boolean = false
         var mEmojiKeyEnabled: Boolean = false
         var mOneHandedModeEnabled: Boolean = false
+        var mFloatingModeEnabled: Boolean = false
         var mSubtype: RichInputMethodSubtype = RichInputMethodSubtype.noLanguageSubtype
         var mIsSpellChecker: Boolean = false
         var mKeyboardWidth: Int = 0
@@ -228,15 +229,17 @@ class KeyboardLayoutSet internal constructor(
             return this
         }
 
-        fun setKeyboardOptions(settingsValues: SettingsValues): Builder =
-            setVoiceInputKeyEnabled(settingsValues.mShowsVoiceInputKey)
+        fun setKeyboardOptions(settingsValues: SettingsValues): Builder {
+            mParams.mFloatingModeEnabled = FloatingKeyboardManager.isFloatingMode(mContext)
+            return setVoiceInputKeyEnabled(settingsValues.mShowsVoiceInputKey)
                 .setNumberRowEnabled(settingsValues.mShowsNumberRow)
                 .setNumberRowInSymbolsEnabled(settingsValues.mShowsNumberRowInSymbols)
                 .setCompactNumberRowInSymbolsEnabled(settingsValues.mCompactNumberRowInSymbols)
                 .setLanguageSwitchKeyEnabled(settingsValues.isLanguageSwitchKeyEnabled())
                 .setEmojiKeyEnabled(settingsValues.mShowsEmojiKey)
-                .setSplitLayoutEnabled(settingsValues.mIsSplitKeyboardEnabled && !FloatingKeyboardManager.isFloatingMode(mContext))
+                .setSplitLayoutEnabled(settingsValues.mIsSplitKeyboardEnabled && !mParams.mFloatingModeEnabled)
                 .setOneHandedModeEnabled(settingsValues.mOneHandedModeEnabled)
+        }
 
         fun build(): KeyboardLayoutSet {
             if (!mSubtypeSpecified) {

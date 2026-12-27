@@ -111,6 +111,7 @@ open class Key : Comparable<Key> {
 
     /** Flicks set for this key, one entry per [FlickDirection]. Always null outside the flick build. */
     val flicks: List<KeyFlick?>?
+    internal val layoutFlicks get() = flicks as? LayoutFlicks
 
     /** The flick a finger on this key is making now. */
     var activeFlick: KeyFlick? = null
@@ -368,7 +369,7 @@ open class Key : Comparable<Key> {
                 o.backgroundType == backgroundType &&
                 o.popupKeys.contentEquals(popupKeys) &&
                 TextUtils.equals(o.outputText, outputText) &&
-                o.flicks == flicks &&
+                o.flicks == flicks && (o.layoutFlicks != null) == (layoutFlicks != null) &&
                 o.mActionFlags == mActionFlags &&
                 o.mLabelFlags == mLabelFlags
     }
@@ -691,6 +692,7 @@ open class Key : Comparable<Key> {
 
     open class KeyParams {
         var isSpacer: Boolean = false
+        internal var duplicateOnSplit = false
         internal val mKeyboardParams: KeyboardParams
         var mWidth: Float = 0f
         var mHeight: Float = 0f
@@ -789,16 +791,16 @@ open class Key : Comparable<Key> {
             // popupKeys
             var layoutPopups = popupSet?.getPopupKeyLabels(params)
             if (layoutPopups?.any { it.startsWith(KeyFlick.PREFIX) } == true) {
-                if (BuildConfig.FLICK) flicks = KeyFlick.parse(layoutPopups, params, needsToUpcase, localeForUpcasing)
+                if (BuildConfig.FLICK) flicks = KeyFlick.parse(layoutPopups, params, needsToUpcase, localeForUpcasing)?.let(::LayoutFlicks)
                 // a layout made for flicks should still work without them
                 layoutPopups = layoutPopups.filterNot { it.startsWith(KeyFlick.PREFIX) }
             }
             val popupKeys = helium314.keyboard.latin.utils.createPopupKeysArray(
                 popupSet, mKeyboardParams,
-                label ?: keySpec, layoutPopups
+                label ?: keySpec, layoutPopups, flicks != null && layoutPopups?.contains(POPUP_KEYS_NO_PANEL_AUTO_POPUP_KEY) == true
             )
             mPopupKeysColumnAndFlags = getPopupKeysColumnAndFlagsAndSetNullInArray(params, popupKeys)
-            val finalPopupKeys = if (popupKeys == null) null else PopupKeySpec.filterOutEmptyString(popupKeys)
+            val finalPopupKeys = PopupKeySpec.filterOutEmptyString(popupKeys).takeIf { it.isNotEmpty() }
             if (finalPopupKeys != null) {
                 actionFlags = actionFlags or ACTION_FLAGS_ENABLE_LONG_PRESS
                 mPopupKeys = Array(finalPopupKeys.size) { i ->
@@ -966,6 +968,7 @@ open class Key : Comparable<Key> {
         }
 
         constructor(keyParams: KeyParams) {
+            duplicateOnSplit = keyParams.duplicateOnSplit
             xPos = keyParams.xPos
             yPos = keyParams.yPos
             mWidth = keyParams.mWidth
@@ -991,10 +994,8 @@ open class Key : Comparable<Key> {
             flicks = keyParams.flicks
         }
 
-        /** Adds flicks in the directions that are still free. */
-        internal fun addFlicks(specs: List<String>) {
-            val added = KeyFlick.parse(specs, mKeyboardParams, false, mKeyboardParams.mId.locale) ?: return
-            flicks = flicks?.mapIndexed { i, flick -> flick ?: added[i] } ?: added
+        internal fun setDefaultFlicks(specs: List<String>) {
+            flicks = KeyFlick.parse(specs, mKeyboardParams, false, mKeyboardParams.mId.locale)
         }
 
         companion object {
