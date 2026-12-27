@@ -48,9 +48,20 @@ class MathSuggestionManager(private val latinIME: LatinIME) {
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(
                 KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS
             )
+            // the cursor may have moved since the result was shown: change the text only right after the sum
+            val before = connection.getTextBeforeCursor(60, 0)?.toString().orEmpty()
+            val spaces = before.takeLastWhile { it.isWhitespace() }
+            if (!before.removeSuffix(spaces).endsWith(match.fullMatchedText)) {
+                removeMathSuggestion()
+                return
+            }
             // Replace the typed expression including '=' with the evaluated result, or add the result after it
-            if (!keepSum) connection.deleteSurroundingText(match.fullMatchedText.length, 0)
-            latinIME.onTextInput(match.resultFormatted)
+            if (keepSum) {
+                latinIME.onTextInput(match.resultFormatted)
+            } else {
+                connection.deleteSurroundingText(match.fullMatchedText.length + spaces.length, 0)
+                latinIME.onTextInput(match.resultFormatted + spaces)
+            }
             historyManager.addEntry(match.expression, match.resultFormatted)
             binding.root.isGone = true
             lastDismissedExpression = match.expression
