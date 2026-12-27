@@ -13,6 +13,8 @@ import helium314.keyboard.keyboard.PointerTracker
 interface DrawingProxy {
     fun onKeyPressed(key: Key, withPreview: Boolean)
     fun onKeyReleased(key: Key, withAnimation: Boolean)
+    /** Shows [label] in the preview of the pressed [key], or the key's own label if null. */
+    fun showFlickPreview(key: Key, label: String?) {}
     fun showPopupKeysKeyboard(key: Key, tracker: PointerTracker): PopupKeysPanel?
     fun startWhileTypingAnimation(fadeInOrOut: Int)
     fun showSlidingKeyInputPreview(tracker: PointerTracker?)
