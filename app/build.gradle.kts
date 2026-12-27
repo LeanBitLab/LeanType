@@ -19,6 +19,7 @@ if (keystorePropertiesFile.exists()) {
 // "-beta2" for CI builds of a beta-444-2 tag, used in About and APK names: versionName stays the stable one
 val betaSuffix = Regex("beta-\\d+-(\\d+)").matchEntire(providers.environmentVariable("GITHUB_REF_NAME").orNull ?: "")
     ?.let { "-beta" + it.groupValues[1] } ?: ""
+val isFlick = providers.gradleProperty("flick").isPresent
 
 android {
     compileSdk = 36
@@ -28,7 +29,8 @@ android {
         // the lite release APKs are the ones built with -PenglishOnly
         buildConfigField("boolean", "LITE", providers.gradleProperty("englishOnly").isPresent.toString())
         buildConfigField("String", "BETA_SUFFIX", "\"$betaSuffix\"")
-        buildConfigField("boolean", "FLICK", "false")
+        // built with -Pflick: a separate app for flick typing, without gesture typing
+        buildConfigField("boolean", "FLICK", isFlick.toString())
         minSdk = 23
         targetSdk = 35
         // ponytail: release version 4.3.3
@@ -49,6 +51,7 @@ android {
         create("standard") {
             dimension = "privacy"
             minSdk = 23
+            if (isFlick) applicationIdSuffix = ".flick"
         }
         create("offline") {
             dimension = "privacy"
@@ -97,11 +100,6 @@ android {
                 abiFilters.add("x86_64")
             }
         }
-        create("flick") { // separate app for flick typing, without gesture typing
-            initWith(getByName("release"))
-            applicationIdSuffix = ".flick"
-            buildConfigField("boolean", "FLICK", "true")
-        }
         create("runTests") { // build variant for running tests on CI that skips tests known to fail
             isMinifyEnabled = false
             isJniDebuggable = false
@@ -128,10 +126,6 @@ android {
                 output?.outputFileName = "$number-LeanType_${defaultConfig.versionName}$betaSuffix-${flavor}-${buildType.name}.apk"
             }
         }
-    }
-
-    androidComponents.beforeVariants(androidComponents.selector().withBuildType("flick").withFlavor("privacy" to "offline")) {
-        it.enable = false
     }
 
     // got a little too big for GitHub after some dependency upgrades, so we remove the largest dictionary
@@ -233,6 +227,8 @@ android {
         sourceSets["main"].res.setSrcDirs(listOf(englishOnlyRes))
         tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(syncEnglishOnlyRes) }
     }
+
+    if (isFlick) sourceSets["standard"].res.srcDir("src/flick/res") // the app name
 
     namespace = "helium314.keyboard.latin"
     lint {
