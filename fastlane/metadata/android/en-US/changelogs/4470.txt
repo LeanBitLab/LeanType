@@ -1,0 +1,2 @@
+- Fixed: voice plugin reported as not installed on some Motorola phones (please tell us if it still happens)
+- Fixed: one tap on shift leaves caps lock after a long press

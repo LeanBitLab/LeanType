@@ -64,16 +64,9 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Less memory: old keyboards and unused swipe word lists are freed",
-    "• Faster: swipe dictionaries load much quicker (update the plugin to 1.1.1)",
-    "• Fixed: words typed twice in forms, deleted words coming back",
-    "• Fixed: many voice, AI, clipboard and backup bugs",
-    "• Fixed: start crash on Android 6, downloads on Android 6 to 7.1",
-    "• New: allow switching by other apps (Tasker, MacroDroid) in Advanced",
-    "• Color editor: every color in one view, in sections",
-    "• New: loading bar while files are imported",
-    "• Allow insecure connections now covers local servers only",
-    "• New: split keyboard condition for custom layouts"
+    "• New: experimental Flick version with flick typing instead of gesture typing (on GitHub)",
+    "• Fixed: voice plugin reported as not installed on some Motorola phones",
+    "• Fixed: one tap on shift leaves caps lock after a long press"
 )
 
 @Composable
