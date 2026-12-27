@@ -114,7 +114,7 @@ fun layoutFilePicker(
 }
 
 @Composable
-fun dictionaryFilePicker(mainLocale: Locale?): ManagedActivityResultLauncher<Intent, ActivityResult> {
+fun dictionaryFilePicker(mainLocale: Locale?, onImported: () -> Unit = {}): ManagedActivityResultLauncher<Intent, ActivityResult> {
     val ctx = LocalContext.current
     val cachedDictionaryFile = File(ctx.cacheDir?.path + File.separator + "temp_dict")
     val packDir = File(ctx.cacheDir, "dict_pack")
@@ -140,7 +140,8 @@ fun dictionaryFilePicker(mainLocale: Locale?): ManagedActivityResultLauncher<Int
             onDismissRequest = { done = false; packDir.deleteRecursively() },
             dictFile,
             mainLocale,
-            isLanguagePack = dictFile.parentFile == packDir
+            isLanguagePack = dictFile.parentFile == packDir,
+            onImported = onImported
         )
 
     return picker

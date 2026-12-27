@@ -79,7 +79,7 @@ fun DictionaryDialog(
     val chosen = remember(refreshTrigger) { MainDictChoice.selected(mains.toTypedArray(), ctx.prefs()) }
     // next-word data belongs to the LeanType dictionary and is deleted with it
     val addonDicts = dictionaries.filterNot { MainDictChoice.isMain(it) || it.name == DictPackInstaller.NGRAM_DICT }
-    val picker = dictionaryFilePicker(locale)
+    val picker = dictionaryFilePicker(locale) { refreshTrigger++ }
     ThreeButtonAlertDialog(
         onDismissRequest = onDismissRequest,
         onConfirmed = {},
