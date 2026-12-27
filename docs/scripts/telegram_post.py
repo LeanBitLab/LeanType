@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build a Telegram release post (HTML) and send it. Used by the release workflows of the LeanBitLab apps.
+"""Build a release post and send it to Telegram, or to Discord with --discord. Used by the release workflows of the LeanBitLab apps.
 
 LeanType defaults (no arguments): name, version and changelog come from this repo's build.gradle.kts and fastlane changelog.
 Other apps: --app NAME --version X.Y.Z --repo OWNER/REPO and either --notes FILE (the release notes markdown: "### Added/Changed/Fixed" headings with "- **Title**: text" bullets)
 or --changelog FILE (one "Added: ..." style line per line). Taglines and banners of the known apps are in APPS below.
 --dry-run prints the post instead of sending it. Sending needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID; if either is unset it does nothing.
+--discord needs DISCORD_WEBHOOK_URL (channel settings > Integrations > Webhooks) instead, and also does nothing without it.
 """
 import argparse, html, json, os, re, sys, urllib.request
 
@@ -17,6 +18,7 @@ ap.add_argument("--notes", help="release notes markdown to take the changes from
 ap.add_argument("--repo", help="OWNER/REPO, default LeanBitLab/<app>")
 ap.add_argument("--tagline", help="one line under the title")
 ap.add_argument("--image", help="URL of a banner sent as the photo above the post")
+ap.add_argument("--discord", action="store_true", help="post to Discord instead of Telegram")
 ap.add_argument("--dry-run", action="store_true")
 a = ap.parse_args()
 
@@ -67,6 +69,30 @@ for l in changelog.splitlines():
         head, sep, rest = l.partition(": ")
         head, rest = (head, rest) if sep and " " not in head else ("More", l)
         sections.setdefault(head, []).append(rest)
+
+if a.discord:
+    md = lambda t: re.sub(r"([\\*_~`|\[\]<>])", r"\\\1", t)
+    lines = "\n".join(f"- **{md(h)}:** {md(i)}" for h, items in sections.items() for i in items)
+    embed = {"title": f"{a.app} {name} is out", "url": url, "color": 0x5865F2,
+             "description": f"{md(tagline)}\n\n**What's new**\n{lines}\n\n"
+                            f"[Download]({url}) \u00b7 [GitHub]({repo}) \u00b7 [Report an issue]({repo}/issues)\n"
+                            "Support: [GitHub Sponsors](https://github.com/sponsors/LeanBitLab) \u00b7 [Open Collective](https://opencollective.com/leanbitlab-org)"}
+    if image:
+        embed["image"] = {"url": image}
+    assert len(embed["description"]) <= 4096, "post too long for one Discord embed"
+    payload = {"username": "LeanBitLab", "embeds": [embed], "allowed_mentions": {"parse": []}}
+    hook = os.environ.get("DISCORD_WEBHOOK_URL")
+    if a.dry_run:
+        print(json.dumps(payload, indent=1, ensure_ascii=False))
+    elif not hook:
+        print("DISCORD_WEBHOOK_URL not set, skipping the Discord post")
+    else:
+        # Discord refuses the default Python user agent; wait=true reports a rejected post as an error
+        req = urllib.request.Request(hook + "?wait=true", json.dumps(payload).encode(),
+                                     {"Content-Type": "application/json", "User-Agent": "release-post/1.0"})
+        print(urllib.request.urlopen(req, timeout=30).status, "posted to Discord")
+    sys.exit(0)
+
 text = f"<b>{html.escape(a.app)} {html.escape(name)} is out</b>"
 if tagline:
     text += f"\n{html.escape(tagline)}"

@@ -88,6 +88,14 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 docs/scripts/telegram_post.py
 
+      # Same post for Discord. Needs the secret DISCORD_WEBHOOK_URL, does nothing without it.
+      - name: Post to Discord
+        if: startsWith(github.ref, 'refs/tags/v')
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 docs/scripts/telegram_post.py --discord
+
       # Start the language pack build for this release (packs must be cut from these exact
       # lite APKs). Needs PACKS_DISPATCH_TOKEN: a fine-grained token for
       # LeanBitLab/LeanType-Language-Packs with Actions read/write. The pack repo also checks
