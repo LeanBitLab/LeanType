@@ -82,7 +82,7 @@ if a.discord:
     lines = "\n".join(f"- **{md(h)}:** {md(i)}" for h, items in sections.items() for i in items)
     embed = {"title": f"{a.app} {name} is out", "url": url, "color": 0x5865F2,
              "description": f"{md(tagline)}\n\n**What's new**\n{lines}\n\n"
-                            f"[Download]({url}) \u00b7 [GitHub]({repo}) \u00b7 [Report an issue]({repo}/issues)\n"
+                            f"[Full changelog]({url}) \u00b7 [Download]({url}) \u00b7 [GitHub]({repo}) \u00b7 [Report an issue]({repo}/issues)\n"
                             "Support: [GitHub Sponsors](https://github.com/sponsors/LeanBitLab) \u00b7 [Open Collective](https://opencollective.com/leanbitlab-org)"}
     if image:
         embed["image"] = {"url": image}
@@ -105,7 +105,7 @@ if tagline:
     text += f"\n{html.escape(tagline)}"
 bullets = "\n".join(f"\u2022 <b>{html.escape(h)}:</b> {html.escape(i)}" for h, items in sections.items() for i in items)
 text += f"\n\n<blockquote expandable>\U0001F195 <b>What's new</b>\n{bullets}</blockquote>"
-text += (f'\n\U0001F517 <a href="{html.escape(url)}">Release page</a> \u00b7 <a href="{repo}">GitHub</a>'
+text += (f'\n\U0001F517 <a href="{html.escape(url)}">Full changelog</a> \u00b7 <a href="{repo}">GitHub</a>'
          f' \u00b7 <a href="{repo}/issues">Report an issue</a>')
 buttons = [[{"text": "Download", "url": url}],
            [{"text": "GitHub Sponsors", "url": "https://github.com/sponsors/LeanBitLab"},
