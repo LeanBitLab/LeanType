@@ -1495,6 +1495,12 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
                 if (composingSpanEnd - composingSpanStart < mComposingText.length) {
                     return false
                 }
+            } else if (mComposingText.isNotEmpty() &&
+                ((oldSelStart == newSelStart && oldSelEnd == newSelEnd) || !InputTypeUtils.isWebEditor(mParent.currentInputEditorInfo))
+            ) {
+                // the app dropped our composing span, e.g. a form that rewrites its text: the next letter would
+                // insert the whole word again. Some web editors never report the span while the cursor moves.
+                return false
             }
             return true
         }

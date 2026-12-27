@@ -238,6 +238,7 @@ class ContenteditableDuplicationFixTest {
     @Test
     fun testIsBelatedExpectedUpdate_handlesMissingComposingSpan() {
         val mockIms = org.mockito.Mockito.mock(android.inputmethodservice.InputMethodService::class.java)
+        org.mockito.Mockito.`when`(mockIms.currentInputEditorInfo).thenReturn(EditorInfo().apply { packageName = "com.android.chrome" })
         val ric = RichInputConnection(mockIms)
 
         val expectedStartField = RichInputConnection::class.java.getDeclaredField("mExpectedSelStart").apply { isAccessible = true }
@@ -249,6 +250,9 @@ class ContenteditableDuplicationFixTest {
 
         // In contenteditable, cs = -1, ce = -1. When newSel matches expectedSel, it must return true
         assertTrue(ric.isBelatedExpectedUpdate(0, 5, 0, 5, -1, -1))
+
+        // The page dropped the span without moving the cursor
+        assertFalse(ric.isBelatedExpectedUpdate(5, 5, 5, 5, -1, -1))
 
         // When cs and ce are valid (e.g. 0 to 5), it returns true
         assertTrue(ric.isBelatedExpectedUpdate(0, 5, 0, 5, 0, 5))
