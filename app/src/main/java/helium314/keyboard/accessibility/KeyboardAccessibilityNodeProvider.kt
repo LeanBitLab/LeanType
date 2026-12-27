@@ -8,7 +8,6 @@ package helium314.keyboard.accessibility
 
 import android.graphics.Rect
 import android.os.Bundle
-import helium314.keyboard.latin.utils.Log
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityRecord
@@ -16,11 +15,14 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityEventCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeProviderCompat
+import helium314.keyboard.keyboard.FlickDirection
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardView
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.common.CoordinateUtils
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.Log
 
 /**
  * Exposes a virtual view sub-tree for [KeyboardView] and generates
@@ -208,6 +210,10 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
             if (key.isLongPressEnabled) {
                 info.addAction(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK)
             }
+            key.flicks?.forEachIndexed { i, flick ->
+                if (flick != null && flick.code != KeyCode.NOT_SPECIFIED) info.addAction(
+                    AccessibilityNodeInfoCompat.AccessibilityActionCompat(FLICK_ACTION + i, flick.description(mKeyboardView.context)))
+            }
         }
         if (mAccessibilityFocusedView == virtualViewId) {
             info.addAction(AccessibilityNodeInfoCompat.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
@@ -252,7 +258,12 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
                 mDelegate.performLongClickOn(key)
                 true
             }
-            else -> false
+            else -> {
+                val direction = FlickDirection.entries.getOrNull(action - FLICK_ACTION)
+                if (direction == null || key.flicks?.get(direction.ordinal) == null) return false
+                mDelegate.performFlickOn(key, direction)
+                true
+            }
         }
     }
 
@@ -295,6 +306,8 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
         private val TAG = KeyboardAccessibilityNodeProvider::class.java.simpleName
         // From {@link android.view.accessibility.AccessibilityNodeInfo#UNDEFINED_ITEM_ID}.
         private const val UNDEFINED = Int.MAX_VALUE
+        // Custom actions need an id above all standard actions, one per flick direction.
+        private const val FLICK_ACTION = 0x01000000
     }
 
 }

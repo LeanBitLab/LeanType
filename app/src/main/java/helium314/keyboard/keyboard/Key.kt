@@ -6,6 +6,7 @@
 
 package helium314.keyboard.keyboard
 
+import helium314.keyboard.latin.BuildConfig
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -108,6 +109,12 @@ open class Key : Comparable<Key> {
 
     val hexVariant: Int
 
+    /** Flicks set for this key, one entry per [FlickDirection]. Always null outside the flick build. */
+    val flicks: List<KeyFlick?>?
+
+    /** The flick a finger on this key is making now. */
+    var activeFlick: KeyFlick? = null
+
     internal val mActionFlags: Int
 
     val visualAttributes: KeyVisualAttributes?
@@ -200,6 +207,7 @@ open class Key : Comparable<Key> {
         hitBox.set(x, y, x + width + 1, y + height)
         mKeyVisualAttributes = null
         hexVariant = HexVariant.FULL
+        flicks = null
         mHashCode = computeHashCode(this)
     }
 
@@ -231,6 +239,7 @@ open class Key : Comparable<Key> {
         mKeyVisualAttributes = key.visualAttributes
         mOptionalAttributes = key.mOptionalAttributes
         hexVariant = key.hexVariant
+        flicks = key.flicks
         mHashCode = key.mHashCode
         mPressed = key.isPressed
         mEnabled = key.isEnabled
@@ -271,6 +280,7 @@ open class Key : Comparable<Key> {
         mOptionalAttributes = if (outputText == null) null
         else OptionalAttributes.newInstance(outputText, KeyCode.NOT_SPECIFIED, null, 0, 0)
         hexVariant = key.hexVariant
+        flicks = key.flicks
         mHashCode = key.mHashCode
         mPressed = key.isPressed
         mEnabled = key.isEnabled
@@ -291,6 +301,7 @@ open class Key : Comparable<Key> {
         mOptionalAttributes = keyParams.mOptionalAttributes
         mEnabled = keyParams.mEnabled
         hexVariant = keyParams.mHexVariant
+        flicks = keyParams.flicks
 
         val horizontalGapFloat = if (isSpacer) 0f
         else (keyParams.mKeyboardParams.mRelativeHorizontalGap * keyParams.mKeyboardParams.mOccupiedWidth)
@@ -338,6 +349,7 @@ open class Key : Comparable<Key> {
         mKeyVisualAttributes = key.visualAttributes
         mOptionalAttributes = key.mOptionalAttributes
         hexVariant = key.hexVariant
+        flicks = key.flicks
         mHashCode = key.mHashCode
         mPressed = key.isPressed
         mEnabled = key.isEnabled
@@ -356,6 +368,7 @@ open class Key : Comparable<Key> {
                 o.backgroundType == backgroundType &&
                 o.popupKeys.contentEquals(popupKeys) &&
                 TextUtils.equals(o.outputText, outputText) &&
+                o.flicks == flicks &&
                 o.mActionFlags == mActionFlags &&
                 o.mLabelFlags == mLabelFlags
     }
@@ -593,6 +606,7 @@ open class Key : Comparable<Key> {
 
     fun onReleased() {
         mPressed = false
+        activeFlick = null
     }
 
     val isPressed: Boolean
@@ -686,6 +700,8 @@ open class Key : Comparable<Key> {
         var xPos: Float = 0f
         var yPos: Float = 0f
         var mHexVariant: Int = HexVariant.FULL
+        internal var flicks: List<KeyFlick?>? = null
+            private set
 
         val mCode: Int
         val mLabel: String?
@@ -771,9 +787,15 @@ open class Key : Comparable<Key> {
             }
 
             // popupKeys
+            var layoutPopups = popupSet?.getPopupKeyLabels(params)
+            if (layoutPopups?.any { it.startsWith(KeyFlick.PREFIX) } == true) {
+                if (BuildConfig.FLICK) flicks = KeyFlick.parse(layoutPopups, params, needsToUpcase, localeForUpcasing)
+                // a layout made for flicks should still work without them
+                layoutPopups = layoutPopups.filterNot { it.startsWith(KeyFlick.PREFIX) }
+            }
             val popupKeys = helium314.keyboard.latin.utils.createPopupKeysArray(
                 popupSet, mKeyboardParams,
-                label ?: keySpec
+                label ?: keySpec, layoutPopups
             )
             mPopupKeysColumnAndFlags = getPopupKeysColumnAndFlagsAndSetNullInArray(params, popupKeys)
             val finalPopupKeys = if (popupKeys == null) null else PopupKeySpec.filterOutEmptyString(popupKeys)
@@ -790,7 +812,7 @@ open class Key : Comparable<Key> {
             if ((mLabelFlags and LABEL_FLAGS_DISABLE_HINT_LABEL) != 0) {
                 mHintLabel = null
             } else {
-                val hintLabel = helium314.keyboard.latin.utils.getHintLabel(popupSet, params, keySpec)
+                val hintLabel = helium314.keyboard.latin.utils.getHintLabel(popupSet, params, keySpec, layoutPopups)
                 mHintLabel = if (needsToUpcase) StringUtils.toTitleCaseOfKeyLabel(hintLabel, localeForUpcasing) else hintLabel
             }
 
@@ -966,6 +988,13 @@ open class Key : Comparable<Key> {
             mKeyVisualAttributes = keyParams.mKeyVisualAttributes
             mOptionalAttributes = keyParams.mOptionalAttributes
             mHexVariant = keyParams.mHexVariant
+            flicks = keyParams.flicks
+        }
+
+        /** Adds flicks in the directions that are still free. */
+        internal fun addFlicks(specs: List<String>) {
+            val added = KeyFlick.parse(specs, mKeyboardParams, false, mKeyboardParams.mId.locale) ?: return
+            flicks = flicks?.mapIndexed { i, flick -> flick ?: added[i] } ?: added
         }
 
         companion object {
@@ -1102,7 +1131,8 @@ open class Key : Comparable<Key> {
                     key.popupKeys.contentHashCode(),
                     key.outputText,
                     key.mActionFlags,
-                    key.mLabelFlags
+                    key.mLabelFlags,
+                    key.flicks
                 )
             )
         }

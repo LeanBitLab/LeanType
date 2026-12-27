@@ -5,7 +5,9 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
 import androidx.core.content.edit
 import com.android.inputmethod.keyboard.ProximityInfo
+import helium314.keyboard.keyboard.FlickDirection
 import helium314.keyboard.keyboard.Key
+import helium314.keyboard.keyboard.KeyFlick
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardId
@@ -553,6 +555,38 @@ f""", // no newline at the end
           "main": { "label": "!icon/clipboard_action_key" }
     } }]]""").map { row -> row.mapNotNull { it.compute(params)?.toKeyParams(params) } }
         }
+    }
+
+    @Test fun `flicks in a layout are parsed, and never become popups or hints`() {
+        val labels = listOf("!swipe_n!\u00e4", "x", "!swipe_NE!undo", "!swipe_w!", "!swipe_q!z", "!swipe_s!a|!code/-10017")
+        val flicks = KeyFlick.parse(labels, params, true, Locale.GERMAN)!!
+        assertEquals(KeyFlick("\u00c4", null, 0xc4, "\u00c4"), flicks[FlickDirection.N.ordinal]!!.copy(outputText = "\u00c4"))
+        assertEquals("undo", flicks[FlickDirection.NE.ordinal]!!.icon)
+        assertEquals(KeyCode.UNDO, flicks[FlickDirection.NE.ordinal]!!.code)
+        assertEquals(KeyCode.NOT_SPECIFIED, flicks[FlickDirection.W.ordinal]!!.code)
+        assertEquals(KeyCode.ESCAPE, flicks[FlickDirection.S.ordinal]!!.code)
+        assertEquals(4, flicks.count { it != null })
+        assertEquals(null, KeyFlick.parse(listOf("x"), params, false, Locale.GERMAN))
+
+        params.mPopupKeyLabelSources.add(POPUP_KEYS_LAYOUT)
+        val key = LayoutParser.parseJsonString("""[[{ "label": "a", "popup": { "relevant": [
+            { "label": "!swipe_n!b" }, { "label": "x" } ] } }]]""")[0][0].compute(params)!!.toKeyParams(params)
+        assertEquals(listOf("x"), key.mPopupKeys?.map { it.mLabel })
+        assertEquals("x", key.mHintLabel)
+        assertEquals(null, key.flicks) // only the flick build uses them
+        val onlyFlicks = LayoutParser.parseJsonString("""[[{ "label": "a", "popup": { "main": { "label": "!swipe_n!b" } } }]]""")
+        assertEquals(null, onlyFlicks[0][0].compute(params)!!.toKeyParams(params).mPopupKeys)
+    }
+
+    @Test fun `all flick actions exist and have an icon or label`() {
+        val actions = listOf(KeyFlick.actionsFor(",", true, false), KeyFlick.actionsFor(".", false, true),
+            KeyFlick.actionsFor("action", false, false), KeyFlick.actionsFor("delete", false, false), KeyFlick.actionsFor("emoji", false, false))
+        for (action in actions) {
+            val flicks = KeyFlick.parse(action!!, params, false, Locale.ENGLISH)!!.filterNotNull()
+            assertEquals(action.size, flicks.size)
+            flicks.forEach { assertTrue(it.code < 0 && it.code != KeyCode.MULTIPLE_CODE_POINTS && it.code != KeyCode.NOT_SPECIFIED, "$it") }
+        }
+        assertEquals(null, KeyFlick.actionsFor("a", false, false))
     }
 
     @Test fun popupSymbolAlpha() {

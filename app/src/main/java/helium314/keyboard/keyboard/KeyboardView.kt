@@ -1,5 +1,6 @@
 package helium314.keyboard.keyboard
 
+import android.graphics.PorterDuffColorFilter
 import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.Drawable
@@ -69,6 +70,7 @@ open class KeyboardView @JvmOverloads constructor(
     private val mClipRect = Rect()
     private var mOffscreenBuffer: Bitmap? = null
     private var mShowsHints = false
+    private val mFlickIcons = HashMap<String, Drawable?>()
     private var mIconScaleFactor = 1f
     private val mOffscreenCanvas = Canvas()
     private val mPaint = Paint()
@@ -183,6 +185,7 @@ open class KeyboardView @JvmOverloads constructor(
     protected fun updateKeyDrawParams(keyHeight: Int) { keyDrawParams.updateParams(keyHeight, mKeyVisualAttributes) }
 
     open fun setKeyboard(keyboard: Keyboard) {
+        mFlickIcons.clear()
         mKeyCustomBgColors.clear()
         when (keyboard) {
             is MoreSuggestions -> mColors.setBackground(this, ColorType.MORE_SUGGESTIONS_BACKGROUND)
@@ -619,8 +622,9 @@ open class KeyboardView @JvmOverloads constructor(
             paint.textScaleX = 1.0f
         }
 
+        val flicks = if (key.flicks == null || kb == null) null else KeyFlick.allOf(key, kb)
         val hintLabel = key.hintLabel
-        if (hintLabel != null && mShowsHints) {
+        if (hintLabel != null && mShowsHints && flicks == null) {
             val sv = mSettingsValues ?: Settings.getValues()
             paint.textSize = key.selectHintTextSize(params) * sv.mSecondaryFontScale
             if (helium314.keyboard.latin.utils.ResourceUtils.getFloatingKeyboardScale() > 0.0f
@@ -678,10 +682,52 @@ open class KeyboardView @JvmOverloads constructor(
             drawIcon(canvas, icon, iconX, iconY, iconWidth, iconHeight)
         }
 
-        if (key.hasPopupHint() && key.popupKeys != null) drawKeyPopupHint(key, canvas, paint, params)
+        if (flicks != null) {
+            if (mShowsHints || key.activeFlick != null) drawFlicks(key, flicks, canvas, paint, params)
+        } else if (key.hasPopupHint() && key.popupKeys != null) drawKeyPopupHint(key, canvas, paint, params)
         if (kb?.mId?.mElementId == KeyboardId.ELEMENT_TEXT_EDIT && key.popupKeys != null && this !is PopupKeysKeyboardView
             && context.prefs().getBoolean(Settings.PREF_TOOLBAR_LONG_PRESS_HINT, Defaults.PREF_TOOLBAR_LONG_PRESS_HINT))
             drawLongPressBar(key, canvas, paint)
+    }
+
+    /** Draws what the flicks of the key do around its label, or only the one the finger is making now. */
+    private fun drawFlicks(key: Key, flicks: List<KeyFlick?>, canvas: Canvas, paint: Paint, params: KeyDrawParams) {
+        val active = key.activeFlick
+        val hexBg = getHexFunctionalBgColor(key)
+        val baseColor = mColors.get(when {
+            key.hasActionKeyBackground() -> ColorType.ACTION_KEY_ICON
+            key.hasFunctionalBackground() -> ColorType.FUNCTIONAL_KEY_TEXT
+            else -> ColorType.KEY_TEXT
+        }).let { if (hexBg != null && hasLowContrast(it, hexBg)) getContrastingColor(hexBg) else it }
+        val alpha = params.mAnimAlpha * (if (active == null) 0.6f else 1f)
+        val color = (baseColor and 0x00FFFFFF) or (alpha.toInt() shl 24)
+        val size = min(params.mHintLetterSize * (mSettingsValues ?: Settings.getValues()).mSecondaryFontScale, min(key.drawWidth, key.height) / 4f)
+        paint.typeface = mTypeface ?: Typeface.DEFAULT_BOLD
+        paint.textAlign = Paint.Align.CENTER
+        paint.color = color
+        for (direction in FlickDirection.entries) {
+            val flick = flicks[direction.ordinal] ?: continue
+            // a capital needs no hint, it is not set by the layout
+            if (if (active == null) direction == FlickDirection.S && key.flicks?.get(direction.ordinal) == null else flick != active) continue
+            val x = key.drawWidth / 2f + direction.dx.compareTo(0f) * (key.drawWidth / 2f - size * 0.7f)
+            val y = key.height / 2f + direction.dy.compareTo(0f) * (key.height / 2f - size * 0.6f)
+            val label = flick.label
+            if (label != null) {
+                paint.textSize = size
+                paint.textSize = size * min(0.9f, key.drawWidth / 3f / TypefaceUtils.getStringWidth(label, paint))
+                canvas.drawText(label, x, y - (paint.ascent() + paint.descent()) / 2f, paint)
+            } else {
+                val icon = mFlickIcons.getOrPut(flick.icon ?: continue) { newFlickIcon(flick.icon) } ?: continue
+                icon.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
+                drawIcon(canvas, icon, (x - size / 2f).toInt(), (y - size / 2f).toInt(), size.toInt(), size.toInt())
+            }
+        }
+    }
+
+    /** A copy, because the icon set is shared with popups and other keys that color their icons differently. */
+    protected fun newFlickIcon(name: String?): Drawable? {
+        val icon = keyboard?.mIconsSet?.getIconDrawable(name) ?: return null
+        return icon.constantState?.newDrawable(resources)?.mutate()?.apply { bounds = icon.copyBounds() }
     }
 
     /** The long-press bar of the toolbar keys, at the bottom of the key */
