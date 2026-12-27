@@ -162,7 +162,7 @@ object AppUpdatesManager {
     )
 
     fun hasAppUpdate(context: Context): Boolean {
-        if (BuildConfig.FLAVOR != "standard" || BuildConfig.FLICK) return false
+        if (BuildConfig.FLAVOR != "standard") return false
         // derived from the cached latest tag, so it stays correct after an update without a new check
         val latest = getAppLatestVersion(context) ?: return false
         return isNewerVersion(BuildConfig.VERSION_NAME, latest)
@@ -192,7 +192,7 @@ object AppUpdatesManager {
     }
 
     fun getAppLatestVersion(context: Context): String? {
-        if (BuildConfig.FLAVOR != "standard" || BuildConfig.FLICK) return null
+        if (BuildConfig.FLAVOR != "standard") return null
         return context.prefs().getString(PREF_APP_LATEST_TAG, null)
     }
 

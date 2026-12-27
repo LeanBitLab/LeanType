@@ -403,5 +403,9 @@ private fun Preview() {
     }
 }
 
-/** Which of the release APKs this is, e.g. "Standard" or "Offline Lite" */
-internal val buildName = BuildConfig.FLAVOR.replaceFirstChar { it.uppercase() } + if (BuildConfig.LITE) " Lite" else ""
+/** Which of the release APKs this is, e.g. "Standard", "Offline Lite" or "Standard Flick" */
+internal val buildName = BuildConfig.FLAVOR.replaceFirstChar { it.uppercase() } + when {
+    BuildConfig.LITE -> " Lite"
+    BuildConfig.FLICK -> " Flick"
+    else -> ""
+}

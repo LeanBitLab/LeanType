@@ -56,7 +56,7 @@ jobs:
           done
           ls -l dist
 
-      # Separate app for flick typing (com.leanbitlab.leantype.flick). Built after the main APKs
+      # The standard APK with flick typing instead of gesture typing. Built after the main APKs
       # were moved, so nothing changes for them or for the F-Droid build.
       - name: Build flick APK
         run: |
