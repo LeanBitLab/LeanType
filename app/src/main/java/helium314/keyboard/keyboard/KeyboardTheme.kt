@@ -521,6 +521,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             if (fallback != null && colorMap.size < ColorType.entries.size) {
                 ColorType.entries.forEach {
                     if (it in colorMap) return@forEach
+                    // AllColors derives these from the final key backgrounds, including imported overrides.
+                    if (it == ColorType.PRESSED_KEY_BACKGROUND || it == ColorType.PRESSED_FUNCTIONAL_KEY_BACKGROUND) return@forEach
                     colorMap[it] = fallback.get(it)
                 }
             }

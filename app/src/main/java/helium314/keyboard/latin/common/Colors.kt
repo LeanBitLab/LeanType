@@ -361,6 +361,8 @@ class DynamicColors(
         KEY_HINT_TEXT -> keyHintText
         SPACE_BAR_TEXT -> spaceBarText
         FUNCTIONAL_KEY_BACKGROUND -> functionalKey
+        PRESSED_KEY_BACKGROUND -> getPressedColor(KEY_BACKGROUND)
+        PRESSED_FUNCTIONAL_KEY_BACKGROUND -> getPressedColor(FUNCTIONAL_KEY_BACKGROUND)
         SPACE_BAR_BACKGROUND -> spaceBar
         MORE_SUGGESTIONS_WORD_BACKGROUND, MAIN_BACKGROUND -> background
         KEY_BACKGROUND -> keyBackground
@@ -600,6 +602,8 @@ class DefaultColors (
         KEY_HINT_TEXT -> keyHintText
         SPACE_BAR_TEXT -> spaceBarText
         FUNCTIONAL_KEY_BACKGROUND -> functionalKey
+        PRESSED_KEY_BACKGROUND -> getPressedColor(KEY_BACKGROUND)
+        PRESSED_FUNCTIONAL_KEY_BACKGROUND -> getPressedColor(FUNCTIONAL_KEY_BACKGROUND)
         SPACE_BAR_BACKGROUND -> spaceBar
         MORE_SUGGESTIONS_WORD_BACKGROUND, MAIN_BACKGROUND -> background
         KEY_BACKGROUND -> keyBackground
@@ -705,8 +709,15 @@ class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val them
     private var backgroundSetupDone = false
     private val colorFilters = hashMapOf<ColorType, ColorFilter>()
     private val toolbarKeyStateList by lazy { ColorStateList.valueOf(get(ColorType.TOOL_BAR_KEY)) }
+    private val pressedKey = colorMap[PRESSED_KEY_BACKGROUND] ?: defaultPressedColor(KEY_BACKGROUND)
+    private val pressedFunctionalKey = colorMap[PRESSED_FUNCTIONAL_KEY_BACKGROUND] ?: defaultPressedColor(FUNCTIONAL_KEY_BACKGROUND)
+
+    private fun defaultPressedColor(key: ColorType) =
+        if (hasKeyBorders) brightenOrDarken(get(key), true) else get(KEY_BACKGROUND)
 
     override fun get(color: ColorType): Int {
+        if (color == PRESSED_KEY_BACKGROUND) return pressedKey
+        if (color == PRESSED_FUNCTIONAL_KEY_BACKGROUND) return pressedFunctionalKey
         if (color == ColorType.ACTION_KEY_ICON && !colorMap.containsKey(ColorType.ACTION_KEY_ICON)) {
             val accent = get(ColorType.ACTION_KEY_BACKGROUND)
             return if (isLightAccent(accent, get(ColorType.MAIN_BACKGROUND))) Color.DKGRAY else Color.WHITE
@@ -726,8 +737,7 @@ class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val them
             }
             ColorType.KEY_BACKGROUND,
             ColorType.FUNCTIONAL_KEY_BACKGROUND -> stateListMap.getOrPut(color) {
-                if (hasKeyBorders) pressedStateList(brightenOrDarken(get(color), true), get(color))
-                else pressedStateList(get(ColorType.KEY_BACKGROUND), Color.TRANSPARENT)
+                pressedStateList(getPressedColor(color), if (hasKeyBorders) get(color) else Color.TRANSPARENT)
             }
             ColorType.SPACE_BAR_BACKGROUND -> stateListMap.getOrPut(color) {
                 if (hasKeyBorders) pressedStateList(brightenOrDarken(get(color), true), get(color))
@@ -789,14 +799,11 @@ class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val them
     }
 
     override fun getPressedColor(color: ColorType): Int {
-        if (!hasKeyBorders) {
-            if (color == ColorType.KEY_BACKGROUND || color == ColorType.FUNCTIONAL_KEY_BACKGROUND) {
-                return get(ColorType.KEY_BACKGROUND)
-            }
-            if (color == ColorType.SPACE_BAR_BACKGROUND) {
-                val borderlessSpaceBar = androidx.core.graphics.ColorUtils.blendARGB(get(ColorType.MAIN_BACKGROUND), get(ColorType.SPACE_BAR_BACKGROUND), 0.45f)
-                return brightenOrDarken(borderlessSpaceBar, true)
-            }
+        if (color == KEY_BACKGROUND) return pressedKey
+        if (color == FUNCTIONAL_KEY_BACKGROUND) return pressedFunctionalKey
+        if (!hasKeyBorders && color == SPACE_BAR_BACKGROUND) {
+            val borderlessSpaceBar = ColorUtils.blendARGB(get(MAIN_BACKGROUND), get(SPACE_BAR_BACKGROUND), 0.45f)
+            return brightenOrDarken(borderlessSpaceBar, true)
         }
         return brightenOrDarken(get(color), true)
     }
@@ -835,9 +842,11 @@ enum class ColorType {
     EMOJI_KEY_TEXT,
     FUNCTIONAL_KEY_TEXT,
     FUNCTIONAL_KEY_BACKGROUND,
+    PRESSED_FUNCTIONAL_KEY_BACKGROUND,
     GESTURE_TRAIL,
     GESTURE_PREVIEW,
     KEY_BACKGROUND,
+    PRESSED_KEY_BACKGROUND,
     KEY_ICON,
     KEY_TEXT,
     KEY_HINT_TEXT,
