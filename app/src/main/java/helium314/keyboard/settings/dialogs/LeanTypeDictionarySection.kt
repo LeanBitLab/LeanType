@@ -53,15 +53,15 @@ fun DictionarySourceName(name: String) {
         style = MaterialTheme.typography.labelLarge)
 }
 
-/** Name of the HeliBoard source; with [foldable] a tap folds or unfolds the list below it. */
+/** Name of the HeliBoard source; a tap folds or unfolds the list below it. */
 @Composable
-fun HeliBoardSourceHeader(foldable: Boolean, onToggle: () -> Unit) {
+fun HeliBoardSourceHeader(onToggle: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable(enabled = foldable) { onToggle() }
+        modifier = Modifier.fillMaxWidth().clickable { onToggle() }
     ) {
         Box(Modifier.weight(1f)) { DictionarySourceName("HeliBoard") }
-        if (foldable) ExpandButton { onToggle() }
+        ExpandButton { onToggle() }
     }
 }
 
