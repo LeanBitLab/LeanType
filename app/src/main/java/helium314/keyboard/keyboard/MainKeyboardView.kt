@@ -255,7 +255,14 @@ class MainKeyboardView @JvmOverloads constructor(
         mKeyPreviewChoreographer.placeAndShowKeyPreview(key, kbd.mIconsSet, keyDrawParams, fullWidth, mOriginCoords, mDrawingPreviewPlacerView)
     }
 
-    override fun showFlickPreview(key: Key, label: String?) { mKeyPreviewChoreographer.setPreviewLabel(key, label) }
+    override fun showFlick(key: Key, flick: KeyFlick?) {
+        key.activeFlick = flick
+        if (key.flicks != null) invalidateKey(key)
+        if (key.iconName != null) return // no character preview to change
+        val icon = if (flick?.label == null) newFlickIcon(flick?.icon) else null
+        icon?.setTint(keyDrawParams.mPreviewTextColor)
+        mKeyPreviewChoreographer.showFlick(key, flick, icon)
+    }
 
     private fun dismissKeyPreviewWithoutDelay(key: Key) { mKeyPreviewChoreographer.dismissKeyPreviewWithoutDelay(key); invalidateKey(key) }
 

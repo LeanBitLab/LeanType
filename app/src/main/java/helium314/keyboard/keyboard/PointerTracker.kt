@@ -135,8 +135,8 @@ class PointerTracker private constructor(
     private var mKeySwipeAllowed = false
     private var mFullSwipeStarted = false
 
-    // flick build only: true while this pointer stays on its first key, and the flick it currently makes
-    private var mFlickAllowed = false
+    // flick build only: the flicks of the first key, which this pointer then stays on, and the one it currently makes
+    private var mFlicks: List<KeyFlick?>? = null
     private var mFlickDirection: FlickDirection? = null
     private var mFlick: KeyFlick? = null
 
@@ -583,7 +583,7 @@ class PointerTracker private constructor(
                 mKeyDetector.alwaysAllowsKeySelectionByDraggingFinger()
         mFullSwipeStarted = false
         resetFlick()
-        mFlickAllowed = KeyFlick.isAllowed(key, mKeyboard)
+        mFlicks = mKeyboard?.let { keyboard -> key?.let { KeyFlick.allOf(it, keyboard) } }
         if (key != null && isSwiper(key) && !sInGesture) {
             mKeySwipeAllowed = true
             sInKeySwipe = true
@@ -1054,17 +1054,30 @@ class PointerTracker private constructor(
     }
 
     private fun updateFlick(key: Key, x: Int, y: Int) {
+        val flicks = mFlicks ?: return
+        // a delete swipe or a repeating key goes on until the finger is lifted
+        if (mInHorizontalSwipe || mInVerticalSwipe || mCurrentRepeatingKeyCode != Constants.NOT_A_CODE) return
         val direction = FlickDirection.of(x - CoordinateUtils.x(mDownCoordinates), y - CoordinateUtils.y(mDownCoordinates),
-            mKeyboard?.mMostCommonKeyHeight ?: return)
+            mKeyboard?.mMostCommonKeyHeight ?: return, flicks)
         if (direction == mFlickDirection) return
         mFlickDirection = direction
-        mFlick = direction?.let { KeyFlick.of(key, it, mKeyboard?.mId?.locale ?: Locale.ROOT) }
+        mFlick = direction?.let { flicks[it.ordinal] }
         if (mFlick != null) getTimerProxy().cancelKeyTimersOf(this)
-        sDrawingProxy?.showFlickPreview(key, mFlick?.label)
+        sDrawingProxy?.showFlick(key, mFlick)
+    }
+
+    /** Whether this move on a key that also has swipes, like delete, belongs to a flick instead of the swipe. */
+    private fun isFlickOnSwipeKey(key: Key, x: Int, y: Int): Boolean {
+        val flicks = mFlicks ?: return false
+        updateFlick(key, x, y)
+        if (mFlick != null) return true
+        val dy = y - CoordinateUtils.y(mDownCoordinates)
+        return !mInHorizontalSwipe && !mInVerticalSwipe && flicks[FlickDirection.S.ordinal] != null
+            && dy > abs(x - CoordinateUtils.x(mDownCoordinates))
     }
 
     private fun resetFlick() {
-        mFlickAllowed = false
+        mFlicks = null
         mFlickDirection = null
         mFlick = null
     }
@@ -1072,7 +1085,7 @@ class PointerTracker private constructor(
     private fun sendFlick(key: Key, flick: KeyFlick, eventTime: Long) {
         sTypingTimeRecorder?.onCodeInput(flick.code, eventTime)
         if (flick.code == KeyCode.MULTIPLE_CODE_POINTS) sListener.onTextInput(flick.outputText)
-        else sListener.onCodeInput(flick.code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+        else if (flick.code != KeyCode.NOT_SPECIFIED) sListener.onCodeInput(flick.code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
         callListenerOnRelease(key, key.code, false)
     }
 
@@ -1088,11 +1101,12 @@ class PointerTracker private constructor(
         val oldKey = mCurrentKey
 
         if (mKeySwipeAllowed || sTouchpadModeActive || sPersistentTouchpadModeActive) {
+            if (oldKey != null && !sTouchpadModeActive && !sPersistentTouchpadModeActive && isFlickOnSwipeKey(oldKey, x, y)) return
             onKeySwipe(oldKey?.code ?: 0, x, y, eventTime)
             return
         }
 
-        if (mFlickAllowed && oldKey != null) {
+        if (mFlicks != null && oldKey != null) {
             onMoveKey(x, y)
             updateFlick(oldKey, x, y)
             return
@@ -1159,7 +1173,7 @@ class PointerTracker private constructor(
         resetKeySelectionByDraggingFinger()
         mIsDetectingGesture = false
         val currentKey = mCurrentKey
-        if (mFlickAllowed && currentKey != null && !mIsTrackingForActionDisabled && !isShowingPopupKeysPanel()) {
+        if (currentKey != null && !mIsTrackingForActionDisabled && !isShowingPopupKeysPanel()) {
             updateFlick(currentKey, x, y)
         }
         val flick = mFlick

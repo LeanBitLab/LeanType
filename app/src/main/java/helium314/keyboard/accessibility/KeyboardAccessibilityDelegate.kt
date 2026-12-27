@@ -7,17 +7,18 @@
 package helium314.keyboard.accessibility
 
 import android.os.SystemClock
-import helium314.keyboard.latin.utils.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import helium314.keyboard.keyboard.FlickDirection
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardView
+import helium314.keyboard.latin.utils.Log
 
 /**
  * This class represents a delegate that can be registered in a class that extends
@@ -206,18 +207,24 @@ open class KeyboardAccessibilityDelegate<KV : KeyboardView>(
         simulateTouchEvent(MotionEvent.ACTION_UP, key)
     }
 
+    fun performFlickOn(key: Key, direction: FlickDirection) {
+        val distance = mKeyboardView.keyboard?.mMostCommonKeyHeight ?: return
+        simulateTouchEvent(MotionEvent.ACTION_DOWN, key)
+        simulateTouchEvent(MotionEvent.ACTION_UP, key, direction.dx * distance, direction.dy * distance)
+    }
+
     /**
      * Simulating a touch event by injecting a synthesized touch event into [KeyboardView].
      *
      * @param touchAction The action of the synthesizing touch event.
      * @param key The key that a synthesized touch event is on.
      */
-    private fun simulateTouchEvent(touchAction: Int, key: Key) {
-        val x = key.hitBox.centerX()
-        val y = key.hitBox.centerY()
+    private fun simulateTouchEvent(touchAction: Int, key: Key, dx: Float = 0f, dy: Float = 0f) {
+        val x = key.hitBox.centerX() + dx
+        val y = key.hitBox.centerY() + dy
         val eventTime = SystemClock.uptimeMillis()
         val touchEvent = MotionEvent.obtain(
-                eventTime, eventTime, touchAction, x.toFloat(), y.toFloat(), 0 /* metaState */)
+                eventTime, eventTime, touchAction, x, y, 0 /* metaState */)
         mKeyboardView.onTouchEvent(touchEvent)
         touchEvent.recycle()
     }
