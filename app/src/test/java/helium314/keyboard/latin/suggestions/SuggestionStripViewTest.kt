@@ -78,6 +78,28 @@ class SuggestionStripViewTest {
         }
     }
 
+    @Suppress("UNCHECKED_CAST")
+    @Test fun `no separators are shown without suggestions`() {
+        view // initializes the settings
+        RichInputMethodManager.init(context)
+        val missing = Class.forName("helium314.keyboard.latin.utils.DictionaryUtilsKt").getDeclaredField("missingDictCache")
+            .apply { isAccessible = true }.get(null) as MutableMap<String, Boolean>
+        val strip = get<ViewGroup>("suggestionsStrip")
+        try {
+            missing[RichInputMethodManager.getInstance().currentSubtypeLocale.toLanguageTag()] = false // else the download button is shown
+            val separators = listOf(0, 1000).map { width -> // 0: not laid out yet, when the keyboard opens
+                strip.layout(0, 0, width, 100)
+                view.setSuggestions(words("typed", "one", "two", "three"), false)
+                assertTrue(strip.childCount > 1)
+                view.setSuggestions(SuggestedWords.getEmptyInstance(), false)
+                strip.children.count { it !is TextView }
+            }
+            assertEquals(listOf(0, 0), separators)
+        } finally {
+            missing.clear()
+        }
+    }
+
     @Test fun `removes the word and not the shown text`() {
         val listener = mock(SuggestionStripView.Listener::class.java)
         SuggestionStripView::class.java.getDeclaredField("listener").apply { isAccessible = true }.set(view, listener)
