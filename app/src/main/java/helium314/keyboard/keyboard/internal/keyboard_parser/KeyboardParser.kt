@@ -7,6 +7,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.KeyboardId
+import helium314.keyboard.keyboard.SwipeKeys
 import helium314.keyboard.keyboard.internal.KeyboardBottomRowGeometry
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -333,7 +334,8 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
     }
 
     /** directives like !fixedOrder!3 are only for the popup keys they are defined with */
-    private fun isPopupKeysDirective(label: String) = label.startsWith(Key.POPUP_KEYS_AUTO_ORDER) || label.startsWith(Key.POPUP_KEYS_FIXED_ORDER)
+    private fun isPopupKeysDirective(label: String) = label.startsWith(SwipeKeys.PREFIX) ||
+        label.startsWith(Key.POPUP_KEYS_AUTO_ORDER) || label.startsWith(Key.POPUP_KEYS_FIXED_ORDER)
         || (label.length > 2 && label.startsWith("!") && label.endsWith("!"))
 
     private fun addSymbolPopupKeys(baseKeys: MutableList<MutableList<KeyData>>) {

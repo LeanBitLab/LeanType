@@ -148,3 +148,15 @@ Customizing functional keys mostly works like other layouts, with some specific 
   * more symbols will fall back to symbols, then normal
   * symbols will fall back to normal, then default (if you only customized more symbols functional layout)
   * normal will fall back to default (if you only customized symbols and/or more symbols functional layout)
+
+### Flick actions
+
+To give a key another action when you flick it, add a `!swipe_<direction>!` entry to its popup list. The part after the marker is an ordinary key specification. The marker works in both simple and JSON layouts and stays out of the long-press panel.
+
+```text
+a !swipe_n!á !swipe_ne!æ !swipe_s!_|!code/key_clipboard_paste !swipe_w!
+```
+
+Tap for **a**, flick up for **á**, up and right for **æ**, or down to paste. A flick to the left does nothing. Use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` and `nw` in clockwise order. An omitted direction uses the closest entry. A tie goes to the later direction in this list. An empty entry reserves a direction. For repeated directions the last entry wins.
+
+Flicks on a key with these entries take priority over glide typing and the usual Space or Backspace gestures. Once you move far enough to choose a direction, you can change direction before lifting. Moving back to the center keeps your last choice.

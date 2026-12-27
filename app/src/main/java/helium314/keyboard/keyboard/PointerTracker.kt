@@ -133,6 +133,8 @@ class PointerTracker private constructor(
     private var mIsAllowedDraggingFinger = false
     // true if a keyswipe gesture is enabled and warranted.
     private var mKeySwipeAllowed = false
+    private val flick = KeyFlick()
+    private var deferredSwipeModifier = false
     private var mFullSwipeStarted = false
 
     private var mInTouchpadMode = false
@@ -183,13 +185,14 @@ class PointerTracker private constructor(
     // Note that we need primaryCode argument because the keyboard may in shifted state and the
     // primaryCode is different from Key.mKeyCode.
     private fun callListenerOnCodeInput(
-        key: Key, primaryCode: Int, x: Int, y: Int, eventTime: Long, isKeyRepeat: Boolean
+        key: Key, primaryCode: Int, x: Int, y: Int, eventTime: Long, isKeyRepeat: Boolean,
+        swipe: SwipeAction? = null
     ) {
         val ignoreModifierKey = mIsInDraggingFinger && key.isModifier() && key.code != KeyCode.NUMPAD
-        val altersCode = key.altCodeWhileTyping() && getTimerProxy().isTypingState() && !isClearlyInsideKey(key, x, y)
+        val altersCode = swipe == null && key.altCodeWhileTyping() && getTimerProxy().isTypingState() && !isClearlyInsideKey(key, x, y)
         val code = if (altersCode) key.altCode else primaryCode
         if (DEBUG_LISTENER) {
-            val output = if (code == KeyCode.MULTIPLE_CODE_POINTS) key.outputText else Constants.printableCode(code)
+            val output = if (code == KeyCode.MULTIPLE_CODE_POINTS) swipe?.outputText ?: key.outputText else Constants.printableCode(code)
             Log.d(TAG, String.format(Locale.US, "[%d] onCodeInput: %4d %4d %s%s%s%s", mPointerId, x, y,
                 output, if (ignoreModifierKey) " ignoreModifier" else "",
                 if (altersCode) " altersCode" else "", if (key.isEnabled) "" else " disabled"))
@@ -200,9 +203,9 @@ class PointerTracker private constructor(
         if (key.isEnabled || altersCode) {
             sTypingTimeRecorder?.onCodeInput(code, eventTime)
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
-                sListener.onTextInput(key.outputText)
+                sListener.onTextInput(swipe?.outputText ?: key.outputText)
             } else if (code != KeyCode.NOT_SPECIFIED) {
-                if (mKeyboard?.hasProximityCharsCorrection(code) == true) {
+                if (swipe == null && mKeyboard?.hasProximityCharsCorrection(code) == true) {
                     sListener.onCodeInput(code, x, y, isKeyRepeat)
                 } else {
                     sListener.onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, isKeyRepeat)
@@ -550,7 +553,7 @@ class PointerTracker private constructor(
         // A gesture should start only from a non-modifier key. Note that the gesture detection is
         // disabled when the key is repeating.
         mIsDetectingGesture = (mKeyboard?.mId?.isAlphabetKeyboard == true) && mKeyboard?.mId?.isKanaGrid == false &&
-                key != null && !key.isModifier() && !mKeySwipeAllowed && !sInKeySwipe
+                key != null && !key.isModifier() && !isAnyKeySwiping()
         if (mIsDetectingGesture) {
             mBatchInputArbiter.addDownEventPoint(x, y, eventTime,
                 sTypingTimeRecorder?.lastLetterTypingTime ?: 0L, getActivePointerTrackerCount())
@@ -577,10 +580,9 @@ class PointerTracker private constructor(
                 (key != null && key.isModifier() && !(isEmojiClipBottomRow && key.code == KeyCode.ALPHA)) ||
                 mKeyDetector.alwaysAllowsKeySelectionByDraggingFinger()
         mFullSwipeStarted = false
-        if (key != null && isSwiper(key) && !sInGesture) {
-            mKeySwipeAllowed = true
-            sInKeySwipe = true
-        }
+        flick.reset()
+        mKeySwipeAllowed = key != null && isSwiper(key) && !sInGesture
+        deferredSwipeModifier = mKeySwipeAllowed && key?.swipeKeys != null && key.isModifier()
         mHadOlderNonModifierOnDown = hasOlderLetterKeyDown()
         mKeyboardLayoutHasBeenChanged = false
         mOnlyShiftStateHasChanged = !mHadOlderNonModifierOnDown
@@ -588,7 +590,7 @@ class PointerTracker private constructor(
         resetKeySelectionByDraggingFinger()
         if (key != null) {
             val pressedKey = key
-            if (callListenerOnPressAndCheckKeyboardLayoutChange(pressedKey, 0)) {
+            if (!deferredSwipeModifier && callListenerOnPressAndCheckKeyboardLayoutChange(pressedKey, 0)) {
                 val yOffset = keyboardChangeOccupiedHeightDifference
                 keyboardChangeOccupiedHeightDifference = 0
                 CoordinateUtils.set(mDownCoordinates, x, y + yOffset)
@@ -634,8 +636,16 @@ class PointerTracker private constructor(
         sDrawingProxy?.showSlidingKeyInputPreview(null)
     }
 
+    private fun dispatchDeferredSwipeModifier(key: Key) {
+        deferredSwipeModifier = false
+        if (callListenerOnPressAndCheckKeyboardLayoutChange(key, 0)) {
+            keyboardChangeOccupiedHeightDifference = 0
+        }
+    }
+
     private fun isSwiper(key: Key?): Boolean {
         if (key == null) return false
+        if (key.swipeKeys != null) return true
         val sv = Settings.getValues()
         if (key.code == KeyCode.DELETE && sv.mDeleteSwipeEnabled) return true
         val hasSpaceSwipeAction = sv.mSpaceSwipeHorizontal != KeyboardActionListener.SWIPE_NO_ACTION ||
@@ -648,10 +658,20 @@ class PointerTracker private constructor(
         return false
     }
 
+    // Glide is shared by all fingers. A key swipe belongs only to its own pointer.
+    private fun isAnyKeySwiping(): Boolean {
+        if (mKeySwipeAllowed) return true
+        for (i in sTrackers.indices) {
+            val other = sTrackers[i]
+            if (other !== this && other.mKeySwipeAllowed && other.mCurrentKey != null && other.isInOperation) return true
+        }
+        return false
+    }
+
     private fun onGestureMoveEvent(
         x: Int, y: Int, eventTime: Long, isMajorEvent: Boolean, key: Key?
     ) {
-        if (!mIsDetectingGesture || sInKeySwipe) {
+        if (!mIsDetectingGesture || isAnyKeySwiping()) {
             return
         }
         val onValidArea = mBatchInputArbiter.addMoveEventPoint(
@@ -695,7 +715,7 @@ class PointerTracker private constructor(
             return
         }
 
-        if (sGestureEnabler.shouldHandleGesture() && me != null) {
+        if (mIsDetectingGesture && sGestureEnabler.shouldHandleGesture() && me != null) {
             // Add historical points to gesture path.
             val pointerIndex = me.findPointerIndex(mPointerId)
             val historicalSize = me.historySize
@@ -1057,6 +1077,14 @@ class PointerTracker private constructor(
     private fun onMoveEventInternal(x: Int, y: Int, eventTime: Long) {
         val oldKey = mCurrentKey
 
+        val slots = oldKey?.swipeKeys
+        if (slots != null && mKeySwipeAllowed && !sTouchpadModeActive && !sPersistentTouchpadModeActive) {
+            val previous = flick.direction
+            flick.update(slots, x - mStartX, y - mStartY, sPointerStep)
+            if (previous == null && flick.direction != null) getTimerProxy().cancelKeyTimersOf(this)
+            return
+        }
+
         if (mKeySwipeAllowed || sTouchpadModeActive || sPersistentTouchpadModeActive) {
             onKeySwipe(oldKey?.code ?: 0, x, y, eventTime)
             return
@@ -1097,7 +1125,8 @@ class PointerTracker private constructor(
         }
 
         getTimerProxy().cancelUpdateBatchInputTimer(this)
-        if (!sInGesture) {
+        // An ignored or already released pointer is no longer in the queue.
+        if (!sInGesture && !mIsTrackingForActionDisabled) {
             if (mCurrentKey?.isModifier() == true) {
                 sPointerTrackerQueue.releaseAllPointersExcept(this, eventTime)
             } else {
@@ -1123,6 +1152,14 @@ class PointerTracker private constructor(
         resetKeySelectionByDraggingFinger()
         mIsDetectingGesture = false
         val currentKey = mCurrentKey
+        // A fast flick can arrive as DOWN followed directly by UP.
+        if (mKeySwipeAllowed && !mIsTrackingForActionDisabled && !sTouchpadModeActive && !sPersistentTouchpadModeActive) {
+            currentKey?.swipeKeys?.let { flick.update(it, x - mStartX, y - mStartY, sPointerStep) }
+        }
+        val direction = flick.direction
+        flick.reset()
+        val deferred = deferredSwipeModifier
+        deferredSwipeModifier = false
         mCurrentKey = null
         val currentRepeatingKeyCode = mCurrentRepeatingKeyCode
         mCurrentRepeatingKeyCode = Constants.NOT_A_CODE
@@ -1150,7 +1187,6 @@ class PointerTracker private constructor(
 
         if (mKeySwipeAllowed || mInTouchpadMode || sTouchpadModeActive) {
             mKeySwipeAllowed = false
-            sInKeySwipe = false
 
             val wasTouchpad = mInTouchpadMode
             if (mInTouchpadMode || sTouchpadModeActive) {
@@ -1186,6 +1222,17 @@ class PointerTracker private constructor(
         if (mIsTrackingForActionDisabled) {
             return
         }
+        if (direction != null && currentKey != null) {
+            // Preserve the same shift rules as a tap when the other thumb just used one-shot Shift.
+            val target = keyForRelease(currentKey, mKeyX, mKeyY)
+            val action = target.swipeKeys?.get(direction)
+            if (action != null && action.code != KeyCode.NOT_SPECIFIED) {
+                callListenerOnCodeInput(target, action.code, mKeyX, mKeyY, eventTime, false, action)
+            }
+            if (!deferred) callListenerOnRelease(currentKey, currentKey.code, false)
+            return
+        }
+        if (deferred && currentKey != null) dispatchDeferredSwipeModifier(currentKey)
         if (currentKey != null && currentKey.isRepeatable() && (currentKey.code == currentRepeatingKeyCode) && !isInDraggingFinger) {
             return
         }
@@ -1206,15 +1253,18 @@ class PointerTracker private constructor(
 
     fun onLongPressed() {
         getTimerProxy().cancelLongPressTimersOf(this)
-        if (isShowingPopupKeysPanel()) {
-            return
-        }
+        if (isShowingPopupKeysPanel() || mIsTrackingForActionDisabled || flick.direction != null) return
         val key = key ?: return
+        val autoPopup = key.popupKeys?.firstOrNull()?.takeIf { key.hasNoPanelAutoPopupKey() }
+        // An automatic popup replaces the modifier. Pressing Shift first would leave it held.
+        if (deferredSwipeModifier && autoPopup == null) {
+            mKeySwipeAllowed = false
+            dispatchDeferredSwipeModifier(key)
+        }
         sListener.onLongPressKey(key.code)
-        if (key.hasNoPanelAutoPopupKey()) {
+        if (autoPopup != null) {
             cancelKeyTracking()
-            val popupKey = key.popupKeys?.getOrNull(0) ?: return
-            val popupKeyCode = popupKey.mCode
+            val popupKeyCode = autoPopup.mCode
             sListener.onPressKey(popupKeyCode, 0, true, HapticEvent.NO_HAPTICS)
             sListener.onCodeInput(popupKeyCode, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
             sListener.onReleaseKey(popupKeyCode, false)
@@ -1248,10 +1298,7 @@ class PointerTracker private constructor(
         val translatedY = popupKeysPanel.translateY(mLastY)
         popupKeysPanel.onDownEvent(translatedX, translatedY, mPointerId, SystemClock.uptimeMillis())
         mPopupKeysPanel = popupKeysPanel
-        if (mKeySwipeAllowed) {
-            mKeySwipeAllowed = false
-            sInKeySwipe = false
-        }
+        mKeySwipeAllowed = false
     }
 
     private fun cancelKeyTracking() {
@@ -1275,12 +1322,11 @@ class PointerTracker private constructor(
 
     private fun onCancelEventInternal() {
         if (mSelectingBySwipe || mInHorizontalSwipe || mInVerticalSwipe) sListener.onEndSpaceSwipe()
-        if (mKeySwipeAllowed) {
-            mKeySwipeAllowed = false
-            sInKeySwipe = false
-        }
         mSelectingBySwipe = false
         mFullSwipeStarted = false
+        mKeySwipeAllowed = false
+        flick.reset()
+        deferredSwipeModifier = false
         mInHorizontalSwipe = false
         mInVerticalSwipe = false
         mVerticalSwipeAction = KeyboardActionListener.SWIPE_NO_ACTION
@@ -1365,18 +1411,21 @@ class PointerTracker private constructor(
             return
         }
 
+        val targetKey = keyForRelease(key, x, y)
+        val code = targetKey.code
+        callListenerOnCodeInput(targetKey, code, x, y, eventTime, false)
+        callListenerOnRelease(targetKey, code, false)
+    }
+
+    private fun keyForRelease(key: Key, x: Int, y: Int): Key {
         // Don't re-detect the key if the layout only changed its shift state after this pointer went down.
         // Otherwise typing fast (second key touched before the first one is released) resets the automatic
         // shift, and the first key would then be re-detected on the unshifted layout and typed as lower case.
-        val targetKey = if (mKeyboardLayoutHasBeenChanged && !mOnlyShiftStateHasChanged && !key.isModifier()) {
+        return if (mKeyboardLayoutHasBeenChanged && !mOnlyShiftStateHasChanged && !key.isModifier()) {
             mKeyDetector.detectHitKey(x, y) ?: key
         } else {
             key
         }
-
-        val code = targetKey.code
-        callListenerOnCodeInput(targetKey, code, x, y, eventTime, false)
-        callListenerOnRelease(targetKey, code, false)
     }
 
     private fun startRepeatKey(key: Key?) {
@@ -1389,15 +1438,12 @@ class PointerTracker private constructor(
 
     fun onKeyRepeat(code: Int, repeatCount: Int) {
         val key = key
-        if (key == null || key.code != code) {
+        if (key == null || key.code != code || mIsTrackingForActionDisabled || flick.direction != null) {
             mCurrentRepeatingKeyCode = Constants.NOT_A_CODE
             return
         }
         mCurrentRepeatingKeyCode = code
-        if (mKeySwipeAllowed) {
-            mKeySwipeAllowed = false
-            sInKeySwipe = false
-        }
+        mKeySwipeAllowed = false
         mIsDetectingGesture = false
         val nextRepeatCount = repeatCount + 1
         startKeyRepeatTimer(nextRepeatCount)
@@ -1481,7 +1527,6 @@ class PointerTracker private constructor(
 
         private var sInGesture = false
         private var sTypingTimeRecorder: TypingTimeRecorder? = null
-        private var sInKeySwipe = false
 
         var sPersistentTouchpadModeActive = false
         private var sTouchpadModeActive = false

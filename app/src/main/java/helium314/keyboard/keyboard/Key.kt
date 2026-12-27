@@ -142,6 +142,9 @@ open class Key : Comparable<Key> {
         }
     }
 
+    internal var swipeKeys: SwipeKeys? = null
+        private set
+
     private val mHashCode: Int
 
     /** The current pressed state of this key */
@@ -231,6 +234,7 @@ open class Key : Comparable<Key> {
         mKeyVisualAttributes = key.visualAttributes
         mOptionalAttributes = key.mOptionalAttributes
         hexVariant = key.hexVariant
+        swipeKeys = key.swipeKeys
         mHashCode = key.mHashCode
         mPressed = key.isPressed
         mEnabled = key.isEnabled
@@ -271,6 +275,7 @@ open class Key : Comparable<Key> {
         mOptionalAttributes = if (outputText == null) null
         else OptionalAttributes.newInstance(outputText, KeyCode.NOT_SPECIFIED, null, 0, 0)
         hexVariant = key.hexVariant
+        swipeKeys = key.swipeKeys
         mHashCode = key.mHashCode
         mPressed = key.isPressed
         mEnabled = key.isEnabled
@@ -291,6 +296,7 @@ open class Key : Comparable<Key> {
         mOptionalAttributes = keyParams.mOptionalAttributes
         mEnabled = keyParams.mEnabled
         hexVariant = keyParams.mHexVariant
+        swipeKeys = keyParams.swipeKeys
 
         val horizontalGapFloat = if (isSpacer) 0f
         else (keyParams.mKeyboardParams.mRelativeHorizontalGap * keyParams.mKeyboardParams.mOccupiedWidth)
@@ -338,6 +344,7 @@ open class Key : Comparable<Key> {
         mKeyVisualAttributes = key.visualAttributes
         mOptionalAttributes = key.mOptionalAttributes
         hexVariant = key.hexVariant
+        swipeKeys = key.swipeKeys
         mHashCode = key.mHashCode
         mPressed = key.isPressed
         mEnabled = key.isEnabled
@@ -356,6 +363,7 @@ open class Key : Comparable<Key> {
                 o.backgroundType == backgroundType &&
                 o.popupKeys.contentEquals(popupKeys) &&
                 TextUtils.equals(o.outputText, outputText) &&
+                o.swipeKeys == swipeKeys &&
                 o.mActionFlags == mActionFlags &&
                 o.mLabelFlags == mLabelFlags
     }
@@ -677,6 +685,8 @@ open class Key : Comparable<Key> {
 
     open class KeyParams {
         var isSpacer: Boolean = false
+        internal var swipeKeys: SwipeKeys? = null
+            private set
         internal val mKeyboardParams: KeyboardParams
         var mWidth: Float = 0f
         var mHeight: Float = 0f
@@ -770,13 +780,20 @@ open class Key : Comparable<Key> {
                 mLabel = if (needsToUpcase) StringUtils.toTitleCaseOfKeyLabel(label, localeForUpcasing) else label
             }
 
-            // popupKeys
+            val labels = popupSet?.getPopupKeyLabels(params)
+            // Cached popup sets may be shared by the shifted and unshifted keyboards.
+            val layoutPopups = if (labels != null && labels.any { it.startsWith(SwipeKeys.PREFIX) }) {
+                swipeKeys = SwipeKeys.parse(labels, needsToUpcase, localeForUpcasing)
+                labels.filterNot { it.startsWith(SwipeKeys.PREFIX) }
+            } else labels
+            val autoPopup = swipeKeys != null && layoutPopups?.contains(POPUP_KEYS_NO_PANEL_AUTO_POPUP_KEY) == true
+
             val popupKeys = helium314.keyboard.latin.utils.createPopupKeysArray(
                 popupSet, mKeyboardParams,
-                label ?: keySpec
+                label ?: keySpec, layoutPopups, autoPopup
             )
             mPopupKeysColumnAndFlags = getPopupKeysColumnAndFlagsAndSetNullInArray(params, popupKeys)
-            val finalPopupKeys = if (popupKeys == null) null else PopupKeySpec.filterOutEmptyString(popupKeys)
+            val finalPopupKeys = PopupKeySpec.filterOutEmptyString(popupKeys).takeIf { it.isNotEmpty() }
             if (finalPopupKeys != null) {
                 actionFlags = actionFlags or ACTION_FLAGS_ENABLE_LONG_PRESS
                 mPopupKeys = Array(finalPopupKeys.size) { i ->
@@ -790,7 +807,7 @@ open class Key : Comparable<Key> {
             if ((mLabelFlags and LABEL_FLAGS_DISABLE_HINT_LABEL) != 0) {
                 mHintLabel = null
             } else {
-                val hintLabel = helium314.keyboard.latin.utils.getHintLabel(popupSet, params, keySpec)
+                val hintLabel = helium314.keyboard.latin.utils.getHintLabel(popupSet, params, keySpec, layoutPopups)
                 mHintLabel = if (needsToUpcase) StringUtils.toTitleCaseOfKeyLabel(hintLabel, localeForUpcasing) else hintLabel
             }
 
@@ -944,6 +961,7 @@ open class Key : Comparable<Key> {
         }
 
         constructor(keyParams: KeyParams) {
+            swipeKeys = keyParams.swipeKeys
             xPos = keyParams.xPos
             yPos = keyParams.yPos
             mWidth = keyParams.mWidth
@@ -1102,7 +1120,8 @@ open class Key : Comparable<Key> {
                     key.popupKeys.contentHashCode(),
                     key.outputText,
                     key.mActionFlags,
-                    key.mLabelFlags
+                    key.mLabelFlags,
+                    key.swipeKeys
                 )
             )
         }

@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
 import androidx.core.content.edit
 import com.android.inputmethod.keyboard.ProximityInfo
 import helium314.keyboard.keyboard.Key
+import helium314.keyboard.keyboard.KeyDetector
+import helium314.keyboard.keyboard.KeyboardActionListener
+import helium314.keyboard.keyboard.PointerTracker
+import helium314.keyboard.keyboard.SwipeDirection
+import helium314.keyboard.keyboard.internal.DrawingProxy
+import helium314.keyboard.latin.R
+import org.mockito.Mockito.mock
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardId
@@ -654,6 +662,61 @@ f""", // no newline at the end
                 LayoutParser.parseJsonString(content)
             else LayoutParser.parseSimpleString(content)
         }
+    }
+
+    @Test fun flicksUseTheReleasePositionAndCancelWithoutOutput() {
+        val name = LayoutUtilsCustom.getLayoutName("flicks", LayoutType.MAIN, Locale.ENGLISH)
+        val file = LayoutUtilsCustom.getLayoutFile(name, LayoutType.MAIN, latinIME)
+        try {
+            file.writeText("q\nw\ne\n\na\nh !swipe_n!abc !swipe_e!p !swipe_w!\nd\n\nz\nx\nc")
+            LayoutUtilsCustom.onLayoutFileChanged()
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
+            val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+            val key = board.sortedKeys.first { it.code == 'h'.code }
+            val detector = KeyDetector(0f, 0f).apply { setKeyboard(board, 0f, 0f) }
+            val attrs = latinIME.obtainStyledAttributes(null, R.styleable.MainKeyboardView, 0, R.style.MainKeyboardView)
+            PointerTracker.init(attrs, null, mock(DrawingProxy::class.java))
+            attrs.recycle()
+            val output = mutableListOf<String?>()
+            PointerTracker.setKeyboardActionListener(object : KeyboardActionListener.Adapter() {
+                override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+                    output.add(Character.toChars(primaryCode).concatToString())
+                }
+                override fun onTextInput(text: String?) { output.add(text) }
+            })
+            val tracker = PointerTracker.getPointerTracker(0)
+            var start = 1000L
+            fun send(action: Int, dx: Int = 0, dy: Int = 0) {
+                if (action == MotionEvent.ACTION_DOWN) start += 300
+                val event = MotionEvent.obtain(start, start + if (action == MotionEvent.ACTION_DOWN) 0 else 30,
+                    action, key.x + key.width / 2f + dx, key.y + key.height / 2f + dy, 0)
+                tracker.processMotionEvent(event, detector)
+                event.recycle()
+            }
+            send(MotionEvent.ACTION_DOWN)
+            send(MotionEvent.ACTION_UP, 80)
+            send(MotionEvent.ACTION_DOWN)
+            send(MotionEvent.ACTION_MOVE, 80)
+            send(MotionEvent.ACTION_UP, 0, -80)
+            send(MotionEvent.ACTION_DOWN)
+            send(MotionEvent.ACTION_UP, -80)
+            send(MotionEvent.ACTION_DOWN)
+            send(MotionEvent.ACTION_MOVE, 80)
+            send(MotionEvent.ACTION_CANCEL)
+            send(MotionEvent.ACTION_DOWN)
+            send(MotionEvent.ACTION_UP)
+            assertEquals(listOf<String?>("p", "abc", "h"), output)
+        } finally {
+            file.delete()
+            LayoutUtilsCustom.onLayoutFileChanged()
+        }
+    }
+
+    @Test fun flicksAreDistinctFromLongPressPopups() {
+        val key = LayoutParser.parseSimpleString("a !swipe_n!á !swipe_se!z æ").single().single()
+            .compute(params)!!.toKeyParams(params)
+        assertEquals(listOf("æ"), key.mPopupKeys?.map { it.mLabel })
+        assertEquals('á'.code, key.swipeKeys?.get(SwipeDirection.N)?.code)
     }
 
     @Test fun simpleWithLabelPopupHasCode() {
