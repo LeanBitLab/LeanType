@@ -8,6 +8,8 @@ def extract_flavor(text):
     lower = text.lower()
     # English-only lite builds (*-lite-release.apk, rows mentioning "lite") get their own sizes
     lite = 'lite' if 'lite' in lower else ''
+    if 'flick' in lower:  # the separate flick typing app
+        return 'flick'
     if 'standard' in lower:
         return 'standard' + lite
     if 'offline' in lower:
