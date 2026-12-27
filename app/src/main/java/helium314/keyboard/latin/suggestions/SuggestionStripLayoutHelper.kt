@@ -424,6 +424,11 @@ internal class SuggestionStripLayoutHelper(
             return 0
         }
 
+        if (suggestedWords.isEmpty) { // no words, so no dividers either
+            mMoreSuggestionsAvailable = false
+            return 0
+        }
+
         var onlyCenterFits = false
         if (Settings.getValues().mAutoSuggestionCount && stripView.width > 0) {
             val maxSlots = (stripView.width / AUTO_MIN_SLOT_WIDTH_DP.dpToPx(context.resources)).coerceAtMost(mWordViews.size)
