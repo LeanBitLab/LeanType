@@ -1,7 +1,7 @@
-- Less memory use; faster swipe loading (update the swipe plugin to 1.1.1)
-- Fixed words typed twice in some forms, returning deleted words, and many voice, AI and backup bugs
-- Fixed the Android 6 start crash and downloads on Android 6-7.1
-- New: loading bar for imports, split condition for custom layouts
-- Color editor in one view with sections
-- New switch for Tasker and other apps that switch layouts
-- Allow insecure connections: local network only
+- Added: loading bar for imports, split condition for custom layouts
+- Added: switch for Tasker and other apps that change the layout
+- Changed: less memory use, faster swipe loading (update the swipe plugin to 1.1.1)
+- Changed: color editor in one view with sections
+- Fixed: words typed twice in some forms, deleted words coming back
+- Fixed: Android 6 start crash, downloads on Android 6 to 7.1
+- Fixed: many voice, AI, clipboard, calculator and backup bugs

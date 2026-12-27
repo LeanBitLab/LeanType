@@ -72,6 +72,13 @@ def verify_release(project_root: str, version: str, version_code: str) -> bool:
         else:
             print(f"  [FAIL] Fastlane changelog is {cl_len} chars (EXCEEDS 500 char F-Droid limit, will be truncated!)")
             all_passed = False
+        # the Telegram post takes its labels from here (docs/scripts/telegram_post.py)
+        unlabelled = [l for l in cl_content.splitlines() if l.strip() and not re.match(r"- (Added|Changed|Fixed|Removed|Security): ", l)]
+        if unlabelled:
+            print(f"  [FAIL] Fastlane changelog lines without an Added/Changed/Fixed label: {unlabelled}")
+            all_passed = False
+        else:
+            print("  [OK] Fastlane changelog lines all have a label for the Telegram post")
     else:
         print(f"  [FAIL] Fastlane changelog not found at {cl_path}")
         all_passed = False
