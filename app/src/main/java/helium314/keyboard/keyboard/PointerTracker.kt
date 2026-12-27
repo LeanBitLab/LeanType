@@ -387,21 +387,24 @@ class PointerTracker private constructor(
         CoordinateUtils.copy(outCoords, mDownCoordinates)
     }
 
-    private fun onDownKey(x: Int, y: Int, eventTime: Long): Key? {
+    private fun onDownKey(x: Int, y: Int, eventTime: Long, hit: Key?): Key? {
         mDownTime = eventTime
         CoordinateUtils.set(mDownCoordinates, x, y)
         mBogusMoveEventDetector.onDownKey()
-        return onMoveToNewKey(onMoveKeyInternal(x, y), x, y)
+        recordMovement(x, y)
+        return onMoveToNewKey(hit, x, y)
     }
 
-    private fun onMoveKeyInternal(x: Int, y: Int): Key? {
+    private fun recordMovement(x: Int, y: Int) {
         mBogusMoveEventDetector.onMoveKey(getDistance(x, y, mLastX, mLastY))
         mLastX = x
         mLastY = y
-        return mKeyDetector.detectHitKey(x, y)
     }
 
-    private fun onMoveKey(x: Int, y: Int): Key? = onMoveKeyInternal(x, y)
+    private fun onMoveKey(x: Int, y: Int): Key? {
+        recordMovement(x, y)
+        return getKeyOn(x, y)
+    }
 
     private fun onMoveToNewKey(newKey: Key?, x: Int, y: Int): Key? {
         mCurrentKey = newKey
@@ -535,18 +538,14 @@ class PointerTracker private constructor(
 
         val key = getKeyOn(x, y)
         mBogusMoveEventDetector.onActualDownEvent(x, y)
-        if (key != null && key.isModifier()) {
-            if (sInGesture) {
-                // Make sure not to interrupt an active gesture
-                return
-            } else {
-                // Before processing a down event of modifier key, all pointers
-                // already being tracked should be released.
-                sPointerTrackerQueue.releaseAllPointers(eventTime)
-            }
-        }
+        val hit = if (key != null && key.isModifier()) {
+            if (sInGesture) return
+            // Releasing older pointers can switch the layout under this modifier.
+            sPointerTrackerQueue.releaseAllPointers(eventTime)
+            getKeyOn(x, y)
+        } else key
         sPointerTrackerQueue.add(this)
-        onDownEventInternal(x, y, eventTime)
+        onDownEventInternal(x, y, eventTime, hit)
         if (!sGestureEnabler.shouldHandleGesture()) {
             return
         }
@@ -573,8 +572,8 @@ class PointerTracker private constructor(
         }
     }
 
-    private fun onDownEventInternal(x: Int, y: Int, eventTime: Long) {
-        var key = onDownKey(x, y, eventTime)
+    private fun onDownEventInternal(x: Int, y: Int, eventTime: Long, hit: Key?) {
+        var key = onDownKey(x, y, eventTime, hit)
         val isEmojiClipBottomRow = mKeyboard?.mId?.isEmojiClipBottomRow == true
         mIsAllowedDraggingFinger = (sParams?.mKeySelectionByDraggingFinger == true) ||
                 (key != null && key.isModifier() && !(isEmojiClipBottomRow && key.code == KeyCode.ALPHA)) ||
@@ -596,7 +595,7 @@ class PointerTracker private constructor(
                 CoordinateUtils.set(mDownCoordinates, x, y + yOffset)
                 val newKey = mKeyDetector.detectHitKey(x, y + yOffset)
                 if (newKey != null && isSameKeyOnChangedLayout(newKey.code, pressedKey.code)) {
-                    key = onDownKey(x, y + yOffset, eventTime)
+                    key = onDownKey(x, y + yOffset, eventTime, newKey)
                 } else {
                     key = null
                     mCurrentKey = pressedKey
@@ -772,7 +771,7 @@ class PointerTracker private constructor(
                 x, y, Constants.printableCode(key.code)))
         }
         onUpEventInternal(x, y, eventTime)
-        onDownEventInternal(x, y, eventTime)
+        onDownEventInternal(x, y, eventTime, getKeyOn(x, y))
     }
 
     private fun processDraggingFingerOutFromOldKey(oldKey: Key) {

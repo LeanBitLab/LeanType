@@ -673,7 +673,13 @@ f""", // no newline at the end
             val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
             val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
             val key = board.sortedKeys.first { it.code == 'h'.code }
-            val detector = KeyDetector(0f, 0f).apply { setKeyboard(board, 0f, 0f) }
+            val detector = object : KeyDetector(0f, 0f) {
+                var hits = 0
+                override fun detectHitKey(x: Int, y: Int): Key? {
+                    hits++
+                    return super.detectHitKey(x, y)
+                }
+            }.apply { setKeyboard(board, 0f, 0f) }
             val attrs = latinIME.obtainStyledAttributes(null, R.styleable.MainKeyboardView, 0, R.style.MainKeyboardView)
             PointerTracker.init(attrs, null, mock(DrawingProxy::class.java))
             attrs.recycle()
@@ -694,6 +700,7 @@ f""", // no newline at the end
                 event.recycle()
             }
             send(MotionEvent.ACTION_DOWN)
+            assertEquals(1, detector.hits)
             send(MotionEvent.ACTION_UP, 80)
             send(MotionEvent.ACTION_DOWN)
             send(MotionEvent.ACTION_MOVE, 80)
