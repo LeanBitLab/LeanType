@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
-import helium314.keyboard.latin.BuildConfig
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import helium314.keyboard.latin.dictionary.LeanTypeDictionaries
@@ -157,12 +156,11 @@ fun DictionaryDialog(
                     style = MaterialTheme.typography.titleSmall
                 )
                 val hasLeanType = LeanTypeDictionarySection(locale, refreshTrigger) { refreshTrigger++ }
-                // folded when there is a LeanType dictionary. The offline flavor can't tell, so it shows the list
-                val foldable = hasLeanType && BuildConfig.FLAVOR != "offline"
+                // folded below the LeanType row
                 var showHeliBoard by remember { mutableStateOf(false) }
                 if (hasLeanType && (knownDicts.isNotEmpty() || !dictString.isNullOrEmpty()))
-                    HeliBoardSourceHeader(foldable) { showHeliBoard = !showHeliBoard }
-                if (!foldable || showHeliBoard) {
+                    HeliBoardSourceHeader { showHeliBoard = !showHeliBoard }
+                if (!hasLeanType || showHeliBoard) {
                     knownDicts.forEach { (desc, link) ->
                         DownloadableDictionaryRow(locale, desc, link, refreshTrigger) {
                             refreshTrigger++

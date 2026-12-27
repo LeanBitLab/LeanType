@@ -2,7 +2,6 @@
 
 package helium314.keyboard.latin.utils
 
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.settings.dialogs.HeliBoardSourceHeader
 import helium314.keyboard.settings.dialogs.LeanTypeDictionarySection
 import helium314.keyboard.settings.dialogs.ListButton
@@ -160,11 +159,10 @@ fun MissingDictionaryDialog(onDismissRequest: () -> Unit, locale: Locale) {
                 Text(annotatedString)
                 androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 val hasLeanType = LeanTypeDictionarySection(locale, refreshTrigger) { refreshTrigger++ }
-                // folded when there is a LeanType dictionary, like in the dictionary dialog
-                val foldable = hasLeanType && BuildConfig.FLAVOR != "offline"
+                // folded below the LeanType row, like in the dictionary dialog
                 var showHeliBoard by remember { mutableStateOf(false) }
-                if (hasLeanType && knownDicts.isNotEmpty()) HeliBoardSourceHeader(foldable) { showHeliBoard = !showHeliBoard }
-                if (!foldable || showHeliBoard) knownDicts.forEach { (desc, link) ->
+                if (hasLeanType && knownDicts.isNotEmpty()) HeliBoardSourceHeader { showHeliBoard = !showHeliBoard }
+                if (!hasLeanType || showHeliBoard) knownDicts.forEach { (desc, link) ->
                     DownloadableDictionaryRow(locale = locale, desc = desc, link = link, refreshTrigger = refreshTrigger, onRefresh = { refreshTrigger++ })
                 }
             }
