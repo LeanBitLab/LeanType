@@ -663,7 +663,7 @@ fun WelcomeWizard(
 private fun SetupMainDictionaries(subtypes: List<InputMethodSubtype>) {
     val ctx = LocalContext.current
     var refreshTrigger by remember { mutableIntStateOf(0) }
-    val picker = dictionaryFilePicker(null)
+    val picker = dictionaryFilePicker(null) { refreshTrigger++ }
     val dictionaries = remember(subtypes) {
         val bundled = DictionaryInfoUtils.getAssetsDictionaryList(ctx).orEmpty()
             .filter { it.startsWith(DictionaryInfoUtils.MAIN_DICT_PREFIX) }

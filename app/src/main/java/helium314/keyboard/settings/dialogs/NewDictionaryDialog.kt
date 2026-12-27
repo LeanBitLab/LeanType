@@ -4,6 +4,7 @@ package helium314.keyboard.settings.dialogs
 import helium314.keyboard.latin.dictionary.LeanTypeDictionaries
 import helium314.keyboard.latin.dictionary.MainDictChoice
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -47,6 +48,7 @@ fun NewDictionaryDialog(
     cachedFile: File,
     mainLocale: Locale?,
     isLanguagePack: Boolean = false, // a LeanType zip: main dictionary, maybe with next-word data beside it
+    onImported: () -> Unit = {},
 ) {
     // another file can be copied to the same path while the dialog is open
     val (error, header) = remember(cachedFile, cachedFile.lastModified(), cachedFile.length()) { checkDict(cachedFile) }
@@ -87,10 +89,14 @@ fun NewDictionaryDialog(
                 } else {
                     cachedFile.renameTo(dictFile)
                 }
+                if (!installed) {
+                    Toast.makeText(ctx, R.string.dictionary_load_error, Toast.LENGTH_LONG).show()
+                    return@ThreeButtonAlertDialog
+                }
                 // the user's own emoji dictionary replaces the one of a language pack, only one can be used
-                if (installed && type == Dictionary.TYPE_EMOJI)
+                if (type == Dictionary.TYPE_EMOJI)
                     File(dictFile.parentFile, DictPackInstaller.EMOJI_DICT).delete()
-                if (installed && type == Dictionary.TYPE_MAIN) {
+                if (type == Dictionary.TYPE_MAIN) {
                     MainDictChoice.select(dictFile, ctx.prefs())
                     // an imported zip has no known version, so no update is offered for it
                     if (isLanguagePack) ctx.prefs().edit().remove(LeanTypeDictionaries.versionKey(dictFile.parentFile!!.name)).apply()
@@ -104,6 +110,8 @@ fun NewDictionaryDialog(
                     .apply()
                 val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
                 ctx.sendBroadcast(newDictBroadcast)
+                Toast.makeText(ctx, ctx.getString(R.string.language_pack_installed, locale.localizedDisplayName(ctx.resources)), Toast.LENGTH_SHORT).show()
+                onImported()
             },
             confirmButtonText = stringResource(if (dictFile.exists()) R.string.replace_dictionary else R.string.button_import),
             cancelButtonText = stringResource(android.R.string.cancel),
