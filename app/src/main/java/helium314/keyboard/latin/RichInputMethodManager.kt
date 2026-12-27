@@ -18,6 +18,7 @@ import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
 import android.widget.Toast
 import com.leanbitlab.leantype.voice.VoiceConstants
+import helium314.keyboard.compat.isDeviceLocked
 import helium314.keyboard.compat.locale
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.LocaleUtils.getBestMatch
@@ -30,6 +31,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.settings.SettingsDestination
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -290,6 +292,9 @@ class RichInputMethodManager private constructor() {
                         Toast.LENGTH_LONG
                     ).show()
                 }
+                // Android can hide the toast, and the voice input option is chosen there
+                if (!isDeviceLocked(inputMethodService))
+                    (inputMethodService as? LatinIME)?.launchSettings(SettingsDestination.OfflineVoice)
             }
             return@launch
         }

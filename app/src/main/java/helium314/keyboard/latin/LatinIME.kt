@@ -127,6 +127,7 @@ import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.latin.voice.VoiceInputManager
 import helium314.keyboard.latin.voice.VoicePluginManager
 import helium314.keyboard.settings.SettingsActivity2
+import helium314.keyboard.settings.SettingsDestination
 import java.io.FileDescriptor
 import java.io.PrintWriter
 import java.util.Locale
@@ -1715,6 +1716,9 @@ class LatinIME : InputMethodService(),
                                 VoiceInputManager.Companion.VoiceKeyAction.IGNORE -> Unit
                             }
                         }
+                    } else if (!isDeviceLocked(this)) {
+                        // Android hides toasts of a keyboard that may not send notifications
+                        launchSettings(SettingsDestination.OfflineVoice)
                     } else {
                         Toast.makeText(this, "Microphone permission required for voice input. Enable in Settings -> Voice Input", Toast.LENGTH_LONG).show()
                     }
@@ -2316,7 +2320,7 @@ class LatinIME : InputMethodService(),
         }
     }
 
-    fun launchSettings() {
+    fun launchSettings(screen: String? = null) {
         inputLogic.commitTyped(settings.current, LastComposedWord.NOT_A_SEPARATOR)
         requestHideSelf(0)
         keyboardSwitcher.mainKeyboardView?.closing()
@@ -2324,6 +2328,7 @@ class LatinIME : InputMethodService(),
         val intent = Intent(this, SettingsActivity2::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("from_ime", true)
+            putExtra("screen", screen)
         }
         startActivity(intent)
     }
