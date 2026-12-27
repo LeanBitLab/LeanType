@@ -706,6 +706,36 @@ class InputLogicTest {
         assertEquals("hello world there", getText())
     }
 
+    // a form can rewrite its field while a word is typed, which ends the composition: the cursor is where we expect it
+    private fun typeWhilePageRewritesField(type: Int, rewrite: (String) -> String) {
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECTION, false) }
+        setInputType(type)
+        chainInput("arj")
+        latinIME.onUpdateSelection(2, 2, 3, 3, 0, 3)
+        text = rewrite(text)
+        composingStart = -1
+        composingEnd = -1
+        latinIME.onUpdateSelection(3, 3, 3, 3, -1, -1)
+        handleMessages()
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('u'.code))
+        handleMessages()
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('n'.code))
+        handleMessages()
+        assertEquals("arjun", text.lowercase())
+    }
+
+    @Test fun `a web page rewriting the field does not double the typed word`() {
+        val web = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+        typeWhilePageRewritesField(web) { it }
+        typeWhilePageRewritesField(web) { it.uppercase() }
+    }
+
+    @Test fun `an app rewriting the field does not double the typed word`() {
+        typeWhilePageRewritesField(InputType.TYPE_CLASS_TEXT) { it }
+        typeWhilePageRewritesField(InputType.TYPE_CLASS_TEXT) { it.uppercase() }
+    }
+
     @Test fun `a field asking for no learning is incognito although the previous field had the same input type`() {
         reset()
         // like a normal and a private browser tab: same app and input type, only the private one asks for no learning

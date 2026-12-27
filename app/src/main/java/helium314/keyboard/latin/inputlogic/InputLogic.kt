@@ -222,12 +222,12 @@ class InputLogic(
             mDeletedSwipe = null
 
             val isWeb = InputTypeUtils.isWebEditor(getCurrentInputEditorInfo())
-            if (isWeb && mWordComposer.isComposingWord() && composingSpanStart == -1 && composingSpanEnd == -1) {
-                // The web editor / contenteditable JS destroyed our composing span in the DOM.
-                // Reclaim the region if possible; otherwise reset composing state to prevent duplicate characters.
+            if (mWordComposer.isComposingWord() && composingSpanStart == -1 && composingSpanEnd == -1) {
+                // The app or the JS of a web editor destroyed our composing span.
+                // In web editors reclaim the region if possible; otherwise reset composing state to prevent duplicate characters.
                 val now = SystemClock.uptimeMillis()
                 val wordLength = mWordComposer.size()
-                val reclaimed = if (!mIsRecoveringComposingSpan && now - mLastSpanReclaimTime >= 120L && wordLength > 0 && newSelStart >= wordLength) {
+                val reclaimed = if (isWeb && !mIsRecoveringComposingSpan && now - mLastSpanReclaimTime >= 120L && wordLength > 0 && newSelStart >= wordLength) {
                     mIsRecoveringComposingSpan = true
                     mLastSpanReclaimTime = now
                     try {
