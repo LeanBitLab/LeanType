@@ -55,7 +55,7 @@ object JniUtils {
             null
         }
 
-        if (BuildConfig.BUILD_TYPE != "nouserlib" && userSuppliedLibrary != null) {
+        if (BuildConfig.BUILD_TYPE != "nouserlib" && !BuildConfig.FLICK && userSuppliedLibrary != null) {
             var wantedChecksum = expectedDefaultChecksum()
             try {
                 if (app != null) {
@@ -77,7 +77,7 @@ object JniUtils {
             }
         }
 
-        if (!sHaveGestureLib) {
+        if (!sHaveGestureLib && !BuildConfig.FLICK) {
             try {
                 System.loadLibrary(JNI_LIB_NAME_GOOGLE)
                 sHaveGestureLib = true

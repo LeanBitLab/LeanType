@@ -28,6 +28,7 @@ android {
         // the lite release APKs are the ones built with -PenglishOnly
         buildConfigField("boolean", "LITE", providers.gradleProperty("englishOnly").isPresent.toString())
         buildConfigField("String", "BETA_SUFFIX", "\"$betaSuffix\"")
+        buildConfigField("boolean", "FLICK", "false")
         minSdk = 23
         targetSdk = 35
         // ponytail: release version 4.3.3
@@ -96,6 +97,11 @@ android {
                 abiFilters.add("x86_64")
             }
         }
+        create("flick") { // separate app for flick typing, without gesture typing
+            initWith(getByName("release"))
+            applicationIdSuffix = ".flick"
+            buildConfigField("boolean", "FLICK", "true")
+        }
         create("runTests") { // build variant for running tests on CI that skips tests known to fail
             isMinifyEnabled = false
             isJniDebuggable = false
@@ -122,6 +128,10 @@ android {
                 output?.outputFileName = "$number-LeanType_${defaultConfig.versionName}$betaSuffix-${flavor}-${buildType.name}.apk"
             }
         }
+    }
+
+    androidComponents.beforeVariants(androidComponents.selector().withBuildType("flick").withFlavor("privacy" to "offline")) {
+        it.enable = false
     }
 
     // got a little too big for GitHub after some dependency upgrades, so we remove the largest dictionary

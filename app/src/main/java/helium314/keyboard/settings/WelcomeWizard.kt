@@ -339,7 +339,7 @@ fun WelcomeWizard(
                     Step(
                         4,
                         stringResource(R.string.setup_step4_title_libraries),
-                        stringResource(R.string.setup_step4_instruction_libraries),
+                        if (helium314.keyboard.latin.BuildConfig.FLICK) "" else stringResource(R.string.setup_step4_instruction_libraries),
                         stringResource(R.string.next_step),
                         painterResource(R.drawable.ic_arrow_right),
                         { step++ },
@@ -359,51 +359,53 @@ fun WelcomeWizard(
                                 Icon(painterResource(R.drawable.ic_setup_check), null, Modifier.align(Alignment.CenterEnd).padding(end = 16.dp), tint = MaterialTheme.colorScheme.primary)
                             }
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)) {
-                            LoadGestureLibPreference(
-                                title = stringResource(R.string.load_gesture_library),
-                                restartOnSuccess = false,
-                                onSuccess = { 
-                                    requiresRestart = true
-                                    refreshTrigger++ 
-                                }
-                            )
-                            if (gestureLibInstalled) {
-                                Icon(painterResource(R.drawable.ic_setup_check), null, Modifier.align(Alignment.CenterEnd).padding(end = 16.dp), tint = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        var gestureEnabled by remember {
-                            mutableStateOf(ctx.prefs().getBoolean(Settings.PREF_GESTURE_INPUT, helium314.keyboard.latin.settings.Defaults.PREF_GESTURE_INPUT))
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.setup_enable_gesture_typing),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        if (!helium314.keyboard.latin.BuildConfig.FLICK) {
+                            Spacer(Modifier.height(8.dp))
+                            Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)) {
+                                LoadGestureLibPreference(
+                                    title = stringResource(R.string.load_gesture_library),
+                                    restartOnSuccess = false,
+                                    onSuccess = { 
+                                        requiresRestart = true
+                                        refreshTrigger++ 
+                                    }
                                 )
-                                Text(
-                                    text = stringResource(R.string.setup_gesture_typing_summary),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                if (gestureLibInstalled) {
+                                    Icon(painterResource(R.drawable.ic_setup_check), null, Modifier.align(Alignment.CenterEnd).padding(end = 16.dp), tint = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            var gestureEnabled by remember {
+                                mutableStateOf(ctx.prefs().getBoolean(Settings.PREF_GESTURE_INPUT, helium314.keyboard.latin.settings.Defaults.PREF_GESTURE_INPUT))
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.setup_enable_gesture_typing),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.setup_gesture_typing_summary),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                    )
+                                }
+                                androidx.compose.material3.Switch(
+                                    checked = gestureEnabled,
+                                    onCheckedChange = { checked ->
+                                        gestureEnabled = checked
+                                        ctx.prefs().edit().putBoolean(Settings.PREF_GESTURE_INPUT, checked).apply()
+                                    }
                                 )
                             }
-                            androidx.compose.material3.Switch(
-                                checked = gestureEnabled,
-                                onCheckedChange = { checked ->
-                                    gestureEnabled = checked
-                                    ctx.prefs().edit().putBoolean(Settings.PREF_GESTURE_INPUT, checked).apply()
-                                }
-                            )
                         }
                     }
                 } else if (step == 5) {

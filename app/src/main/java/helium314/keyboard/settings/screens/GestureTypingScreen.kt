@@ -79,9 +79,9 @@ fun GestureTypingScreen(
         prefChanged.value
     ) {
         buildList {
-            add(R.string.settings_category_configuration)
-            add(Settings.PREF_GESTURE_INPUT)
-            if (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available) {
+            if (!helium314.keyboard.latin.BuildConfig.FLICK) add(R.string.settings_category_configuration)
+            if (!helium314.keyboard.latin.BuildConfig.FLICK) add(Settings.PREF_GESTURE_INPUT)
+            if (!helium314.keyboard.latin.BuildConfig.FLICK && (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available)) {
                 add(SettingsWithoutKey.LOAD_GESTURE_LIB)
             }
 
@@ -105,10 +105,10 @@ fun GestureTypingScreen(
             add(Settings.PREF_SPACE_HORIZONTAL_SWIPE)
             add(Settings.PREF_DELETE_SWIPE)
             add(Settings.PREF_DELETE_SWIPE_WORD_BY_WORD)
-            add(Settings.PREF_FULL_KEYBOARD_SWIPE)
+            if (!helium314.keyboard.latin.BuildConfig.FLICK) add(Settings.PREF_FULL_KEYBOARD_SWIPE)
             add(Settings.PREF_TOUCHPAD_FULLSCREEN)
             add(R.string.fine_tune_swipes_title)
-            if (Settings.readFullKeyboardSwipe(prefs) != KeyboardActionListener.SWIPE_NO_ACTION
+            if (!helium314.keyboard.latin.BuildConfig.FLICK && Settings.readFullKeyboardSwipe(prefs) != KeyboardActionListener.SWIPE_NO_ACTION
                 || Settings.readHorizontalSpaceSwipe(prefs) == KeyboardActionListener.SWIPE_SWITCH_LANGUAGE) {
                 add(Settings.PREF_LANGUAGE_SWIPE_DISTANCE)
             }

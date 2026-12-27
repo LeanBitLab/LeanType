@@ -255,6 +255,8 @@ class MainKeyboardView @JvmOverloads constructor(
         mKeyPreviewChoreographer.placeAndShowKeyPreview(key, kbd.mIconsSet, keyDrawParams, fullWidth, mOriginCoords, mDrawingPreviewPlacerView)
     }
 
+    override fun showFlickPreview(key: Key, label: String?) { mKeyPreviewChoreographer.setPreviewLabel(key, label) }
+
     private fun dismissKeyPreviewWithoutDelay(key: Key) { mKeyPreviewChoreographer.dismissKeyPreviewWithoutDelay(key); invalidateKey(key) }
 
     override fun onKeyReleased(key: Key, withAnimation: Boolean) {

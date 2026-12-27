@@ -52,6 +52,10 @@ class KeyPreviewChoreographer(private val mParams: KeyPreviewDrawParams) {
         return key != null && mShowingKeyPreviewViews.containsKey(key)
     }
 
+    fun setPreviewLabel(key: Key, label: String?) {
+        mShowingKeyPreviewViews[key]?.text = label ?: key.previewLabel
+    }
+
     fun dismissKeyPreview(key: Key?) {
         if (key == null) return
         val duration = Settings.getAnimationDuration(35)

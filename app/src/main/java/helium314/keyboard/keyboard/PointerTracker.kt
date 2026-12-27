@@ -135,6 +135,11 @@ class PointerTracker private constructor(
     private var mKeySwipeAllowed = false
     private var mFullSwipeStarted = false
 
+    // flick build only: true while this pointer stays on its first key, and the flick it currently makes
+    private var mFlickAllowed = false
+    private var mFlickDirection: FlickDirection? = null
+    private var mFlick: KeyFlick? = null
+
     private var mInTouchpadMode = false
     private var mTouchpadLastX = 0
     private var mTouchpadLastY = 0
@@ -577,6 +582,8 @@ class PointerTracker private constructor(
                 (key != null && key.isModifier() && !(isEmojiClipBottomRow && key.code == KeyCode.ALPHA)) ||
                 mKeyDetector.alwaysAllowsKeySelectionByDraggingFinger()
         mFullSwipeStarted = false
+        resetFlick()
+        mFlickAllowed = KeyFlick.isAllowed(key, mKeyboard)
         if (key != null && isSwiper(key) && !sInGesture) {
             mKeySwipeAllowed = true
             sInKeySwipe = true
@@ -1046,6 +1053,29 @@ class PointerTracker private constructor(
         }
     }
 
+    private fun updateFlick(key: Key, x: Int, y: Int) {
+        val direction = FlickDirection.of(x - CoordinateUtils.x(mDownCoordinates), y - CoordinateUtils.y(mDownCoordinates),
+            mKeyboard?.mMostCommonKeyHeight ?: return)
+        if (direction == mFlickDirection) return
+        mFlickDirection = direction
+        mFlick = direction?.let { KeyFlick.of(key, it, mKeyboard?.mId?.locale ?: Locale.ROOT) }
+        if (mFlick != null) getTimerProxy().cancelKeyTimersOf(this)
+        sDrawingProxy?.showFlickPreview(key, mFlick?.label)
+    }
+
+    private fun resetFlick() {
+        mFlickAllowed = false
+        mFlickDirection = null
+        mFlick = null
+    }
+
+    private fun sendFlick(key: Key, flick: KeyFlick, eventTime: Long) {
+        sTypingTimeRecorder?.onCodeInput(flick.code, eventTime)
+        if (flick.code == KeyCode.MULTIPLE_CODE_POINTS) sListener.onTextInput(flick.outputText)
+        else sListener.onCodeInput(flick.code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+        callListenerOnRelease(key, key.code, false)
+    }
+
     private fun checkAndWarnMissingDictionaryForGesture() {
         val now = SystemClock.uptimeMillis()
         if (now - sLastMissingDictToastTime < MISSING_DICT_TOAST_INTERVAL_MS) return
@@ -1059,6 +1089,12 @@ class PointerTracker private constructor(
 
         if (mKeySwipeAllowed || sTouchpadModeActive || sPersistentTouchpadModeActive) {
             onKeySwipe(oldKey?.code ?: 0, x, y, eventTime)
+            return
+        }
+
+        if (mFlickAllowed && oldKey != null) {
+            onMoveKey(x, y)
+            updateFlick(oldKey, x, y)
             return
         }
 
@@ -1123,6 +1159,11 @@ class PointerTracker private constructor(
         resetKeySelectionByDraggingFinger()
         mIsDetectingGesture = false
         val currentKey = mCurrentKey
+        if (mFlickAllowed && currentKey != null && !mIsTrackingForActionDisabled && !isShowingPopupKeysPanel()) {
+            updateFlick(currentKey, x, y)
+        }
+        val flick = mFlick
+        resetFlick()
         mCurrentKey = null
         val currentRepeatingKeyCode = mCurrentRepeatingKeyCode
         mCurrentRepeatingKeyCode = Constants.NOT_A_CODE
@@ -1189,7 +1230,8 @@ class PointerTracker private constructor(
         if (currentKey != null && currentKey.isRepeatable() && (currentKey.code == currentRepeatingKeyCode) && !isInDraggingFinger) {
             return
         }
-        detectAndSendKey(currentKey, mKeyX, mKeyY, eventTime)
+        if (flick != null && currentKey != null) sendFlick(currentKey, flick, eventTime)
+        else detectAndSendKey(currentKey, mKeyX, mKeyY, eventTime)
         if (isInSlidingKeyInput) {
             callListenerOnFinishSlidingInput()
         }
@@ -1285,6 +1327,7 @@ class PointerTracker private constructor(
         mInVerticalSwipe = false
         mVerticalSwipeAction = KeyboardActionListener.SWIPE_NO_ACTION
         getTimerProxy().cancelKeyTimersOf(this)
+        resetFlick()
         val currentKey = mCurrentKey
         mCurrentKey = null
         setReleasedKeyGraphics(currentKey, true)
