@@ -25,7 +25,7 @@ class CopyThemeTest {
     @Test
     fun pressedBackgroundsAreIndependentAndResetToTheCurrentKeyColors() {
         val prefs = context.prefs()
-        KeyboardTheme.copyTheme(KeyboardTheme.THEME_OCEAN, "mine", context, false)
+        // Older theme exports can contain only the explicit color map.
         KeyboardTheme.writeUserMoreColors(prefs, "mine", 2)
         val overrides = KeyboardTheme.readUserAllColors(prefs, "mine", null)
         val key = 0xff234567.toInt()
@@ -50,6 +50,9 @@ class CopyThemeTest {
             assertEquals(idle, colorsOf("copy"))
             assertEquals(0, copy.getPressedColor(ColorType.KEY_BACKGROUND))
             assertEquals(0x70445566, copy.getPressedColor(ColorType.FUNCTIONAL_KEY_BACKGROUND))
+            for (type in listOf(ColorType.SPACE_BAR_BACKGROUND, ColorType.ACTION_KEY_BACKGROUND)) {
+                assertEquals(original.getPressedColor(type), copy.getPressedColor(type))
+            }
             overrides.remove(ColorType.PRESSED_KEY_BACKGROUND)
             KeyboardTheme.writeUserAllColors(prefs, "mine", overrides)
             val reset = KeyboardTheme.getThemeColorsForPreview("mine", context, false)
