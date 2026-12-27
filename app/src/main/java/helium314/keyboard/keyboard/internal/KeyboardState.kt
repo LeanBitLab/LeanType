@@ -484,7 +484,11 @@ class KeyboardState(private val switchActions: SwitchActions) {
         }
         when (code) {
             KeyCode.SHIFT        -> onReleaseShift(withSliding, autoCapsFlags, recapitalizeMode)
-            KeyCode.CAPS_LOCK    -> setShiftLocked(!alphabetShiftState.isShiftLocked)
+            KeyCode.CAPS_LOCK    -> {
+                setShiftLocked(!alphabetShiftState.isShiftLocked)
+                // a long press on shift sends this code instead of the release of shift
+                shiftKeyState.onRelease()
+            }
             KeyCode.SYMBOL_ALPHA -> onReleaseAlphaSymbol(withSliding, autoCapsFlags, recapitalizeMode)
             KeyCode.SYMBOL       -> onReleaseSymbol(withSliding, autoCapsFlags, recapitalizeMode)
             KeyCode.ALPHA        -> onReleaseAlpha(withSliding, autoCapsFlags, recapitalizeMode)
