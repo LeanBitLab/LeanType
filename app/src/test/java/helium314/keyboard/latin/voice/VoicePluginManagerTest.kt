@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.ResolveInfo
+import android.content.pm.ServiceInfo
 import android.os.Binder
 import android.os.IBinder
 import android.os.Looper
@@ -30,6 +32,8 @@ class VoicePluginManagerTest {
     private class FakeBindContext(base: Context) : ContextWrapper(base) {
         var bindCalls = 0
         var unbindCalls = 0
+        /** as on the phones of voice plugin issue 12: the service does not exist when asked for by name */
+        var hideComponent = false
         var lastConn: ServiceConnection? = null
         private var activeConn: ServiceConnection? = null
 
@@ -39,6 +43,7 @@ class VoicePluginManagerTest {
 
         override fun bindService(service: Intent, conn: ServiceConnection, flags: Int): Boolean {
             bindCalls++
+            if (hideComponent && service.component != null) return false
             lastConn = conn
             activeConn = conn
             return true
@@ -73,6 +78,26 @@ class VoicePluginManagerTest {
     fun aPluginThatFailsTheSignatureCheckIsNotBound() {
         assertFalse(VoicePluginManager(fakeContext, checkSignature = true).bindIfNeeded())
         assertNull(fakeContext.lastConn)
+    }
+
+    @Test
+    fun aServiceNotFoundByNameIsFoundAndBoundByAction() {
+        fakeContext.hideComponent = true
+        assertFalse(manager.isPluginInstalled())
+        val service = ServiceInfo().apply {
+            packageName = "com.leanbitlab.leantype.voice.offline"
+            name = "com.leanbitlab.leantype.voice.offline.VoiceEngineService"
+        }
+        shadowOf(fakeContext.packageManager).addResolveInfoForIntent(
+            Intent("com.leanbitlab.leantype.voice.offline.ENGINE").setPackage(service.packageName),
+            ResolveInfo().apply { serviceInfo = service }
+        )
+        assertTrue(manager.isPluginInstalled())
+        assertTrue(manager.bindIfNeeded())
+        assertEquals(2, fakeContext.bindCalls)
+        assertEquals(1, fakeContext.unbindCalls) // the refused one is released
+        fakeContext.simulateConnected()
+        assertTrue(manager.isPluginConnected())
     }
 
     @Test

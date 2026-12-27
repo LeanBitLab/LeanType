@@ -2,6 +2,7 @@
 package helium314.keyboard.latin.voice
 
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import com.leanbitlab.leantype.gif.SigningCerts
 import android.content.ComponentName
 import android.content.Context
@@ -83,11 +84,20 @@ class VoicePluginManager(
         this.connectionListener = listener
     }
 
-    fun isPluginInstalled(): Boolean {
-        val intent = Intent().apply { component = resolveServiceComponent() }
-        val list = context.packageManager.queryIntentServices(intent, 0)
-        return list.isNotEmpty()
+    fun isPluginInstalled(): Boolean = serviceIntents().any(::isServiceFound)
+
+    private fun isServiceFound(intent: Intent) = context.packageManager.queryIntentServices(intent, 0).isNotEmpty()
+
+    /**
+     * The ways to reach the plugin service, preferred one first. Some phones report that the service does not exist
+     * when asked for its name, although it is installed (voice plugin issue 12), so also ask by action.
+     */
+    private fun serviceIntents(): List<Intent> {
+        val component = resolveServiceComponent()
+        return listOf(Intent().setComponent(component), Intent(SERVICE_ACTION).setPackage(component.packageName))
     }
+
+    private fun serviceIntent(): Intent = serviceIntents().let { all -> all.firstOrNull(::isServiceFound) ?: all.first() }
 
     fun isPluginConnected(): Boolean = engine != null && isBound
 
@@ -162,22 +172,23 @@ class VoicePluginManager(
                 return false
             }
         }
-        val intent = Intent().apply { this.component = component }
-
-        Log.i(TAG, "Binding to voice plugin service: $component")
         isConnecting = true
         val flags = Context.BIND_AUTO_CREATE or Context.BIND_NOT_FOREGROUND
-        val success = try {
-            context.bindService(intent, connection, flags)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to bind to voice plugin service", e)
-            false
+        val success = serviceIntents().any { intent ->
+            Log.i(TAG, "Binding to voice plugin service: ${intent.component ?: intent.action}")
+            val bound = try {
+                context.bindService(intent, connection, flags)
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to bind to voice plugin service", e)
+                false
+            }
+            // a refused bind still has to be released
+            if (!bound) try { context.unbindService(connection) } catch (e: Exception) { }
+            bound
         }
 
         if (!success) {
             isConnecting = false
-            // a refused bind still has to be released
-            try { context.unbindService(connection) } catch (e: Exception) { }
             bindError = if (isPluginInstalled())
                 "Android refused to start the voice plugin. Restart the phone or reinstall the plugin."
             else context.getString(R.string.voice_plugin_not_installed)
@@ -193,8 +204,23 @@ class VoicePluginManager(
         } catch (e: Exception) {
             return "package not found"
         }
-        return "service found=${isPluginInstalled()}, enabled=${app.enabled}, " +
-            "stopped=${app.flags and ApplicationInfo.FLAG_STOPPED != 0}"
+        val pm = context.packageManager
+        val (byName, byAction) = serviceIntents()
+        val anyState = PackageManager.MATCH_DISABLED_COMPONENTS or
+            PackageManager.MATCH_DIRECT_BOOT_AWARE or PackageManager.MATCH_DIRECT_BOOT_UNAWARE
+        val services = try {
+            pm.getPackageInfo(packageName, PackageManager.GET_SERVICES or anyState).services?.map { "${it.name} enabled=${it.enabled}" }
+        } catch (e: Exception) {
+            e.toString()
+        }
+        val state = try {
+            pm.getComponentEnabledSetting(byName.component!!).toString()
+        } catch (e: Exception) {
+            e.toString()
+        }
+        return "service found by name=${isServiceFound(byName)}, by action=${isServiceFound(byAction)}, " +
+            "in any state=${pm.queryIntentServices(byName, anyState).isNotEmpty()}, component state=$state, services=$services, " +
+            "enabled=${app.enabled}, stopped=${app.flags and ApplicationInfo.FLAG_STOPPED != 0}"
     }
 
     // The plugin is bound without foreground priority, which saves battery while it waits, but then Android
@@ -215,7 +241,7 @@ class VoicePluginManager(
         if (active) {
             if (!isBound) return
             isBoosted = try {
-                context.bindService(Intent().apply { component = resolveServiceComponent() }, boostConnection, Context.BIND_AUTO_CREATE)
+                context.bindService(serviceIntent(), boostConnection, Context.BIND_AUTO_CREATE)
             } catch (e: Exception) {
                 Log.w(TAG, "Could not raise the priority of the voice plugin", e)
                 false
@@ -392,7 +418,7 @@ class VoicePluginManager(
         val importConnection = HoldConnection()
         val app = context.applicationContext
         try {
-            app.bindService(Intent().apply { component = resolveServiceComponent() }, importConnection, Context.BIND_AUTO_CREATE)
+            app.bindService(serviceIntent(), importConnection, Context.BIND_AUTO_CREATE)
         } catch (e: Exception) {
             Log.w(TAG, "Could not hold the voice plugin for the import", e)
         }
@@ -536,6 +562,7 @@ class VoicePluginManager(
     companion object {
         private const val VOICE_PLUGIN_CERTIFICATE = "c537f49420355ff10423355bb7345caf83ca844d6416e364c53ca3db4494f119"
         private const val TAG = "VoicePluginManager"
+        private const val SERVICE_ACTION = "com.leanbitlab.leantype.voice.offline.ENGINE"
         private const val IMPORT_UNBIND_DELAY_MS = 30_000L
         private const val UNBIND_RETRY_DELAY_MS = 15_000L
         private const val IMPORT_POLL_DELAY_MS = 300L
