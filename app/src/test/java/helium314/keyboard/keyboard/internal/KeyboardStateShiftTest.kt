@@ -233,4 +233,54 @@ class KeyboardStateShiftTest {
         keyboardState.resetToAlphabet()
         assertTrue("Alphabet keyboard must be set by resetToAlphabet", setAlphabetKeyboardCallCount > initialAlphabetCalls)
     }
+
+    @Test
+    fun testOneTapLeavesCapsLockAfterLongPress() {
+        for (autoCaps in listOf(Constants.TextUtils.CAP_MODE_OFF, TextUtils.CAP_MODE_SENTENCES)) {
+            keyboardState.onLoadKeyboard(autoCaps, null, false)
+            longPressShift(autoCaps)
+            assertTrue("Long press should lock", keyboardState.isAlphabetShiftLocked)
+
+            tapShift(autoCaps)
+            assertFalse("One tap should unlock, auto caps $autoCaps", keyboardState.isAlphabetShiftLocked)
+        }
+    }
+
+    @Test
+    fun testOneTapShiftsAfterLongPressLeavesCapsLock() {
+        longPressShift()
+        longPressShift()
+        assertFalse("Second long press should unlock", keyboardState.isAlphabetShiftLocked)
+        assertFalse("Second long press should unshift", keyboardState.isAlphabetShifted)
+
+        tapShift()
+        assertTrue("One tap should shift", keyboardState.isAlphabetShifted)
+        assertFalse("One tap should not lock", keyboardState.isAlphabetShiftLocked)
+    }
+
+    @Test
+    fun testCapsLockFromLongPressStaysWhileTyping() {
+        longPressShift()
+        repeat(2) {
+            keyboardState.onPressKey('a'.code, false, Constants.TextUtils.CAP_MODE_OFF, null)
+            keyboardState.onReleaseKey('a'.code, false, Constants.TextUtils.CAP_MODE_OFF, null)
+            keyboardState.onUpdateShiftState(Constants.TextUtils.CAP_MODE_OFF, null)
+        }
+        assertTrue("Typing should keep caps lock", keyboardState.isAlphabetShiftLocked)
+
+        tapShift()
+        assertFalse("One tap should unlock", keyboardState.isAlphabetShiftLocked)
+    }
+
+    private fun tapShift(autoCaps: Int = Constants.TextUtils.CAP_MODE_OFF) {
+        keyboardState.onPressKey(KeyCode.SHIFT, true, autoCaps, null)
+        keyboardState.onReleaseKey(KeyCode.SHIFT, false, autoCaps, null)
+    }
+
+    // PointerTracker stops tracking the finger on a long press, so the release of shift is never sent
+    private fun longPressShift(autoCaps: Int = Constants.TextUtils.CAP_MODE_OFF) {
+        keyboardState.onPressKey(KeyCode.SHIFT, true, autoCaps, null)
+        keyboardState.onPressKey(KeyCode.CAPS_LOCK, true, autoCaps, null)
+        keyboardState.onReleaseKey(KeyCode.CAPS_LOCK, false, autoCaps, null)
+    }
 }
