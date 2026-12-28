@@ -447,17 +447,22 @@ class DynamicColors(
         if (color == ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND) {
             return if (themeStyle == STYLE_HOLO) adjustedBackground else accent
         }
-        if (color == ColorType.KEY_BACKGROUND) {
-            return if (!hasKeyBorders) (if (!isNight) adjustedFunctionalKey else functionalKey)
-            else (if (!isNight) adjustedBackground else adjustedKeyBackground)
-        }
-        if (color == ColorType.FUNCTIONAL_KEY_BACKGROUND) {
-            return if (!hasKeyBorders) (if (!isNight) adjustedFunctionalKey else functionalKey)
-            else when {
-                !isNight -> doubleAdjustedFunctionalKey
-                variant != Variant.DEFAULT -> functionalKey
-                else -> doubleAdjustedKeyBackground
+        if (color == ColorType.KEY_BACKGROUND || color == ColorType.FUNCTIONAL_KEY_BACKGROUND) {
+            val functional = color == ColorType.FUNCTIONAL_KEY_BACKGROUND
+            // same as the colors of a key that is not pressed in the state lists above
+            val normal = when {
+                !hasKeyBorders -> background
+                !functional -> keyBackground
+                isNight && variant == Variant.DEFAULT -> doubleAdjustedKeyBackground
+                else -> functionalKey
             }
+            val pressed = when {
+                !hasKeyBorders -> if (!isNight) adjustedFunctionalKey else functionalKey
+                !functional -> if (!isNight) adjustedBackground else adjustedKeyBackground
+                !isNight -> doubleAdjustedFunctionalKey
+                else -> normal
+            }
+            return visiblePressedColor(pressed, normal, keyText, themeStyle)
         }
         if (color == ColorType.SPACE_BAR_BACKGROUND) {
             return if (themeStyle == STYLE_HOLO) spaceBar
@@ -687,14 +692,17 @@ class DefaultColors (
         }
         if (!hasKeyBorders) {
             if (color == ColorType.KEY_BACKGROUND || color == ColorType.FUNCTIONAL_KEY_BACKGROUND) {
-                return keyBackground
+                return visiblePressedColor(keyBackground, background, keyText, themeStyle)
             }
             if (color == ColorType.SPACE_BAR_BACKGROUND) {
                 val borderlessSpaceBar = androidx.core.graphics.ColorUtils.blendARGB(background, spaceBar, 0.45f)
                 return brightenOrDarken(borderlessSpaceBar, true)
             }
         }
-        return brightenOrDarken(get(color), true)
+        val pressed = brightenOrDarken(get(color), true)
+        return if (color == ColorType.KEY_BACKGROUND || color == ColorType.FUNCTIONAL_KEY_BACKGROUND)
+                visiblePressedColor(pressed, get(color), keyText, themeStyle)
+            else pressed
     }
 }
 
@@ -817,6 +825,27 @@ private fun colorFilter(color: Int, mode: BlendModeCompat = BlendModeCompat.MODU
     // null is only returned for unsupported blend modes, which are not used here
     return BlendModeColorFilterCompat.createBlendModeColorFilterCompat(color, mode)
         ?: error("unsupported blend mode for color filter: $mode")
+}
+
+/**
+ *  [pressed], or a shade of [normal] if a key with that color would look like it is not pressed, or hide its [text].
+ *  Holo keys are partly transparent, so the contrast of their text can't be told from the colors.
+ */
+private fun visiblePressedColor(pressed: Int, normal: Int, text: Int, themeStyle: String): Int {
+    // users can set transparent colors, and their contrast is not defined
+    if (Color.alpha(pressed) < 255 || Color.alpha(normal) < 255) return pressed
+    val minTextContrast = if (themeStyle == STYLE_HOLO) 0.0 else minOf(3.0, ColorUtils.calculateContrast(text, normal))
+    fun isVisible(color: Int, minContrast: Double) = ColorUtils.calculateContrast(color, normal) >= minContrast
+            && ColorUtils.calculateContrast(text, color) >= minTextContrast
+    if (isVisible(pressed, 1.1)) return pressed
+    // away from the text color first, as this keeps the text readable
+    val textIsLight = ColorUtils.calculateLuminance(text) > ColorUtils.calculateLuminance(normal)
+    val shades = if (textIsLight) listOf(Color.BLACK, Color.WHITE) else listOf(Color.WHITE, Color.BLACK)
+    for (step in 1..10) for (shade in shades) {
+        val color = ColorUtils.blendARGB(normal, shade, step * 0.05f)
+        if (isVisible(color, 1.25)) return color
+    }
+    return pressed
 }
 
 private fun pressedStateList(pressed: Int, normal: Int): ColorStateList {
