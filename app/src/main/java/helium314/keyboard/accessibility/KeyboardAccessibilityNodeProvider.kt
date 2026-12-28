@@ -210,7 +210,8 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
             if (key.isLongPressEnabled) {
                 info.addAction(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK)
             }
-            key.flicks?.forEachIndexed { i, flick ->
+            // the names would tell what a password can contain, like the description of the key
+            if (key.flicks != null && !mAccessibilityUtils.shouldObscureInput(mKeyboard?.mId?.mEditorInfo)) key.flicks?.forEachIndexed { i, flick ->
                 if (flick != null && flick.code != KeyCode.NOT_SPECIFIED) info.addAction(
                     AccessibilityNodeInfoCompat.AccessibilityActionCompat(FLICK_ACTION + i, flick.description(mKeyboardView.context)))
             }

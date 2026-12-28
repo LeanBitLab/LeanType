@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.NinePatchDrawable
+import android.os.Build
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.View
@@ -71,6 +72,7 @@ open class KeyboardView @JvmOverloads constructor(
     private var mOffscreenBuffer: Bitmap? = null
     private var mShowsHints = false
     private val mFlickIcons = HashMap<String, Drawable?>()
+    private val mKeyOutline = Outline()
     private var mIconScaleFactor = 1f
     private val mOffscreenCanvas = Canvas()
     private val mPaint = Paint()
@@ -531,6 +533,8 @@ open class KeyboardView @JvmOverloads constructor(
                 mFontSizeMultiplier
             }
             paint.textSize = key.selectTextSize(params) * fontMultiplier
+            // keep the choices around the letter readable in low rows, e.g. in landscape
+            if (key.flicks != null && mShowsHints && label.length == 1) paint.textSize = min(paint.textSize, keyHeight * 0.52f)
             // Floating keyboard only (narrow keys), and only for multi-character labels such as "123".
             // Single-character labels must keep the uniform font size: fitting them per key would make
             // wide glyphs (w, m, ш, щ) smaller than the other letters in the same row.
@@ -674,8 +678,10 @@ open class KeyboardView @JvmOverloads constructor(
         }
 
         if (label == null && icon != null) {
-            val iconWidth = if (key.code == Constants.CODE_SPACE && icon is NinePatchDrawable) (keyWidth * mSpacebarIconWidthRatio * mIconScaleFactor).toInt() else (min(icon.intrinsicWidth, keyWidth) * mIconScaleFactor).toInt()
-            val iconHeight = (icon.intrinsicHeight * mIconScaleFactor).toInt()
+            val iconScale = if (key.flicks == null || !mShowsHints) mIconScaleFactor
+                else min(mIconScaleFactor, 0.55f * keyHeight / max(1, icon.intrinsicHeight))
+            val iconWidth = if (key.code == Constants.CODE_SPACE && icon is NinePatchDrawable) (keyWidth * mSpacebarIconWidthRatio * iconScale).toInt() else (min(icon.intrinsicWidth, keyWidth) * iconScale).toInt()
+            val iconHeight = (icon.intrinsicHeight * iconScale).toInt()
             val iconY = if (key.isAlignIconToBottom()) keyHeight - iconHeight else (keyHeight - iconHeight) / 2
             val iconX = (keyWidth - iconWidth) / 2
             setKeyIconColor(key, icon, kb)
@@ -690,7 +696,7 @@ open class KeyboardView @JvmOverloads constructor(
             drawLongPressBar(key, canvas, paint)
     }
 
-    /** Draws what the flicks of the key do around its label, or only the one the finger is making now. */
+    /** Draws what the flicks of the key do around its label, the one the finger is making now is larger. */
     private fun drawFlicks(key: Key, flicks: List<KeyFlick?>, canvas: Canvas, paint: Paint, params: KeyDrawParams) {
         val active = key.activeFlick
         val hexBg = getHexFunctionalBgColor(key)
@@ -699,29 +705,48 @@ open class KeyboardView @JvmOverloads constructor(
             key.hasFunctionalBackground() -> ColorType.FUNCTIONAL_KEY_TEXT
             else -> ColorType.KEY_TEXT
         }).let { if (hexBg != null && hasLowContrast(it, hexBg)) getContrastingColor(hexBg) else it }
-        val alpha = params.mAnimAlpha * (if (active == null) 0.6f else 1f)
-        val color = (baseColor and 0x00FFFFFF) or (alpha.toInt() shl 24)
-        val size = min(params.mHintLetterSize * (mSettingsValues ?: Settings.getValues()).mSecondaryFontScale, min(key.drawWidth, key.height) / 4f)
+        val normalSize = min(params.mHintLetterSize * (mSettingsValues ?: Settings.getValues()).mSecondaryFontScale, min(key.drawWidth, key.height) / 4f)
+        val cornerInset = getKeyCornerRadius(key) * 0.3f
         paint.typeface = mTypeface ?: Typeface.DEFAULT_BOLD
         paint.textAlign = Paint.Align.CENTER
-        paint.color = color
         for (direction in FlickDirection.entries) {
             val flick = flicks[direction.ordinal] ?: continue
+            val isActive = flick == active
             // a capital needs no hint, it is not set by the layout
-            if (if (active == null) direction == FlickDirection.S && key.flicks?.get(direction.ordinal) == null else flick != active) continue
-            val x = key.drawWidth / 2f + direction.dx.compareTo(0f) * (key.drawWidth / 2f - size * 0.7f)
-            val y = key.height / 2f + direction.dy.compareTo(0f) * (key.height / 2f - size * 0.6f)
+            if (!isActive && (!mShowsHints || direction == FlickDirection.S && key.flicks?.get(direction.ordinal) == null)) continue
+            val size = if (isActive) normalSize * 1.25f else normalSize
+            val alpha = params.mAnimAlpha * (if (isActive) 1f else 0.6f)
+            paint.color = (baseColor and 0x00FFFFFF) or (alpha.toInt() shl 24)
             val label = flick.label
+            var halfWidth = size / 2f
             if (label != null) {
                 paint.textSize = size
-                paint.textSize = size * min(0.9f, key.drawWidth / 3f / TypefaceUtils.getStringWidth(label, paint))
+                paint.textSize = size * min(0.9f, key.drawWidth * 0.28f / TypefaceUtils.getStringWidth(label, paint))
+                halfWidth = TypefaceUtils.getStringWidth(label, paint) / 2f
+            }
+            val inset = size * 0.15f + if (direction.dx != 0f && direction.dy != 0f) cornerInset else 0f
+            val x = key.drawWidth / 2f + direction.dx.compareTo(0f) * (key.drawWidth / 2f - halfWidth - inset)
+            val y = key.height / 2f + direction.dy.compareTo(0f) * (key.height / 2f - size / 2f - inset)
+            if (label != null) {
                 canvas.drawText(label, x, y - (paint.ascent() + paint.descent()) / 2f, paint)
             } else {
                 val icon = mFlickIcons.getOrPut(flick.icon ?: continue) { newFlickIcon(flick.icon) } ?: continue
-                icon.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
+                icon.colorFilter = PorterDuffColorFilter(paint.color, PorterDuff.Mode.SRC_IN)
                 drawIcon(canvas, icon, (x - size / 2f).toInt(), (y - size / 2f).toInt(), size.toInt(), size.toInt())
             }
         }
+    }
+
+    /** The radius the background of the [key] was just drawn with, including the one set by the user. */
+    private fun getKeyCornerRadius(key: Key): Float {
+        val max = min(key.drawWidth, key.height) / 2f
+        val isFunctional = key.hasFunctionalBackground() || key.hasActionKeyBackground()
+        if (keyboard?.isHexagonal == true) return max
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
+            return if (isFunctional && mColors.themeStyle == KeyboardTheme.STYLE_ROUNDED) max else 0f
+        mKeyOutline.setEmpty()
+        key.selectBackgroundDrawable(mKeyBackground, mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground).getOutline(mKeyOutline)
+        return mKeyOutline.radius.coerceIn(0f, max)
     }
 
     /** A copy, because the icon set is shared with popups and other keys that color their icons differently. */
