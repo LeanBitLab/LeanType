@@ -64,9 +64,9 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• New: experimental Flick version with flick typing instead of gesture typing (on GitHub)",
-    "• Fixed: voice plugin reported as not installed on some Motorola phones",
-    "• Fixed: one tap on shift leaves caps lock after a long press"
+    "• Fixed: crash when opening the keyboard switch setting with a language enabled twice",
+    "• Fixed: crash while typing when suggestions could not be read",
+    "• Fixed: GIF search messages were drawn over the old GIFs"
 )
 
 @Composable
