@@ -271,7 +271,7 @@ object SubtypeSettings {
             // get best match
                 ?: LocaleUtils.getBestMatch(locale, resourceSubtypesByLocale.keys) { it }?.let { resourceSubtypesByLocale[it] }
             subtypesOfLocale?.firstOrNull()
-        }
+        }.distinct() // several system locales can have the same best match
         if (subtypes.isEmpty()) {
             // hardcoded fallback to en-US for weird cases
             resourceSubtypesByLocale[Locale.US]?.firstOrNull()?.let { systemSubtypes.add(it) }
@@ -330,7 +330,8 @@ object SubtypeSettings {
                 continue
             }
 
-            newSubtypes.add(subtype)
+            if (subtype !in newSubtypes) // different settings strings can mean the same subtype
+                newSubtypes.add(subtype)
         }
         synchronized(enabledSubtypes) {
             enabledSubtypes.clear()
