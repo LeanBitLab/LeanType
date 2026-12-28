@@ -429,5 +429,6 @@ private fun getDirectImeSwitchItems(context: Context): List<Pair<String, String>
             }
         }
     }
-    return items
+    // another keyboard may report a subtype twice, and the list dialog needs unique items
+    return items.distinct()
 }

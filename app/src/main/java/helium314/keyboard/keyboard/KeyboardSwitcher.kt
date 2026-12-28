@@ -13,6 +13,8 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -1195,6 +1197,11 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
     }
 
     fun showToast(text: String, briefToast: Boolean) {
+        // also called from background threads, e.g. when getting suggestions fails, but views need the main thread
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            Handler(Looper.getMainLooper()).post { showToast(text, briefToast) }
+            return
+        }
         val latinIme = mLatinIME ?: return
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
             val toastLength = if (briefToast) Toast.LENGTH_SHORT else Toast.LENGTH_LONG

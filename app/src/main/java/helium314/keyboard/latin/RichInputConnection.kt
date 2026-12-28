@@ -756,20 +756,23 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
         if (lastIndex == -1) return true
 
         val lastChar = textField[lastIndex]
-        val composingLength = mComposingText.length
+        // copies, because the main thread may change the text while suggestions are fetched in the background
+        val composing = mComposingText.toString()
+        val committed = mCommittedTextBeforeComposingText.toString()
+        val composingLength = composing.length
 
         val lastCachedChar = when {
-            composingLength > 0 -> mComposingText[composingLength - 1]
-            mCommittedTextBeforeComposingText.isNotEmpty() ->
-                mCommittedTextBeforeComposingText[mCommittedTextBeforeComposingText.length - 1]
+            composingLength > 0 -> composing[composingLength - 1]
+            committed.isNotEmpty() ->
+                committed[committed.length - 1]
             else -> return true
         }
 
         if (lastCachedChar != lastChar) {
             val cachedText = if (composingLength > 0) {
-                mCommittedTextBeforeComposingText.toString() + mComposingText.toString()
+                committed + composing
             } else {
-                mCommittedTextBeforeComposingText.toString()
+                committed
             }
             val allowedInFlight = if (mPendingInFlightDeletions > 0) mPendingInFlightDeletions else 1
             if (textField.length > cachedText.length &&
@@ -787,11 +790,11 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
             val currentTextFieldChar = textField[lastIndex - i]
 
             val currentCachedChar = if (i < composingLength) {
-                mComposingText[composingLength - 1 - i]
+                composing[composingLength - 1 - i]
             } else {
-                val index = mCommittedTextBeforeComposingText.length - 1 - (i - composingLength)
-                if (index < mCommittedTextBeforeComposingText.length && index >= 0) {
-                    mCommittedTextBeforeComposingText[index]
+                val index = committed.length - 1 - (i - composingLength)
+                if (index < committed.length && index >= 0) {
+                    committed[index]
                 } else {
                     return lastIndex > 100
                 }
