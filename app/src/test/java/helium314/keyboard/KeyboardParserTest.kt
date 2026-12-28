@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import kotlin.test.assertNotEquals
+import org.robolectric.annotation.GraphicsMode
+import helium314.keyboard.keyboard.MainKeyboardView
+import helium314.keyboard.keyboard.KeyboardTheme
+import android.view.ContextThemeWrapper
+import android.graphics.Canvas
+import android.graphics.Bitmap
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
 import androidx.core.content.edit
@@ -994,6 +1001,35 @@ f""", // no newline at the end
         val codes = rows.flatten().map { it.mCode }
         // symbols still get their functional keys, including the way back to the kana grid
         assertTrue(codes.containsAll(listOf(KeyCode.DELETE, KeyCode.SYMBOL_ALPHA, Constants.CODE_SPACE)), "$codes")
+    }
+
+    /** Follows Kommynct's test in pull request #1188. */
+    @Test @Config(sdk = [35], qualifiers = "night") @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun pressedFunctionalKeysChangeTheirBackgroundInDarkMode() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_THEME_KEY_BORDERS, true) }
+        for (theme in listOf(KeyboardTheme.THEME_DYNAMIC, KeyboardTheme.THEME_DYNAMIC_VIVID, KeyboardTheme.THEME_DYNAMIC_SUBTLE)) {
+            latinIME.prefs().edit { putString(Settings.PREF_THEME_COLORS_NIGHT, theme); putString(Settings.PREF_THEME_COLORS, theme) }
+            Settings.getInstance().loadSettings(latinIME)
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+            val view = MainKeyboardView(ContextThemeWrapper(latinIME, KeyboardTheme.getKeyboardTheme(latinIME).mStyleId))
+            view.setKeyboard(keyboard)
+            val bitmap = Bitmap.createBitmap(keyboard.mOccupiedWidth, keyboard.mOccupiedHeight, Bitmap.Config.ARGB_8888)
+            view.layout(0, 0, bitmap.width, bitmap.height)
+            for (code in listOf(KeyCode.SHIFT, KeyCode.DELETE)) {
+                val key = checkNotNull(keyboard.getKey(code))
+                fun background(): Int {
+                    view.draw(Canvas(bitmap))
+                    // inside the key, above its icon
+                    return bitmap.getPixel(key.drawX + key.drawWidth / 2 + view.paddingLeft, key.y + key.height / 6 + view.paddingTop)
+                }
+                val normal = background()
+                view.onKeyPressed(key, false)
+                assertNotEquals(normal, background(), "$theme, pressed key $code")
+                view.onKeyReleased(key, false)
+                assertEquals(normal, background(), "$theme, released key $code")
+            }
+        }
     }
 
     private fun buildKeyboard(editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int, split: Boolean = false): Pair<Keyboard, List<List<KeyParams>>> {
