@@ -113,10 +113,13 @@ buttons = [[{"text": "Download", "url": url}],
 CAPTION_LIMIT = 1024  # Telegram limit for a photo caption, counted without the HTML tags
 visible = len(html.unescape(re.sub(r"<[^>]+>", "", text)).encode("utf-16-le")) // 2
 assert len(text) < 4000, "post too long for one Telegram message"
+# Too long for a caption: a text message with the banner as a large link preview above it
+preview = {"url": image, "prefer_large_media": True, "show_above_text": True} if image else {"is_disabled": True}
 
 if a.dry_run:
     print(text)
     print(f"[{visible} visible chars; photo caption: {image is not None and visible <= CAPTION_LIMIT}; image: {image}]")
+    print("link preview if sent as text:", json.dumps(preview))
     print(json.dumps(buttons))
     sys.exit(0)
 
@@ -136,4 +139,4 @@ if image and visible <= CAPTION_LIMIT:
         sys.exit(0)
     except urllib.error.HTTPError as e:
         print("photo post failed, sending text only:", e.code, e.read().decode()[:200])
-print(call("sendMessage", {"chat_id": chat, "text": text, "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}, "reply_markup": markup}), "posted to Telegram")
+print(call("sendMessage", {"chat_id": chat, "text": text, "parse_mode": "HTML", "link_preview_options": preview, "reply_markup": markup}), "posted to Telegram")
