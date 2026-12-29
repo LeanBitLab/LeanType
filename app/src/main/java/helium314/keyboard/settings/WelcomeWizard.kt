@@ -339,7 +339,7 @@ fun WelcomeWizard(
                     Step(
                         4,
                         stringResource(R.string.setup_step4_title_libraries),
-                        if (helium314.keyboard.latin.BuildConfig.FLICK) "" else stringResource(R.string.setup_step4_instruction_libraries),
+                        stringResource(R.string.setup_step4_instruction_libraries),
                         stringResource(R.string.next_step),
                         painterResource(R.drawable.ic_arrow_right),
                         { step++ },
@@ -348,7 +348,7 @@ fun WelcomeWizard(
                         val trigger = refreshTrigger // Force recomposition
                         val locale = helium314.keyboard.latin.RichInputMethodManager.getInstance().currentSubtype.locale
                         val emojiLibInstalled = java.io.File(helium314.keyboard.latin.utils.DictionaryInfoUtils.getCacheDirectoryForLocale(locale, ctx), "emoji_${locale.language}.dict").exists()
-                        val gestureLibInstalled = isGestureLibInstalled(ctx)
+                        val gestureLibInstalled = isGestureLibInstalled(ctx) || helium314.keyboard.latin.gesture.SwipeDecoder.isInstalled(ctx)
 
                         Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)) {
                             LoadEmojiLibPreference(
@@ -359,7 +359,7 @@ fun WelcomeWizard(
                                 Icon(painterResource(R.drawable.ic_setup_check), null, Modifier.align(Alignment.CenterEnd).padding(end = 16.dp), tint = MaterialTheme.colorScheme.primary)
                             }
                         }
-                        if (!helium314.keyboard.latin.BuildConfig.FLICK) {
+                        if (BuildConfig.BUILD_TYPE != "nouserlib" || helium314.keyboard.latin.gesture.SwipeDecoder.available) {
                             Spacer(Modifier.height(8.dp))
                             Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)) {
                                 LoadGestureLibPreference(

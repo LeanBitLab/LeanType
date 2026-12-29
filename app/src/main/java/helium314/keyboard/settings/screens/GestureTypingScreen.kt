@@ -79,9 +79,9 @@ fun GestureTypingScreen(
         prefChanged.value
     ) {
         buildList {
-            if (!helium314.keyboard.latin.BuildConfig.FLICK) add(R.string.settings_category_configuration)
-            if (!helium314.keyboard.latin.BuildConfig.FLICK) add(Settings.PREF_GESTURE_INPUT)
-            if (!helium314.keyboard.latin.BuildConfig.FLICK && (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available)) {
+            add(R.string.settings_category_configuration)
+            add(Settings.PREF_GESTURE_INPUT)
+            if (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available) {
                 add(SettingsWithoutKey.LOAD_GESTURE_LIB)
             }
 
@@ -175,7 +175,8 @@ fun GestureTypingScreen(
 }
 
 fun createGestureTypingSettings(context: Context) = listOf(
-    Setting(context, Settings.PREF_GESTURE_INPUT, R.string.gesture_input, R.string.gesture_input_summary) {
+    Setting(context, Settings.PREF_GESTURE_INPUT, R.string.gesture_input,
+        if (helium314.keyboard.latin.BuildConfig.FLICK) R.string.gesture_input_flick_summary else R.string.gesture_input_summary) {
         val ctx = LocalContext.current
         SwitchPreference(it, Defaults.PREF_GESTURE_INPUT) { enabled ->
             if (enabled) {

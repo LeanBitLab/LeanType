@@ -95,6 +95,9 @@ object Constants {
             /** Indicates that the subtype does not have a shift key */
             const val NO_SHIFT_KEY = "NoShiftKey"
 
+            /** Keep generated flick directions on this keyboard even when glide is available. */
+            const val PREFER_FLICK = "PreferFlick"
+
             /** Indicates that for this subtype corrections should not be based on proximity of keys for when shifted */
             const val NO_SHIFT_PROXIMITY_CORRECTION = "NoShiftProximityCorrection"
 

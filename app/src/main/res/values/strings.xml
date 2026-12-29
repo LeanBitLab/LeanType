@@ -297,6 +297,11 @@
     <string name="gesture_input">Enable gesture typing</string>
     <!-- Description for "gesture_input" option. The user can input a word by tracing the letters of a word without releasing the finger from the screen.-->
     <string name="gesture_input_summary">Input a word by sliding through the letters</string>
+    <string name="gesture_input_flick_summary">Move across letters to type words. Load a gesture typing library below. Choose Flick for individual keyboards in Languages &amp; Layouts.</string>
+    <string name="typing_gestures">Typing gestures</string>
+    <string name="glide_when_available">Glide when available</string>
+    <string name="flick_typing">Flick</string>
+    <string name="layout_uses_flick">Flick (required by this layout)</string>
     <string name="glide_typing_no_dict_warning_title">Dictionary required for glide typing</string>
     <string name="glide_typing_no_dict_warning_summary">Glide typing cannot recognize words without a dictionary installed. Please download or import a dictionary for your language.</string>
     <string name="glide_typing_no_dict_warning_toast">Glide typing requires a dictionary. Please download one in Dictionary settings.</string>

@@ -29,7 +29,7 @@ android {
         // the lite release APKs are the ones built with -PenglishOnly
         buildConfigField("boolean", "LITE", providers.gradleProperty("englishOnly").isPresent.toString())
         buildConfigField("String", "BETA_SUFFIX", "\"$betaSuffix\"")
-        // the flick release APK is built with -Pflick: flick typing instead of gesture typing
+        // -Pflick adds layouts with directional keys. Other keyboards can still use gesture typing.
         buildConfigField("boolean", "FLICK", providers.gradleProperty("flick").isPresent.toString())
         minSdk = 23
         targetSdk = 35

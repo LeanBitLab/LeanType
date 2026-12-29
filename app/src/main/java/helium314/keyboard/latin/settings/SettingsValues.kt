@@ -25,6 +25,7 @@ import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.common.Colors
+import helium314.keyboard.latin.gesture.SwipeDecoder
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.ScriptUtils
@@ -426,7 +427,10 @@ open class SettingsValues(
         mEnableEmojiAltPhysicalKey = prefs.getBoolean(Settings.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY, Defaults.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY)
         mGestureMethod = prefs.getString(Settings.PREF_GESTURE_METHOD, "fallback") ?: "fallback"
         mFullKeyboardSwipe = if (BuildConfig.FLICK) KeyboardActionListener.SWIPE_NO_ACTION else Settings.readFullKeyboardSwipe(prefs)
-        mGestureInputEnabled = !BuildConfig.FLICK && JniUtils.sHaveGestureLib && mFullKeyboardSwipe == KeyboardActionListener.SWIPE_NO_ACTION && prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
+        // The bundled JNI dictionary alone cannot decode glides. Keep Flick until an engine is available.
+        mGestureInputEnabled = mFullKeyboardSwipe == KeyboardActionListener.SWIPE_NO_ACTION &&
+            prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT) && JniUtils.sHaveGestureLib &&
+            (!BuildConfig.FLICK || JniUtils.sHaveNativeGestureLib || SwipeDecoder.isInstalled(context))
         mGestureTrailEnabled = prefs.getBoolean(Settings.PREF_GESTURE_PREVIEW_TRAIL, Defaults.PREF_GESTURE_PREVIEW_TRAIL)
         mGestureFloatingPreviewTextEnabled = !mInputAttributes.mDisableGestureFloatingPreviewText && prefs.getBoolean(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
         mGestureFloatingPreviewDynamicEnabled = Settings.readGestureDynamicPreviewEnabled(prefs)

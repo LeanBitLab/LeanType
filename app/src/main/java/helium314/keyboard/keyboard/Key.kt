@@ -6,7 +6,6 @@
 
 package helium314.keyboard.keyboard
 
-import helium314.keyboard.latin.BuildConfig
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -791,7 +790,7 @@ open class Key : Comparable<Key> {
             // popupKeys
             var layoutPopups = popupSet?.getPopupKeyLabels(params)
             if (layoutPopups?.any { it.startsWith(KeyFlick.PREFIX) } == true) {
-                if (BuildConfig.FLICK) flicks = KeyFlick.parse(layoutPopups, params, needsToUpcase, localeForUpcasing)?.let(::LayoutFlicks)
+                if (params.mId.usesFlicks) flicks = KeyFlick.parse(layoutPopups, params, needsToUpcase, localeForUpcasing)?.let(::LayoutFlicks)
                 // a layout made for flicks should still work without them
                 layoutPopups = layoutPopups.filterNot { it.startsWith(KeyFlick.PREFIX) }
             }

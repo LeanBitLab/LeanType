@@ -545,6 +545,10 @@ LeanType learns your vocabulary organically as you type while providing deep gra
 
 ## 19. Gesture / Glide Typing
 
+In the Flick build, open **Settings → Languages & Layouts**, select a keyboard and choose **Typing gestures**. **Glide when available** uses glide when you have loaded a gesture typing library and enabled gesture typing. Otherwise it keeps Flick. Choose **Flick** to keep short directional gestures on that keyboard while using glide on others.
+
+Two-Hands Swipe relies on directional keys and always uses Flick. The Japanese 12-key grid keeps tap-and-hold. If you create or copy a layout, you can [declare its typing mode](../layouts.md#typing-gestures).
+
 - Swipe typing needs a separate gesture typing library, which is not included in the app. Without it, swiping does not produce words.
 - Supports floating preview text, customizable trail colors, and space-aware gesture input.
 - Learns from corrections: when you replace a swiped word with another suggestion, or delete it with backspace and type one of the swipe's other candidates in its place, that word gets a small boost in later swipes where the choice is close. This also works with suggestions hidden. Nothing new is learned in incognito mode or with **Settings → Suggestions → Prediction & learning → Personalized suggestions** off.

@@ -555,7 +555,7 @@ class PointerTracker private constructor(
         }
         // A gesture should start only from a non-modifier key. Note that the gesture detection is
         // disabled when the key is repeating.
-        mIsDetectingGesture = (mKeyboard?.mId?.isAlphabetKeyboard == true) && mKeyboard?.mId?.isKanaGrid == false &&
+        mIsDetectingGesture = mKeyboard?.mId?.supportsGlide == true &&
                 key != null && !key.isModifier() && !isAnyKeySwiping()
         if (mIsDetectingGesture) {
             mBatchInputArbiter.addDownEventPoint(x, y, eventTime,
@@ -808,7 +808,8 @@ class PointerTracker private constructor(
             }
             setReleasedKeyGraphics(oldKey, true)
         }
-        if (sGestureEnabler.isGestureHandlingEnabledByUser() && !sGestureEnabler.isMainDictionaryAvailable()) {
+        if (mKeyboard?.mId?.supportsGlide == true && sGestureEnabler.isGestureHandlingEnabledByUser() &&
+            !sGestureEnabler.isMainDictionaryAvailable()) {
             if (mKeyboard?.mId?.isAlphabetKeyboard == true && (oldKey.code > 0 || key.code > 0)) {
                 checkAndWarnMissingDictionaryForGesture()
             }

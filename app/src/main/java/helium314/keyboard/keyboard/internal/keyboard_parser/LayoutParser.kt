@@ -2,6 +2,7 @@
 package helium314.keyboard.keyboard.internal.keyboard_parser
 
 import android.content.Context
+import helium314.keyboard.keyboard.KeyFlick
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.AbstractKeyData
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.AutoTextKeyData
@@ -42,6 +43,11 @@ object LayoutParser {
     private class MainLayoutFlags(content: String) {
         val hexagonal = "hexVariant" in content
         val kanaGrid = content.lineSequence().any { it.startsWith("// kana-grid") }
+        // Keep older custom layouts usable even if they put letters only on directional keys.
+        val typingMode = if (kanaGrid) TypingMode.NONE else
+            TypingMode.declared(content)?.takeUnless { it == TypingMode.INHERIT }
+                ?: if (content.lineSequence().any { !it.trimStart().startsWith("//") && KeyFlick.PREFIX in it })
+                    TypingMode.FLICK else TypingMode.GLIDE
     }
 
     fun clearCache() {
@@ -62,6 +68,9 @@ object LayoutParser {
 
     fun isKanaGridLayout(layoutName: String, context: Context?): Boolean =
         flags(layoutName, context)?.kanaGrid == true
+
+    fun typingMode(layoutName: String, context: Context?): TypingMode =
+        flags(layoutName, context)?.typingMode ?: TypingMode.GLIDE
 
     fun isHexLayout(layoutName: String, context: Context?): Boolean =
         layoutName.contains("hex", ignoreCase = true) || flags(layoutName, context)?.hexagonal == true
@@ -126,13 +135,14 @@ object LayoutParser {
      *   codes of multi_text_key not used, only the label
      *   (currently) popups is always read to [number, main, relevant] layoutPopupKeys, no choice of which to use or which hint is provided
      */
-    fun parseJsonString(layoutText: String, strict: Boolean = true): List<List<AbstractKeyData>> =
-        if (strict) checkJsonConfig.decodeFromString(layoutText.stripCommentLines())
-        else florisJsonConfig.decodeFromString(layoutText.stripCommentLines())
+    fun parseJsonString(layoutText: String, strict: Boolean = true): List<List<AbstractKeyData>> {
+        val json = if (strict) checkJsonConfig else florisJsonConfig
+        return json.decodeFromString(TypingMode.body(layoutText).stripCommentLines())
+    }
 
     /** Parse simple layouts, defined only as rows of (normal) keys with popup keys. */
     fun parseSimpleString(layoutText: String): List<List<KeyData>> {
-        return LayoutUtils.getSimpleRowStrings(layoutText).map { row ->
+        return LayoutUtils.getSimpleRowStrings(TypingMode.body(layoutText)).map { row ->
             row.split("\n").mapNotNull { parseKey(it) }
         }
     }
@@ -148,7 +158,8 @@ object LayoutParser {
                 (KeyboardParams) -> MutableList<MutableList<KeyData>> {
         val content = getLayoutFileContent(layoutType, layoutName.substringBefore("+"), context)
         if (layoutType == LayoutType.MAIN) mainLayoutFlags[layoutName] = MainLayoutFlags(content)
-        val layoutFileContent = content.trimStart()
+        // Companion layers inherit the main layout's mode. Strip metadata before detecting the format.
+        val layoutFileContent = TypingMode.body(content).trimStart()
         if (layoutFileContent.startsWith("[") || (LayoutUtilsCustom.isCustomLayout(layoutName) && layoutFileContent.startsWith("//"))) {
             try {
                 val florisKeyData = parseJsonString(layoutFileContent, false)

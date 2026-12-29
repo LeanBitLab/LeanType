@@ -139,7 +139,7 @@ data class KeyFlick(val label: String?, val icon: String?, val code: Int, val ou
 
         /** All flicks of the [key], or null if it is a normal key. */
         fun allOf(key: Key, keyboard: Keyboard): List<KeyFlick?>? {
-            if (!BuildConfig.FLICK) return null
+            if (!BuildConfig.FLICK || !keyboard.mId.usesFlicks) return null
             key.layoutFlicks?.let { return it }
             if (key.isModifier() || keyboard.mId.isTwoHands) return null
             if (!hasLetterFlicks(key, keyboard)) return key.flicks

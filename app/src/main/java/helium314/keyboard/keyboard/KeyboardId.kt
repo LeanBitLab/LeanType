@@ -12,9 +12,12 @@ import android.text.TextUtils
 import android.view.inputmethod.EditorInfo
 import helium314.keyboard.compat.EditorInfoCompatUtils
 import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
+import helium314.keyboard.keyboard.internal.keyboard_parser.TypingMode
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET
+import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue.PREFER_FLICK
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.LayoutUtils
@@ -46,6 +49,15 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
     val isCompactLayout: Boolean = mOneHandedModeEnabled || params.mFloatingModeEnabled
     val mInternalAction: KeyboardLayoutSet.InternalAction? = params.mInternalAction
 
+    // Resolve once per keyboard, before building its keys, hints and accessibility actions.
+    private val typingMode = if (!BuildConfig.FLICK) TypingMode.GLIDE else {
+        val declared = LayoutParser.typingMode(mSubtype.mainLayoutName, mContext)
+        if (declared == TypingMode.GLIDE && (!params.mGestureInputEnabled || mSubtype.hasExtraValue(PREFER_FLICK)))
+            TypingMode.FLICK else declared
+    }
+    val usesFlicks: Boolean get() = typingMode == TypingMode.FLICK
+    val supportsGlide: Boolean get() = typingMode == TypingMode.GLIDE && isAlphabetKeyboard && !isKanaGrid
+
     private val mHashCode: Int = computeHashCode(this)
 
     private fun equals(other: KeyboardId): Boolean {
@@ -66,6 +78,7 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
                 && other.navigateNext() == navigateNext()
                 && other.navigatePrevious() == navigatePrevious()
                 && other.mSubtype == mSubtype
+                && other.typingMode == typingMode
                 && other.mIsSplitLayout == mIsSplitLayout
                 && other.isCompactLayout == isCompactLayout
                 && other.mOneHandedModeEnabled == mOneHandedModeEnabled
@@ -252,6 +265,7 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
                 id.navigateNext(),
                 id.navigatePrevious(),
                 id.mSubtype,
+                id.typingMode,
                 id.mIsSplitLayout,
                 id.isCompactLayout,
                 id.mOneHandedModeEnabled,

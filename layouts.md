@@ -15,6 +15,19 @@ If you use an external glide typing library, you likely will have issues if your
 
 If the layout has exactly 2 keys in the bottom row, these keys will replace comma and period keys. More exactly: the first key will replace the first functional key with `"groupId": 1` in the bottom row, and the second key with replace the first key with `"groupId": 2`.
 
+## Typing gestures
+
+In the Flick build, the first line of a layout can specify how it handles gestures. Put the line before the first key in simple text or above the opening bracket in JSON. Keep it when copying a layout.
+
+| First line | Behavior |
+| --- | --- |
+| `// typing-mode glide` | Allow glide when enabled and available. Users can choose Flick for this keyboard. |
+| `// typing-mode flick` | Always use Flick. Use this for layouts that need directional keys to reach letters. |
+| `// typing-mode none` | Use neither gesture, as on the Japanese 12-key grid. |
+| `// typing-mode inherit` | Follow the main keyboard on supporting layouts such as number rows. Only alphabet keyboards can start a glide. |
+
+Older main layouts without a header keep Flick if they declare `!swipe_` directions. Other legacy layouts allow glide. The kana grid retains its tap-and-hold behavior.
+
 ## Simple format
 * One key per line
   * Key format: [label] [popup keys], all separated by space, e.g. `a 0 + *` will create a key with text `a`, and the keys `0`, `+`, and `*` on long press

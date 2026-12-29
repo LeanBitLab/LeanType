@@ -6,7 +6,6 @@
 package helium314.keyboard.keyboard.internal.keyboard_parser.floris
 
 import helium314.keyboard.keyboard.KeyFlick
-import helium314.keyboard.latin.BuildConfig
 import android.view.inputmethod.EditorInfo
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -408,7 +407,7 @@ sealed interface KeyData : AbstractKeyData {
             params.isHexagonal && (newLabel == KeyLabel.DELETE || keyParams.mCode == KeyCode.DELETE) && newWidth < 0.1f -> helium314.keyboard.keyboard.HexVariant.HALF_RIGHT
             else -> helium314.keyboard.keyboard.HexVariant.FULL
         }
-        if (BuildConfig.FLICK && keyParams.flicks == null && params.mId.isAlphaOrSymbolKeyboard &&
+        if (params.mId.usesFlicks && keyParams.flicks == null && params.mId.isAlphaOrSymbolKeyboard &&
             !params.mId.isTwoHands && !params.mId.isKanaGrid) {
             KeyFlick.actionsFor(label, label == KeyLabel.COMMA || groupId == GROUP_COMMA, label == KeyLabel.PERIOD || groupId == GROUP_PERIOD)
                 ?.let(keyParams::setDefaultFlicks)

@@ -10,6 +10,7 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_NORMAL
+import helium314.keyboard.keyboard.internal.keyboard_parser.TypingMode
 import helium314.keyboard.keyboard.internal.keyboard_parser.addLocaleKeyTextsToParams
 import helium314.keyboard.settings.FeedbackManager
 import helium314.keyboard.latin.common.Constants.Separators
@@ -32,6 +33,11 @@ object LayoutUtilsCustom {
     private val jsonKeyRegex = Regex("""\{(\s*"(\$|\w+)"\s*:|[ \t]*(\$|\w+):)""")
 
     fun checkLayout(layoutContent: String, context: Context): Boolean {
+        if (TypingMode.hasHeader(layoutContent) && TypingMode.declared(layoutContent) == null) return false
+        return checkLayoutBody(TypingMode.body(layoutContent), context)
+    }
+
+    private fun checkLayoutBody(layoutContent: String, context: Context): Boolean {
         if (Settings.getValues() == null)
             Settings.getInstance().loadSettings(context)
         val params = KeyboardParams()
@@ -132,6 +138,8 @@ object LayoutUtilsCustom {
 
     fun onLayoutFileChanged() {
         customLayoutMap.clear()
+        // A saved layout can change typing mode without changing its name.
+        LayoutParser.clearCache()
     }
 
     fun deleteLayout(layoutName: String, layoutType: LayoutType, context: Context) {

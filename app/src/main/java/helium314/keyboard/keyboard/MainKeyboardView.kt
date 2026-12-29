@@ -286,8 +286,9 @@ class MainKeyboardView @JvmOverloads constructor(
     }
 
     private fun setGesturePreviewMode(isGestureTrailEnabled: Boolean, isGestureFloatingPreviewTextEnabled: Boolean) {
-        mGestureFloatingTextDrawingPreview.setPreviewEnabled(isGestureFloatingPreviewTextEnabled)
-        mGestureTrailsDrawingPreview.setPreviewEnabled(isGestureTrailEnabled)
+        val glide = keyboard?.mId?.supportsGlide == true
+        mGestureFloatingTextDrawingPreview.setPreviewEnabled(glide && isGestureFloatingPreviewTextEnabled)
+        mGestureTrailsDrawingPreview.setPreviewEnabled(glide && isGestureTrailEnabled)
     }
 
     fun showGestureFloatingPreviewText(suggestedWords: SuggestedWords, dismissDelayed: Boolean) {

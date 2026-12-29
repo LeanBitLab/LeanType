@@ -37,12 +37,15 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
+import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
+import helium314.keyboard.keyboard.internal.keyboard_parser.TypingMode
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_ALL
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_MAIN
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_MORE
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_NORMAL
 import helium314.keyboard.keyboard.internal.keyboard_parser.hasLocalizedNumberRow
 import helium314.keyboard.keyboard.internal.keyboard_parser.morePopupKeysResId
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.handwriting.HandwritingModelImporter
 import helium314.keyboard.latin.common.Constants.Separators
@@ -184,6 +187,7 @@ fun SubtypeScreen(
                     Column(Modifier.padding(vertical = 4.dp, horizontal = 8.dp)) {
                         PreferenceCategory(stringResource(R.string.settings_category_configuration))
                         MainLayoutRow(currentSubtype, customMainLayouts) { setCurrentSubtype(it) }
+                        if (BuildConfig.FLICK) TypingGestureRow(currentSubtype) { setCurrentSubtype(it) }
                         if (availableLocalesForScript.isNotEmpty()) {
                             WithSmallTitle(stringResource(R.string.secondary_locale)) {
                                 ActionRow(onClick = { showSecondaryLocaleDialog = true }) {
@@ -520,6 +524,30 @@ private fun PopupOrderDialog(
         },
         getKey = { it.name }
     )
+}
+
+@Composable
+private fun TypingGestureRow(subtype: SettingsSubtype, onChange: (SettingsSubtype) -> Unit) {
+    val context = LocalContext.current
+    val layout = subtype.mainLayoutName() ?: SubtypeLocaleUtils.QWERTY
+    val mode = LayoutParser.typingMode(layout, context)
+    if (mode == TypingMode.NONE) return
+    WithSmallTitle(stringResource(R.string.typing_gestures)) {
+        if (mode == TypingMode.FLICK) {
+            Text(stringResource(R.string.layout_uses_flick), modifier = Modifier.padding(start = 10.dp))
+        } else {
+            DropDownField(
+                items = listOf(R.string.glide_when_available, R.string.flick_typing),
+                selectedItem = if (subtype.hasExtraValueOf(ExtraValue.PREFER_FLICK)) R.string.flick_typing
+                    else R.string.glide_when_available,
+                onSelected = {
+                    val updated = if (it == R.string.flick_typing) subtype.with(ExtraValue.PREFER_FLICK)
+                        else subtype.without(ExtraValue.PREFER_FLICK)
+                    if (updated != subtype) onChange(updated)
+                },
+            ) { Text(stringResource(it)) }
+        }
+    }
 }
 
 @Composable
