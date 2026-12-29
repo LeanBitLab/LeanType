@@ -1267,6 +1267,15 @@ f""", // no newline at the end
         for (letter in 'a'..'z') assertTrue(keyboard.getKey(letter.code)!!.width > 0)
     }
 
+    private fun assertNumpadShift(keyboard: Keyboard, copies: Int) {
+        val shifts = keyboard.sortedKeys.filter { it.isShift() }
+        assertEquals(copies, shifts.size)
+        for (shift in shifts) {
+            assertTrue(shift.hasFunctionalBackground())
+            assertEquals(6, shift.layoutFlicks.orEmpty().count { it?.icon != null })
+        }
+    }
+
     @Test fun twoHandsNumberLayoutsHaveMirroredDigitsAndSplitOnlyAtMarkedKeys() {
         org.junit.Assume.assumeTrue(BuildConfig.FLICK)
         val subtype = twoHandsSubtype()
@@ -1281,6 +1290,10 @@ f""", // no newline at the end
             assertEquals(if (split) 2 else 1, full.sortedKeys.count { it.code == KeyCode.DELETE })
             assertEquals(1, compact.sortedKeys.count { it.code == KeyCode.DELETE })
             assertTrue(compact.sortedKeys.none { it.isSpacer })
+            if (element == KeyboardId.ELEMENT_NUMPAD) {
+                assertNumpadShift(full, copies = 2)
+                assertNumpadShift(compact, copies = 1)
+            }
         }
     }
 
@@ -1289,7 +1302,7 @@ f""", // no newline at the end
         org.junit.Assume.assumeTrue(BuildConfig.FLICK)
         val subtype = twoHandsSubtype()
         val compact = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_NUMPAD, floating = true).first
-        assertEquals(1, compact.sortedKeys.count { it.code == KeyCode.SHIFT })
+        assertNumpadShift(compact, copies = 1)
         for (digit in '0'..'9') assertEquals(1, compact.sortedKeys.count { it.code == digit.code })
     }
 

@@ -201,7 +201,7 @@
       "width": 0.14285714285714285
     },
     {
-      "label": "!icon/shift_key|!code/key_shift",
+      "label": "shift",
       "labelFlags": 2097152,
       "popup": {
         "relevant": [
