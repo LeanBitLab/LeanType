@@ -54,7 +54,7 @@ class PersonalDictionaryDeleteTest {
             onNodeWithContentDescription(delete).performClick()
             assertEquals(3, size())
             onNodeWithText(delete).performClick()
-            waitUntil(5000) { size() == 1 }
+            waitUntil(timeoutMillis = 5000) { size() == 1 }
             waitForIdle()
             onNodeWithText("gamma").assertExists()
             onNodeWithText("alpha").assertDoesNotExist()
