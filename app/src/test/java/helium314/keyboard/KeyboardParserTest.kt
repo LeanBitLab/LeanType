@@ -1192,8 +1192,17 @@ f""", // no newline at the end
                 assertTrue(centerKeys.any { it.x + it.width <= middle })
                 assertTrue(centerKeys.any { it.x >= middle })
             }
-            for (key in centerKeys) {
+            val pad = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_NUMPAD, split).first
+            val padShifts = pad.sortedKeys.filter { it.isShift() }
+            assertEquals(centerKeys.size, padShifts.size)
+            for ((key, padShift) in centerKeys.zip(padShifts)) {
+                assertEquals(key.backgroundType, padShift.backgroundType)
+                assertEquals(key.iconName, padShift.iconName)
                 val directions = checkNotNull(key.layoutFlicks)
+                val padDirections = checkNotNull(padShift.layoutFlicks)
+                directions.forEachIndexed { slot, action ->
+                    if (action?.icon != null) assertEquals(action, padDirections[slot], FlickDirection.entries[slot].name)
+                }
                 for (blank in listOf(FlickDirection.E, FlickDirection.W)) {
                     assertEquals(blank, directions.resolve(blank))
                     assertEquals(KeyCode.NOT_SPECIFIED, directions[blank.ordinal]?.code)
