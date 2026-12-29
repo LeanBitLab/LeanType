@@ -1,3 +1,4 @@
+// typing-mode inherit
 1 ¹ ½ ⅓ ¼ ⅛
 2 ² ⅔
 3 ³ ¾ ⅜

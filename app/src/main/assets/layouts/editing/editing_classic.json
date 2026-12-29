@@ -1,3 +1,4 @@
+// typing-mode inherit
 [
   [
     { "code": -131, "label": "Undo", "type": "function", "width": 0.2 },

@@ -1,3 +1,4 @@
+// typing-mode inherit
 [
   [
     { "code": -201, "label": "✕", "type": "function", "width": 0.25 },

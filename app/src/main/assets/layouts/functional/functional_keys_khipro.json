@@ -1,3 +1,4 @@
+// typing-mode inherit
 [
   [
     { "$": "keyboard_state_selector",

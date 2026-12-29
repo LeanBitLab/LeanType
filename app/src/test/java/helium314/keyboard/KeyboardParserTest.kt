@@ -26,6 +26,7 @@ import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.TouchPositionCorrection
 import helium314.keyboard.keyboard.internal.UniqueKeysCache
 import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
+import helium314.keyboard.keyboard.internal.keyboard_parser.TypingMode
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_NORMAL
 import helium314.keyboard.keyboard.internal.keyboard_parser.addLocaleKeyTextsToParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -34,6 +35,12 @@ import helium314.keyboard.latin.PhysicalKeyChoices
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.common.InputPointers
+import helium314.keyboard.latin.InputAttributes
+import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
+import helium314.keyboard.latin.settings.SettingsValues
+import helium314.keyboard.latin.utils.JniUtils
+import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutType.Companion.toExtraValue
@@ -571,14 +578,14 @@ f""", // no newline at the end
         }
     }
 
-    private fun mixedFlickKeyboard(): Keyboard {
+    private fun mixedFlickKeyboard(glide: Boolean = false): Keyboard {
         val name = LayoutUtilsCustom.getLayoutName("mixed", LayoutType.MAIN, Locale.ENGLISH)
         val file = LayoutUtilsCustom.getLayoutFile(name, LayoutType.MAIN, latinIME)
         try {
             file.writeText("q\nw\ne\n\na\nh !swipe_n!abc !swipe_e!p !swipe_w!\nd\n\nz\nx\nc")
             LayoutUtilsCustom.onLayoutFileChanged()
             val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
-            return buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+            return buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, glide = glide).first
         } finally {
             file.delete()
             LayoutUtilsCustom.onLayoutFileChanged()
@@ -663,6 +670,99 @@ f""", // no newline at the end
         val actions = checkNotNull(KeyFlick.allOf(key, board))
         assertEquals('Q'.code, actions[FlickDirection.S.ordinal]?.code)
         assertTrue(actions === KeyFlick.allOf(key, board))
+    }
+
+    @Test fun keyboardGestureModeFollowsTheLayoutAndSurvivesSwitchingBack() {
+        org.junit.Assume.assumeTrue(BuildConfig.FLICK)
+        val qwerty = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val flick = qwerty.toSettingsSubtype().with(Constants.Subtype.ExtraValue.PREFER_FLICK)
+        val restored = flick.toPref().toSettingsSubtype()
+        val oldLib = JniUtils.sHaveGestureLib
+        val oldNative = JniUtils.sHaveNativeGestureLib
+        val prefs = latinIME.prefs()
+        fun keyboard(subtype: InputMethodSubtype): Keyboard {
+            val editor = EditorInfo()
+            val values = SettingsValues(latinIME, prefs, latinIME.resources,
+                InputAttributes(editor, false, latinIME.packageName), ScriptUtils.SCRIPT_LATIN)
+            return KeyboardLayoutSet.Builder(latinIME, editor).setKeyboardGeometry(500, 300)
+                .setSubtype(RichInputMethodSubtype.get(subtype)).setKeyboardOptions(values)
+                .build().getKeyboard(KeyboardId.ELEMENT_ALPHABET)
+        }
+        try {
+            prefs.edit { putBoolean(Settings.PREF_GESTURE_INPUT, true) }
+            JniUtils.sHaveGestureLib = true
+            JniUtils.sHaveNativeGestureLib = false
+            val withoutEngine = keyboard(qwerty)
+            assertTrue(withoutEngine.mId.usesFlicks)
+            JniUtils.sHaveNativeGestureLib = true
+            val glide = keyboard(qwerty)
+            assertNotEquals(withoutEngine.mId, glide.mId)
+            assertTrue(glide.mId.supportsGlide)
+            assertTrue(glide.sortedKeys.all { KeyFlick.allOf(it, glide) == null && it.flicks == null })
+            val chosen = keyboard(restored.toAdditionalSubtype())
+            assertFalse(chosen.mId.supportsGlide)
+            assertEquals('Q'.code, KeyFlick.allOf(checkNotNull(chosen.getKey('q'.code)), chosen)?.get(FlickDirection.S.ordinal)?.code)
+            assertTrue(keyboard(twoHandsSubtype()).mId.usesFlicks)
+            assertTrue(mixedFlickKeyboard(glide = true).mId.usesFlicks)
+            assertTrue(keyboard(qwerty).mId.supportsGlide)
+            prefs.edit { putBoolean(Settings.PREF_GESTURE_INPUT, false) }
+            assertTrue(keyboard(qwerty).mId.usesFlicks)
+        } finally {
+            JniUtils.sHaveNativeGestureLib = oldNative
+            JniUtils.sHaveGestureLib = oldLib
+        }
+    }
+
+    @Test fun glideAndFlickNeverHandleTheSameStroke() {
+        org.junit.Assume.assumeTrue(BuildConfig.FLICK)
+        val qwerty = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val glide = buildKeyboard(EditorInfo(), qwerty, KeyboardId.ELEMENT_ALPHABET, glide = true).first
+        val flick = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET, glide = true).first
+        val attrs = latinIME.obtainStyledAttributes(null, R.styleable.MainKeyboardView, 0, R.style.MainKeyboardView)
+        PointerTracker.init(attrs, null, mock(DrawingProxy::class.java))
+        attrs.recycle()
+        val events = mutableListOf<String>()
+        PointerTracker.setKeyboardActionListener(object : KeyboardActionListener.Adapter() {
+            override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+                events.add(primaryCode.toChar().toString())
+            }
+            override fun onStartBatchInput() { events.add("start") }
+            override fun onEndBatchInput(batchPointers: InputPointers) {
+                assertTrue(batchPointers.pointerSize > 1)
+                events.add("end")
+            }
+        })
+        val tracker = PointerTracker.getPointerTracker(0)
+        val detector = KeyDetector(0f, 0f)
+        var start = 5_000L
+        fun stroke(board: Keyboard, initial: Char, dx: Int, dy: Int) {
+            detector.setKeyboard(board, 0f, 0f)
+            PointerTracker.setKeyDetector(detector)
+            val key = checkNotNull(board.getKey(initial.code))
+            for (step in 0..10) {
+                val action = when (step) {
+                    0 -> MotionEvent.ACTION_DOWN
+                    10 -> MotionEvent.ACTION_UP
+                    else -> MotionEvent.ACTION_MOVE
+                }
+                val event = MotionEvent.obtain(start, start + step * 20, action,
+                    key.x + key.width / 2f + step * dx / 10f, key.y + key.height / 2f + step * dy / 10f, 0)
+                tracker.processMotionEvent(event, detector)
+                event.recycle()
+            }
+            start += 2_000
+        }
+        PointerTracker.setMainDictionaryAvailability(true)
+        PointerTracker.setGestureHandlingEnabledByUser(true)
+        try {
+            stroke(glide, 'q', 400, 0)
+            stroke(flick, 'h', 60, 24)
+            stroke(glide, 'q', 400, 0)
+            assertEquals(listOf("start", "end", "p", "start", "end"), events)
+        } finally {
+            PointerTracker.setGestureHandlingEnabledByUser(false)
+            PointerTracker.setMainDictionaryAvailability(false)
+        }
     }
 
     @Test fun `flicks in a layout are parsed, and never become popups or hints`() {
@@ -788,13 +888,45 @@ f""", // no newline at the end
     }
 
     @Test fun parseExistingLayouts() {
-        val dir = File("src/main/assets/layouts")
-        dir.walk().forEach {
-            if (it.isDirectory) return@forEach
-            val content = it.readText()
-            if (it.endsWith(".json"))
-                LayoutParser.parseJsonString(content)
-            else LayoutParser.parseSimpleString(content)
+        for (source in listOf("main", "flick")) {
+            val dir = File("src/$source/assets/layouts")
+            assertTrue(dir.isDirectory)
+            dir.walk().filter { it.isFile }.forEach { file ->
+                val content = file.readText()
+                val mode = checkNotNull(TypingMode.declared(content)) { file.path }
+                assertEquals(file.parentFile.name != "main", mode == TypingMode.INHERIT, file.path)
+                val rows = if (file.extension == "json") LayoutParser.parseJsonString(content)
+                    else LayoutParser.parseSimpleString(content)
+                assertTrue(rows.isNotEmpty() && rows.none { it.isEmpty() }, file.path)
+                if (file.parentFile.name == "main" && (source == "main" || BuildConfig.FLICK)) {
+                    assertEquals(mode, LayoutParser.typingMode(file.nameWithoutExtension, latinIME), file.path)
+                }
+            }
+        }
+    }
+
+    @Test fun typingModeTravelsWithACopiedLayoutAndIsNeverAKey() {
+        org.junit.Assume.assumeTrue(BuildConfig.FLICK)
+        val body = "q\nw\ne\n\na\ns\nd"
+        val name = LayoutUtilsCustom.getLayoutName("renamed", LayoutType.MAIN, Locale.ENGLISH)
+        val file = LayoutUtilsCustom.getLayoutFile(name, LayoutType.MAIN, latinIME)
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
+        try {
+            for (mode in listOf(TypingMode.FLICK, TypingMode.GLIDE, TypingMode.NONE)) {
+                val content = "// typing-mode ${mode.value}\r\n$body"
+                assertTrue(LayoutUtilsCustom.checkLayout(content, latinIME))
+                assertEquals(listOf(3, 3), LayoutParser.parseSimpleString(content).map { it.size })
+                file.writeText(content)
+                LayoutUtilsCustom.onLayoutFileChanged()
+                val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, glide = true).first
+                assertEquals(mode == TypingMode.FLICK, keyboard.mId.usesFlicks)
+                assertEquals(mode == TypingMode.GLIDE, keyboard.mId.supportsGlide)
+                assertEquals(mode == TypingMode.FLICK, KeyFlick.allOf(checkNotNull(keyboard.getKey('q'.code)), keyboard) != null)
+            }
+            assertFalse(LayoutUtilsCustom.checkLayout("// typing-mode unknown\n$body", latinIME))
+        } finally {
+            file.delete()
+            LayoutUtilsCustom.onLayoutFileChanged()
         }
     }
 
@@ -1001,7 +1133,8 @@ f""", // no newline at the end
 
     @Test fun `the content of a layout with extra keys is the one of the layout`() {
         val content = LayoutUtils.getContentWithPlus("qwertz+", Locale.GERMANY, latinIME)
-        assertTrue(content.startsWith("q\nw\ne\nr\nt\nz\n"), content.take(30))
+        assertEquals(TypingMode.GLIDE, TypingMode.declared(content))
+        assertTrue(TypingMode.body(content).startsWith("q\nw\ne\nr\nt\nz\n"), content.take(60))
         assertTrue("ü" in content)
     }
 
@@ -1337,8 +1470,10 @@ f""", // no newline at the end
     private fun buildKeyboard(
         editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int,
         split: Boolean = false, oneHanded: Boolean = false, floating: Boolean = false,
+        glide: Boolean = false,
     ): Pair<Keyboard, List<List<KeyParams>>> {
         val layoutParams = KeyboardLayoutSet.Params()
+        layoutParams.mGestureInputEnabled = glide
         layoutParams.mIsSplitLayoutEnabled = split
         layoutParams.mOneHandedModeEnabled = oneHanded
         layoutParams.mFloatingModeEnabled = floating

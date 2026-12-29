@@ -1,3 +1,4 @@
+// typing-mode glide
 ŝ q
 ĝ w
 e
