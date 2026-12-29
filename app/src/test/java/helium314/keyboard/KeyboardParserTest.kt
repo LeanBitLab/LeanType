@@ -12,6 +12,8 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
 import androidx.core.content.edit
 import com.android.inputmethod.keyboard.ProximityInfo
+import helium314.keyboard.accessibility.KeyboardAccessibilityDelegate
+import helium314.keyboard.keyboard.KeyboardView
 import helium314.keyboard.keyboard.FlickDirection
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyFlick
@@ -594,6 +596,47 @@ f""", // no newline at the end
             flicks.forEach { assertTrue(it.code < 0 && it.code != KeyCode.MULTIPLE_CODE_POINTS && it.code != KeyCode.NOT_SPECIFIED, "$it") }
         }
         assertEquals(null, KeyFlick.actionsFor("a", false, false))
+    }
+
+    @Test fun accessibilityDispatchesOnlyAvailableFlicks() {
+        org.junit.Assume.assumeTrue(BuildConfig.FLICK)
+        val name = LayoutUtilsCustom.getLayoutName("accessible", LayoutType.MAIN, Locale.ENGLISH)
+        val file = LayoutUtilsCustom.getLayoutFile(name, LayoutType.MAIN, latinIME)
+        val board = try {
+            file.writeText("q\nw\ne\n\na\nh !swipe_e!p !swipe_w!\nd\n\nz\nx\nc")
+            LayoutUtilsCustom.onLayoutFileChanged()
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
+            buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+        } finally {
+            file.delete()
+            LayoutUtilsCustom.onLayoutFileChanged()
+        }
+        val events = mutableListOf<Int>()
+        val view = object : KeyboardView(ContextThemeWrapper(latinIME, KeyboardTheme.getKeyboardTheme(latinIME).mStyleId)) {
+            override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+                events.add(event.action)
+                return true
+            }
+        }
+        view.setKeyboard(board)
+        val provider = KeyboardAccessibilityDelegate(view, helium314.keyboard.keyboard.KeyDetector()).getAccessibilityNodeProvider(view)
+        val index = board.sortedKeys.indexOfFirst { it.code == 'h'.code }
+        val key = board.sortedKeys[index]
+        fun actions() = checkNotNull(provider.createAccessibilityNodeInfo(index)).actionList
+        val east = 0x01000000 + FlickDirection.E.ordinal
+        val blank = 0x01000000 + FlickDirection.W.ordinal
+        assertEquals("p", actions().single { it.id == east }.label.toString())
+        assertFalse(actions().any { it.id == blank })
+        assertFalse(provider.performAction(index, blank, null))
+        assertTrue(provider.performAction(index, east, null))
+        key.isEnabled = false
+        assertFalse(actions().any { it.id == east })
+        assertFalse(provider.performAction(index, east, null))
+        key.isEnabled = true
+        board.mId.mEditorInfo.inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_PASSWORD
+        assertFalse(actions().any { it.id == east })
+        assertFalse(provider.performAction(index, east, null))
+        assertEquals(listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP), events)
     }
 
     @Test fun popupSymbolAlpha() {
