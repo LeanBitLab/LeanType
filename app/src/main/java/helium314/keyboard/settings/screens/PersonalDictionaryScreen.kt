@@ -7,6 +7,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.database.Cursor
 import android.provider.UserDictionary
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.rememberCoroutineScope
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +31,9 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +50,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
@@ -73,6 +79,13 @@ fun PersonalDictionaryScreen(
     var refreshTrigger by remember { mutableStateOf(0) }
     val words = remember(refreshTrigger, locale, sortOrder) { getAll(locale, ctx, sortOrder) }
     var selectedWord: Word? by remember { mutableStateOf(null) }
+    var selection by remember(locale) { mutableStateOf(emptySet<Word>()) }
+    var confirmDelete by remember(locale) { mutableStateOf(false) }
+    var deleting by remember(locale) { mutableStateOf(false) }
+    val selecting = selection.isNotEmpty()
+    fun toggle(word: Word) {
+        selection = if (word in selection) selection - word else selection + word
+    }
     var showClearAllDialog by remember { mutableStateOf(false) }
     var showSortDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -97,10 +110,11 @@ fun PersonalDictionaryScreen(
 
     Box(Modifier.fillMaxSize()) {
         SearchScreen(
-            onClickBack = onClickBack,
+            onClickBack = { if (selecting) selection = emptySet() else onClickBack() },
             title = {
                 Column {
-                    Text(stringResource(R.string.edit_personal_dictionary))
+                    Text(if (selecting) stringResource(R.string.clipboard_selected_count, selection.size)
+                        else stringResource(R.string.edit_personal_dictionary))
                     Text(
                         locale.getLocaleDisplayNameForUserDictSettings(LocalContext.current),
                         style = MaterialTheme.typography.bodyMedium,
@@ -108,7 +122,12 @@ fun PersonalDictionaryScreen(
                     )
                 }
             },
-            menu = listOf(
+            actions = {
+                if (selecting) IconButton(onClick = { confirmDelete = true }, enabled = !deleting) {
+                    Icon(painterResource(R.drawable.ic_bin), stringResource(R.string.delete))
+                }
+            },
+            menu = if (selecting) null else listOf(
                 stringResource(R.string.personal_dict_export) to {
                     val tag = locale?.toLanguageTag() ?: "all"
                     exportLauncher.launch("dictionary_$tag.txt")
@@ -152,13 +171,15 @@ fun PersonalDictionaryScreen(
                 // requires adjusting the SearchScreen, likely not worth the effort
                 words.filter { it.word.startsWith(term, true) || it.shortcut?.startsWith(term, true) == true }
             },
-            itemContent = {
+            itemContent = { word ->
+                val checked = word in selection
                 androidx.compose.material3.Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                     colors = androidx.compose.material3.CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        containerColor = if (checked) MaterialTheme.colorScheme.secondaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainer
                     )
                 ) {
                     Row(
@@ -166,20 +187,28 @@ fun PersonalDictionaryScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { selectedWord = it }
+                            .combinedClickable(
+                                enabled = !deleting,
+                                onLongClickLabel = stringResource(R.string.select_word),
+                                onLongClick = { toggle(word) },
+                                onClick = { if (selecting) toggle(word) else selectedWord = word }
+                            )
+                            .semantics { if (selecting) selected = checked }
                             .padding(vertical = 10.dp, horizontal = 16.dp)
                     ) {
-                        Column {
-                            Text(it.word, style = MaterialTheme.typography.bodyLarge)
-                            val details = if (it.shortcut == null) it.weight.toString() else "${it.weight}  |  ${it.shortcut}"
+                        Column(Modifier.weight(1f)) {
+                            Text(word.word, style = MaterialTheme.typography.bodyLarge)
+                            val details = if (word.shortcut == null) word.weight.toString() else "${word.weight}  |  ${word.shortcut}"
                             Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.user_dict_settings_edit_dialog_title))
+                        if (selecting) Checkbox(checked = checked, onCheckedChange = null)
+                        else Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.user_dict_settings_edit_dialog_title))
                     }
                 }
             }
         )
-        FloatingActionButton(
+        BackHandler(enabled = selecting) { selection = emptySet() }
+        if (!selecting && !deleting) FloatingActionButton(
             onClick = { selectedWord = Word("", null, null) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(all = 16.dp)
                 .then(Modifier.safeDrawingPadding())
@@ -189,6 +218,33 @@ fun PersonalDictionaryScreen(
                 contentDescription = stringResource(R.string.add)
             )
         }
+    }
+    if (confirmDelete) {
+        ConfirmationDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.user_dict_delete_selected, selection.size)) },
+            content = { Text(selection.joinToString(limit = 6) { it.word }) },
+            confirmButtonText = stringResource(R.string.delete),
+            onConfirmed = {
+                val chosen = selection
+                deleting = true
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            deleteDictionaryRows(ctx.contentResolver, locale, chosen.flatMap { it.rowIds })
+                        }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: RuntimeException) {
+                        KeyboardSwitcher.getInstance().showToast(ctx.getString(R.string.user_dict_delete_failed), true)
+                    } finally {
+                        selection = emptySet()
+                        deleting = false
+                        refreshTrigger++
+                    }
+                }
+            }
+        )
     }
     if (showSortDialog) {
         ListPickerDialog(
@@ -428,22 +484,37 @@ enum class UserDictSortOrder {
 }
 
 // weight is frequency but different name towards user
-private data class Word(val word: String, val shortcut: String?, val weight: Int?)
+private data class Word(val word: String, val shortcut: String?, val weight: Int?, val rowIds: List<Long> = emptyList())
+
+// Keep the locale guard even with row IDs. Bound the number of parameters for large selections.
+internal fun deleteDictionaryRows(resolver: ContentResolver, locale: Locale?, ids: List<Long>) {
+    val where = if (locale == null) QUERY_SELECTION_ALL_LOCALES else QUERY_SELECTION
+    for (batch in ids.chunked(400)) {
+        val args = batch.mapTo(ArrayList()) { it.toString() }
+        if (locale != null) args.add(locale.toString())
+        val placeholders = batch.joinToString(",") { "?" }
+        resolver.delete(UserDictionary.Words.CONTENT_URI,
+            "${UserDictionary.Words._ID} IN ($placeholders) AND $where", args.toTypedArray())
+    }
+}
 
 // getting all words instead of reading directly cursor, because filteredItems expects a list
 private fun getAll(locale: Locale?, context: Context, sortOrder: UserDictSortOrder): List<Word> {
     val cursor = createCursor(locale, context, sortOrder.getSortOrderSql()) ?: return emptyList()
 
-    val result = mutableListOf<Word>()
+    // The screen shows identical entries once. Keep all their IDs for a bulk delete.
+    val result = linkedMapOf<Word, MutableList<Long>>()
     cursor.use {
+        val idIndex = it.getColumnIndexOrThrow(UserDictionary.Words._ID)
         val wordIndex = it.getColumnIndexOrThrow(UserDictionary.Words.WORD)
         val shortcutIndex = it.getColumnIndexOrThrow(UserDictionary.Words.SHORTCUT)
         val frequencyIndex = it.getColumnIndexOrThrow(UserDictionary.Words.FREQUENCY)
         while (it.moveToNext()) {
-            result.add(Word(it.getString(wordIndex), it.getString(shortcutIndex), it.getInt(frequencyIndex)))
+            val word = Word(it.getString(wordIndex), it.getString(shortcutIndex), it.getInt(frequencyIndex))
+            result.getOrPut(word) { mutableListOf() }.add(it.getLong(idIndex))
         }
     }
-    return result.distinct()
+    return result.map { (word, ids) -> word.copy(rowIds = ids) }
 }
 
 private fun createCursor(locale: Locale?, context: Context, sortOrderSql: String): Cursor? {
