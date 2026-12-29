@@ -5,19 +5,86 @@ import android.content.ContentProvider
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ActivityInfo
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.provider.UserDictionary
+import androidx.compose.ui.test.*
 import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.R
+import helium314.keyboard.settings.screens.PersonalDictionaryScreen
+import helium314.keyboard.settings.screens.deleteDictionaryRows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 class PersonalDictionaryDeleteTest {
+    @OptIn(ExperimentalTestApi::class)
+    @Config(sdk = [34])
+    @Test fun `long press selects and confirmation only deletes checked rows`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val pm = Shadows.shadowOf(context.packageManager)
+        val activity = ActivityInfo().apply {
+            name = "androidx.activity.ComponentActivity"
+            packageName = context.packageName
+            exported = true
+        }
+        pm.addOrUpdateActivity(activity)
+        pm.addIntentFilterForActivity(ComponentName(context.packageName, activity.name),
+            IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+        Robolectric.buildContentProvider(Words::class.java).create(UserDictionary.AUTHORITY)
+        db.delete("words", null, null)
+        for (word in listOf("alpha", "beta", "gamma")) add(word, null, 100, Locale.US)
+        val delete = context.getString(R.string.delete)
+        runComposeUiTest {
+            setContent { PersonalDictionaryScreen({}, Locale.US) }
+            onNodeWithText("alpha").performTouchInput { longClick() }
+            onNodeWithText("alpha").assertIsSelected()
+            onNodeWithText("beta").performClick().assertIsSelected()
+            onNodeWithText("gamma").performClick().performClick().assertIsNotSelected()
+            onNodeWithContentDescription(delete).performClick()
+            assertEquals(3, size())
+            onNodeWithText(delete).performClick()
+            waitUntil(5000) { size() == 1 }
+            waitForIdle()
+            onNodeWithText("gamma").assertExists()
+            onNodeWithText("alpha").assertDoesNotExist()
+        }
+    }
+
+    @Test fun `bulk delete is bounded and scoped to the selected rows and language`() {
+        Robolectric.buildContentProvider(Words::class.java).create(UserDictionary.AUTHORITY)
+        val resolver = ApplicationProvider.getApplicationContext<Context>().contentResolver
+        for (locale in listOf(null, Locale.US)) {
+            db.delete("words", null, null)
+            repeat(1001) { add("word$it", null, 100, locale) }
+            add("word0", "keep", 100, locale)
+            add("word1", null, 100, Locale.FRANCE)
+            deleteDictionaryRows(resolver, locale, emptyList())
+            assertEquals(1003, size())
+            deleteDictionaryRows(resolver, locale, (1L..1001L).toList() + 1003L)
+            assertEquals(2, size())
+            val left = db.rawQuery("SELECT _id FROM words ORDER BY _id", null).use {
+                buildList { while (it.moveToNext()) add(it.getLong(0)) }
+            }
+            assertEquals(listOf(1002L, 1003L), left)
+        }
+    }
+
+    private fun size() = db.rawQuery("SELECT COUNT(*) FROM words", null).use {
+        it.moveToFirst()
+        it.getInt(0)
+    }
+
     @Test fun `deletes exactly the chosen word`() {
         Robolectric.buildContentProvider(Words::class.java).create(UserDictionary.AUTHORITY)
         val resolver = ApplicationProvider.getApplicationContext<Context>().contentResolver
@@ -38,19 +105,20 @@ class PersonalDictionaryDeleteTest {
     }
 
     private fun add(word: String, shortcut: String?, frequency: Int, locale: Locale?) =
-        db.execSQL("INSERT INTO words VALUES (?, ?, ?, ?)", arrayOf(word, shortcut, frequency, locale?.toString()))
+        db.execSQL("INSERT INTO words VALUES (NULL, ?, ?, ?, ?)", arrayOf(word, shortcut, frequency, locale?.toString()))
 
     private fun delete(resolver: ContentResolver, word: String, shortcut: String?, locale: Locale?) {
         val screen = Class.forName("helium314.keyboard.settings.screens.PersonalDictionaryScreenKt")
         val method = screen.declaredMethods.single { it.name == "deleteWord" }.apply { isAccessible = true }
-        val details = method.parameterTypes[0].declaredConstructors.first { it.parameterCount == 3 }
-            .apply { isAccessible = true }.newInstance(word, shortcut, 100)
+        val details = method.parameterTypes[0].declaredConstructors.first { it.parameterCount == 4 }
+            .apply { isAccessible = true }.newInstance(word, shortcut, 100, emptyList<Long>())
         method.invoke(null, details, locale, resolver)
     }
 
     class Words : ContentProvider() {
         override fun onCreate() = true
-        override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, sort: String?) = null
+        override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, sort: String?) =
+            db.query("words", projection, selection, args, null, null, sort)
         override fun getType(uri: Uri) = null
         override fun insert(uri: Uri, values: ContentValues?) = null
         override fun delete(uri: Uri, selection: String?, args: Array<String>?) = db.delete("words", selection, args)
@@ -59,7 +127,7 @@ class PersonalDictionaryDeleteTest {
 
     companion object {
         private val db by lazy {
-            SQLiteDatabase.create(null).apply { execSQL("CREATE TABLE words (word TEXT, shortcut TEXT, frequency INTEGER, locale TEXT)") }
+            SQLiteDatabase.create(null).apply { execSQL("CREATE TABLE words (_id INTEGER PRIMARY KEY, word TEXT, shortcut TEXT, frequency INTEGER, locale TEXT)") }
         }
     }
 }

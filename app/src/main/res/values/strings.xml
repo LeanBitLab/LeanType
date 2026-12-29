@@ -1253,6 +1253,8 @@ New dictionary:
     <string name="user_dict_word_already_present">This word is already present in the %s user dictionary. Please type another one.</string>
     <!-- User dictionary settings. Text button to add a word -->
     <string name="user_dict_clear_all_confirmation">Are you sure you want to clear all words from this dictionary?</string>
+    <string name="user_dict_delete_selected">Delete selected entries (%1$d)?</string>
+    <string name="user_dict_delete_failed">Could not delete all selected entries</string>
     <!-- User dictionary sort options -->
     <string name="user_dict_sort_title">Sort by</string>
     <string name="user_dict_sort_alphabetical">Alphabetical</string>
