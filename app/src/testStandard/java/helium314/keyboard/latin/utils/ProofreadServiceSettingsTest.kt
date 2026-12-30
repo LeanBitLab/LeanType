@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.App
 import helium314.keyboard.settings.preferences.BackupCategory
 import helium314.keyboard.settings.preferences.getCategoryForPrefKey
+import helium314.keyboard.settings.preferences.restoreMainPreferencesAndApiKeys
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -126,5 +127,52 @@ class ProofreadServiceSettingsTest {
         assertEquals("restored-secret", service.getApiKey())
         assertEquals("from-preferences-json", service.getModelName())
         assertEquals("legacy-hf-model", service.getHuggingFaceModel())
+    }
+
+    private fun restore(backup: Map<String, String>, migrated: Boolean, apiKeys: Map<String, Any>?) =
+        restoreMainPreferencesAndApiKeys(
+            context,
+            listOf(
+                "boolean settings", if (migrated) "{\"ai_settings_migrated_to_prefs\":true}" else "{}",
+                "string settings", backup.entries.joinToString(",", "{", "}") { "\"${it.key}\":\"${it.value}\"" }
+            ),
+            null, BackupCategory.entries.toSet(), setOf(BackupCategory.GENERAL_SETTINGS), apiKeys
+        )
+
+    @Test
+    fun olderBackupWithoutApiKeysKeepsAiSettings() {
+        service.setModelName("current-model")
+        service.setHuggingFaceEndpoint("https://own.example/v1")
+        service.setApiKey("current-secret")
+
+        restore(mapOf("other" to "restored"), migrated = false, apiKeys = null)
+
+        assertEquals("restored", context.prefs().getString("other", null))
+        assertEquals("current-model", service.getModelName())
+        assertEquals("https://own.example/v1", service.getHuggingFaceEndpoint())
+        assertEquals("current-secret", service.getApiKey())
+    }
+
+    @Test
+    fun newerBackupReplacesAiSettings() {
+        service.setModelName("current-model")
+        service.setGroqModel("current-groq-model")
+
+        restore(mapOf("groq_model" to "restored-groq-model"), migrated = true, apiKeys = null)
+
+        assertEquals("restored-groq-model", service.getGroqModel())
+        assertFalse(context.prefs().contains("gemini_model_name")) // the default when the backup was made
+    }
+
+    @Test
+    fun olderBackupWithApiKeysReplacesAiSettingsThatWereNotMigratedYet() {
+        val securePrefs = context.getSharedPreferences("gemini_prefs", Context.MODE_PRIVATE)
+        securePrefs.edit().putString("gemini_model_name", "current-model").commit()
+
+        restore(emptyMap(), migrated = false,
+            apiKeys = mapOf("gemini_api_key" to "restored-secret", "gemini_model_name" to "restored-model"))
+
+        assertEquals("restored-model", service.getModelName())
+        assertEquals("restored-secret", service.getApiKey())
     }
 }

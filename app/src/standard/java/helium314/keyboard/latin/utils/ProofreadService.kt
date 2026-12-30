@@ -99,6 +99,13 @@ class ProofreadService(private val context: Context) {
         return securePrefs.all.filterKeys { it in SECRET_KEYS }
     }
 
+    fun getNonSecretSettings(): Map<String, Any?> = aiPrefs.all.filterKeys { it in NON_SECRET_AI_KEYS }
+
+    /** Puts back the AI [settings] that restoring a backup from before they were in the main preferences has removed */
+    fun keepNonSecretSettings(settings: Map<String, Any?>) {
+        if (!context.prefs().getBoolean(KEY_AI_SETTINGS_MIGRATED, false)) restoreSecureSettings(settings)
+    }
+
     fun restoreSecureSettings(map: Map<String, Any?>) {
         migrateNonSecretSettings()
         val secureEditor = securePrefs.edit()
