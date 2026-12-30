@@ -347,24 +347,19 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
                 if (baseKey.code == Constants.CODE_SPACE || baseKey.label == KeyLabel.SPACE || baseKey.label == " ") return@forEachIndexed
                 if (baseKey.label in nonSymbolLabels) return@forEachIndexed
                 if (!baseKey.popup.isEmpty()) return@forEachIndexed
-                val symbols = mutableListOf<String>()
-                val symbolKey = symbolsRow?.getOrNull(j)
-                if (symbolKey != null && symbolKey.code != Constants.CODE_SPACE && symbolKey.label != KeyLabel.SPACE && symbolKey.label != " " && symbolKey.label !in nonSymbolLabels) {
-                    symbolKey.label.takeIf { it.isNotEmpty() }?.let { symbols.add(it) }
-                    symbolKey.popup.getPopupKeyLabels(params)?.let { symbols.addAll(it.filterNot(::isPopupKeysDirective)) }
-                }
-                val moreSymbolKey = moreSymbolsRow?.getOrNull(j)
-                if (moreSymbolKey != null && moreSymbolKey.code != Constants.CODE_SPACE && moreSymbolKey.label != KeyLabel.SPACE && moreSymbolKey.label != " " && moreSymbolKey.label !in nonSymbolLabels) {
-                    moreSymbolKey.label.takeIf { it.isNotEmpty() && it !in symbols }?.let { symbols.add(it) }
-                    moreSymbolKey.popup.getPopupKeyLabels(params)?.let { morePopups ->
-                        morePopups.filterNot(::isPopupKeysDirective).forEach {
-                            if (it !in symbols) symbols.add(it)
-                        }
-                    }
-                }
-                if (symbols.isNotEmpty()) baseRow[j] = baseKey.copy(newPopup = baseKey.popup.withExtraLabels(newSymbols = symbols))
+                val symbols = getSymbolLabels(symbolsRow?.getOrNull(j), nonSymbolLabels)
+                val moreSymbols = getSymbolLabels(moreSymbolsRow?.getOrNull(j), nonSymbolLabels)
+                if (symbols != null || moreSymbols != null)
+                    baseRow[j] = baseKey.copy(newPopup = baseKey.popup.withExtraLabels(newSymbols = symbols, newMoreSymbols = moreSymbols))
             }
         }
+    }
+
+    /** the label and popups of a key in a symbols layout, null if there are none */
+    private fun getSymbolLabels(key: KeyData?, nonSymbolLabels: Set<String>): List<String>? {
+        if (key == null || key.code == Constants.CODE_SPACE || key.label == KeyLabel.SPACE || key.label == " " || key.label in nonSymbolLabels) return null
+        val popups = key.popup.getPopupKeyLabels(params)?.filterNot(::isPopupKeysDirective).orEmpty()
+        return (listOf(key.label).filter { it.isNotEmpty() } + popups).ifEmpty { null }
     }
 
     private fun getNumberRows(): MutableList<MutableList<KeyData>> {
