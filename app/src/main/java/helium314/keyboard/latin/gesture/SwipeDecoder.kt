@@ -219,16 +219,19 @@ object SwipeDecoder {
     // shortcut: words learned after loading are missed until the engine is loaded again
     private fun load(context: Context, request: Request, facilitator: DictionaryFacilitator) {
         val locales = request.area.locales
+        // preload may save a list while the engine is built: compared to notice the ones the engine does not have
+        fun listSizes() = locales.map { wordsFile(context, it, request.useEmojiDict).length() }
+        val sizesBefore = listSizes()
         // with a list missing, an engine that already serves this keyboard has more words than a new one would have
         if (locales.all { wordsFile(context, it, request.useEmojiDict).exists() } || synchronized(this) { engines[request.area.id] } == null)
             publishSaved(context, request, facilitator)
-        if (locales.all { isFresh(context, it, request.useEmojiDict) }) return
+        if (listSizes() == sizesBefore && locales.all { isFresh(context, it, request.useEmojiDict) }) return
         reader.run(request) {
             // map first, so every list is updated
             val changed = locales.map { update(context, it, request.useEmojiDict) }.any { it }
             // engines are built on one thread only
             loader.run(request) {
-                if (changed || synchronized(this) { loadedId } != request.id) publishSaved(context, request, facilitator)
+                if (changed || listSizes() != sizesBefore || synchronized(this) { loadedId } != request.id) publishSaved(context, request, facilitator)
             }
         }
     }
