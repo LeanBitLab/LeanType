@@ -50,6 +50,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Robolectric downloads its Android jars itself, outside the Gradle cache. Without this, every run downloads them
+      # again and all tests fail when Maven Central refuses. Only main saves: a copy per PR would evict the other caches.
+      - name: Restore Robolectric jars
+        id: robolectric
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle.kts') }}
+          restore-keys: robolectric-
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -92,6 +102,13 @@ jobs:
           --tests helium314.keyboard.AnimatorAndScrollLifecycleTest
           --tests helium314.keyboard.latin.inputlogic.InputLogicHandlerTest
           --tests helium314.keyboard.latin.AppUpgradeTest
+
+      - name: Save Robolectric jars
+        if: ${{ github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.cache-primary-key }}
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4
