@@ -21,6 +21,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.withMoreSymbols
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.NextScreenIcon
 import helium314.keyboard.settings.preferences.ListPreference
@@ -534,10 +535,10 @@ fun createKeyAppearanceSettings(context: Context) = listOf(
         SwitchPreference(it, Defaults.PREF_SHOW_HINTS) { KeyboardSwitcher.getInstance().reloadKeyboard() }
     },
     Setting(context, Settings.PREF_POPUP_KEYS_LABELS_ORDER, R.string.hint_source) {
-        ReorderSwitchPreference(it, Defaults.PREF_POPUP_KEYS_LABELS_ORDER)
+        ReorderSwitchPreference(it, Defaults.PREF_POPUP_KEYS_LABELS_ORDER, addMissing = ::withMoreSymbols)
     },
     Setting(context, Settings.PREF_POPUP_KEYS_ORDER, R.string.popup_order) {
-        ReorderSwitchPreference(it, Defaults.PREF_POPUP_KEYS_ORDER)
+        ReorderSwitchPreference(it, Defaults.PREF_POPUP_KEYS_ORDER, addMissing = ::withMoreSymbols)
     },
     Setting(context, Settings.PREF_SHOW_POPUP_HINTS, R.string.show_popup_hints, R.string.show_popup_hints_summary) {
         SwitchPreference(it, Defaults.PREF_SHOW_POPUP_HINTS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

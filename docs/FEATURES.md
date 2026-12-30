@@ -1232,7 +1232,7 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 
 ### Two-Hands Swipe
 
-In the Flick build (`-Pflick`), choose **Two-Hands Swipe** for a Latin alphabet keyboard under **Settings → Languages & Layouts**. Choose the matching functional keys, number, phone and both number pad layouts under **Secondary layouts**. These choices are independent. Auto-correction starts enabled for this layout unless you have already made a choice. Per-app settings still apply.
+In the Flick build (`-Pflick`), choose **Two-Hands Swipe** for a Latin alphabet keyboard under **Settings → Languages & Layouts**. Use the matching functional keys. You can also choose the number, phone and both number pad layouts under **Secondary layouts**. Auto-correction starts enabled for this layout unless you have already made a choice. Per-app settings still apply.
 
 Tap Shift for capitals or hold it for Caps Lock. Flick up from Shift to copy, down to paste, down-left to undo or down-right to redo. Flicking straight left or right from Shift does nothing on the alphabet keyboard. Splitting the layout puts Shift and the number pad key on both sides. On the number pad, Shift returns to capital letters.
 

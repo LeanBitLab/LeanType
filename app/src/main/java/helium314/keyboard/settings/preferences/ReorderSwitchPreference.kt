@@ -33,6 +33,7 @@ fun ReorderSwitchPreference(
     default: String,
     filter: (String) -> Boolean = { true },
     enabled: Boolean = true,
+    addMissing: (String) -> String = { it },
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     Preference(
@@ -49,7 +50,7 @@ fun ReorderSwitchPreference(
             val normalized = if (raw.contains(";") || raw.contains(",")) {
                 raw.replace(";", Separators.ENTRY).replace(",", Separators.KV)
             } else raw
-            normalized.split(Separators.ENTRY)
+            addMissing(normalized).split(Separators.ENTRY)
                 .filter { it.contains(Separators.KV) }
                 .map {
                     val both = it.split(Separators.KV)

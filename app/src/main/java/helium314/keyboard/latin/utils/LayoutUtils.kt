@@ -2,6 +2,7 @@ package helium314.keyboard.latin.utils
 
 import android.content.Context
 import helium314.keyboard.latin.BuildConfig
+import helium314.keyboard.keyboard.internal.keyboard_parser.TypingMode
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.SimplePopups
 import helium314.keyboard.keyboard.internal.keyboard_parser.getOrCreate
 import helium314.keyboard.latin.R
@@ -64,9 +65,11 @@ object LayoutUtils {
             return content
         // the stuff below will not work if we add "+" layouts in json format
         // ideally we should serialize keyData to json to solve this
-        val rows = getSimpleRowStrings(content)
+        val body = TypingMode.body(content)
+        val header = content.dropLast(body.length)
+        val rows = getSimpleRowStrings(body)
         val localeKeyboardInfos = getOrCreate(context, locale)
-        return rows.mapIndexed { i, row ->
+        return header + rows.mapIndexed { i, row ->
             val extraKeys = localeKeyboardInfos.getExtraKeys(i + 1) ?: return@mapIndexed row
             val rowList = row.split("\n").filterNot { it.isEmpty() }.toMutableList()
             extraKeys.forEach { key ->

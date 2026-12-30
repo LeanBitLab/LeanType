@@ -63,6 +63,7 @@ class KeyboardLayoutSet internal constructor(
         var mDisableTouchPositionCorrectionDataForTest: Boolean = false
         var mEditorInfo: EditorInfo = EditorInfo()
         var mVoiceInputKeyEnabled: Boolean = false
+        var mGestureInputEnabled: Boolean = false
         var mDeviceLocked: Boolean = false
         var mNumberRowEnabled: Boolean = false
         var mNumberRowInSymbols: Boolean = false
@@ -230,6 +231,7 @@ class KeyboardLayoutSet internal constructor(
         }
 
         fun setKeyboardOptions(settingsValues: SettingsValues): Builder {
+            mParams.mGestureInputEnabled = settingsValues.mGestureInputEnabled
             mParams.mFloatingModeEnabled = FloatingKeyboardManager.isFloatingMode(mContext)
             return setVoiceInputKeyEnabled(settingsValues.mShowsVoiceInputKey)
                 .setNumberRowEnabled(settingsValues.mShowsNumberRow)

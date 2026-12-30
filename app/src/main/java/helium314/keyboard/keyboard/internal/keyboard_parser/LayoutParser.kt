@@ -2,6 +2,7 @@
 package helium314.keyboard.keyboard.internal.keyboard_parser
 
 import android.content.Context
+import helium314.keyboard.keyboard.KeyFlick
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.AbstractKeyData
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.AutoTextKeyData
@@ -36,32 +37,38 @@ import java.util.concurrent.ConcurrentHashMap
 object LayoutParser {
     private const val TAG = "LayoutParser"
     private val layoutCache = hashMapOf<String, (KeyboardParams) -> MutableList<MutableList<KeyData>>>()
-    private val mainLayoutFlags = ConcurrentHashMap<String, MainLayoutFlags>()
+    private val mainLayouts = ConcurrentHashMap<String, MainLayout>()
 
-    // A copied layout keeps its geometry even if the user gives it a different name.
-    private class MainLayoutFlags(content: String) {
+    // KeyboardId needs the mode before the parser needs the keys. Read the file once and
+    // release the source text as soon as the row factory has been built.
+    private class MainLayout(name: String, content: String) {
+        val rows by lazy { parseRows(name, content) }
         val hexagonal = "hexVariant" in content
-        val kanaGrid = content.lineSequence().any { it.startsWith("// kana-grid") }
+        val kanaGrid = "// kana-grid" in content && content.lineSequence().any { it.startsWith("// kana-grid") }
+        // Keep older custom layouts usable even if they put letters only on directional keys.
+        val typingMode = if (kanaGrid) TypingMode.NONE else
+            TypingMode.declared(content)?.takeUnless { it == TypingMode.INHERIT }
+                ?: if (content.lineSequence().any { !it.trimStart().startsWith("//") && KeyFlick.PREFIX in it })
+                    TypingMode.FLICK else TypingMode.GLIDE
     }
 
     fun clearCache() {
         layoutCache.clear()
-        mainLayoutFlags.clear()
+        mainLayouts.clear()
     }
 
-    // KeyboardId can ask about geometry before the layout has been parsed.
-    private fun flags(layoutName: String, context: Context?): MainLayoutFlags? {
-        if (context == null) return null
-        return mainLayoutFlags.getOrPut(layoutName) {
-            val content = runCatching {
-                getLayoutFileContent(LayoutType.MAIN, layoutName.substringBefore("+"), context)
-            }.getOrDefault("")
-            MainLayoutFlags(content)
-        }
+    private fun mainLayout(name: String, context: Context) = mainLayouts.getOrPut(name) {
+        MainLayout(name, getLayoutFileContent(LayoutType.MAIN, name.substringBefore("+"), context))
     }
+
+    private fun flags(layoutName: String, context: Context?): MainLayout? =
+        context?.let { runCatching { mainLayout(layoutName, it) }.getOrNull() }
 
     fun isKanaGridLayout(layoutName: String, context: Context?): Boolean =
         flags(layoutName, context)?.kanaGrid == true
+
+    fun typingMode(layoutName: String, context: Context?): TypingMode =
+        flags(layoutName, context)?.typingMode ?: TypingMode.GLIDE
 
     fun isHexLayout(layoutName: String, context: Context?): Boolean =
         layoutName.contains("hex", ignoreCase = true) || flags(layoutName, context)?.hexagonal == true
@@ -89,9 +96,11 @@ object LayoutParser {
         } else {
             explicit ?: Settings.readDefaultLayoutName(layoutType, context.prefs())
         }
-        val rows = layoutCache.getOrPut(layoutType.name + layoutName) {
-            createCacheLambda(layoutType, layoutName, context)
-        }(params)
+        val factory = if (layoutType == LayoutType.MAIN) mainLayout(layoutName, context).rows
+        else layoutCache.getOrPut(layoutType.name + layoutName) {
+            parseRows(layoutName, getLayoutFileContent(layoutType, layoutName.substringBefore("+"), context))
+        }
+        val rows = factory(params)
         if (params.mId.isCompactLayout && layoutName.startsWith(LayoutUtils.TWO_HANDS_PREFIX)) {
             val sharedSpace = layoutType == LayoutType.FUNCTIONAL && params.mId.isAlphabetKeyboard
             for (i in rows.indices) rows[i] = compactTwoHandsRow(rows[i], sharedSpace)
@@ -126,13 +135,14 @@ object LayoutParser {
      *   codes of multi_text_key not used, only the label
      *   (currently) popups is always read to [number, main, relevant] layoutPopupKeys, no choice of which to use or which hint is provided
      */
-    fun parseJsonString(layoutText: String, strict: Boolean = true): List<List<AbstractKeyData>> =
-        if (strict) checkJsonConfig.decodeFromString(layoutText.stripCommentLines())
-        else florisJsonConfig.decodeFromString(layoutText.stripCommentLines())
+    fun parseJsonString(layoutText: String, strict: Boolean = true): List<List<AbstractKeyData>> {
+        val json = if (strict) checkJsonConfig else florisJsonConfig
+        return json.decodeFromString(TypingMode.body(layoutText).stripCommentLines())
+    }
 
     /** Parse simple layouts, defined only as rows of (normal) keys with popup keys. */
     fun parseSimpleString(layoutText: String): List<List<KeyData>> {
-        return LayoutUtils.getSimpleRowStrings(layoutText).map { row ->
+        return LayoutUtils.getSimpleRowStrings(TypingMode.body(layoutText)).map { row ->
             row.split("\n").mapNotNull { parseKey(it) }
         }
     }
@@ -144,11 +154,10 @@ object LayoutParser {
         else split.first().toTextKey(split.drop(1))
     }
 
-    private fun createCacheLambda(layoutType: LayoutType, layoutName: String, context: Context):
+    private fun parseRows(layoutName: String, content: String):
                 (KeyboardParams) -> MutableList<MutableList<KeyData>> {
-        val content = getLayoutFileContent(layoutType, layoutName.substringBefore("+"), context)
-        if (layoutType == LayoutType.MAIN) mainLayoutFlags[layoutName] = MainLayoutFlags(content)
-        val layoutFileContent = content.trimStart()
+        // Companion layers inherit the main layout's mode. Strip metadata before detecting the format.
+        val layoutFileContent = TypingMode.body(content).trimStart()
         if (layoutFileContent.startsWith("[") || (LayoutUtilsCustom.isCustomLayout(layoutName) && layoutFileContent.startsWith("//"))) {
             try {
                 val florisKeyData = parseJsonString(layoutFileContent, false)
@@ -182,7 +191,8 @@ object LayoutParser {
 
     // allow commenting lines by starting them with "//"
     private fun String.stripCommentLines(): String =
-        split("\n").filterNot { it.startsWith("//") }.joinToString("\n")
+        if (!startsWith("//") && "\n//" !in this) this
+        else split("\n").filterNot { it.startsWith("//") }.joinToString("\n")
 
     /*
      * Copyright (C) 2021 Patrick Goldinger
