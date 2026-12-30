@@ -12,8 +12,6 @@ import android.content.Intent
 import helium314.keyboard.compat.contentLengthLongCompat
 import helium314.keyboard.dictionarypack.DictionaryPackConstants
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import java.util.concurrent.ConcurrentHashMap
 import androidx.compose.foundation.layout.Arrangement
@@ -261,7 +259,10 @@ private fun hasAnythingOtherThanExtractedMainDictionary(context: Context, dir: F
     return false
 }
 
-/** Downloads [linkUrl] into [tempFile], blocking. On failure the file is deleted. */
+/**
+ * Downloads [linkUrl] into [tempFile], blocking. On failure the file is deleted.
+ * [onProgress] runs on the calling thread, so it can throw to stop the download.
+ */
 fun downloadFile(linkUrl: String, tempFile: File, onProgress: ((Float) -> Unit)? = null): Boolean {
         var success = false
         var openConn: java.net.HttpURLConnection? = null
@@ -299,7 +300,6 @@ fun downloadFile(linkUrl: String, tempFile: File, onProgress: ((Float) -> Unit)?
             if (status == java.net.HttpURLConnection.HTTP_OK) {
                 val expectedLength = conn.contentLengthLongCompat().takeIf { it > 0 } ?: conn.contentLength.toLong()
                 val lastModified = conn.lastModified
-                val mainHandler = Handler(Looper.getMainLooper())
                 var lastProgressTime = 0L
                 conn.inputStream.use { input ->
                     tempFile.outputStream().use { output ->
@@ -307,7 +307,7 @@ fun downloadFile(linkUrl: String, tempFile: File, onProgress: ((Float) -> Unit)?
                             val now = SystemClock.uptimeMillis()
                             if (now - lastProgressTime >= 50L || progress >= 1f) {
                                 lastProgressTime = now
-                                mainHandler.post { onProgress?.invoke(progress) }
+                                onProgress?.invoke(progress)
                             }
                         }
                     }
