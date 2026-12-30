@@ -34,6 +34,8 @@ class KeyFlickTest {
         val vertical = flicks(N, S)
         assertNull(FlickDirection.of(0, 0, 100, vertical))
         assertNull(FlickDirection.of(0, -39, 100, vertical))
+        assertEquals(N, FlickDirection.of(0, -40, 100, vertical))
+        assertNull(FlickDirection.of(41, -40, 100, vertical))
         assertEquals(N, FlickDirection.of(0, -41, 100, vertical))
         assertEquals(S, FlickDirection.of(20, 60, 100, vertical))
         assertNull(FlickDirection.of(60, 50, 100, vertical))
