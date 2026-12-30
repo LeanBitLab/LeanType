@@ -204,17 +204,20 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
         info.setSource(mKeyboardView, virtualViewId)
         info.isEnabled = key.isEnabled
         info.isVisibleToUser = true
-        // Don't add ACTION_CLICK and ACTION_LONG_CLOCK actions while hovering on the key.
-        // See {@link #onHoverEnterTo(Key)} and {@link #onHoverExitFrom(Key)}.
-        if (virtualViewId != mHoveringNodeId) {
+        // Disabled keys can still receive accessibility focus.
+        if (virtualViewId != mHoveringNodeId && info.isEnabled) {
             info.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
             if (key.isLongPressEnabled) {
                 info.addAction(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK)
             }
-            // the names would tell what a password can contain, like the description of the key
-            if (info.isEnabled && !shouldObscure) key.flicks?.forEachIndexed { i, flick ->
-                if (flick != null && flick.code != KeyCode.NOT_SPECIFIED) info.addAction(
-                    AccessibilityNodeInfoCompat.AccessibilityActionCompat(FLICK_ACTION + i, flick.description(mKeyboardView.context)))
+            // A flick label can reveal a password character just like the key description.
+            val flicks = key.flicks
+            if (!shouldObscure && flicks != null) {
+                for (i in flicks.indices) {
+                    val flick = flicks[i] ?: continue
+                    if (flick.code != KeyCode.NOT_SPECIFIED) info.addAction(
+                        AccessibilityNodeInfoCompat.AccessibilityActionCompat(FLICK_ACTION + i, flick.description(mKeyboardView.context)))
+                }
             }
         }
         if (mAccessibilityFocusedView == virtualViewId) {
@@ -251,11 +254,13 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
                 true
             }
             AccessibilityNodeInfoCompat.ACTION_CLICK -> {
+                if (!key.isEnabled) return false
                 sendAccessibilityEventForKey(key, AccessibilityEvent.TYPE_VIEW_CLICKED)
                 mDelegate.performClickOn(key)
                 true
             }
             AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> {
+                if (!key.isEnabled || !key.isLongPressEnabled) return false
                 sendAccessibilityEventForKey(key, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED)
                 mDelegate.performLongClickOn(key)
                 true

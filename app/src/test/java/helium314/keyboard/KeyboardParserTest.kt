@@ -630,8 +630,13 @@ f""", // no newline at the end
         assertFalse(provider.performAction(index, blank, null))
         assertTrue(provider.performAction(index, east, null))
         key.isEnabled = false
-        assertFalse(actions().any { it.id == east })
-        assertFalse(provider.performAction(index, east, null))
+        val disabledActions = actions().map { it.id }
+        for (action in listOf(east, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK,
+            android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK)) {
+            assertFalse(action in disabledActions)
+            assertFalse(provider.performAction(index, action, null))
+        }
+        assertTrue(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS in disabledActions)
         key.isEnabled = true
         board.mId.mEditorInfo.inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_PASSWORD
         assertFalse(actions().any { it.id == east })
