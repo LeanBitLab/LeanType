@@ -19,8 +19,8 @@ internal object DictionaryShortcut {
     }
 
     inline fun matchesLayout(typed: String, word: String, supports: (Int, Char, Char) -> Boolean): Boolean {
-        // Keep stroke indices in the original string. Most shortcuts only change
-        // punctuation or casing, so defer collation and letter counts until a mismatch.
+        // Keep the original stroke indices. Changes to casing and punctuation
+        // need no collation or letter counts. Defer both until a mismatch.
         var gaps: Int? = null
         var i = typed.nextLetter(0)
         var j = word.nextLetter(0)
