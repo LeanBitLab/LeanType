@@ -383,6 +383,13 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             val firstSuggestion = firstSuggestionInContainer ?: suggestionResults.first()
             // the word was checked against the dictionary already, so no score threshold applies
             if (sureCorrection) return true to true
+            // The dictionary may give a shortcut maximum score regardless of key placement.
+            if ((firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST) ||
+                    firstSuggestion.isKindOf(SuggestedWordInfo.KIND_SHORTCUT)) &&
+                !firstSuggestion.mSourceDict.isUserSpecific() &&
+                !DictionaryShortcut.matchesLayout(typedWordString, firstSuggestion.mWord) { _, from, to ->
+                    areNeighborKeys(from, to)
+                }) return true to false
             if (suggestionResults.mFirstSuggestionExceedsConfidenceThreshold && firstOccurrenceOfTypedWordInSuggestions != 0) {
                 // mFirstSuggestionExceedsConfidenceThreshold is always set to false, so currently this branch is useless
                 return true to true
