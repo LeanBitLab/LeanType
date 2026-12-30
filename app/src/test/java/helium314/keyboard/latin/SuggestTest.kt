@@ -263,17 +263,20 @@ class SuggestTest {
         val main = TestDict(Locale.FRENCH, Dictionary.TYPE_MAIN)
         val decoder = suggest
         decoder.setAutoCorrectionThreshold(thresholdAggressive)
-        fun accepts(kind: Int, neighboring: Boolean): Boolean {
+        fun accepts(kind: Int, neighboring: Boolean, recorded: Boolean? = null): Boolean {
             val candidate = SuggestedWordInfo("cat", "", Int.MAX_VALUE, kind, main, 0, 0)
             val results = SuggestionResults(1, false, false).apply { add(candidate) }
             return decoder.shouldBeAutoCorrected(0, "bat", candidate, { null to null }, true,
-                WordComposer.getComposerForTest(false), results, -1, null) { a, b ->
+                WordComposer.getComposerForTest(false), results, -1, null, shortcutSupported = recorded) { a, b ->
+                check(recorded == null)
                 neighboring && a == 'b' && b == 'c'
             }.second
         }
         for (kind in listOf(SuggestedWordInfo.KIND_WHITELIST, SuggestedWordInfo.KIND_SHORTCUT)) {
             assertFalse(accepts(kind, false))
             assertTrue(accepts(kind, true))
+            assertFalse(accepts(kind, true, recorded = false))
+            assertTrue(accepts(kind, false, recorded = true))
         }
     }
 
