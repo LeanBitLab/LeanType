@@ -1530,9 +1530,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             toolbar.visibility = if (isEmojiView || hideToolbarRow) GONE else VISIBLE
 
             updateVoiceKey() // Re-apply voice logic to pinned keys
-            val count = Settings.getValues().mSuggestionsCountInStrip
-            val splitCount = Math.max(5, count)
-            layoutHelper.setSuggestionsCountInStrip(splitCount)
+            layoutHelper.setSuggestionsCountInStrip(settingsValues.mSuggestionsCountInStrip)
             if (toolbarContainer.width == 0 || !toolbarContainer.isLaidOut) {
                 toolbarContainer.post { applyToolbarKeyLayoutParams(true) }
             } else {
