@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,14 +78,18 @@ fun PersonalDictionaryScreen(
         mutableStateOf(UserDictSortOrder.entries.firstOrNull { it.name == saved } ?: UserDictSortOrder.ALPHABETICAL)
     }
     var refreshTrigger by remember { mutableStateOf(0) }
-    val words = remember(refreshTrigger, locale, sortOrder) { getAll(locale, ctx, sortOrder) }
-    var selectedWord: Word? by remember { mutableStateOf(null) }
-    var selection by remember(locale) { mutableStateOf(emptySet<Word>()) }
+    var loaded by remember(locale, refreshTrigger) { mutableStateOf<List<Word>?>(null) }
+    LaunchedEffect(locale, refreshTrigger, sortOrder) {
+        loaded = withContext(Dispatchers.IO) { getAll(locale, ctx, sortOrder) }
+    }
+    val words = loaded.orEmpty()
+    var selectedWord: Word? by remember(locale) { mutableStateOf(null) }
+    val selection = remember(locale) { mutableStateSetOf<Word>() }
     var confirmDelete by remember(locale) { mutableStateOf(false) }
     var deleting by remember(locale) { mutableStateOf(false) }
     val selecting = selection.isNotEmpty()
     fun toggle(word: Word) {
-        selection = if (word in selection) selection - word else selection + word
+        if (!selection.add(word)) selection.remove(word)
     }
     var showClearAllDialog by remember { mutableStateOf(false) }
     var showSortDialog by remember { mutableStateOf(false) }
@@ -110,7 +115,7 @@ fun PersonalDictionaryScreen(
 
     Box(Modifier.fillMaxSize()) {
         SearchScreen(
-            onClickBack = { if (selecting) selection = emptySet() else onClickBack() },
+            onClickBack = { if (selecting) selection.clear() else onClickBack() },
             title = {
                 Column {
                     Text(if (selecting) stringResource(R.string.clipboard_selected_count, selection.size)
@@ -127,7 +132,7 @@ fun PersonalDictionaryScreen(
                     Icon(painterResource(R.drawable.ic_bin), stringResource(R.string.delete))
                 }
             },
-            menu = if (selecting) null else listOf(
+            menu = if (selecting || loaded == null || deleting) null else listOf(
                 stringResource(R.string.personal_dict_export) to {
                     val tag = locale?.toLanguageTag() ?: "all"
                     exportLauncher.launch("dictionary_$tag.txt")
@@ -167,9 +172,8 @@ fun PersonalDictionaryScreen(
                 }
             },
             filteredItems = { term ->
-                // we could maybe to this using a query and getting items by position
-                // requires adjusting the SearchScreen, likely not worth the effort
-                words.filter { it.word.startsWith(term, true) || it.shortcut?.startsWith(term, true) == true }
+                if (term.isEmpty()) words
+                else words.filter { it.word.startsWith(term, true) || it.shortcut?.startsWith(term, true) == true }
             },
             itemContent = { word ->
                 val checked = word in selection
@@ -207,7 +211,8 @@ fun PersonalDictionaryScreen(
                 }
             }
         )
-        BackHandler(enabled = selecting) { selection = emptySet() }
+        if (loaded == null) androidx.compose.material3.CircularProgressIndicator(Modifier.align(Alignment.Center))
+        BackHandler(enabled = selecting) { selection.clear() }
         if (!selecting && !deleting) FloatingActionButton(
             onClick = { selectedWord = Word("", null, null) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(all = 16.dp)
@@ -226,7 +231,7 @@ fun PersonalDictionaryScreen(
             content = { Text(selection.joinToString(limit = 6) { it.word }) },
             confirmButtonText = stringResource(R.string.delete),
             onConfirmed = {
-                val chosen = selection
+                val chosen = selection.toSet()
                 deleting = true
                 scope.launch {
                     try {
@@ -238,7 +243,7 @@ fun PersonalDictionaryScreen(
                     } catch (e: RuntimeException) {
                         KeyboardSwitcher.getInstance().showToast(ctx.getString(R.string.user_dict_delete_failed), true)
                     } finally {
-                        selection = emptySet()
+                        selection.clear()
                         deleting = false
                         refreshTrigger++
                     }
@@ -489,12 +494,14 @@ private data class Word(val word: String, val shortcut: String?, val weight: Int
 // Keep the locale guard even with row IDs. Bound the number of parameters for large selections.
 internal fun deleteDictionaryRows(resolver: ContentResolver, locale: Locale?, ids: List<Long>) {
     val where = if (locale == null) QUERY_SELECTION_ALL_LOCALES else QUERY_SELECTION
-    for (batch in ids.chunked(400)) {
-        val args = batch.mapTo(ArrayList()) { it.toString() }
-        if (locale != null) args.add(locale.toString())
+    val language = locale?.toString()
+    for (batch in ids.asSequence().chunked(400)) {
+        val args = Array(batch.size + if (language == null) 0 else 1) { i ->
+            if (i < batch.size) batch[i].toString() else checkNotNull(language)
+        }
         val placeholders = batch.joinToString(",") { "?" }
         resolver.delete(UserDictionary.Words.CONTENT_URI,
-            "${UserDictionary.Words._ID} IN ($placeholders) AND $where", args.toTypedArray())
+            "${UserDictionary.Words._ID} IN ($placeholders) AND $where", args)
     }
 }
 
@@ -511,7 +518,7 @@ private fun getAll(locale: Locale?, context: Context, sortOrder: UserDictSortOrd
         val frequencyIndex = it.getColumnIndexOrThrow(UserDictionary.Words.FREQUENCY)
         while (it.moveToNext()) {
             val word = Word(it.getString(wordIndex), it.getString(shortcutIndex), it.getInt(frequencyIndex))
-            result.getOrPut(word) { mutableListOf() }.add(it.getLong(idIndex))
+            result.getOrPut(word) { ArrayList(1) }.add(it.getLong(idIndex))
         }
     }
     return result.map { (word, ids) -> word.copy(rowIds = ids) }
