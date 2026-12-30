@@ -56,7 +56,9 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
             TypingMode.FLICK else declared
     }
     val usesFlicks: Boolean get() = typingMode == TypingMode.FLICK
-    val supportsGlide: Boolean get() = typingMode == TypingMode.GLIDE && isAlphabetKeyboard && !isKanaGrid
+    /** A kana grid supplies its own rows and handles its own gestures. */
+    val isKanaGrid = isAlphabetKeyboard && LayoutParser.isKanaGridLayout(mSubtype.mainLayoutName, mContext)
+    val supportsGlide = typingMode == TypingMode.GLIDE && isAlphabetKeyboard && !isKanaGrid
 
     private val mHashCode: Int = computeHashCode(this)
 
@@ -96,10 +98,6 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
 
     val isHexagonal: Boolean
         get() = isAlphabetKeyboard && LayoutParser.isHexLayout(mSubtype.mainLayoutName, mContext)
-
-    /** A kana grid is complete as written: nothing is added to it, it is not split, and swiping it types no words */
-    val isKanaGrid: Boolean
-        get() = isAlphabetKeyboard && LayoutParser.isKanaGridLayout(mSubtype.mainLayoutName, mContext)
 
     /** Enables split selectors. Mirrored number pads opt into splitting when their rows are built. */
     val isSplit: Boolean

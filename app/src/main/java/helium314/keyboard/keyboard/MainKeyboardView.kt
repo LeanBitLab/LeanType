@@ -204,11 +204,7 @@ class MainKeyboardView @JvmOverloads constructor(
         if (mLanguageOnSpacebarFadeoutAnimator?.isStarted != true) mLanguageOnSpacebarAnimAlpha = mLanguageOnSpacebarFinalAlpha
         mLanguageOnSpacebarTextSize = (keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap) * mLanguageOnSpacebarTextRatio
         val sv = Settings.getValues()
-        val isAlpha = keyboard.mId.isAlphabetKeyboard
-        setGesturePreviewMode(
-            isAlpha && sv.mGestureInputEnabled && sv.mGestureTrailEnabled,
-            isAlpha && sv.mGestureInputEnabled && sv.mGestureFloatingPreviewTextEnabled
-        )
+        setGesturePreviewMode(sv.mGestureInputEnabled, sv.mGestureTrailEnabled, sv.mGestureFloatingPreviewTextEnabled)
 
         if (AccessibilityUtils.instance.isAccessibilityEnabled) {
             if (mAccessibilityDelegate == null) mAccessibilityDelegate = MainKeyboardAccessibilityDelegate(this, mKeyDetector)
@@ -285,8 +281,8 @@ class MainKeyboardView @JvmOverloads constructor(
         if (tracker != null) mSlidingKeyInputDrawingPreview.setPreviewPosition(tracker) else mSlidingKeyInputDrawingPreview.dismissSlidingKeyInputPreview()
     }
 
-    private fun setGesturePreviewMode(isGestureTrailEnabled: Boolean, isGestureFloatingPreviewTextEnabled: Boolean) {
-        val glide = keyboard?.mId?.supportsGlide == true
+    private fun setGesturePreviewMode(enabled: Boolean, isGestureTrailEnabled: Boolean, isGestureFloatingPreviewTextEnabled: Boolean) {
+        val glide = enabled && keyboard?.mId?.supportsGlide == true
         mGestureFloatingTextDrawingPreview.setPreviewEnabled(glide && isGestureFloatingPreviewTextEnabled)
         mGestureTrailsDrawingPreview.setPreviewEnabled(glide && isGestureTrailEnabled)
     }
@@ -309,8 +305,7 @@ class MainKeyboardView @JvmOverloads constructor(
 
     fun setGestureHandlingEnabledByUser(isGestureHandlingEnabledByUser: Boolean, isGestureTrailEnabled: Boolean, isGestureFloatingPreviewTextEnabled: Boolean) {
         PointerTracker.setGestureHandlingEnabledByUser(isGestureHandlingEnabledByUser)
-        val isAlpha = keyboard?.mId?.isAlphabetKeyboard ?: true
-        setGesturePreviewMode(isAlpha && isGestureHandlingEnabledByUser && isGestureTrailEnabled, isAlpha && isGestureHandlingEnabledByUser && isGestureFloatingPreviewTextEnabled)
+        setGesturePreviewMode(isGestureHandlingEnabledByUser, isGestureTrailEnabled, isGestureFloatingPreviewTextEnabled)
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); installPreviewPlacerView() }

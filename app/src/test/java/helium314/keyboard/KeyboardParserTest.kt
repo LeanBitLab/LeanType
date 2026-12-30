@@ -894,11 +894,12 @@ f""", // no newline at the end
             dir.walk().filter { it.isFile }.forEach { file ->
                 val content = file.readText()
                 val mode = checkNotNull(TypingMode.declared(content)) { file.path }
-                assertEquals(file.parentFile.name != "main", mode == TypingMode.INHERIT, file.path)
+                val isMain = checkNotNull(file.parentFile).name == "main"
+                assertEquals(!isMain, mode == TypingMode.INHERIT, file.path)
                 val rows = if (file.extension == "json") LayoutParser.parseJsonString(content)
                     else LayoutParser.parseSimpleString(content)
                 assertTrue(rows.isNotEmpty() && rows.none { it.isEmpty() }, file.path)
-                if (file.parentFile.name == "main" && (source == "main" || BuildConfig.FLICK)) {
+                if (isMain && (source == "main" || BuildConfig.FLICK)) {
                     assertEquals(mode, LayoutParser.typingMode(file.nameWithoutExtension, latinIME), file.path)
                 }
             }
@@ -918,6 +919,7 @@ f""", // no newline at the end
                 assertEquals(listOf(3, 3), LayoutParser.parseSimpleString(content).map { it.size })
                 file.writeText(content)
                 LayoutUtilsCustom.onLayoutFileChanged()
+                assertEquals(mode, LayoutParser.typingMode(name, latinIME))
                 val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, glide = true).first
                 assertEquals(mode == TypingMode.FLICK, keyboard.mId.usesFlicks)
                 assertEquals(mode == TypingMode.GLIDE, keyboard.mId.supportsGlide)
