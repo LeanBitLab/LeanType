@@ -464,12 +464,7 @@ private fun restoreLauncher(
                         "Could not restore preferences from $name"
                     }
                 }
-                restoreMainPreferences(ctx, preferenceLines, protectedPreferenceLines, selectedCategories, categories)
-                // Restore after main preferences so legacy api_keys.json entries only fill missing non-secret settings.
-                apiKeys?.let {
-                    ProofreadService(ctx).clearSecureSettings()
-                    ProofreadService(ctx).restoreSecureSettings(it)
-                }
+                restoreMainPreferencesAndApiKeys(ctx, preferenceLines, protectedPreferenceLines, selectedCategories, categories, apiKeys)
                 if (restoredDb.exists()) {
                     ClipboardDao.closeInstance()
                     Database.closeInstance()
@@ -509,6 +504,27 @@ private fun restoreLauncher(
                 Handler(Looper.getMainLooper()).post { restoring = false }
             }
         }
+    }
+}
+
+internal fun restoreMainPreferencesAndApiKeys(
+    context: Context,
+    preferenceLines: List<String>?,
+    protectedPreferenceLines: List<String>?,
+    selectedCategories: Set<BackupCategory>,
+    categoriesOfBackup: Set<BackupCategory>?,
+    apiKeys: Map<String, Any>?
+) {
+    val service = ProofreadService(context)
+    // moves settings of older versions to the main preferences now, later it would replace the restored ones
+    val aiSettings = service.getNonSecretSettings()
+    restoreMainPreferences(context, preferenceLines, protectedPreferenceLines, selectedCategories, categoriesOfBackup)
+    if (apiKeys != null) {
+        // after the main preferences, so the AI settings that older backups have in api_keys.json only fill missing ones
+        service.clearSecureSettings()
+        service.restoreSecureSettings(apiKeys)
+    } else {
+        service.keepNonSecretSettings(aiSettings)
     }
 }
 
