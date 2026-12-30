@@ -32,17 +32,7 @@ class PersonalDictionaryDeleteTest {
     @Config(sdk = [34])
     @Test fun `long press selects and confirmation only deletes checked rows`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val pm = Shadows.shadowOf(context.packageManager)
-        val activity = ActivityInfo().apply {
-            name = "androidx.activity.ComponentActivity"
-            packageName = context.packageName
-            exported = true
-        }
-        pm.addOrUpdateActivity(activity)
-        pm.addIntentFilterForActivity(ComponentName(context.packageName, activity.name),
-            IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
-        Robolectric.buildContentProvider(Words::class.java).create(UserDictionary.AUTHORITY)
-        db.delete("words", null, null)
+        prepareScreen(context)
         for (word in listOf("alpha", "beta", "gamma", "alpha")) add(word, null, 100, Locale.US)
         val delete = context.getString(R.string.delete)
         runComposeUiTest {
@@ -59,6 +49,42 @@ class PersonalDictionaryDeleteTest {
             waitUntilDoesNotExist(hasText("alpha"), timeoutMillis = 5000)
             waitUntilExactlyOneExists(hasText("gamma"), timeoutMillis = 5000)
         }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Config(sdk = [34])
+    @Test fun `the list stays where it is after a delete`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        prepareScreen(context)
+        repeat(90) { add("word${it + 10}", null, 100, Locale.US) }
+        val delete = context.getString(R.string.delete)
+        runComposeUiTest {
+            setContent { PersonalDictionaryScreen({}, Locale.US) }
+            waitUntilExactlyOneExists(hasText("word10"), timeoutMillis = 5000)
+            onNode(hasScrollToNodeAction()).performScrollToNode(hasText("word80"))
+            onNodeWithText("word80").performTouchInput { longClick() }
+            onNodeWithContentDescription(delete).performClick()
+            onNodeWithText(delete).performClick()
+            waitUntil(timeoutMillis = 5000) { size() == 89 }
+            waitUntilDoesNotExist(hasText("word80"), timeoutMillis = 5000)
+            waitForIdle()
+            onNodeWithText("word79").assertIsDisplayed()
+            onNodeWithText("word10").assertDoesNotExist()
+        }
+    }
+
+    private fun prepareScreen(context: Context) {
+        val pm = Shadows.shadowOf(context.packageManager)
+        val activity = ActivityInfo().apply {
+            name = "androidx.activity.ComponentActivity"
+            packageName = context.packageName
+            exported = true
+        }
+        pm.addOrUpdateActivity(activity)
+        pm.addIntentFilterForActivity(ComponentName(context.packageName, activity.name),
+            IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+        Robolectric.buildContentProvider(Words::class.java).create(UserDictionary.AUTHORITY)
+        db.delete("words", null, null)
     }
 
     @Test fun `bulk delete is bounded and scoped to the selected rows and language`() {
