@@ -521,7 +521,11 @@ private fun getAll(locale: Locale?, context: Context, sortOrder: UserDictSortOrd
             result.getOrPut(word) { ArrayList(1) }.add(it.getLong(idIndex))
         }
     }
-    return result.map { (word, ids) -> word.copy(rowIds = ids) }
+    return result.map { (word, ids) ->
+        // Identical entries remain selected when the user reverses the sort order.
+        if (ids.size > 1) ids.sort()
+        word.copy(rowIds = ids)
+    }
 }
 
 private fun createCursor(locale: Locale?, context: Context, sortOrderSql: String): Cursor? {
