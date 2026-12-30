@@ -43,6 +43,7 @@ import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
 import helium314.keyboard.latin.utils.clearCustomToolbarKeyCodes
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.withMoreSymbols
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -943,6 +944,41 @@ f""", // no newline at the end
         val bottom = KeyboardBottomRowGeometry.findBottomRowKey(kb.sortedKeys)!!
         assertEquals(space.y, bottom.y)
         assertEquals(space.height, bottom.height)
+    }
+
+    // #1124
+    @Test fun moreSymbolsCanBeTurnedOffInPopups() {
+        val prefs = latinIME.prefs()
+        val original = prefs.getString(Settings.PREF_POPUP_KEYS_ORDER, null)
+        fun popupsOfA(order: String): List<String> {
+            prefs.edit { putString(Settings.PREF_POPUP_KEYS_ORDER, order) }
+            Settings.getInstance().loadSettings(latinIME)
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+            val (_, rows) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET)
+            return rows.flatten().first { it.mLabel == "a" }.mPopupKeys.orEmpty().map { it.mLabel!! }
+        }
+        try {
+            // an order saved before "more_symbols" existed keeps the symbols of both layouts
+            val both = popupsOfA("symbols:true")
+            val symbols = popupsOfA("symbols:true|more_symbols:false")
+            val more = popupsOfA("symbols:false|more_symbols:true")
+            assertTrue(symbols.isNotEmpty())
+            assertTrue(more.isNotEmpty())
+            assertEquals((symbols + more).distinct(), both)
+            assertTrue(symbols.size < both.size)
+            assertEquals((more + symbols).distinct(), popupsOfA("more_symbols:true|symbols:true"))
+            assertEquals(emptyList(), popupsOfA("symbols:false"))
+        } finally {
+            prefs.edit { if (original == null) remove(Settings.PREF_POPUP_KEYS_ORDER) else putString(Settings.PREF_POPUP_KEYS_ORDER, original) }
+            Settings.getInstance().loadSettings(latinIME)
+        }
+    }
+
+    @Test fun ordersWithoutMoreSymbolsGetItNextToSymbols() {
+        assertEquals("number:true|symbols:false|more_symbols:false|layout:true", withMoreSymbols("number:true|symbols:false|layout:true"))
+        val complete = "more_symbols:false|number:true|symbols:true"
+        assertEquals(complete, withMoreSymbols(complete))
+        assertEquals("", withMoreSymbols(""))
     }
 
     @Test fun japanese12KeyPopupsStayWhenLayoutPopupsAreTurnedOff() {
