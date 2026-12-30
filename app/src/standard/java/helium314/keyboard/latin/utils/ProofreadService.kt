@@ -5,6 +5,7 @@
 package helium314.keyboard.latin.utils
 
 import androidx.annotation.VisibleForTesting
+import helium314.keyboard.compat.isUserLocked
 import helium314.keyboard.latin.ai.AiResultChecks
 import helium314.keyboard.latin.common.Links
 import android.content.Context
@@ -53,7 +54,15 @@ class ProofreadService(private val context: Context) {
     // many ProofreadService instances, so the encrypted prefs are created once per process and shared
     private val securePrefs: SharedPreferences by lazy { getSecurePrefs(context) }
 
+    // Non-secret AI settings live in regular prefs so standard backups include them without exporting API keys
+    private val aiPrefs: SharedPreferences
+        get() = context.prefs().also { migrateNonSecretSettings(context, it) }
+
     fun getPrefs(): SharedPreferences = context.prefs()
+
+    fun migrateNonSecretSettings() {
+        migrateNonSecretSettings(context, context.prefs())
+    }
 
     // Provider selection
     fun getProvider(): AIProvider {
@@ -85,28 +94,40 @@ class ProofreadService(private val context: Context) {
 
     fun hasApiKey(): Boolean = !getApiKey().isNullOrBlank()
 
-    fun getSecureSettings(): Map<String, Any?> = securePrefs.all
+    fun getSecureSettings(): Map<String, Any?> {
+        migrateNonSecretSettings()
+        return securePrefs.all.filterKeys { it in SECRET_KEYS }
+    }
 
     fun restoreSecureSettings(map: Map<String, Any?>) {
-        val editor = securePrefs.edit()
+        migrateNonSecretSettings()
+        val secureEditor = securePrefs.edit()
+        val prefs = context.prefs()
+        val prefsEditor = prefs.edit()
+        var wroteSecure = false
+        var wrotePrefs = false
         map.forEach { (key, value) ->
-            when (value) {
-                is String -> editor.putString(key, value)
-                is Boolean -> editor.putBoolean(key, value)
-                is Int -> editor.putInt(key, value)
-                is Long -> editor.putLong(key, value)
-                is Float -> editor.putFloat(key, value)
-                is Set<*> -> {
-                    @Suppress("UNCHECKED_CAST")
-                    editor.putStringSet(key, value as Set<String>)
+            when {
+                key in SECRET_KEYS -> {
+                    putPrefValue(secureEditor, key, value)
+                    wroteSecure = true
+                }
+                // Legacy backups stored non-secret AI settings in api_keys.json; fill only missing keys
+                // so preferences.json from newer backups always takes precedence.
+                key in NON_SECRET_AI_KEYS && !prefs.contains(key) -> {
+                    putPrefValue(prefsEditor, key, value)
+                    wrotePrefs = true
                 }
             }
         }
-        editor.apply()
+        if (wroteSecure) secureEditor.commit()
+        if (wrotePrefs) prefsEditor.commit()
     }
 
     fun clearSecureSettings() {
-        securePrefs.edit().clear().apply()
+        val editor = securePrefs.edit()
+        SECRET_KEYS.forEach { editor.remove(it) }
+        editor.commit()
     }
 
     suspend fun fetchAvailableModels(provider: AIProvider): List<String> = withContext(Dispatchers.IO) {
@@ -219,42 +240,42 @@ class ProofreadService(private val context: Context) {
     fun setTokenizerPath(path: String?) { /* No-op */ }
 
     // Gemini model
-    fun getModelName(): String = securePrefs.getString(KEY_MODEL_NAME, DEFAULT_MODEL) ?: DEFAULT_MODEL
+    fun getModelName(): String = aiPrefs.getString(KEY_MODEL_NAME, DEFAULT_MODEL) ?: DEFAULT_MODEL
 
     fun setModelName(modelName: String) {
-        securePrefs.edit().putString(KEY_MODEL_NAME, modelName).apply()
+        aiPrefs.edit().putString(KEY_MODEL_NAME, modelName).apply()
     }
 
-    fun getTranslateModelName(): String = securePrefs.getString(KEY_TRANSLATE_MODEL_NAME, "") ?: ""
+    fun getTranslateModelName(): String = aiPrefs.getString(KEY_TRANSLATE_MODEL_NAME, "") ?: ""
 
     fun setTranslateModelName(modelName: String) {
-        securePrefs.edit().putString(KEY_TRANSLATE_MODEL_NAME, modelName).apply()
+        aiPrefs.edit().putString(KEY_TRANSLATE_MODEL_NAME, modelName).apply()
     }
 
-    fun getVoiceGeminiModel(): String = securePrefs.getString(KEY_VOICE_GEMINI_MODEL, DEFAULT_VOICE_GEMINI_MODEL) ?: DEFAULT_VOICE_GEMINI_MODEL
+    fun getVoiceGeminiModel(): String = aiPrefs.getString(KEY_VOICE_GEMINI_MODEL, DEFAULT_VOICE_GEMINI_MODEL) ?: DEFAULT_VOICE_GEMINI_MODEL
 
     fun setVoiceGeminiModel(modelName: String) {
-        securePrefs.edit().putString(KEY_VOICE_GEMINI_MODEL, modelName.trim()).apply()
+        aiPrefs.edit().putString(KEY_VOICE_GEMINI_MODEL, modelName.trim()).apply()
     }
 
     // Source language
     fun getSourceLanguage(): String {
-        val lang = securePrefs.getString(KEY_SOURCE_LANGUAGE, DEFAULT_SOURCE_LANGUAGE) ?: DEFAULT_SOURCE_LANGUAGE
+        val lang = aiPrefs.getString(KEY_SOURCE_LANGUAGE, DEFAULT_SOURCE_LANGUAGE) ?: DEFAULT_SOURCE_LANGUAGE
         return if (lang.equals("Auto", ignoreCase = true) || lang.equals("Auto Detect", ignoreCase = true)) "auto" else lang
     }
 
     fun setSourceLanguage(language: String) {
-        securePrefs.edit().putString(KEY_SOURCE_LANGUAGE, language).apply()
+        aiPrefs.edit().putString(KEY_SOURCE_LANGUAGE, language).apply()
     }
 
     // Target language
     fun getTargetLanguage(): String {
-        val lang = securePrefs.getString(KEY_TARGET_LANGUAGE, DEFAULT_TARGET_LANGUAGE) ?: DEFAULT_TARGET_LANGUAGE
+        val lang = aiPrefs.getString(KEY_TARGET_LANGUAGE, DEFAULT_TARGET_LANGUAGE) ?: DEFAULT_TARGET_LANGUAGE
         return if (lang.equals("English", ignoreCase = true)) "en" else lang
     }
 
     fun setTargetLanguage(language: String) {
-        securePrefs.edit().putString(KEY_TARGET_LANGUAGE, language).apply()
+        aiPrefs.edit().putString(KEY_TARGET_LANGUAGE, language).apply()
     }
 
     fun getResolvedTargetLanguage(): String {
@@ -287,22 +308,22 @@ class ProofreadService(private val context: Context) {
     }
 
     // HuggingFace model name
-    fun getHuggingFaceModel(): String = securePrefs.getString(KEY_HF_MODEL, DEFAULT_HF_MODEL) ?: DEFAULT_HF_MODEL
+    fun getHuggingFaceModel(): String = aiPrefs.getString(KEY_HF_MODEL, DEFAULT_HF_MODEL) ?: DEFAULT_HF_MODEL
 
     fun setHuggingFaceModel(model: String) {
-        securePrefs.edit().putString(KEY_HF_MODEL, model.trim()).apply()
+        aiPrefs.edit().putString(KEY_HF_MODEL, model.trim()).apply()
     }
 
-    fun getTranslateHuggingFaceModel(): String = securePrefs.getString(KEY_TRANSLATE_HF_MODEL, "") ?: ""
+    fun getTranslateHuggingFaceModel(): String = aiPrefs.getString(KEY_TRANSLATE_HF_MODEL, "") ?: ""
 
     fun setTranslateHuggingFaceModel(model: String) {
-        securePrefs.edit().putString(KEY_TRANSLATE_HF_MODEL, model.trim()).apply()
+        aiPrefs.edit().putString(KEY_TRANSLATE_HF_MODEL, model.trim()).apply()
     }
 
-    fun getVoiceHuggingFaceModel(): String = securePrefs.getString(KEY_VOICE_HF_MODEL, DEFAULT_VOICE_HF_MODEL) ?: DEFAULT_VOICE_HF_MODEL
+    fun getVoiceHuggingFaceModel(): String = aiPrefs.getString(KEY_VOICE_HF_MODEL, DEFAULT_VOICE_HF_MODEL) ?: DEFAULT_VOICE_HF_MODEL
 
     fun setVoiceHuggingFaceModel(model: String) {
-        securePrefs.edit().putString(KEY_VOICE_HF_MODEL, model.trim()).apply()
+        aiPrefs.edit().putString(KEY_VOICE_HF_MODEL, model.trim()).apply()
     }
 
 
@@ -314,11 +335,11 @@ class ProofreadService(private val context: Context) {
         if (provider == AIProvider.GROQ) return context.getString(R.string.config_groq_chat_endpoint)
         
         val defaultEndpoint = context.getString(R.string.config_default_hf_endpoint)
-        return securePrefs.getString(KEY_HF_ENDPOINT, defaultEndpoint) ?: defaultEndpoint
+        return aiPrefs.getString(KEY_HF_ENDPOINT, defaultEndpoint) ?: defaultEndpoint
     }
 
     fun setHuggingFaceEndpoint(endpoint: String) {
-        securePrefs.edit().putString(KEY_HF_ENDPOINT, endpoint.trim()).apply()
+        aiPrefs.edit().putString(KEY_HF_ENDPOINT, endpoint.trim()).apply()
     }
 
     fun isAllowInsecureConnections(): Boolean =
@@ -567,22 +588,22 @@ class ProofreadService(private val context: Context) {
     }
 
     // Groq model name
-    fun getGroqModel(): String = securePrefs.getString(KEY_GROQ_MODEL, GroqModels.DEFAULT_MODEL) ?: GroqModels.DEFAULT_MODEL
+    fun getGroqModel(): String = aiPrefs.getString(KEY_GROQ_MODEL, GroqModels.DEFAULT_MODEL) ?: GroqModels.DEFAULT_MODEL
 
     fun setGroqModel(model: String) {
-        securePrefs.edit().putString(KEY_GROQ_MODEL, model.trim()).apply()
+        aiPrefs.edit().putString(KEY_GROQ_MODEL, model.trim()).apply()
     }
 
-    fun getTranslateGroqModel(): String = securePrefs.getString(KEY_TRANSLATE_GROQ_MODEL, "") ?: ""
+    fun getTranslateGroqModel(): String = aiPrefs.getString(KEY_TRANSLATE_GROQ_MODEL, "") ?: ""
 
     fun setTranslateGroqModel(model: String) {
-        securePrefs.edit().putString(KEY_TRANSLATE_GROQ_MODEL, model.trim()).apply()
+        aiPrefs.edit().putString(KEY_TRANSLATE_GROQ_MODEL, model.trim()).apply()
     }
 
-    fun getVoiceGroqModel(): String = securePrefs.getString(KEY_VOICE_GROQ_MODEL, GroqModels.DEFAULT_VOICE_MODEL) ?: GroqModels.DEFAULT_VOICE_MODEL
+    fun getVoiceGroqModel(): String = aiPrefs.getString(KEY_VOICE_GROQ_MODEL, GroqModels.DEFAULT_VOICE_MODEL) ?: GroqModels.DEFAULT_VOICE_MODEL
 
     fun setVoiceGroqModel(model: String) {
-        securePrefs.edit().putString(KEY_VOICE_GROQ_MODEL, model.trim()).apply()
+        aiPrefs.edit().putString(KEY_VOICE_GROQ_MODEL, model.trim()).apply()
     }
 
     // ======================== HuggingFace/Groq Implementation ========================
@@ -1095,7 +1116,47 @@ class ProofreadService(private val context: Context) {
             }
         }
 
+        private val migrationLock = Any()
+
+        private fun putPrefValue(editor: SharedPreferences.Editor, key: String, value: Any?) {
+            when (value) {
+                is String -> editor.putString(key, value)
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is Float -> editor.putFloat(key, value)
+                is Set<*> -> {
+                    @Suppress("UNCHECKED_CAST")
+                    editor.putStringSet(key, value as Set<String>)
+                }
+            }
+        }
+
+        private fun migrateNonSecretSettings(context: Context, prefs: SharedPreferences) {
+            if (prefs.getBoolean(KEY_AI_SETTINGS_MIGRATED, false) || isUserLocked(context)) return
+            synchronized(migrationLock) {
+                if (prefs.getBoolean(KEY_AI_SETTINGS_MIGRATED, false) || isUserLocked(context)) return
+                val secure = getSecurePrefs(context)
+                val secureAll = secure.all
+                val prefsEditor = prefs.edit()
+                val secureEditor = secure.edit()
+                var removedFromSecure = false
+                for (key in NON_SECRET_AI_KEYS) {
+                    if (secureAll.containsKey(key)) {
+                        putPrefValue(prefsEditor, key, secureAll[key])
+                        secureEditor.remove(key)
+                        removedFromSecure = true
+                    }
+                }
+                prefsEditor.putBoolean(KEY_AI_SETTINGS_MIGRATED, true)
+                if (prefsEditor.commit() && removedFromSecure) {
+                    secureEditor.apply()
+                }
+            }
+        }
+
         private const val PREFS_NAME = "gemini_prefs"
+        private const val KEY_AI_SETTINGS_MIGRATED = "ai_settings_migrated_to_prefs"
         private const val KEY_API_KEY = "gemini_api_key"
         private const val KEY_MODEL_NAME = "gemini_model_name"
         private const val KEY_TRANSLATE_MODEL_NAME = "translate_gemini_model_name"
@@ -1112,6 +1173,25 @@ class ProofreadService(private val context: Context) {
         private const val KEY_VOICE_GROQ_MODEL = "voice_groq_model"
         private const val KEY_VOICE_GEMINI_MODEL = "voice_gemini_model"
         private const val KEY_VOICE_HF_MODEL = "voice_huggingface_model"
+
+        @VisibleForTesting
+        internal val SECRET_KEYS = setOf(KEY_API_KEY, KEY_GROQ_TOKEN, KEY_HF_TOKEN)
+
+        @VisibleForTesting
+        internal val NON_SECRET_AI_KEYS = setOf(
+            KEY_MODEL_NAME,
+            KEY_TRANSLATE_MODEL_NAME,
+            KEY_VOICE_GEMINI_MODEL,
+            KEY_TARGET_LANGUAGE,
+            KEY_SOURCE_LANGUAGE,
+            KEY_HF_MODEL,
+            KEY_TRANSLATE_HF_MODEL,
+            KEY_HF_ENDPOINT,
+            KEY_GROQ_MODEL,
+            KEY_TRANSLATE_GROQ_MODEL,
+            KEY_VOICE_GROQ_MODEL,
+            KEY_VOICE_HF_MODEL,
+        )
         private const val DEFAULT_TARGET_LANGUAGE = "keyboard"
         private const val DEFAULT_SOURCE_LANGUAGE = "auto"
         private const val DEFAULT_HF_MODEL = "gpt-4o-mini"

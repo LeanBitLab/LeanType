@@ -259,6 +259,40 @@ class SuggestTest {
         // not even allowed to check because of low score for ne
     }
 
+    @Test fun `the final dictionary shortcut needs layout support even at maximum score`() {
+        val main = TestDict(Locale.FRENCH, Dictionary.TYPE_MAIN)
+        val decoder = suggest
+        decoder.setAutoCorrectionThreshold(thresholdAggressive)
+        fun accepts(kind: Int, neighboring: Boolean, recorded: Boolean? = null): Boolean {
+            val candidate = SuggestedWordInfo("cat", "", Int.MAX_VALUE, kind, main, 0, 0)
+            val results = SuggestionResults(1, false, false).apply { add(candidate) }
+            return decoder.shouldBeAutoCorrected(0, "bat", candidate, { null to null }, true,
+                WordComposer.getComposerForTest(false), results, -1, null, shortcutSupported = recorded) { a, b ->
+                check(recorded == null)
+                neighboring && a == 'b' && b == 'c'
+            }.second
+        }
+        for (kind in listOf(SuggestedWordInfo.KIND_WHITELIST, SuggestedWordInfo.KIND_SHORTCUT)) {
+            assertFalse(accepts(kind, false))
+            assertTrue(accepts(kind, true))
+            assertFalse(accepts(kind, true, recorded = false))
+            assertTrue(accepts(kind, false, recorded = true))
+        }
+    }
+
+    @Test fun shortcutsKeepSpellingChangesThatDoNotRequireAnotherKey() {
+        fun accepts(typed: String, word: String) =
+            DictionaryShortcut.matchesLayout(typed, word) { _, _, _ -> false }
+        assertTrue(accepts("youre", "you're"))
+        assertTrue(accepts("cafe", "café"))
+        assertTrue(accepts("coeur", "cœur"))
+        assertTrue(accepts("inteh", "in the"))
+        assertTrue(accepts("acomodate", "accommodate"))
+        assertTrue(accepts("didint", "didn't"))
+        assertTrue(!accepts("ab", "axc"))
+        assertTrue(!accepts("hoes", "how's"))
+    }
+
     @Test fun `shortcuts might be autocorrected by default`() {
         val locale = Locale.ENGLISH
         val result = shouldBeAutoCorrected(
