@@ -19,12 +19,9 @@ internal object DictionaryShortcut {
     }
 
     inline fun matchesLayout(typed: String, word: String, supports: (Int, Char, Char) -> Boolean): Boolean {
-        if ((typed.any { it.code > 127 } || word.any { it.code > 127 }) &&
-            checkNotNull(baseLetters.get()).compare(typed, word) == 0) return true
-
-        // Ignore formatting but keep the original stroke indices. Only the longer side
-        // may skip letters, so deleting and reinserting cannot hide a substitution.
-        var gaps = word.count { it.isLetter() } - typed.count { it.isLetter() }
+        // Keep stroke indices in the original string. Most shortcuts only change
+        // punctuation or casing, so defer collation and letter counts until a mismatch.
+        var gaps: Int? = null
         var i = typed.nextLetter(0)
         var j = word.nextLetter(0)
         while (i < typed.length && j < word.length) {
@@ -32,12 +29,25 @@ internal object DictionaryShortcut {
             val b = word[j].lowercaseChar()
             val nextI = typed.nextLetter(i + 1)
             val nextJ = word.nextLetter(j + 1)
-            if (a != b && nextI < typed.length && nextJ < word.length &&
+            if (a == b) {
+                i = nextI
+                j = nextJ
+                continue
+            }
+            if (nextI < typed.length && nextJ < word.length &&
                 typed[nextI].lowercaseChar() == b && word[nextJ].lowercaseChar() == a) {
                 // An adjacent swap uses both original letters.
                 i = typed.nextLetter(nextI + 1)
                 j = word.nextLetter(nextJ + 1)
-            } else if (a == b || supports(i, a, b)) {
+                continue
+            }
+            if (gaps == null) {
+                if (sameBaseLetters(typed, word)) return true
+                gaps = word.count { it.isLetter() } - typed.count { it.isLetter() }
+            }
+            // Only the longer side may skip letters. A delete followed by an
+            // insert must never hide an unsupported substitution.
+            if (supports(i, a, b)) {
                 i = nextI
                 j = nextJ
             } else if (gaps > 0) {
@@ -50,6 +60,10 @@ internal object DictionaryShortcut {
         }
         return true
     }
+
+    private fun sameBaseLetters(typed: String, word: String) =
+        (typed.any { it.code > 127 } || word.any { it.code > 127 }) &&
+            checkNotNull(baseLetters.get()).compare(typed, word) == 0
 
     private fun String.nextLetter(start: Int): Int {
         var i = start
