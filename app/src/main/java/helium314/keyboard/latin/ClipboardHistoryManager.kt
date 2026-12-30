@@ -905,7 +905,7 @@ class ClipboardHistoryManager(
                 .putString("last_dismissed_screenshot_uri", contentUri.toString()).apply()
             cachedScreenshotInfo = null
             dontShowCurrentSuggestion = true
-            latinIME.onImageSelected(contentUri.toString())
+            pasteScreenshot(contentUri)
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
             binding.root.isGone = true
             removeClipboardSuggestion()
@@ -933,6 +933,21 @@ class ClipboardHistoryManager(
         colors.setColor(closeButton, ColorType.REMOVE_SUGGESTION_ICON)
 
         return binding.root
+    }
+
+    private fun pasteScreenshot(uri: android.net.Uri) {
+        if (!latinIME.mSettings.current.mCompressScreenshots) {
+            latinIME.onImageSelected(uri.toString())
+            return
+        }
+        val editorInfo = latinIME.currentInputEditorInfo
+        ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
+            val image = cacheImage(uri) ?: uri.toString()
+            mainHandler.post {
+                // not if the user moved to another field in the meantime
+                if (latinIME.currentInputEditorInfo === editorInfo) latinIME.onImageSelected(image)
+            }
+        }
     }
 
     private fun removeClipboardSuggestion() {
