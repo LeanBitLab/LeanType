@@ -78,7 +78,8 @@ fun PersonalDictionaryScreen(
         mutableStateOf(UserDictSortOrder.entries.firstOrNull { it.name == saved } ?: UserDictSortOrder.ALPHABETICAL)
     }
     var refreshTrigger by remember { mutableStateOf(0) }
-    var loaded by remember(locale, refreshTrigger) { mutableStateOf<List<Word>?>(null) }
+    // keeps the shown words while they are loaded again, an empty list would lose the scroll position
+    var loaded by remember(locale) { mutableStateOf<List<Word>?>(null) }
     LaunchedEffect(locale, refreshTrigger, sortOrder) {
         loaded = withContext(Dispatchers.IO) { getAll(locale, ctx, sortOrder) }
     }
