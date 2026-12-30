@@ -173,8 +173,9 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
                 reduceSymbolAndActionKeyWidth(row)
                 val insertIndex = indexOfProperSpace + 1
                 if (splitColumnWidth > 0f) {
-                    row.subList(0, insertIndex - 1).forEach { it.mWidth = splitColumnWidth }
-                    row.subList(insertIndex, row.size).forEach { it.mWidth = splitColumnWidth }
+                    for (i in row.indices) {
+                        if (i != indexOfProperSpace) row[i].mWidth = splitColumnWidth
+                    }
                 }
                 val widthBeforeSpace = row.subList(0, insertIndex - 1).sumOf { it.mWidth }
                 val widthAfterSpace = row.subList(insertIndex, row.size).sumOf { it.mWidth }

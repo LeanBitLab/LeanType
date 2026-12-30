@@ -44,15 +44,18 @@ enum class FlickDirection(val dx: Float, val dy: Float) {
         /** The closest direction that has a flick in [flicks], for a finger [dx], [dy] away from where it touched. */
         fun of(dx: Int, dy: Int, keyHeight: Int, flicks: List<KeyFlick?>): FlickDirection? {
             var best: FlickDirection? = null
-            var bestDistance = hypot(dx.toFloat(), dy.toFloat()) * MIN_COSINE
-            for (direction in entries) {
-                if (flicks[direction.ordinal] == null) continue
+            var bestDistance = 0f
+            val threshold = keyHeight * MIN_KEY_HEIGHTS
+            for (i in entries.indices) {
+                if (flicks[i] == null) continue
+                val direction = entries[i]
                 val distance = dx * direction.dx + dy * direction.dy
-                if (distance < keyHeight * MIN_KEY_HEIGHTS || distance <= bestDistance) continue
+                if (distance < threshold || distance <= bestDistance) continue
                 best = direction
                 bestDistance = distance
             }
-            return best
+            // Most moves are still inside the tap radius. Only check the angle of an armed slot.
+            return best?.takeIf { bestDistance > hypot(dx.toFloat(), dy.toFloat()) * MIN_COSINE }
         }
     }
 }
@@ -82,9 +85,12 @@ data class KeyFlick(val label: String?, val icon: String?, val code: Int, val ou
             val flicks = arrayOfNulls<KeyFlick>(FlickDirection.entries.size)
             for (label in labels) {
                 if (!label.startsWith(PREFIX)) continue
-                val name = label.substring(PREFIX.length).substringBefore('!', "")
-                val direction = FlickDirection.entries.firstOrNull { it.name.equals(name, true) } ?: continue
-                val content = label.substring(PREFIX.length + name.length + 1)
+                val end = label.indexOf('!', PREFIX.length)
+                val direction = FlickDirection.entries.firstOrNull {
+                    it.name.length == end - PREFIX.length &&
+                        label.regionMatches(PREFIX.length, it.name, 0, it.name.length, ignoreCase = true)
+                } ?: continue
+                val content = label.substring(end + 1)
                 flicks[direction.ordinal] = if (content.isEmpty() || content.endsWith("|!code/key_unspecified")) BLANK else {
                     val spec = PopupKeySpec(transformLabel(KeyLabel.keyLabelToActualLabel(content, params), params), uppercase, locale)
                     val icon = if (spec.mLabel == "_") shortcutIcon(spec.mCode) else spec.mIconName
@@ -180,7 +186,7 @@ internal class LayoutFlicks(private val slots: List<KeyFlick?>) : AbstractList<K
     override val size get() = slots.size
     override fun get(index: Int) = slots[index]
 
-    private val resolved = Array(slots.size) { index ->
+    private val resolved = if (null !in slots) null else Array(slots.size) { index ->
         if (slots[index] != null) FlickDirection.entries[index] else nearest(index)
     }
 
@@ -200,5 +206,5 @@ internal class LayoutFlicks(private val slots: List<KeyFlick?>) : AbstractList<K
         return FlickDirection.entries[best]
     }
 
-    fun resolve(direction: FlickDirection) = resolved[direction.ordinal]
+    fun resolve(direction: FlickDirection) = resolved?.get(direction.ordinal) ?: direction
 }
