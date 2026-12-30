@@ -640,6 +640,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             isShowingEmojiSuggestions = false
         }
         if (isShowingEmojiSuggestions) return
+        // the view is set again with every key, fading in each time would flicker
+        val isReplacing = isExternalSuggestionVisible
         clear()
         isExternalSuggestionVisible = true
         SuggestionChip.apply(view, getEffectiveKeyDimension())
@@ -662,7 +664,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         setToolbarVisibility(false)
 
         val duration = Settings.getAnimationDuration(100)
-        if (duration > 0L && suggestionsStrip.isAttachedToWindow) {
+        if (duration > 0L && !isReplacing && suggestionsStrip.isAttachedToWindow) {
             targetView.alpha = 0.3f
             targetView.scaleX = 0.94f
             targetView.scaleY = 0.94f

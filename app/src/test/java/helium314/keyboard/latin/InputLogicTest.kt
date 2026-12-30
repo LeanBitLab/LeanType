@@ -2730,6 +2730,190 @@ class InputLogicTest {
         setText("") // (re)sets selection and composing word for the English subtype
     }
 
+    // the editor reports a selection made from right to left with its start after its end
+    private fun selectBackwards(from: Int, to: Int) {
+        val oldStart = selectionStart
+        val oldEnd = selectionEnd
+        selectionStart = to
+        selectionEnd = from
+        latinIME.onUpdateSelection(oldStart, oldEnd, from, to, -1, -1)
+        handleMessages()
+    }
+
+    private fun pressKey(keyCode: Int, isKeyRepeat: Boolean = false) {
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, keyCode, 0, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, isKeyRepeat))
+        handleMessages()
+    }
+
+    @Test fun `shift changes the case of a word selected from left to right`() {
+        reset()
+        setText("test")
+        setCursorPosition(0, 4)
+        pressKey(KeyCode.SHIFT)
+        assertEquals("Test", text)
+        pressKey(KeyCode.SHIFT)
+        assertEquals("TEST", text)
+    }
+
+    @Test fun `shift changes the case of a word selected from right to left`() { // #1354
+        reset()
+        setText("test")
+        selectBackwards(4, 0)
+        pressKey(KeyCode.SHIFT)
+        val first = text
+        pressKey(KeyCode.SHIFT)
+        assertEquals("Test, TEST", "$first, $text")
+    }
+
+    // a terminal: no input class, and it never tells its text or cursor
+    private fun holdDeleteInTerminal(deleteWords: Boolean): Int {
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS, deleteWords) }
+        currentInputType = InputType.TYPE_NULL
+        editorHidesText = true
+        try {
+            setText("")
+            text = "git status --short"
+            selectionStart = text.length
+            selectionEnd = text.length
+            delKeysSent = 0
+            pressKey(KeyCode.DELETE)
+            repeat(10) { pressKey(KeyCode.DELETE, isKeyRepeat = true) }
+            return delKeysSent
+        } finally {
+            editorHidesText = false
+        }
+    }
+
+    @Test fun `holding delete in a terminal keeps deleting characters`() =
+        assertEquals(11, holdDeleteInTerminal(deleteWords = false))
+
+    @Test fun `holding delete in a terminal keeps deleting when it deletes words`() { // #1356
+        val deleted = holdDeleteInTerminal(deleteWords = true)
+        assertTrue(deleted >= 11, "only $deleted delete key presses")
+    }
+
+    @Test fun `a suggestion replaces the whole touched word`() {
+        reset()
+        setText("the defalt value")
+        setCursorPosition(6)
+        pickSuggestion("default")
+        assertEquals("the default value", text)
+    }
+
+    @Test fun `a suggestion replaces the whole touched word with a digit in it`() { // #1343
+        val results = listOf(6, 8, 9, 10).map { cursor -> // before, beside and after the digit
+            reset()
+            setText("the defa8ot value")
+            setCursorPosition(cursor)
+            pickSuggestion("default")
+            text
+        }
+        assertEquals(List(4) { "the default value" }, results)
+    }
+
+    // how visible the clipboard suggestion is right after it appears, once shown, and right after each key
+    private fun clipboardSuggestionAlphas(type: Int): List<Float> {
+        reset()
+        currentInputType = type
+        val clipboard = latinIME.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", "copied"))
+        android.content.ClipDescription::class.java.getDeclaredMethod("setTimestamp", Long::class.javaPrimitiveType)
+            .invoke(clipboard.primaryClipDescription, System.currentTimeMillis())
+        val stripField = LatinIME::class.java.getDeclaredField("suggestionStripView").apply { isAccessible = true }
+        val originalStrip = stripField.get(latinIME)
+        val strip = SuggestionStripView(latinIME, null)
+        strip.setListener(latinIME, MainKeyboardView(latinIME, null).apply { id = R.id.keyboard_view })
+        val activity = Robolectric.buildActivity(android.app.Activity::class.java).setup()
+        activity.get().setContentView(strip) // the fade only runs in a window
+        stripField.set(latinIME, strip)
+        try {
+            setText("")
+            fun chip() = strip.findViewById<android.view.ViewGroup>(R.id.suggestions_strip).getChildAt(0)
+            fun finishFade() { chip().animate().cancel(); chip().alpha = 1f }
+            val appearing = chip().alpha
+            finishFade()
+            return listOf(appearing) + listOf<() -> Unit>({ typeNoAssert("a") }, { typeNoAssert("b") }, { pressKey(KeyCode.DELETE) }).map { key ->
+                key()
+                // handleMessages skips the delayed update of the strip
+                inputLogic.performUpdateSuggestionStripSync(settingsValues, SuggestedWords.INPUT_STYLE_TYPING)
+                handleMessages()
+                chip().alpha.also { finishFade() }
+            }
+        } finally {
+            stripField.set(latinIME, originalStrip)
+            activity.close()
+            clipboard.clearPrimaryClip()
+        }
+    }
+
+    @Test fun `the clipboard suggestion does not fade in again with every key`() { // #1347
+        val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        assertEquals(listOf(0.3f, 1f, 1f, 1f), clipboardSuggestionAlphas(password))
+    }
+
+    @Test fun `holding delete in a terminal continues after the typed text when it deletes words`() { // #1356
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS, true) }
+        currentInputType = InputType.TYPE_NULL
+        editorHidesText = true
+        try {
+            setText("")
+            text = "old output "
+            selectionStart = text.length
+            selectionEnd = text.length
+            "ls foo".forEach { typeNoAssert(it.toString()) }
+            assertEquals("old output ls foo", text)
+            pressKey(KeyCode.DELETE)
+            repeat(40) { pressKey(KeyCode.DELETE, isKeyRepeat = true) }
+            assertEquals("", text)
+        } finally {
+            editorHidesText = false
+        }
+    }
+
+    @Test fun `holding delete in an empty text field sends no delete keys when it deletes words`() {
+        reset()
+        latinIME.prefs().edit { putBoolean(Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS, true) }
+        setText("one two")
+        pressKey(KeyCode.DELETE)
+        repeat(15) { pressKey(KeyCode.DELETE, isKeyRepeat = true) }
+        assertEquals("", text)
+        delKeysSent = 0
+        repeat(5) { pressKey(KeyCode.DELETE, isKeyRepeat = true) }
+        assertEquals(0, delKeysSent)
+    }
+
+    @Test fun `numbers next to letters stay out of the touched word`() {
+        val touched = listOf("10am" to 3, "mp3" to 1, "defa12ot" to 2, "3old" to 2).map { (field, cursor) ->
+            reset()
+            setText(field)
+            setCursorPosition(cursor)
+            getWordAtCursor().toString()
+        }
+        assertEquals(listOf("am", "mp", "defa", "old"), touched)
+    }
+
+    @Test fun `an appended result goes after a selection made from right to left`() { // like #1354
+        reset()
+        setText("one two three")
+        selectBackwards(7, 4)
+        inputLogic.insertCustomAiResult("new", true, true)
+        assertEquals("one two new three", text.replace("\n", " ").replace("  ", " "))
+    }
+
+    @Test fun `quotes are removed around a word selected from right to left`() { // like #1354
+        val results = listOf(false, true).map { backwards ->
+            reset()
+            setText("a \"word\" b")
+            if (backwards) selectBackwards(7, 3) else setCursorPosition(3, 7)
+            latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('"'.code))
+            handleMessages()
+            text
+        }
+        assertEquals(results[0], results[1])
+    }
+
     @Test fun `typing over a selection after a digit replaces the selection`() {
         reset()
         latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS, true) }
@@ -3358,6 +3542,7 @@ private var selectionEnd = 0
 private var arrowKeysSent = 0
 private var delKeysSent = 0
 private var ignoreSetSelection = false
+private var editorHidesText = false
 private var composingStart = -1
 private var composingEnd = -1
 // convenience for access
@@ -3374,9 +3559,9 @@ private val composingText get() = if (composingStart == -1 || composingEnd == -1
 private val ic = object : InputConnection {
     // pretty clear (though this may be slow depending on the editor)
     // bad return value here is likely the cause for that weird bug improved/fixed by fixIncorrectLength
-    override fun getTextBeforeCursor(p0: Int, p1: Int): CharSequence = textBeforeCursor.take(p0)
+    override fun getTextBeforeCursor(p0: Int, p1: Int): CharSequence = if (editorHidesText) "" else textBeforeCursor.take(p0)
     // pretty clear (though this may be slow depending on the editor)
-    override fun getTextAfterCursor(p0: Int, p1: Int): CharSequence = textAfterCursor.take(p0)
+    override fun getTextAfterCursor(p0: Int, p1: Int): CharSequence = if (editorHidesText) "" else textAfterCursor.take(p0)
     // pretty clear
     override fun getSelectedText(p0: Int): CharSequence? = if (selectionStart == selectionEnd) null
         else text.substring(selectionStart, selectionEnd)
@@ -3512,7 +3697,8 @@ private val ic = object : InputConnection {
         return true
     }
     // implementation is only to work with getTextBeforeCursorAndDetectLaggyConnection
-    override fun getExtractedText(p0: ExtractedTextRequest?, p1: Int): ExtractedText {
+    override fun getExtractedText(p0: ExtractedTextRequest?, p1: Int): ExtractedText? {
+        if (editorHidesText) return null
         return ExtractedText().also {
             it.startOffset = 0
             it.selectionStart = selectionStart
