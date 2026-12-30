@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import java.text.Collator
 import java.util.Locale
 
@@ -9,6 +10,12 @@ internal object DictionaryShortcut {
     // Primary collation preserves orthographic changes such as accents and ligatures.
     private val baseLetters: ThreadLocal<Collator> = object : ThreadLocal<Collator>() {
         override fun initialValue() = Collator.getInstance(Locale.ROOT).apply { strength = Collator.PRIMARY }
+    }
+
+    inline fun allows(typed: String, first: SuggestedWordInfo, supports: (Int, Char, Char) -> Boolean): Boolean {
+        if (!first.isKindOf(SuggestedWordInfo.KIND_WHITELIST) && !first.isKindOf(SuggestedWordInfo.KIND_SHORTCUT))
+            return true
+        return first.mSourceDict.isUserSpecific() || matchesLayout(typed, first.mWord, supports)
     }
 
     inline fun matchesLayout(typed: String, word: String, supports: (Int, Char, Char) -> Boolean): Boolean {

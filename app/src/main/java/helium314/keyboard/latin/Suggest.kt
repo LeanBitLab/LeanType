@@ -302,6 +302,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         firstOccurrenceOfTypedWordInSuggestions: Int,
         typedWordInfo: SuggestedWordInfo?,
         sureCorrection: Boolean = false,
+        shortcutSupported: Boolean? = null,
         areNeighborKeys: (Char, Char) -> Boolean = { _, _ -> false }
     ): Pair<Boolean, Boolean> {
         val consideredWord = typedWordString.dropLast(trailingSingleQuotesCount)
@@ -353,6 +354,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val capitalSlip = typedWordInfo == null && isCapitalSlip(consideredWord)
                 && firstSuggestionInContainer?.let { isOrdinaryWordFor(consideredWord, it.mWord) } == true
         if (!isCorrectionEnabled
+            || shortcutSupported == false
             // todo: can some parts be moved to isCorrectionEnabled? e.g. keyboardIdMode only depends on input type
             //  i guess then not mAutoCorrectionEnabledPerUserSettings should be read, but rather some isAutocorrectEnabled()
             // If the word does not allow to be auto-corrected, then we don't auto-correct.
@@ -383,11 +385,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             val firstSuggestion = firstSuggestionInContainer ?: suggestionResults.first()
             // the word was checked against the dictionary already, so no score threshold applies
             if (sureCorrection) return true to true
-            // The dictionary may give a shortcut maximum score regardless of key placement.
-            if ((firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST) ||
-                    firstSuggestion.isKindOf(SuggestedWordInfo.KIND_SHORTCUT)) &&
-                !firstSuggestion.mSourceDict.isUserSpecific() &&
-                !DictionaryShortcut.matchesLayout(typedWordString, firstSuggestion.mWord) { _, from, to ->
+            // Fall back to the keyboard only when the input supplied no per-stroke verdict.
+            if (shortcutSupported == null && !DictionaryShortcut.allows(typedWordString, firstSuggestion) { _, from, to ->
                     areNeighborKeys(from, to)
                 }) return true to false
             if (suggestionResults.mFirstSuggestionExceedsConfidenceThreshold && firstOccurrenceOfTypedWordInSuggestions != 0) {
