@@ -369,6 +369,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             || (wordComposer.isMostlyCaps() && !wordComposer.isAllUpperCase() && !capitalSlip) // We never auto-correct when suggestions are resumed because it would be unexpected
             || wordComposer.isResumed() // If we don't have a main dictionary, we never want to auto-correct. The reason
             || (isDeveloperTokenOrSpecialSyntax(consideredWord) && !capitalSlip)
+            // a symbol at the end is typed on purpose, as in "%date%", and a correction would drop it
+            || (consideredWord.lastOrNull()?.let { it in "%#$~^" } == true
+                && firstSuggestionInContainer?.let { isExactShortcut(it) } != true)
             // never replace a typed word with an emoji, unless the user mapped it as a shortcut. The emoji dictionary
             // is part of the main dictionary, so without a word list emojis can be the only candidates
             || (firstSuggestionInContainer?.isEmoji == true && !isExactShortcut(firstSuggestionInContainer))

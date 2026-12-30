@@ -68,6 +68,14 @@ class SuggestTest {
         assert(!isCorrected())
     }
 
+    @Test fun `a symbol at the end of a word is not dropped by autocorrect`() {
+        fun corrects(word: String) = shouldBeAutoCorrected(
+            word, listOf(suggestion("date", 1800000, Locale.ENGLISH)), null, null, Locale.ENGLISH, thresholdVeryAggressive
+        ).last()
+        assert(corrects("datr"))
+        for (word in listOf("date%", "date#", "date$")) assert(!corrects(word)) { word }
+    }
+
     // with only an emoji dictionary (no word list), emojis are the only candidates for any unknown word
     @Test fun `unknown word is not autocorrected to an emoji`() {
         val locale = Locale.ENGLISH
