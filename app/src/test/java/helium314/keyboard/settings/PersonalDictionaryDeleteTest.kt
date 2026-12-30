@@ -47,6 +47,7 @@ class PersonalDictionaryDeleteTest {
         val delete = context.getString(R.string.delete)
         runComposeUiTest {
             setContent { PersonalDictionaryScreen({}, Locale.US) }
+            waitUntilExactlyOneExists(hasText("alpha"), timeoutMillis = 5000)
             onNodeWithText("alpha").performTouchInput { longClick() }
             onNodeWithText("alpha").assertIsSelected()
             onNodeWithText("beta").performClick().assertIsSelected()
@@ -56,8 +57,8 @@ class PersonalDictionaryDeleteTest {
             onNodeWithText(delete).performClick()
             waitUntil(timeoutMillis = 5000) { size() == 1 }
             waitForIdle()
-            onNodeWithText("gamma").assertExists()
-            onNodeWithText("alpha").assertDoesNotExist()
+            waitUntilExactlyOneExists(hasText("gamma"), timeoutMillis = 5000)
+            waitUntilDoesNotExist(hasText("alpha"), timeoutMillis = 5000)
         }
     }
 
