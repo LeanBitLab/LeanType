@@ -43,7 +43,7 @@ class PersonalDictionaryDeleteTest {
             IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
         Robolectric.buildContentProvider(Words::class.java).create(UserDictionary.AUTHORITY)
         db.delete("words", null, null)
-        for (word in listOf("alpha", "beta", "gamma")) add(word, null, 100, Locale.US)
+        for (word in listOf("alpha", "beta", "gamma", "alpha")) add(word, null, 100, Locale.US)
         val delete = context.getString(R.string.delete)
         runComposeUiTest {
             setContent { PersonalDictionaryScreen({}, Locale.US) }
@@ -53,12 +53,11 @@ class PersonalDictionaryDeleteTest {
             onNodeWithText("beta").performClick().assertIsSelected()
             onNodeWithText("gamma").performClick().performClick().assertIsNotSelected()
             onNodeWithContentDescription(delete).performClick()
-            assertEquals(3, size())
+            assertEquals(4, size())
             onNodeWithText(delete).performClick()
             waitUntil(timeoutMillis = 5000) { size() == 1 }
-            waitForIdle()
-            waitUntilExactlyOneExists(hasText("gamma"), timeoutMillis = 5000)
             waitUntilDoesNotExist(hasText("alpha"), timeoutMillis = 5000)
+            waitUntilExactlyOneExists(hasText("gamma"), timeoutMillis = 5000)
         }
     }
 
@@ -106,7 +105,7 @@ class PersonalDictionaryDeleteTest {
     }
 
     private fun add(word: String, shortcut: String?, frequency: Int, locale: Locale?) =
-        db.execSQL("INSERT INTO words VALUES (NULL, ?, ?, ?, ?)", arrayOf(word, shortcut, frequency, locale?.toString()))
+        db.execSQL("INSERT INTO words VALUES (NULL, ?, ?, ?, ?)", arrayOf<Any?>(word, shortcut, frequency, locale?.toString()))
 
     private fun delete(resolver: ContentResolver, word: String, shortcut: String?, locale: Locale?) {
         val screen = Class.forName("helium314.keyboard.settings.screens.PersonalDictionaryScreenKt")
