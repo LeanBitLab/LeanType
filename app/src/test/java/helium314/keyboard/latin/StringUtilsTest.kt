@@ -142,6 +142,21 @@ class StringUtilsTest {
         checkTextRange("@@@", "", spUrl, script, 0, 3)
     }
 
+    @Test fun `touched text range includes a single digit between letters`() {
+        val sp = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false)
+        val script = ScriptUtils.SCRIPT_LATIN
+        checkTextRange("a de", "fa8ot b", sp, script, 2, 9)
+        checkTextRange("a defa", "8ot b", sp, script, 2, 9) // the letters are on both sides of the cursor
+        checkTextRange("a defa8", "ot b", sp, script, 2, 9)
+        checkTextRange("a defa8o", "t b", sp, script, 2, 9)
+        checkTextRange("10a", "m", sp, script, 2, 4)
+        checkTextRange("m", "p3", sp, script, 0, 2)
+        checkTextRange("defa1", "2ot", sp, script, 5, 5)
+        checkTextRange("de", "fa12ot", sp, script, 0, 4)
+        checkTextRange("8", "", sp, script, 1, 1)
+        checkTextRange("ab8", "\u0448 x", sp, script, 3, 3) // a letter of another script
+    }
+
     @Test fun detectEmojisAtEnd() {
         assertEquals("🎄", getFullEmojiAtEnd("🎄"))
         assertEquals("🎄🏼", getFullEmojiAtEnd("🎄🏼"))

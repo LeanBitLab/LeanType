@@ -137,6 +137,7 @@ class PointerTracker private constructor(
     private var mFullSwipeStarted = false
 
     // flick build only: the flicks of the first key, which this pointer then stays on, and the one it currently makes
+    private val stroke = FlickStroke()
     private var mFlicks: List<KeyFlick?>? = null
     private var mFlickDirection: FlickDirection? = null
     private var mFlick: KeyFlick? = null
@@ -399,16 +400,18 @@ class PointerTracker private constructor(
         return onMoveToNewKey(hit, x, y)
     }
 
+    private fun onMoveKeyInternal(x: Int, y: Int): Key? {
+        recordMovement(x, y)
+        return getKeyOn(x, y)
+    }
+
     private fun recordMovement(x: Int, y: Int) {
         mBogusMoveEventDetector.onMoveKey(getDistance(x, y, mLastX, mLastY))
         mLastX = x
         mLastY = y
     }
 
-    private fun onMoveKey(x: Int, y: Int): Key? {
-        recordMovement(x, y)
-        return getKeyOn(x, y)
-    }
+    private fun onMoveKey(x: Int, y: Int): Key? = onMoveKeyInternal(x, y)
 
     private fun onMoveToNewKey(newKey: Key?, x: Int, y: Int): Key? {
         mCurrentKey = newKey
@@ -504,7 +507,7 @@ class PointerTracker private constructor(
                 val x = me.getX(index).toInt()
                 val y = me.getY(index).toInt()
                 val tracker = getPointerTracker(id)
-                tracker.onMoveEvent(x, y, eventTime, me)
+                tracker.onMoveEvent(x, y, eventTime, me, index)
             }
             return
         }
@@ -711,7 +714,7 @@ class PointerTracker private constructor(
         }
     }
 
-    private fun onMoveEvent(x: Int, y: Int, eventTime: Long, me: MotionEvent?) {
+    private fun onMoveEvent(x: Int, y: Int, eventTime: Long, me: MotionEvent, pointerIndex: Int) {
         if (DEBUG_MOVE_EVENT) {
             printTouchEvent("onMoveEvent:", x, y, eventTime)
         }
@@ -719,9 +722,8 @@ class PointerTracker private constructor(
             return
         }
 
-        if (mIsDetectingGesture && sGestureEnabler.shouldHandleGesture() && me != null) {
+        if (mIsDetectingGesture && sGestureEnabler.shouldHandleGesture()) {
             // Add historical points to gesture path.
-            val pointerIndex = me.findPointerIndex(mPointerId)
             val historicalSize = me.historySize
             for (h in 0 until historicalSize) {
                 val historicalX = me.getHistoricalX(pointerIndex, h).toInt()
@@ -1079,8 +1081,9 @@ class PointerTracker private constructor(
         val dy = y - CoordinateUtils.y(mDownCoordinates)
         val direction = if (flicks is LayoutFlicks) {
             // Keep the last armed direction on the way back to the center.
-            if (!mKeySwipeAllowed || dx.toDouble() * dx + dy.toDouble() * dy < sPointerStep * sPointerStep) return
-            flicks.resolve(FlickDirection.fromMovement(dx, dy))
+            if (!mKeySwipeAllowed) return
+            stroke.update(flicks, dx, dy, sPointerStep)
+            stroke.direction
         } else FlickDirection.of(dx, dy, mKeyboard?.mMostCommonKeyHeight ?: return, flicks)
         if (direction == mFlickDirection) return
         mFlickDirection = direction
@@ -1100,6 +1103,7 @@ class PointerTracker private constructor(
     }
 
     private fun resetFlick() {
+        stroke.reset()
         mFlicks = null
         mFlickDirection = null
         mFlick = null
@@ -1191,6 +1195,11 @@ class PointerTracker private constructor(
     }
 
     private fun onUpEventInternal(x: Int, y: Int, eventTime: Long) {
+        finishKey(x, y, eventTime)
+        resetFlick()
+    }
+
+    private fun finishKey(x: Int, y: Int, eventTime: Long) {
         getTimerProxy().cancelKeyTimersOf(this)
         val isInDraggingFinger = mIsInDraggingFinger
         val isInSlidingKeyInput = mIsInSlidingKeyInput
@@ -1203,7 +1212,6 @@ class PointerTracker private constructor(
         }
         val direction = if (mFlicks is LayoutFlicks) mFlickDirection else null
         val flick = mFlick
-        resetFlick()
         val deferred = deferredSwipeModifier
         deferredSwipeModifier = false
         mCurrentKey = null
@@ -1302,16 +1310,16 @@ class PointerTracker private constructor(
         getTimerProxy().cancelLongPressTimersOf(this)
         if (isShowingPopupKeysPanel() || mIsTrackingForActionDisabled || mFlickDirection != null) return
         val key = key ?: return
-        val autoPopup = key.popupKeys?.firstOrNull()?.takeIf { key.hasNoPanelAutoPopupKey() }
+        val popupKey = key.popupKeys?.firstOrNull()?.takeIf { key.hasNoPanelAutoPopupKey() }
         // An automatic popup replaces the modifier. Pressing Shift first would leave it held.
-        if (deferredSwipeModifier && autoPopup == null) {
+        if (deferredSwipeModifier && popupKey == null) {
             mKeySwipeAllowed = false
             dispatchDeferredSwipeModifier(key)
         }
         sListener.onLongPressKey(key.code)
-        if (autoPopup != null) {
+        if (popupKey != null) {
             cancelKeyTracking()
-            val popupKeyCode = autoPopup.mCode
+            val popupKeyCode = popupKey.mCode
             sListener.onPressKey(popupKeyCode, 0, true, HapticEvent.NO_HAPTICS)
             sListener.onCodeInput(popupKeyCode, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
             sListener.onReleaseKey(popupKeyCode, false)

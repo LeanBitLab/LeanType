@@ -176,8 +176,11 @@ fun getTouchedWordRange(before: CharSequence, after: CharSequence, script: Strin
     // Going backward, find the first breaking point (separator)
     var startIndexInBefore = before.length
     var endIndexInAfter = -1 // todo: clarify why might we want to set it when checking before
+    val text = before.toString() + after
     loopOverCodePointsBackwards(before) { codePoint, cpLength ->
-        if (!isPartOfCompositionForScript(codePoint, spacingAndPunctuations, script)) {
+        if (!isPartOfCompositionForScript(codePoint, spacingAndPunctuations, script)
+            && !isSingleDigitInWord(text, startIndexInBefore - cpLength, spacingAndPunctuations, script)
+        ) {
             if (Character.isWhitespace(codePoint) || !spacingAndPunctuations.mCurrentLanguageHasSpaces)
                 return@loopOverCodePointsBackwards true
             // continue to the next whitespace and see whether this contains a sometimesWordConnector
@@ -204,7 +207,9 @@ fun getTouchedWordRange(before: CharSequence, after: CharSequence, script: Strin
     if (endIndexInAfter == -1) {
         endIndexInAfter = 0
         loopOverCodePoints(after) { codePoint, cpLength ->
-            if (!isPartOfCompositionForScript(codePoint, spacingAndPunctuations, script)) {
+            if (!isPartOfCompositionForScript(codePoint, spacingAndPunctuations, script)
+                && !isSingleDigitInWord(text, before.length + endIndexInAfter, spacingAndPunctuations, script)
+            ) {
                 if (Character.isWhitespace(codePoint) || !spacingAndPunctuations.mCurrentLanguageHasSpaces)
                     return@loopOverCodePoints true
                 // continue to the next whitespace and see whether this contains a sometimesWordConnector
@@ -259,6 +264,13 @@ private fun isPartOfCompositionForScript(codePoint: Int, spacingAndPunctuations:
     spacingAndPunctuations.isWordConnector(codePoint) // We always consider word connectors part of compositions.
         // Otherwise, it's part of composition if it's part of script (or styled letter) and not a separator.
         || (!spacingAndPunctuations.isWordSeparator(codePoint) && (ScriptUtils.isLetterPartOfScript(codePoint, script) || UnicodeStyleEngine.isStyledCharacter(codePoint)))
+
+// a digit typed between two letters belongs to the word ("defa8ot"), like while typing
+private fun isSingleDigitInWord(text: String, index: Int, spacingAndPunctuations: SpacingAndPunctuations, script: String): Boolean {
+    if (!spacingAndPunctuations.mCurrentLanguageHasSpaces || index <= 0 || index >= text.lastIndex || text[index] !in '0'..'9') return false
+    return listOf(text.codePointBefore(index), text.codePointAt(index + 1))
+        .all { Character.isLetter(it) && ScriptUtils.isLetterPartOfScript(it, script) }
+}
 
 /** split the string on the first of consecutive space only, further consecutive spaces are added to the next split */
 fun String.splitOnFirstSpacesOnly(): List<String> {

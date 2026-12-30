@@ -885,6 +885,7 @@ class LatinIME : InputMethodService(),
     fun onStartInputViewInternal(editorInfo: EditorInfo, restarting: Boolean) {
         super.onStartInputView(editorInfo, restarting)
         mShownKeyChoices = null // the strip is set up again below
+        if (!restarting) mLastInputFromToolbar = false
         refreshDeviceLocked(this)
         ProofreadHelper.preloadModel(this)
 
@@ -1673,7 +1674,11 @@ class LatinIME : InputMethodService(),
         keyboardActionListener.onCodeInput(codePoint, x, y, isKeyRepeat)
     }
 
+    // the last input was a toolbar key: suggestions for the word its action left the cursor on keep the toolbar open
+    private var mLastInputFromToolbar = false
+
     fun onEvent(event: Event) {
+        mLastInputFromToolbar = event.x == Constants.SUGGESTION_STRIP_COORDINATE
         // any further input keeps the typed letter
         if (event.keyCode != KeyCode.SHIFT) dismissPhysicalKeyChoices()
         if (keyboardSwitcher.isGifPickerShowing) {
@@ -1800,6 +1805,7 @@ class LatinIME : InputMethodService(),
 
     fun onTextInput(rawText: String?) {
         if (rawText == null) return
+        mLastInputFromToolbar = false
         dismissPhysicalKeyChoices()
         if (keyboardSwitcher.isGifPickerShowing && keyboardSwitcher.onGifSearchText(rawText)) return
         CjkInputManager.getInstance(this).run { if (isComposing) clearComposition(currentInputConnection) }
@@ -1942,6 +1948,7 @@ class LatinIME : InputMethodService(),
         || keyboardSwitcher.keyboard?.let { SwipeDecoder.supports(this, it.mId.locale) } == true
 
     fun onStartBatchInput() {
+        mLastInputFromToolbar = false
         dismissPhysicalKeyChoices()
         if (!canSwipeHere()) {
             keyboardSwitcher.showToast(getString(R.string.load_gesture_library), true)
@@ -2003,7 +2010,7 @@ class LatinIME : InputMethodService(),
         ) {
             suggestionStripView?.setSuggestions(suggestedWords, richImm.currentSubtype.isRtlSubtype)
             if (shouldAutoHideToolbar(currentSettingsValues.mAutoHideToolbar, noSuggestionsFromDictionaries,
-                    inputLogic.isComposingWord, suggestedWords.mInputStyle)) {
+                    inputLogic.isComposingWord, suggestedWords.mInputStyle, mLastInputFromToolbar)) {
                 suggestionStripView?.foldToolbar(!currentSettingsValues.mAutoShowToolbarNoSuggestions)
             } else if (currentSettingsValues.mAutoShowToolbarNoSuggestions && noSuggestionsFromDictionaries) {
                 if (suggestionStripView?.isExternalSuggestionVisible != true) {
@@ -2881,8 +2888,9 @@ private data class EditorKey(
 /**
  * Whether "Auto hide toolbar" folds the toolbar for new suggestions: only for suggestions of a word, not
  * for predictions. A finished swipe sets its suggestions before its word is composing, so its input
- * style counts too (#870).
+ * style counts too (#870). After a toolbar key such as Undo the toolbar stays for the next tap (#1349).
  */
 @VisibleForTesting
-internal fun shouldAutoHideToolbar(autoHideToolbar: Boolean, noSuggestions: Boolean, isComposingWord: Boolean, inputStyle: Int) =
-    autoHideToolbar && !noSuggestions && (isComposingWord || inputStyle == SuggestedWords.INPUT_STYLE_TAIL_BATCH)
+internal fun shouldAutoHideToolbar(autoHideToolbar: Boolean, noSuggestions: Boolean, isComposingWord: Boolean, inputStyle: Int,
+                                   afterToolbarKey: Boolean) =
+    autoHideToolbar && !noSuggestions && !afterToolbarKey && (isComposingWord || inputStyle == SuggestedWords.INPUT_STYLE_TAIL_BATCH)

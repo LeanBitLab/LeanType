@@ -78,6 +78,7 @@ import java.text.BreakIterator
 import java.util.ArrayList
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 
 class InputLogic(
     private val mLatinIME: LatinIME,
@@ -1788,7 +1789,12 @@ class InputLogic(
                 mBackspaceWordModeFailed = true
                 return deletedWords > 0
             }
-            if (textBefore.isEmpty()) return true
+            if (textBefore.isEmpty()) {
+                // terminals never report their text: delete characters there, in a text field there is nothing left
+                if (settingsValues.mInputAttributes.mInputType and InputType.TYPE_MASK_CLASS != 0) return true
+                mBackspaceWordModeFailed = true
+                return deletedWords > 0
+            }
             val length = textBefore.length - getStartOfPreviousWord(textBefore)
             if (InputTypeUtils.isWebEditor(getCurrentInputEditorInfo())) {
                 repeat(countBackspaces(textBefore.takeLast(length))) { sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL) }
@@ -1857,7 +1863,7 @@ class InputLogic(
         val selection = if (event.isKeyRepeat) null else mConnection.getSelectedText(0)
         val hasSelection = !selection.isNullOrEmpty() || (!event.isKeyRepeat && mConnection.hasSelection())
         if (hasSelection) {
-            val numCharsDeleted = if (!selection.isNullOrEmpty()) selection.length else (mConnection.expectedSelectionEnd - mConnection.expectedSelectionStart)
+            val numCharsDeleted = if (!selection.isNullOrEmpty()) selection.length else abs(mConnection.expectedSelectionEnd - mConnection.expectedSelectionStart)
             if (!selection.isNullOrEmpty()) {
                 unlearnWord(selection.toString(), inputTransaction.settingsValues, Constants.EVENT_BACKSPACE)
             }
@@ -2352,8 +2358,9 @@ class InputLogic(
         if (!mConnection.hasSelection()) {
             return
         }
-        val selectionStart = mConnection.expectedSelectionStart
-        val selectionEnd = mConnection.expectedSelectionEnd
+        // a selection made from right to left is reported with its start after its end
+        val selectionStart = minOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd)
+        val selectionEnd = maxOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd)
         val numCharsSelected = selectionEnd - selectionStart
         if (numCharsSelected > Constants.MAX_CHARACTERS_FOR_RECAPITALIZATION) {
             return
@@ -2874,7 +2881,10 @@ class InputLogic(
             return RecapitalizeMode.ALL_LOWER
         }
         if (!mRecapitalizeStatus.isStarted()
-            || !mRecapitalizeStatus.isSetAt(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd)
+            || !mRecapitalizeStatus.isSetAt(
+                minOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd),
+                maxOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd)
+            )
         ) {
             return null
         }
@@ -3227,7 +3237,10 @@ class InputLogic(
         if (mConnection.codePointBeforeCursor == start) {
             val afterCursor = mConnection.getTextAfterCursor(1, 0)
             if (!afterCursor.isNullOrEmpty() && afterCursor[0].code == end) {
-                mConnection.setSelection(mConnection.expectedSelectionStart - 1, mConnection.expectedSelectionEnd + 1)
+                mConnection.setSelection(
+                    minOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd) - 1,
+                    maxOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd) + 1
+                )
                 mConnection.commitText(selected, 1)
                 return
             }
@@ -3592,10 +3605,10 @@ class InputLogic(
 
     /** Before appending a result: after the selection the request was made for, or at the end of the text */
     private fun moveCursorToEndForAppend(hadSelection: Boolean) {
-        val end = mConnection.expectedSelectionEnd
+        val end = maxOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd)
         if (end < 0) return
         if (hadSelection) {
-            if (mConnection.expectedSelectionStart != end) mConnection.setSelection(end, end)
+            if (mConnection.hasSelection()) mConnection.setSelection(end, end)
             return
         }
         val after = try {
@@ -3605,7 +3618,7 @@ class InputLogic(
             0
         }
         // also collapse a selection made during the request, the result would replace it
-        if (after > 0 || mConnection.expectedSelectionStart != end) mConnection.setSelection(end + after, end + after)
+        if (after > 0 || mConnection.hasSelection()) mConnection.setSelection(end + after, end + after)
     }
 
     private fun tryJumpToNextPlaceholder(): Boolean {

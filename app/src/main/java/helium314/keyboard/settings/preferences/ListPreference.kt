@@ -29,11 +29,13 @@ fun <T: Any> ListPreference(
     @DrawableRes icon: Int? = null,
     allowSearch: Boolean = items.size > 10,
     isLoading: Boolean = false,
+    persist: Boolean = true,
     onChanged: (T) -> Unit = { }
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val prefs = LocalContext.current.prefs()
-    val selected = items.firstOrNull { it.second == getPrefOfType(prefs, setting.key, default) }
+    val currentValue = if (persist) getPrefOfType(prefs, setting.key, default) else default
+    val selected = items.firstOrNull { it.second == currentValue }
     Preference(
         name = setting.title,
         description = selected?.first,
@@ -47,7 +49,7 @@ fun <T: Any> ListPreference(
             onItemSelected = {
                 if (it == selected) return@ListPickerDialog
                 showDialog = false
-                putPrefOfType(prefs, setting.key, it.second)
+                if (persist) putPrefOfType(prefs, setting.key, it.second)
                 onChanged(it.second)
             },
             selectedItem = selected,

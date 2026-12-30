@@ -76,6 +76,7 @@ import helium314.keyboard.latin.utils.htmlToAnnotated
 import helium314.keyboard.latin.utils.mainLayoutName
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.withHtmlLink
+import helium314.keyboard.latin.utils.withMoreSymbols
 import helium314.keyboard.settings.ActionRow
 import helium314.keyboard.settings.DefaultButton
 import helium314.keyboard.settings.DeleteButton
@@ -494,7 +495,7 @@ private fun PopupOrderDialog(
         var state by mutableStateOf(initialState)
     }
     val items = remember(initialValue) {
-        initialValue.split(Separators.ENTRY).map {
+        withMoreSymbols(initialValue).split(Separators.ENTRY).map {
             KeyAndState(it.substringBefore(Separators.KV), it.substringAfter(Separators.KV).toBoolean())
         }
     }

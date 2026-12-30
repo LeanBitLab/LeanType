@@ -50,6 +50,7 @@ import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
 import helium314.keyboard.latin.utils.clearCustomToolbarKeyCodes
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.withMoreSymbols
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -672,6 +673,46 @@ f""", // no newline at the end
         assertTrue(actions === KeyFlick.allOf(key, board))
     }
 
+    @Test fun `flicks in a layout are parsed, and never become popups or hints`() {
+        val labels = listOf("!swipe_n!\u00e4", "x", "!swipe_NE!undo", "!swipe_w!", "!swipe_q!z", "!swipe_s!a|!code/-10017")
+        val flicks = KeyFlick.parse(labels, params, true, Locale.GERMAN)!!
+        assertEquals(KeyFlick("\u00c4", null, 0xc4, "\u00c4"), flicks[FlickDirection.N.ordinal]!!.copy(outputText = "\u00c4"))
+        assertEquals("undo", flicks[FlickDirection.NE.ordinal]!!.icon)
+        assertEquals(KeyCode.UNDO, flicks[FlickDirection.NE.ordinal]!!.code)
+        assertEquals(KeyCode.NOT_SPECIFIED, flicks[FlickDirection.W.ordinal]!!.code)
+        assertEquals(KeyCode.ESCAPE, flicks[FlickDirection.S.ordinal]!!.code)
+        assertEquals(4, flicks.count { it != null })
+        assertEquals(null, KeyFlick.parse(listOf("x"), params, false, Locale.GERMAN))
+
+        params.mPopupKeyLabelSources.add(POPUP_KEYS_LAYOUT)
+        val key = LayoutParser.parseJsonString("""[[{ "label": "a", "popup": { "relevant": [
+            { "label": "!swipe_n!b" }, { "label": "x" } ] } }]]""")[0][0].compute(params)!!.toKeyParams(params)
+        assertEquals(listOf("x"), key.mPopupKeys?.map { it.mLabel })
+        assertEquals("x", key.mHintLabel)
+        assertEquals(BuildConfig.FLICK, key.flicks != null)
+        val onlyFlicks = LayoutParser.parseJsonString("""[[{ "label": "a", "popup": { "main": { "label": "!swipe_n!b" } } }]]""")
+        assertEquals(null, onlyFlicks[0][0].compute(params)!!.toKeyParams(params).mPopupKeys)
+    }
+
+    @Test fun `all flick actions exist and have an icon or label`() {
+        val actions = listOf(KeyFlick.actionsFor(",", true, false), KeyFlick.actionsFor(".", false, true),
+            KeyFlick.actionsFor("action", false, false), KeyFlick.actionsFor("delete", false, false), KeyFlick.actionsFor("emoji", false, false))
+        for (action in actions) {
+            val flicks = KeyFlick.parse(action!!, params, false, Locale.ENGLISH)!!.filterNotNull()
+            assertEquals(action.size, flicks.size)
+            flicks.forEach { assertTrue(it.code < 0 && it.code != KeyCode.MULTIPLE_CODE_POINTS && it.code != KeyCode.NOT_SPECIFIED, "$it") }
+        }
+        assertEquals(null, KeyFlick.actionsFor("a", false, false))
+    }
+
+    @Test fun popupSymbolAlpha() {
+        val key = LayoutParser.parseJsonString("""[[{ "label": "c", "popup": {
+          "main": { "code":   -10001, "label": "x" }
+    } }]]""").map { row -> row.mapNotNull { it.compute(params) } }.flatten().single()
+        assertEquals("x", key.toKeyParams(params).mPopupKeys?.first()?.mLabel)
+        assertEquals(-10001, key.toKeyParams(params).mPopupKeys?.first()?.mCode)
+    }
+
     @Test fun keyboardGestureModeFollowsTheLayoutAndSurvivesSwitchingBack() {
         org.junit.Assume.assumeTrue(BuildConfig.FLICK)
         val qwerty = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
@@ -763,46 +804,6 @@ f""", // no newline at the end
             PointerTracker.setGestureHandlingEnabledByUser(false)
             PointerTracker.setMainDictionaryAvailability(false)
         }
-    }
-
-    @Test fun `flicks in a layout are parsed, and never become popups or hints`() {
-        val labels = listOf("!swipe_n!\u00e4", "x", "!swipe_NE!undo", "!swipe_w!", "!swipe_q!z", "!swipe_s!a|!code/-10017")
-        val flicks = KeyFlick.parse(labels, params, true, Locale.GERMAN)!!
-        assertEquals(KeyFlick("\u00c4", null, 0xc4, "\u00c4"), flicks[FlickDirection.N.ordinal]!!.copy(outputText = "\u00c4"))
-        assertEquals("undo", flicks[FlickDirection.NE.ordinal]!!.icon)
-        assertEquals(KeyCode.UNDO, flicks[FlickDirection.NE.ordinal]!!.code)
-        assertEquals(KeyCode.NOT_SPECIFIED, flicks[FlickDirection.W.ordinal]!!.code)
-        assertEquals(KeyCode.ESCAPE, flicks[FlickDirection.S.ordinal]!!.code)
-        assertEquals(4, flicks.count { it != null })
-        assertEquals(null, KeyFlick.parse(listOf("x"), params, false, Locale.GERMAN))
-
-        params.mPopupKeyLabelSources.add(POPUP_KEYS_LAYOUT)
-        val key = LayoutParser.parseJsonString("""[[{ "label": "a", "popup": { "relevant": [
-            { "label": "!swipe_n!b" }, { "label": "x" } ] } }]]""")[0][0].compute(params)!!.toKeyParams(params)
-        assertEquals(listOf("x"), key.mPopupKeys?.map { it.mLabel })
-        assertEquals("x", key.mHintLabel)
-        assertEquals(BuildConfig.FLICK, key.flicks != null)
-        val onlyFlicks = LayoutParser.parseJsonString("""[[{ "label": "a", "popup": { "main": { "label": "!swipe_n!b" } } }]]""")
-        assertEquals(null, onlyFlicks[0][0].compute(params)!!.toKeyParams(params).mPopupKeys)
-    }
-
-    @Test fun `all flick actions exist and have an icon or label`() {
-        val actions = listOf(KeyFlick.actionsFor(",", true, false), KeyFlick.actionsFor(".", false, true),
-            KeyFlick.actionsFor("action", false, false), KeyFlick.actionsFor("delete", false, false), KeyFlick.actionsFor("emoji", false, false))
-        for (action in actions) {
-            val flicks = KeyFlick.parse(action!!, params, false, Locale.ENGLISH)!!.filterNotNull()
-            assertEquals(action.size, flicks.size)
-            flicks.forEach { assertTrue(it.code < 0 && it.code != KeyCode.MULTIPLE_CODE_POINTS && it.code != KeyCode.NOT_SPECIFIED, "$it") }
-        }
-        assertEquals(null, KeyFlick.actionsFor("a", false, false))
-    }
-
-    @Test fun popupSymbolAlpha() {
-        val key = LayoutParser.parseJsonString("""[[{ "label": "c", "popup": {
-          "main": { "code":   -10001, "label": "x" }
-    } }]]""").map { row -> row.mapNotNull { it.compute(params) } }.flatten().single()
-        assertEquals("x", key.toKeyParams(params).mPopupKeys?.first()?.mLabel)
-        assertEquals(-10001, key.toKeyParams(params).mPopupKeys?.first()?.mCode)
     }
 
     @Test fun canLoadKeyboard() {
@@ -1205,6 +1206,41 @@ f""", // no newline at the end
         val bottom = KeyboardBottomRowGeometry.findBottomRowKey(kb.sortedKeys)!!
         assertEquals(space.y, bottom.y)
         assertEquals(space.height, bottom.height)
+    }
+
+    // #1124
+    @Test fun moreSymbolsCanBeTurnedOffInPopups() {
+        val prefs = latinIME.prefs()
+        val original = prefs.getString(Settings.PREF_POPUP_KEYS_ORDER, null)
+        fun popupsOfA(order: String): List<String> {
+            prefs.edit { putString(Settings.PREF_POPUP_KEYS_ORDER, order) }
+            Settings.getInstance().loadSettings(latinIME)
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+            val (_, rows) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET)
+            return rows.flatten().first { it.mLabel == "a" }.mPopupKeys.orEmpty().map { it.mLabel!! }
+        }
+        try {
+            // an order saved before "more_symbols" existed keeps the symbols of both layouts
+            val both = popupsOfA("symbols:true")
+            val symbols = popupsOfA("symbols:true|more_symbols:false")
+            val more = popupsOfA("symbols:false|more_symbols:true")
+            assertTrue(symbols.isNotEmpty())
+            assertTrue(more.isNotEmpty())
+            assertEquals((symbols + more).distinct(), both)
+            assertTrue(symbols.size < both.size)
+            assertEquals((more + symbols).distinct(), popupsOfA("more_symbols:true|symbols:true"))
+            assertEquals(emptyList(), popupsOfA("symbols:false"))
+        } finally {
+            prefs.edit { if (original == null) remove(Settings.PREF_POPUP_KEYS_ORDER) else putString(Settings.PREF_POPUP_KEYS_ORDER, original) }
+            Settings.getInstance().loadSettings(latinIME)
+        }
+    }
+
+    @Test fun ordersWithoutMoreSymbolsGetItNextToSymbols() {
+        assertEquals("number:true|symbols:false|more_symbols:false|layout:true", withMoreSymbols("number:true|symbols:false|layout:true"))
+        val complete = "more_symbols:false|number:true|symbols:true"
+        assertEquals(complete, withMoreSymbols(complete))
+        assertEquals("", withMoreSymbols(""))
     }
 
     @Test fun japanese12KeyPopupsStayWhenLayoutPopupsAreTurnedOff() {
