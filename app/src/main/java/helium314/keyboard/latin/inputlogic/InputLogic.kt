@@ -2862,9 +2862,10 @@ class InputLogic(
             && !InputTypeUtils.isUriOrEmailType(inputType)
             && (inputType and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT
         ) {
-            if (settingsValues.mForceAutoCaps
-                || (inputType and (InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)) == 0
-            ) {
+            val capFlags = InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            // Notes and chats often forget to ask for capitals, but a single line without them is a search, a user name or the like
+            val isMultiLine = inputType and (InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_IME_MULTI_LINE) != 0
+            if (settingsValues.mForceAutoCaps || isMultiLine && inputType and capFlags == 0) {
                 inputType = inputType or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             }
         }
