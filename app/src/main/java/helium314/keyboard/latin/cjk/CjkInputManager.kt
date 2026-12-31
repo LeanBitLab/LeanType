@@ -191,7 +191,7 @@ class CjkInputManager private constructor(private val context: Context) {
 
         // The app emptied the field, e.g. after sending a message: the engine would add the old text again with the next key.
         // Ask the editor, because the update can also be a late one from before the current composition.
-        if (newSelStart == 0 && composingSpanStart < 0 && ic?.getTextBeforeCursor(1, 0)?.isEmpty() == true) {
+        if (newSelStart == 0 && composingSpanStart < 0 && isEmptyBeforeCursor(ic)) {
             clearComposition(ic)
             return
         }
@@ -205,9 +205,12 @@ class CjkInputManager private constructor(private val context: Context) {
         }
     }
 
-    fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
-        // Ready for new input view session
+    fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean, ic: InputConnection? = null) {
+        // an app that sets a new text restarts the input, often without a selection update
+        if (isComposing && isEmptyBeforeCursor(ic)) clearComposition(ic)
     }
+
+    private fun isEmptyBeforeCursor(ic: InputConnection?) = ic?.getTextBeforeCursor(1, 0)?.isEmpty() == true
 
     fun onFinishInputView(finishingInput: Boolean, ic: InputConnection? = null) {
         if (isComposing) {

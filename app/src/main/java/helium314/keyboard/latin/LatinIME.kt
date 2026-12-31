@@ -890,7 +890,7 @@ class LatinIME : InputMethodService(),
 
         clipboardHistoryManager.onStartInputView()
         AudioAndHapticFeedbackManager.getInstance().onStartInputView()
-        CjkInputManager.getInstance(this).onStartInputView(editorInfo, restarting)
+        CjkInputManager.getInstance(this).onStartInputView(editorInfo, restarting, currentInputConnection)
         dictionaryFacilitator.onStartInput()
         gestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER
         richImm.refreshSubtypeCaches()
