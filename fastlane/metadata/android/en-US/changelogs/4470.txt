@@ -1,3 +1,9 @@
-- Fixed: crash when opening the keyboard switch setting with a language enabled twice
-- Fixed: crash while typing when suggestions could not be read
-- Fixed: GIF search messages were drawn over the old GIFs
+- Added: long press to select and delete several personal words
+- Changed: More symbols is its own popup and hint source
+- Fixed: held keys are visible in all themes
+- Fixed: dictionary shortcuts respect your keyboard layout
+- Fixed: AI settings are kept in general backups
+- Fixed: a symbol at the end of a word, like %date%, is kept
+- Fixed: backwards selections and delete in terminals
+- Fixed: toolbar stays open after a toolbar key
+- Fixed: newly added second swipe language
