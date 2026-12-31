@@ -160,6 +160,7 @@ class InputLogicTest {
         val stateField = KeyboardSwitcher::class.java.getDeclaredField("mState").apply { isAccessible = true }
         val originalState = stateField.get(latinIME.keyboardSwitcher)
         stateField.set(latinIME.keyboardSwitcher, state)
+        editorInfoOverride = EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
         try {
             for ((code, pref, initial) in listOf(
                 Triple(-10079, Settings.PREF_AUTO_CAP, true),
@@ -180,6 +181,7 @@ class InputLogicTest {
                 }
             }
         } finally {
+            editorInfoOverride = null
             stateField.set(latinIME.keyboardSwitcher, originalState)
         }
     }
@@ -273,6 +275,25 @@ class InputLogicTest {
             assertEquals(0, inputLogic.getCurrentAutoCapsState(settingsValues))
         } finally {
             AppQuirksManager.removeQuirk(packageName)
+            editorInfoOverride = null
+        }
+    }
+
+    @Test fun singleLineFieldsWithoutCapsFlagGetNoCapitals() {
+        reset()
+        fun caps(inputType: Int): Int {
+            editorInfoOverride = EditorInfo().apply { this.inputType = inputType }
+            return inputLogic.getCurrentAutoCapsState(settingsValues)
+        }
+        val text = InputType.TYPE_CLASS_TEXT
+        try {
+            assertEquals(0, caps(text)) // #1375, a search or user name field
+            assertEquals(TextUtils.CAP_MODE_SENTENCES, caps(text or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES))
+            assertEquals(TextUtils.CAP_MODE_WORDS, caps(text or InputType.TYPE_TEXT_FLAG_CAP_WORDS))
+            assertEquals(TextUtils.CAP_MODE_SENTENCES, caps(text or InputType.TYPE_TEXT_FLAG_MULTI_LINE)) // #448
+            latinIME.prefs().edit { putBoolean(Settings.PREF_FORCE_AUTO_CAPS, true) }
+            assertEquals(TextUtils.CAP_MODE_SENTENCES, caps(text))
+        } finally {
             editorInfoOverride = null
         }
     }
