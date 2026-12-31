@@ -213,12 +213,15 @@ LeanType offers a flexible translation architecture supporting all app flavors:
 
 LeanType integrates high-accuracy, private speech-to-text powered by OpenAI's Whisper architecture via `whisper.cpp` and the [LeanType Voice Plugin](https://github.com/LeanBitLab/LeanType-Voice-Plugin).
 
+### TinyASR Models (Default)
+From LeanType v4.4.7-beta4 with voice plugin v1.1.0, the list starts with the [TinyASR](https://github.com/dkaraush/tinyasr) packs for your keyboard languages: 30 to 40 MB, fast, and accurate for the one to six languages they contain (38 packs, more than 70 languages). They don't detect the language: **Auto-detect** uses the keyboard language. The plugin holds one model at a time.
+
 ### Available Whisper Models
 The built-in downloads are the official LeanType models (quantized Q5_1, from [leantype-whisper-models](https://github.com/LeanBitLab/leantype-whisper-models)):
 - **Tiny** (English or multilingual): **~31 MB**: Ultra-fast, minimal memory usage.
 - **Base** (English or multilingual): **~57 MB**: Best balance of accuracy and speed for daily typing.
 - **Small** (English or multilingual): **~182 MB**: High accuracy for complex vocabulary and accents.
-- **Custom Model**: Import any standard `.bin` GGML Whisper model from device storage, for example the FUTO ACFT models (see the plugin's [model catalog](https://github.com/LeanBitLab/LeanType-Voice-Plugin/blob/master/docs/MODELS.md)).
+- **Custom Model**: Import any standard `.bin` GGML Whisper model or a TinyASR `.tzf` / `.tzf.gz` pack from device storage, for example the FUTO ACFT models (see the plugin's [model catalog](https://github.com/LeanBitLab/LeanType-Voice-Plugin/blob/master/docs/MODELS.md)).
 
 The multilingual models support 99 languages. English-only models are a little more accurate for English.
 
@@ -228,7 +231,7 @@ The multilingual models support 99 languages. English-only models are a little m
 3. In LeanType, open **Settings → Plugins → Voice Input** and tap **Manage & Download Models**.
 4. Download a model (**Standard** flavor) or, in the **Offline** flavor, download the `.bin` file in your browser and tap **Import** on **Custom GGML Model**.
 5. Configure voice options in **Settings → Plugins → Voice Input**:
-   - **Voice Recognition Language**: Choose **Follow keyboard language (Default)**, **Auto-detect spoken language (`auto`)**, or pick from the supported Whisper languages.
+   - **Voice Recognition Language**: Choose **Follow keyboard language (Default)**, **Auto-detect spoken language (`auto`)**, or pick a language that your model supports.
    - **Silence Timeout**: How long a pause ends the recording automatically (default 3 seconds).
    - **Max Recording Duration**: The 12 and 30 minute options need Voice Plugin v1.0.6. **Unlimited** stops after 30 minutes, because the whole recording is held in memory, unless **Transcribe while speaking** is on.
    - **Transcribe while speaking** (off by default): Transcribes each part of a long dictation at every pause in speech, so less is left to process when you stop. Also works with the online providers (Groq, OpenAI, Gemini): the pieces are sent while you talk, queued pieces are merged and a failed piece is retried once.
