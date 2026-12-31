@@ -48,4 +48,14 @@ class VoiceModelChecksumTest {
         assertEquals(listOf("he", "id-ms"), recommended("iw", "in"))
         assertEquals(listOf("nl-sv-no-da-is-af"), recommended("nb", "nn"))
     }
+
+    @Test fun tinyAsrModelsHaveTheirOwnPlaceOnlyInNewPlugins() {
+        val bengali = VoiceModelRegistry.findById("tinyasr-bn")!!
+        assertEquals("tinyasr-bn", VoiceModelRegistry.slotOf(bengali, 2))
+        assertEquals("whisper", VoiceModelRegistry.slotOf(bengali, 1))
+        assertEquals("whisper", VoiceModelRegistry.slotOf(bengali, null))
+        assertEquals("whisper", VoiceModelRegistry.slotOf(VoiceModelRegistry.models.last(), 2))
+        // the plugin accepts no other names
+        VoiceModelRegistry.tinyAsrModels.forEach { assertTrue(Regex("tinyasr(-[a-z]{2,3})+").matches(it.id), it.id) }
+    }
 }

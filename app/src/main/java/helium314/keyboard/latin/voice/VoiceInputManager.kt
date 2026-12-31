@@ -314,7 +314,7 @@ class VoiceInputManager(
         val prefLang = ims.prefs().getString(VoiceConstants.PREF_VOICE_LANGUAGE, VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD)
             ?: VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD
         // TinyASR can't detect the language: the keyboard's is the best guess
-        val canDetect = !VoiceModelRegistry.isTinyAsr(ims.prefs().getString("installed_model_${VoiceConstants.ENGINE_WHISPER}", null))
+        val canDetect = VoiceModelRegistry.canDetectLanguage(ims.prefs())
         val languageTag = when (if (prefLang == VoiceConstants.VOICE_LANG_AUTO && !canDetect) VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD else prefLang) {
             VoiceConstants.VOICE_LANG_AUTO -> "auto"
             VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD, "" -> {

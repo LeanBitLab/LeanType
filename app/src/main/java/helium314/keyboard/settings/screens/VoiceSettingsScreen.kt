@@ -81,6 +81,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import helium314.keyboard.latin.utils.getActivity
+import helium314.keyboard.latin.voice.VoiceModelRegistry
 import helium314.keyboard.settings.SettingsActivity
 import androidx.compose.runtime.collectAsState
 import java.io.File
@@ -129,11 +130,11 @@ fun VoiceSettingsScreen(
     }
     var pluginVersion by remember { mutableStateOf(installedPluginVersion()) }
     var isInitialConnectionPending by remember { mutableStateOf(!isPluginConnected && isPluginInstalled) }
-    fun getInstalledWhisperPref(): String? = prefs.getString("installed_model_${VoiceConstants.ENGINE_WHISPER}", null)
+    fun hasInstalledModel() = VoiceModelRegistry.hasInstalledModel(prefs)
     var whisperState by remember {
         mutableStateOf<ModelState?>(
-            pluginManager.getModelState(VoiceConstants.ENGINE_WHISPER)
-                ?: if (getInstalledWhisperPref() != null) ModelState(VoiceConstants.ENGINE_WHISPER, ModelState.STATE_READY, null) else null
+            pluginManager.getAnyModelState()
+                ?: if (hasInstalledModel()) ModelState(VoiceConstants.ENGINE_WHISPER, ModelState.STATE_READY, null) else null
         )
     }
     var showModelDownloadDialog by remember { mutableStateOf(false) }
@@ -179,11 +180,11 @@ fun VoiceSettingsScreen(
             isPluginConnected = true
             isInitialConnectionPending = false
             engineInfo = pluginManager.getInfo()
-            whisperState = pluginManager.getModelState(VoiceConstants.ENGINE_WHISPER)
+            whisperState = pluginManager.getAnyModelState()
         } else if (!isInitialConnectionPending) {
             isPluginConnected = false
             engineInfo = null
-            whisperState = if (getInstalledWhisperPref() != null) {
+            whisperState = if (hasInstalledModel()) {
                 ModelState(VoiceConstants.ENGINE_WHISPER, ModelState.STATE_READY, null)
             } else null
         }
@@ -209,7 +210,7 @@ fun VoiceSettingsScreen(
                 isPluginConnected = false
                 isInitialConnectionPending = false
                 engineInfo = null
-                whisperState = if (getInstalledWhisperPref() != null) {
+                whisperState = if (hasInstalledModel()) {
                     ModelState(VoiceConstants.ENGINE_WHISPER, ModelState.STATE_READY, null)
                 } else null
             }
@@ -230,7 +231,7 @@ fun VoiceSettingsScreen(
                     isInitialConnectionPending = false
                     isPluginConnected = false
                     engineInfo = null
-                    whisperState = if (getInstalledWhisperPref() != null) {
+                    whisperState = if (hasInstalledModel()) {
                         ModelState(VoiceConstants.ENGINE_WHISPER, ModelState.STATE_READY, null)
                     } else null
                 }
@@ -284,7 +285,7 @@ fun VoiceSettingsScreen(
                         val success = pluginManager.bindAndImport(request)
                         withContext(Dispatchers.Main) {
                             if (success) {
-                                prefs.edit().putString("installed_model_${VoiceConstants.ENGINE_WHISPER}", "custom").apply()
+                                prefs.edit().putString(VoiceModelRegistry.installedModelKey(VoiceConstants.ENGINE_WHISPER), "custom").apply()
                                 Toast.makeText(context, context.getString(R.string.voice_imported_and_ready), Toast.LENGTH_SHORT).show()
                             } else {
                                 val reason = pluginManager.bindError.ifEmpty { context.getString(R.string.voice_plugin_import_failed) }

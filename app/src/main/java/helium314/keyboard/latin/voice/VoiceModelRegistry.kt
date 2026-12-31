@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.voice
 
+import android.content.SharedPreferences
 import com.leanbitlab.leantype.voice.VoiceConstants
 import java.util.Locale
 
@@ -100,7 +101,7 @@ object VoiceModelRegistry {
 
     /**
      * TinyASR models, named after the languages they contain; none is good at a language outside its name.
-     * Same engine type as Whisper: the plugin holds one model, and sees from the file which engine it is for.
+     * Same engine type as Whisper: the plugin sees from the file which engine it is for.
      * Older plugins refuse the file, the import then fails with the hint to update the plugin.
      */
     val tinyAsrModels = listOf(
@@ -162,6 +163,27 @@ object VoiceModelRegistry {
     )
 
     private val variants = mapOf("nb" to "no", "nn" to "no", "ckb" to "ku")
+
+    /** Plugins from this contract on keep each TinyASR model next to the others, and choose by the language */
+    private const val CONTRACT_MODEL_PER_LANGUAGE = 2
+
+    /** The name under which the plugin keeps the model: older plugins have only one place for all */
+    fun slotOf(model: VoiceModelItem, contractVersion: Int?) =
+        if (isTinyAsr(model.id) && (contractVersion ?: 1) >= CONTRACT_MODEL_PER_LANGUAGE) model.id else model.engineType
+
+    fun installedModelKey(slot: String) = "installed_model_$slot"
+
+    /** The TinyASR models that were imported under their own name */
+    fun installedPacks(prefs: SharedPreferences) = tinyAsrModels.filter { prefs.contains(installedModelKey(it.id)) }
+
+    fun hasInstalledModel(prefs: SharedPreferences) =
+        prefs.contains(installedModelKey(VoiceConstants.ENGINE_WHISPER)) || installedPacks(prefs).isNotEmpty()
+
+    /** Whether the language can be detected: Whisper does it, TinyASR can't */
+    fun canDetectLanguage(prefs: SharedPreferences): Boolean {
+        val main = prefs.getString(installedModelKey(VoiceConstants.ENGINE_WHISPER), null)
+        return if (main == null) installedPacks(prefs).isEmpty() else !isTinyAsr(main)
+    }
 
     fun isTinyAsr(id: String?) = id?.startsWith(TINYASR_ID_PREFIX) == true
 

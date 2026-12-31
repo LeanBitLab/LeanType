@@ -287,7 +287,7 @@ class VoicePluginManager(
         handleDisconnection()
     }
 
-    private var lastLoggedModelState: Pair<String, Int?>? = null
+    private val loggedModelStates = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     private fun handleDisconnection(releaseBinding: Boolean = true) {
         if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
@@ -313,7 +313,7 @@ class VoicePluginManager(
         isBound = false
         isConnecting = false
         deathRecipientRegistered = false
-        lastLoggedModelState = null
+        loggedModelStates.clear()
         connectionListener?.onPluginDisconnected()
     }
 
@@ -366,8 +366,7 @@ class VoicePluginManager(
     fun getModelState(engineType: String): ModelState? {
         return try {
             val state = engine?.getModelState(engineType)
-            if (lastLoggedModelState?.first != engineType || lastLoggedModelState?.second != state?.state) {
-                lastLoggedModelState = Pair(engineType, state?.state)
+            if (loggedModelStates.put(engineType, state?.state ?: -1) != (state?.state ?: -1)) {
                 Log.i(TAG, "getModelState for $engineType: ${state?.state} (${state?.message})")
             }
             state
@@ -382,6 +381,14 @@ class VoicePluginManager(
             Log.e(TAG, "Failed to get model state for $engineType", e)
             null
         }
+    }
+
+    /** Of the main model, or of one for a language if the main one isn't ready */
+    fun getAnyModelState(): ModelState? {
+        val main = getModelState(VoiceConstants.ENGINE_WHISPER)
+        if (main == null || main.state == ModelState.STATE_READY) return main
+        val packs = VoiceModelRegistry.installedPacks(context.prefs()).mapNotNull { getModelState(it.id) }
+        return packs.firstOrNull { it.state == ModelState.STATE_READY } ?: main
     }
 
     fun importModelSafely(request: ModelImportRequest) {
