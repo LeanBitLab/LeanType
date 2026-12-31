@@ -64,16 +64,15 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: long press to select and delete several personal words",
-    "• Changed: More symbols is its own popup and hint source",
-    "• Fixed: held keys are visible in all themes",
-    "• Fixed: dictionary shortcuts respect your keyboard layout",
-    "• Fixed: AI settings are kept in general backups",
-    "• Fixed: a symbol at the end of a word, like %date%, is kept",
-    "• Fixed: backwards selections and delete in terminals",
-    "• Fixed: toolbar stays open after a toolbar key",
-    "• Fixed: newly added second swipe language",
-    "• Fixed: compressed screenshot paste and suggestion count"
+    "• Added: flick typing in the normal app, no separate APK",
+    "• Added: TinyASR voice models, needs Voice plugin 1.1.0",
+    "• Added: flick distance and direction settings",
+    "• Changed: Japanese 12-key has its flicks in every version",
+    "• Fixed: unwanted capitals in search and sign-in fields",
+    "• Fixed: cleared text came back in Japanese and Chinese",
+    "• Fixed: hidden voice plugin was called not installed",
+    "• Fixed: day and night color labels in setup",
+    "• Fixed: screen readers offer only a key's real actions"
 )
 
 @Composable

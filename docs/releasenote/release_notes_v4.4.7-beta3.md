@@ -30,8 +30,8 @@ Keep LeanType fast and independent. As a community-funded, open-source project, 
 
 | Flavor | Primary Focus | AI Engine | Plugins Setup | Internet | Release Updater | Size |
 |:---|:---|:---|:---|:---|:---|:---:|
-| **`1-LeanType_4.4.7-beta3-standard-release.apk`** | **Recommended** | Cloud AI | In-app download or file import | Optional (AI/plugins) | View Release | - |
-| **`2-LeanType_4.4.7-beta3-offline-release.apk`** | **Offline** | Local LLM plugin | Browser download + file import | Zero Internet (no permission) | None | - |
-| **`1-LeanType_4.4.7-beta3-standard-lite-release.apk`** | **Lite** (English-only) | Cloud AI | Standard + app language import (Android 11+) | Optional (AI/plugins) | View Release | - |
-| **`2-LeanType_4.4.7-beta3-offline-lite-release.apk`** | **Offline Lite** (English-only) | Local LLM plugin | Offline + app language import (Android 11+) | Zero Internet (no permission) | None | - |
-| **`1-LeanType_4.4.7-beta3-standard-flick-release.apk`** | **Flick** (experimental, no gesture typing) | Cloud AI | Standard, without Swipe | Optional (AI/plugins) | View Release | - |
+| **`1-LeanType_4.4.7-standard-release.apk`** | **Recommended** | Cloud AI | In-app download or file import | Optional (AI/plugins) | View Release | - |
+| **`2-LeanType_4.4.7-offline-release.apk`** | **Offline** | Local LLM plugin | Browser download + file import | Zero Internet (no permission) | None | - |
+| **`1-LeanType_4.4.7-standard-lite-release.apk`** | **Lite** (English-only) | Cloud AI | Standard + app language import (Android 11+) | Optional (AI/plugins) | View Release | - |
+| **`2-LeanType_4.4.7-offline-lite-release.apk`** | **Offline Lite** (English-only) | Local LLM plugin | Offline + app language import (Android 11+) | Zero Internet (no permission) | None | - |
+| **`1-LeanType_4.4.7-standard-flick-release.apk`** | **Flick** (experimental, no gesture typing) | Cloud AI | Standard, without Swipe | Optional (AI/plugins) | View Release | - |
