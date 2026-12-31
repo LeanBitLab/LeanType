@@ -291,6 +291,9 @@ class InputLogicTest {
             assertEquals(TextUtils.CAP_MODE_SENTENCES, caps(text or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES))
             assertEquals(TextUtils.CAP_MODE_WORDS, caps(text or InputType.TYPE_TEXT_FLAG_CAP_WORDS))
             assertEquals(TextUtils.CAP_MODE_SENTENCES, caps(text or InputType.TYPE_TEXT_FLAG_MULTI_LINE)) // #448
+            val webBox = text or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+            assertEquals(0, caps(webBox)) // #1375, the search box of Google
+            assertEquals(TextUtils.CAP_MODE_SENTENCES, caps(webBox or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES))
             latinIME.prefs().edit { putBoolean(Settings.PREF_FORCE_AUTO_CAPS, true) }
             assertEquals(TextUtils.CAP_MODE_SENTENCES, caps(text))
         } finally {
