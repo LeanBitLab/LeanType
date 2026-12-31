@@ -208,6 +208,15 @@ class CjkEngineTest {
             assertFalse(manager.isComposing)
             type('n')
             assertEquals(afterOneKey, text.toString())
+
+            // setText() restarts the input, a restart with the text still there changes nothing
+            manager.onStartInputView(null, true, ic)
+            assertTrue(manager.isComposing)
+            text.clear()
+            manager.onStartInputView(null, true, ic)
+            assertFalse(manager.isComposing)
+            type('n')
+            assertEquals(afterOneKey, text.toString())
         } finally {
             manager.clearComposition()
             CjkPluginLoader.release()
