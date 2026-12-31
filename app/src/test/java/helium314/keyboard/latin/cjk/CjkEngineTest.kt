@@ -182,6 +182,39 @@ class CjkEngineTest {
     }
 
     @Test
+    fun testTextClearedByTheAppDoesNotComeBack() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        CjkPluginLoader.setMockEnabled(context, true)
+        val manager = CjkInputManager.getInstance(context)
+        val zhSubtype = helium314.keyboard.latin.RichInputMethodSubtype.get(
+            android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder()
+                .setSubtypeLocale("zh_CN")
+                .setSubtypeExtraValue("KeyboardLayoutSet=MAIN:qwerty,CjkEngine")
+                .build()
+        )
+        val ic = android.view.inputmethod.BaseInputConnection(android.view.View(context), true)
+        val text = ic.editable!!
+        fun type(char: Char) = manager.onEvent(Event.createSoftwareKeypressEvent(char.code, 0, 0, 0, false), ic, zhSubtype, false)
+        try {
+            type('n')
+            val afterOneKey = text.toString()
+            type('i')
+            // a late update from before the composition: the text is still there
+            manager.onUpdateSelection(1, 1, 0, 0, -1, -1, ic)
+            assertTrue(manager.isComposing)
+
+            text.clear()
+            manager.onUpdateSelection(2, 2, 0, 0, -1, -1, ic)
+            assertFalse(manager.isComposing)
+            type('n')
+            assertEquals(afterOneKey, text.toString())
+        } finally {
+            manager.clearComposition()
+            CjkPluginLoader.release()
+        }
+    }
+
+    @Test
     fun testOnUpdateSelectionClearsWhenCursorMovesOutsideSpan() {
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val manager = CjkInputManager.getInstance(context)
