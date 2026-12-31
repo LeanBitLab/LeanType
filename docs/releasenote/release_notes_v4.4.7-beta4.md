@@ -18,7 +18,7 @@ Keep LeanType fast and independent. As a community-funded, open-source project, 
 - **Cleared text came back in Japanese and Chinese**: When an app emptied its text field, for example with a clear button or after sending a message, the text typed before no longer returns with the next key.
 - **Voice plugin reported as not installed (LeanType-Voice-Plugin#12)**: On some Motorola phones the "Manage background apps" battery setting hides the installed voice plugin. LeanType can't prevent this, but it now names the setting to turn off instead of saying that the plugin is not installed, and it no longer downloads a model that the plugin can't use.
 - **Theme colors (#1371)**: The day colors are now labelled as such, and the setup wizard also offers the night colors.
-- **Key actions for screen readers (#1188)**: Only the actions that a key really has are offered and run.
+- **Key actions for screen readers (#1188)**: Only the actions that a key really has are offered and run. Based on work by @Kommynct.
 
 ### Choose Your Flavor
 
