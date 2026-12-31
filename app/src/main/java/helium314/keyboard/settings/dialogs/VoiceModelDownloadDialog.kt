@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,11 +27,14 @@ import com.leanbitlab.leantype.voice.ModelState
 import com.leanbitlab.leantype.voice.VoiceConstants
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Links
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.voice.VoiceDownloadDispatcher
 import helium314.keyboard.latin.voice.VoiceModelItem
 import helium314.keyboard.latin.voice.VoiceModelRegistry
 import helium314.keyboard.latin.voice.VoicePluginManager
+import helium314.keyboard.settings.preferences.PreferenceCategory
 
 @Composable
 fun VoiceModelDownloadDialog(
@@ -49,7 +53,11 @@ fun VoiceModelDownloadDialog(
     val currentProgress = VoiceDownloadDispatcher.downloadProgress.floatValue
 
     val isWhisperInstalled = whisperState?.state == ModelState.STATE_READY
-    val matchedPredefinedModel = VoiceModelRegistry.whisperModels.any { it.id == installedWhisperId }
+    val recommended = remember {
+        val voiceLanguage = prefs.getString(VoiceConstants.PREF_VOICE_LANGUAGE, null)
+        VoiceModelRegistry.recommendedFor(listOfNotNull(voiceLanguage) + SubtypeSettings.getEnabledSubtypes(true).map { it.locale().language })
+    }
+    val matchedPredefinedModel = VoiceModelRegistry.models.any { it.id == installedWhisperId }
 
     ThreeButtonAlertDialog(
         onDismissRequest = onDismissRequest,
@@ -57,14 +65,14 @@ fun VoiceModelDownloadDialog(
         confirmButtonText = null,
         cancelButtonText = null,
         scrollContent = true,
-        title = { Text(stringResource(R.string.voice_whisper_models_title)) },
+        title = { Text(stringResource(R.string.voice_model_title)) },
         content = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
             ) {
-                for (model in VoiceModelRegistry.whisperModels) {
+                val showModel: @Composable (VoiceModelItem) -> Unit = { model ->
                     val isThisModelInstalled = isWhisperInstalled && installedWhisperId == model.id
                     val isThisModelDownloading = activeDownloadingId == model.id
 
@@ -87,6 +95,13 @@ fun VoiceModelDownloadDialog(
                         }
                     )
                 }
+
+                if (recommended.isNotEmpty())
+                    PreferenceCategory("TinyASR (${stringResource(R.string.button_default)})")
+                recommended.forEach { showModel(it) }
+
+                PreferenceCategory("Whisper")
+                (VoiceModelRegistry.models - VoiceModelRegistry.tinyAsrModels).forEach { showModel(it) }
 
                 // FUTO Voice Models Link
                 Row(
@@ -168,6 +183,9 @@ fun VoiceModelDownloadDialog(
                         }
                     }
                 }
+
+                PreferenceCategory("TinyASR")
+                (VoiceModelRegistry.tinyAsrModels - recommended).forEach { showModel(it) }
             }
         }
     )

@@ -285,7 +285,7 @@ fun VoiceSettingsScreen(
                         withContext(Dispatchers.Main) {
                             if (success) {
                                 prefs.edit().putString("installed_model_${VoiceConstants.ENGINE_WHISPER}", "custom").apply()
-                                Toast.makeText(context, context.getString(R.string.voice_whisper_import_dispatched), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.voice_imported_and_ready), Toast.LENGTH_SHORT).show()
                             } else {
                                 val reason = pluginManager.bindError.ifEmpty { context.getString(R.string.voice_plugin_import_failed) }
                                 Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
@@ -371,7 +371,7 @@ fun VoiceSettingsScreen(
     val whisperKeepLoadedSetting = remember(context) {
         Setting(
             key = VoiceConstants.PREF_VOICE_WHISPER_KEEP_LOADED_SECONDS,
-            title = context.getString(R.string.voice_whisper_keep_loaded_title)
+            title = context.getString(R.string.offline_keep_model_loaded_title)
         ) {
             ListPreference(
                 setting = it,
@@ -884,12 +884,12 @@ fun VoiceSettingsScreen(
         }
     }
 
-private val WHISPER_LANGUAGE_CODES = arrayOf(
+private val VOICE_LANGUAGE_CODES = arrayOf(
     "af", "am", "ar", "as", "az", "ba", "be", "bg", "bn", "bo", "br", "bs", "ca", "cs", "cy", "da",
     "de", "el", "en", "es", "et", "eu", "fa", "fi", "fo", "fr", "gl", "gu", "ha", "haw", "he", "hi",
-    "hr", "ht", "hu", "hy", "id", "is", "it", "ja", "jw", "ka", "kk", "km", "kn", "ko", "la", "lb",
+    "hr", "ht", "hu", "hy", "id", "is", "it", "ja", "jw", "ka", "kk", "km", "kn", "ko", "ku", "ky", "la", "lb",
     "ln", "lo", "lt", "lv", "mg", "mi", "mk", "ml", "mn", "mr", "ms", "mt", "my", "ne", "nl", "nn",
-    "no", "oc", "pa", "pl", "ps", "pt", "ro", "ru", "sa", "sd", "si", "sk", "sl", "sn", "so", "sq",
+    "no", "oc", "or", "pa", "pl", "ps", "pt", "ro", "ru", "sa", "sd", "si", "sk", "sl", "sn", "so", "sq",
     "sr", "su", "sv", "sw", "ta", "te", "tg", "th", "tk", "tl", "tr", "tt", "uk", "ur", "uz", "vi",
     "yi", "yo", "yue", "zh"
 )
@@ -900,7 +900,7 @@ private fun buildVoiceLanguageEntries(context: android.content.Context): List<Pa
     list.add(context.getString(R.string.voice_lang_follow_keyboard) to VoiceConstants.VOICE_LANG_FOLLOW_KEYBOARD)
     list.add(context.getString(R.string.voice_lang_auto_detect) to VoiceConstants.VOICE_LANG_AUTO)
 
-    val langItems = WHISPER_LANGUAGE_CODES.map { code ->
+    val langItems = VOICE_LANGUAGE_CODES.map { code ->
         val loc = java.util.Locale.forLanguageTag(code)
         val name = loc.getDisplayName(sysLocale).replaceFirstChar { if (it.isLowerCase()) it.titlecase(sysLocale) else it.toString() }
         "$name ($code)" to code

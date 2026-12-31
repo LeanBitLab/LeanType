@@ -23,9 +23,29 @@ class VoiceModelChecksumTest {
     }
 
     @Test fun everyOfficialModelHasAChecksum() {
-        val models = VoiceModelRegistry.whisperModels
-        assertEquals(6, models.size)
+        val models = VoiceModelRegistry.models
+        assertEquals(44, models.size)
+        assertEquals(models.size, models.map { it.id }.toSet().size)
         models.forEach { assertTrue(Regex("[0-9a-f]{64}").matches(it.sha256), "checksum of ${it.id}") }
         assertEquals(models.size, models.map { it.sha256 }.toSet().size)
+    }
+
+    private fun recommended(vararg languages: String) = VoiceModelRegistry.recommendedFor(languages.toList()).map { it.languageCode }
+
+    @Test fun recommendsOneTinyAsrModelPerLanguage() {
+        assertEquals(listOf("en-es-it-pt"), recommended("en"))
+        assertEquals(listOf("en-es-it-pt", "fr-de"), recommended("en", "de", "es"))
+        assertEquals(listOf("ta-te-kn-ml", "en-es-it-pt"), recommended("ml", "en"))
+        // one model with both languages is better than two
+        assertEquals(listOf("en-ru-uk"), recommended("en", "uk"))
+    }
+
+    @Test fun recommendsNothingForOtherLanguages() {
+        assertEquals(emptyList(), recommended("ca", "auto", "follow_keyboard", ""))
+    }
+
+    @Test fun recommendsForOldAndNorwegianCodes() {
+        assertEquals(listOf("he", "id-ms"), recommended("iw", "in"))
+        assertEquals(listOf("nl-sv-no-da-is-af"), recommended("nb", "nn"))
     }
 }
