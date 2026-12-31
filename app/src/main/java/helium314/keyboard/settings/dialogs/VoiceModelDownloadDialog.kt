@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,11 +60,27 @@ fun VoiceModelDownloadDialog(
     val context = LocalContext.current
     val prefs = context.prefs()
 
-    val installedWhisperId = prefs.getString("installed_model_${VoiceConstants.ENGINE_WHISPER}", null)
+    val installedWhisperId = prefs.getString(VoiceModelRegistry.installedModelKey(VoiceConstants.ENGINE_WHISPER), null)
     val activeDownloadingId = VoiceDownloadDispatcher.downloadingModelId.value
     val currentProgress = VoiceDownloadDispatcher.downloadProgress.floatValue
 
-    val isWhisperInstalled = whisperState?.state == ModelState.STATE_READY
+    var changes by remember { mutableIntStateOf(0) }
+    // the name the plugin has for each installed model; without a connection the preferences have to do
+    val (isWhisperInstalled, slots, contractVersion) = remember(whisperState, activeDownloadingId, changes) {
+        fun isReady(slot: String) = pluginManager.getModelState(slot).let { it == null || it.state == ModelState.STATE_READY }
+        val mainState = pluginManager.getModelState(VoiceConstants.ENGINE_WHISPER)
+        val hasMain = if (mainState == null) installedWhisperId != null else mainState.state == ModelState.STATE_READY
+        val slots = VoiceModelRegistry.installedPacks(prefs).map { it.id }.filter(::isReady).associateWith { it }
+        val main = if (hasMain && installedWhisperId != null) mapOf(installedWhisperId to VoiceConstants.ENGINE_WHISPER) else emptyMap()
+        Triple(hasMain, main + slots, pluginManager.getInfo()?.contractVersion)
+    }
+    fun delete(slot: String, message: String) {
+        prefs.edit().remove(VoiceModelRegistry.installedModelKey(slot)).apply()
+        pluginManager.deleteModel(slot)
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        changes++
+        onRefresh()
+    }
     val recommended = remember {
         val voiceLanguage = prefs.getString(VoiceConstants.PREF_VOICE_LANGUAGE, null)
         VoiceModelRegistry.recommendedFor(listOfNotNull(voiceLanguage) + SubtypeSettings.getEnabledSubtypes(true).map { it.locale().language })
@@ -84,32 +101,27 @@ fun VoiceModelDownloadDialog(
                     .padding(vertical = 4.dp)
             ) {
                 val showModel: @Composable (VoiceModelItem) -> Unit = { model ->
-                    val isThisModelInstalled = isWhisperInstalled && installedWhisperId == model.id
+                    val slot = slots[model.id]
                     val isThisModelDownloading = activeDownloadingId == model.id
 
                     ModelDownloadRow(
                         model = model,
-                        isThisModelInstalled = isThisModelInstalled,
+                        isThisModelInstalled = slot != null,
                         isThisModelDownloading = isThisModelDownloading,
                         isAnyModelDownloading = activeDownloadingId != null,
                         downloadProgress = currentProgress,
-                        isAnyModelInstalledForEngine = isWhisperInstalled,
+                        replacesModel = isWhisperInstalled && VoiceModelRegistry.slotOf(model, contractVersion) == VoiceConstants.ENGINE_WHISPER,
                         onDownload = {
                             VoiceDownloadDispatcher.start(context, model, onSuccess = onRefresh)
                         },
                         onCancel = VoiceDownloadDispatcher::cancel,
-                        onDelete = {
-                            prefs.edit().remove("installed_model_${VoiceConstants.ENGINE_WHISPER}").apply()
-                            pluginManager.deleteModel(VoiceConstants.ENGINE_WHISPER)
-                            Toast.makeText(context, context.getString(R.string.voice_model_removed, model.displayName), Toast.LENGTH_SHORT).show()
-                            onRefresh()
-                        }
+                        onDelete = { if (slot != null) delete(slot, context.getString(R.string.voice_model_removed, model.displayName)) }
                     )
                 }
 
                 // folded lists still show the models for the enabled languages, and the one that is installed or downloading
                 val isInUse = { model: VoiceModelItem ->
-                    activeDownloadingId == model.id || isWhisperInstalled && installedWhisperId == model.id
+                    activeDownloadingId == model.id || model.id in slots
                 }
 
                 var showTinyAsr by rememberSaveable { mutableStateOf(false) }
@@ -185,10 +197,7 @@ fun VoiceModelDownloadDialog(
 
                     if (isCustomWhisperInstalled) {
                         ListButton(stringResource(R.string.delete), enabled = activeDownloadingId == null, destructive = true) {
-                            prefs.edit().remove("installed_model_${VoiceConstants.ENGINE_WHISPER}").apply()
-                            pluginManager.deleteModel(VoiceConstants.ENGINE_WHISPER)
-                            Toast.makeText(context, context.getString(R.string.voice_custom_model_removed), Toast.LENGTH_SHORT).show()
-                            onRefresh()
+                            delete(VoiceConstants.ENGINE_WHISPER, context.getString(R.string.voice_custom_model_removed))
                         }
                     } else {
                         OutlinedButton(
@@ -234,7 +243,7 @@ private fun ModelDownloadRow(
     isThisModelDownloading: Boolean,
     isAnyModelDownloading: Boolean,
     downloadProgress: Float,
-    isAnyModelInstalledForEngine: Boolean,
+    replacesModel: Boolean,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit
@@ -281,7 +290,7 @@ private fun ModelDownloadRow(
             } else if (isThisModelInstalled) {
                 ListButton(stringResource(R.string.delete), enabled = !isAnyModelDownloading, destructive = true, onClick = onDelete)
             } else {
-                ListButton(if (isAnyModelInstalledForEngine) stringResource(R.string.voice_model_replace) else stringResource(R.string.download), enabled = !isAnyModelDownloading, onClick = onDownload)
+                ListButton(if (replacesModel) stringResource(R.string.voice_model_replace) else stringResource(R.string.download), enabled = !isAnyModelDownloading, onClick = onDownload)
             }
         }
 

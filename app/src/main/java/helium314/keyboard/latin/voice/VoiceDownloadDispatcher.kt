@@ -172,9 +172,11 @@ object VoiceDownloadDispatcher {
             // too late to cancel: the plugin goes on importing, so the result must still be recorded
             withContext(NonCancellable) {
                 val pfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                pluginManager.getOrAwaitEngine()
+                val slot = VoiceModelRegistry.slotOf(model, pluginManager.getInfo()?.contractVersion)
                 val imported = try {
                     val request = ModelImportRequest(
-                        engineType = model.engineType,
+                        engineType = slot,
                         language = model.language,
                         sha256 = null,
                         sizeBytes = tempFile.length(),
@@ -190,7 +192,7 @@ object VoiceDownloadDispatcher {
                     downloadingModelId.value = null
                     downloadProgress.floatValue = 0f
                     if (imported) {
-                        context.prefs().edit().putString("installed_model_${model.engineType}", model.id).apply()
+                        context.prefs().edit().putString(VoiceModelRegistry.installedModelKey(slot), model.id).apply()
                         Toast.makeText(context, context.getString(R.string.voice_model_installed_success, model.displayName), Toast.LENGTH_SHORT).show()
                         onSuccess()
                     } else {
