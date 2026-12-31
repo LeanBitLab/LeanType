@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">Oso ausarta</string>
     <string name="bigram_prediction">"Hurrengo hitza iradokitzea"</string>
     <string name="bigram_prediction_summary">"Erabili aurreko hitza iradokizunak egiteko"</string>
-    <string name="gesture_input">Gaitu keinu-idazketa</string>
-    <string name="gesture_input_summary">"Idatzi hitzak hizki batetik bestera hatza lerratuta"</string>
     <string name="gesture_preview_trail">"Erakutsi keinuaren bidea"</string>
     <string name="gesture_floating_preview_text">"Flotatze dinamikodun aurrebista"</string>
     <string name="gesture_space_aware">"Esaldi-keinua"</string>

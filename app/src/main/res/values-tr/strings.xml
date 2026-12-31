@@ -30,8 +30,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Çok geniş ölçekte"</string>
     <string name="bigram_prediction">"Sonraki kelime önerileri"</string>
     <string name="bigram_prediction_summary">"Öneride bulunurken önceki kelimeyi kullanır"</string>
-    <string name="gesture_input">"Hareketle yazmayı etkinleştir"</string>
-    <string name="gesture_input_summary">"Kelime girmek için parmağınızı harflerin üzerinde kaydırın"</string>
     <string name="gesture_preview_trail">"Hareket izini göster"</string>
     <string name="gesture_floating_preview_text">"Dinamik kayan önizleme"</string>
     <string name="gesture_space_aware">"Kelime öbeği hareketi"</string>
@@ -979,8 +977,6 @@
     <string name="setup_choose_languages_button">Dilleri Seç</string>
     <string name="setup_step4_title_libraries">Kütüphaneler</string>
     <string name="setup_step4_instruction_libraries">Yazmayı ve önerileri geliştirmek için emoji ve hareket kütüphanelerini indirin.</string>
-    <string name="setup_enable_gesture_typing">Kaydırarak Yazmayı Etkinleştir</string>
-    <string name="setup_gesture_typing_summary">Kelimeleri yazmak için tuşlar üzerinde kaydırın</string>
     <string name="setup_step5_title_offline_ai">Çevrimdışı AI Entegrasyonu</string>
     <string name="setup_step5_instruction_offline_ai">İnternet olmadan yerel redaksiyon ve çeviri için cihaz içi GGUF AI modellerini yapılandırın.</string>
     <string name="setup_step5_title_cloud_ai">AI Entegrasyonu</string>

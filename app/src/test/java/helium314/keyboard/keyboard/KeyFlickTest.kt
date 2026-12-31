@@ -94,8 +94,4 @@ class KeyFlickTest {
         assertEquals(N, FlickDirection.of(0, -50, 40f, flicks(N)))
         assertNull(FlickDirection.of(0, -50, 60f, flicks(N)))
     }
-
-    @Test fun `other builds have no flicks`() {
-        assertNull(KeyFlick.allOf(key('a'.code, "@"), mock(Keyboard::class.java)))
-    }
 }

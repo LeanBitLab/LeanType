@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Juda faol"</string>
     <string name="bigram_prediction">"Keyingi so‘zni taklif qilish"</string>
     <string name="bigram_prediction_summary">"Avvalgi so‘zlar asosida keyingi so‘zni taklif qilish"</string>
-    <string name="gesture_input">"Qo‘l uzmasdan yozish"</string>
-    <string name="gesture_input_summary">"So‘zlarni barmog‘ingizni klaviaturadan uzmasdan yozing"</string>
     <string name="gesture_preview_trail">"Barmoq yo‘lini chizish"</string>
     <string name="gesture_floating_preview_text">"Takliflarni ko‘rsatish"</string>
     <string name="gesture_space_aware">"Qo‘l uzmasdan yozish"</string>

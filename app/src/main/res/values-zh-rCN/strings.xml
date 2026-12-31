@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"极大幅度改动"</string>
     <string name="bigram_prediction">后续字词建议</string>
     <string name="bigram_prediction_summary">根据上一个字词提供建议</string>
-    <string name="gesture_input">"启用滑行输入"</string>
-    <string name="gesture_input_summary">以滑行方式写出字词中字母来输入字词</string>
     <string name="gesture_preview_trail">"显示滑行输入轨迹"</string>
     <string name="gesture_floating_preview_text">动态漂浮预览</string>
     <string name="gesture_space_aware">"词组滑行输入"</string>
@@ -949,8 +947,6 @@
     <string name="setup_choose_languages_button">选择语言</string>
     <string name="setup_step4_title_libraries">支持库</string>
     <string name="setup_step4_instruction_libraries">下载表情符号和手势库以改善输入和建议。</string>
-    <string name="setup_enable_gesture_typing">启用手势输入</string>
-    <string name="setup_gesture_typing_summary">在按键上滑动以输入词语</string>
     <string name="setup_step5_title_offline_ai">离线 AI 集成</string>
     <string name="setup_step5_instruction_offline_ai">配置设备端 GGUF AI 模型，无需网络即可进行本地校对和翻译。</string>
     <string name="setup_step5_title_cloud_ai">AI 集成</string>

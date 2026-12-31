@@ -41,8 +41,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Très proactive"</string>
     <string name="bigram_prediction">"Suggestions pour le mot suivant"</string>
     <string name="bigram_prediction_summary">"Utilise le mot précédent pour les suggestions"</string>
-    <string name="gesture_input">"Activer la saisie gestuelle"</string>
-    <string name="gesture_input_summary">"Saisit un mot en faisant glisser le doigt sur les lettres"</string>
     <string name="gesture_preview_trail">"Afficher le tracé du geste"</string>
     <string name="gesture_floating_preview_text">"Aperçu flottant dynamique"</string>
     <string name="gesture_space_aware">"Geste multiterme"</string>
@@ -1018,8 +1016,6 @@ Nouveau dictionnaire:
     <string name="setup_choose_languages_button">Choisir les langues</string>
     <string name="setup_step4_title_libraries">Bibliothèques</string>
     <string name="setup_step4_instruction_libraries">Téléchargez les bibliothèques d\'emojis et de gestes pour améliorer la saisie et les suggestions.</string>
-    <string name="setup_enable_gesture_typing">Activer la saisie gestuelle</string>
-    <string name="setup_gesture_typing_summary">Glissez sur les touches pour saisir des mots</string>
     <string name="setup_step5_title_offline_ai">Intégration AI hors ligne</string>
     <string name="setup_step5_instruction_offline_ai">Configurez des modèles AI GGUF intégrés à l\'appareil pour la relecture et la traduction locales sans Internet.</string>
     <string name="setup_step5_title_cloud_ai">Intégration AI</string>

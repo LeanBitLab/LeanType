@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"بسیار شدید"</string>
     <string name="bigram_prediction">"پیشنهادات کلمه بعدی"</string>
     <string name="bigram_prediction_summary">"از کلمه قبلی در دادن پیشنهادات استفاده شود"</string>
-    <string name="gesture_input">"فعال کردن تایپ حرکتی"</string>
-    <string name="gesture_input_summary">"با لغزاندن انگشت روی حروف کلمه وارد کنید"</string>
     <string name="gesture_preview_trail">"نمایش نسخه آزمایشی حرکت"</string>
     <string name="gesture_floating_preview_text">"پیش‌نمایش متحرک پویا"</string>
     <string name="gesture_space_aware">"‫ورود عبارت با حرکت اشاره‌ای"</string>
@@ -1146,8 +1144,6 @@
     <string name="setup_choose_languages_button">انتخاب زبان‌ها</string>
     <string name="setup_step4_title_libraries">کتابخانه‌ها</string>
     <string name="setup_step4_instruction_libraries">بارگیری کتابخانه‌های اموجی و حرکت برای بهبود تایپ و پیشنهادها.</string>
-    <string name="setup_enable_gesture_typing">فعال کردن تایپ اشاره‌ای</string>
-    <string name="setup_gesture_typing_summary">لغزاندن انگشت روی کلیدها برای تایپ کلمات</string>
     <string name="setup_step5_title_offline_ai">ادغام هوش مصنوعی آفلاین</string>
     <string name="setup_step5_instruction_offline_ai">پیکربندی مدل‌های هوش مصنوعی GGUF روی دستگاه برای ویرایش و ترجمه محلی بدون اینترنت.</string>
     <string name="setup_step5_title_cloud_ai">ادغام هوش مصنوعی</string>

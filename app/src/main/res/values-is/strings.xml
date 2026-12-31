@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Mjög mikil"</string>
     <string name="bigram_prediction">"Tillögur að næsta orði"</string>
     <string name="bigram_prediction_summary">"Nota fyrra orð til að útbúa tillögur"</string>
-    <string name="gesture_input">"Kveikja á bendingainnslætti"</string>
-    <string name="gesture_input_summary">"Slá inn orð með því að renna í gegnum stafina"</string>
     <string name="gesture_preview_trail">"Sýna bendingaslóð"</string>
     <string name="gesture_floating_preview_text">"Fljótandi rauntímaforskoðun"</string>
     <string name="gesture_space_aware">"Setningabending"</string>

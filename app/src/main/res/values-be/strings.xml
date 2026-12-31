@@ -35,8 +35,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Вельмі агрэсіўна"</string>
     <string name="bigram_prediction">"Падказкi для наступнага слова"</string>
     <string name="bigram_prediction_summary">"Выкарыстоўваць папярэдняе слова, каб атрымлiваць падказкi"</string>
-    <string name="gesture_input">Ўключыць ўвод жэстамі</string>
-    <string name="gesture_input_summary">Ўвядзіце слова, перасоўваючы палец па літарах</string>
     <string name="gesture_preview_trail">"Паказаць след жэста"</string>
     <string name="gesture_floating_preview_text">"Дынамічны плаваючы прагляд"</string>
     <string name="gesture_space_aware">"Жэст фразы"</string>
@@ -980,8 +978,6 @@
     <string name="setup_choose_languages_button">Выбраць мовы</string>
     <string name="setup_step4_title_libraries">Бібліятэкі</string>
     <string name="setup_step4_instruction_libraries">Спампуйце бібліятэкі эмодзі і жэстаў для паляпшэння ўводу і падказак.</string>
-    <string name="setup_enable_gesture_typing">Уключыць жэставы ўвод</string>
-    <string name="setup_gesture_typing_summary">Правядзіце па клавішах, каб уводзіць словы</string>
     <string name="setup_step5_title_offline_ai">Інтэграцыя аўтаномнага AI</string>
     <string name="setup_step5_instruction_offline_ai">Наладзьце лакальныя GGUF AI мадэлі на прыладзе для вычыткі і перакладу без інтэрнэту.</string>
     <string name="setup_step5_title_cloud_ai">Інтэграцыя AI</string>

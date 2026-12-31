@@ -8,7 +8,6 @@ package helium314.keyboard.latin
 import android.view.inputmethod.InputMethodSubtype
 import android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder
 import helium314.keyboard.latin.common.Constants
-import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.utils.LayoutType
@@ -34,9 +33,6 @@ class RichInputMethodSubtype private constructor(val rawSubtype: InputMethodSubt
     fun getExtraValueOf(key: String): String? = rawSubtype.getExtraValueOf(key)
 
     fun hasExtraValue(key: String): Boolean = rawSubtype.containsExtraValueKey(key)
-
-    /** Whether swipes on the keys of this keyboard are flicks, and not gesture typing. */
-    val usesFlicks: Boolean = BuildConfig.FLICK && !getExtraValueOf(ExtraValue.GLIDE_TYPING).toBoolean()
 
     val isNoLanguage: Boolean get() = SubtypeLocaleUtils.NO_LANGUAGE == locale.language
 

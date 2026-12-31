@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"बहुत तेज़"</string>
     <string name="bigram_prediction">"अगले शब्द के सुझाव"</string>
     <string name="bigram_prediction_summary">"सुझाव बनाने में पिछले शब्द का उपयोग करें"</string>
-    <string name="gesture_input">"जेश्चर टाइपिंग चालू करें"</string>
-    <string name="gesture_input_summary">"अक्षरों से स्लाइड करते हुए शब्द इनपुट करें"</string>
     <string name="gesture_preview_trail">"हाथ के जेस्चर का ट्रेल दिखाएं"</string>
     <string name="gesture_floating_preview_text">"डायनामिक फ़्लोटिंग की झलक"</string>
     <string name="gesture_space_aware">"वाक्यांश जेस्चर"</string>
@@ -401,8 +399,6 @@
     <string name="setup_choose_languages_button">भाषाएं चुनें</string>
     <string name="setup_step4_title_libraries">लाइब्रेरी</string>
     <string name="setup_step4_instruction_libraries">टाइपिंग और सुझावों को बेहतर बनाने के लिए इमोजी और जेस्चर लाइब्रेरी डाउनलोड करें।</string>
-    <string name="setup_enable_gesture_typing">जेस्चर टाइपिंग सक्षम करें</string>
-    <string name="setup_gesture_typing_summary">शब्द टाइप करने के लिए कुंजियों पर उंगली सरकाएं</string>
     <string name="setup_step5_title_offline_ai">ऑफ़लाइन AI एकीकरण</string>
     <string name="setup_step5_instruction_offline_ai">बिना इंटरनेट के स्थानीय प्रूफरीडिंग और अनुवाद के लिए ऑन-डिवाइस GGUF AI मॉडल कॉन्फ़िगर करें।</string>
     <string name="setup_step5_title_cloud_ai">AI एकीकरण</string>

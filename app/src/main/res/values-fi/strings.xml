@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Hyvin aggressiivinen"</string>
     <string name="bigram_prediction">"Seuraavan sanan ehdotukset"</string>
     <string name="bigram_prediction_summary">"Käytä edellistä sanaa ehdotuksien perusteena"</string>
-    <string name="gesture_input">"Ota piirtokirjoitus käyttöön"</string>
-    <string name="gesture_input_summary">Syötä sana liu\'uttamalla kirjainten läpi</string>
     <string name="gesture_preview_trail">"Näytä eleen jälki"</string>
     <string name="gesture_floating_preview_text">"Dynaaminen kelluva esikatselu"</string>
     <string name="gesture_space_aware">"Ilmausele"</string>

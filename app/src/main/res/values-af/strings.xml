@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Baie aggressief"</string>
     <string name="bigram_prediction">"Stel volgende woord voor"</string>
     <string name="bigram_prediction_summary">"Gebruik die vorige woord om voorstelle te maak"</string>
-    <string name="gesture_input">"Aktiveer gebaar-tik"</string>
-    <string name="gesture_input_summary">"Voer \'n woord in deur te gly deur die letters"</string>
     <string name="gesture_preview_trail">"Wys gebaarspoor"</string>
     <string name="gesture_floating_preview_text">"Dinamiese sweefvoorskou"</string>
     <string name="gesture_space_aware">"Frasegebaar"</string>

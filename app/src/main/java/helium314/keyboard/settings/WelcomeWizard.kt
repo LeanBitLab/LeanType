@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
+import helium314.keyboard.settings.screens.swipeTyping
 import helium314.keyboard.settings.dictionaryPickerIntent
 import helium314.keyboard.latin.dictionary.MainDictChoice
 import helium314.keyboard.settings.dialogs.LeanTypeDictionarySection
@@ -10,6 +11,7 @@ import androidx.activity.compose.BackHandler
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
 import java.io.File
 import android.view.inputmethod.InputMethodSubtype
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import helium314.keyboard.latin.common.LocaleUtils
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
@@ -340,7 +342,7 @@ fun WelcomeWizard(
                     Step(
                         4,
                         stringResource(R.string.setup_step4_title_libraries),
-                        if (helium314.keyboard.latin.BuildConfig.FLICK) "" else stringResource(R.string.setup_step4_instruction_libraries),
+                        stringResource(R.string.setup_step4_instruction_libraries),
                         stringResource(R.string.next_step),
                         painterResource(R.drawable.ic_arrow_right),
                         { step++ },
@@ -360,7 +362,11 @@ fun WelcomeWizard(
                                 Icon(painterResource(R.drawable.ic_setup_check), null, Modifier.align(Alignment.CenterEnd).padding(end = 16.dp), tint = MaterialTheme.colorScheme.primary)
                             }
                         }
-                        if (!helium314.keyboard.latin.BuildConfig.FLICK) {
+                        Spacer(Modifier.height(8.dp))
+                        SetupSettings(Settings.PREF_GESTURE_INPUT)
+                        val prefChanged = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
+                        val gestureEnabled = remember(prefChanged?.value) { swipeTyping(ctx.prefs()) == Settings.PREF_GESTURE_INPUT }
+                        if (gestureEnabled) {
                             Spacer(Modifier.height(8.dp))
                             Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)) {
                                 LoadGestureLibPreference(
@@ -374,38 +380,6 @@ fun WelcomeWizard(
                                 if (gestureLibInstalled) {
                                     Icon(painterResource(R.drawable.ic_setup_check), null, Modifier.align(Alignment.CenterEnd).padding(end = 16.dp), tint = MaterialTheme.colorScheme.primary)
                                 }
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            var gestureEnabled by remember {
-                                mutableStateOf(ctx.prefs().getBoolean(Settings.PREF_GESTURE_INPUT, helium314.keyboard.latin.settings.Defaults.PREF_GESTURE_INPUT))
-                            }
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(R.string.setup_enable_gesture_typing),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.setup_gesture_typing_summary),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                    )
-                                }
-                                androidx.compose.material3.Switch(
-                                    checked = gestureEnabled,
-                                    onCheckedChange = { checked ->
-                                        gestureEnabled = checked
-                                        ctx.prefs().edit().putBoolean(Settings.PREF_GESTURE_INPUT, checked).apply()
-                                    }
-                                )
                             }
                         }
                     }

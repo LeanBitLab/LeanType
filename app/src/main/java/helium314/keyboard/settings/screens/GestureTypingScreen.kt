@@ -2,6 +2,7 @@
 package helium314.keyboard.settings.screens
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -67,8 +68,8 @@ fun GestureTypingScreen(
     val prefChanged = (activity?.prefChanged ?: MutableStateFlow(0)).collectAsState()
 
     val hasGestureLib = JniUtils.sHaveNativeGestureLib || SwipeDecoder.isInstalled(ctx)
-    // the flick build has a switch per keyboard, in its layout settings
-    val gestureEnabled = helium314.keyboard.latin.BuildConfig.FLICK || prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
+    val swipeTyping = swipeTyping(prefs)
+    val gestureEnabled = swipeTyping == Settings.PREF_GESTURE_INPUT
     val gestureFloatingPreviewEnabled = prefs.getBoolean(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
     val previewTrailEnabled = prefs.getBoolean(Settings.PREF_GESTURE_PREVIEW_TRAIL, Defaults.PREF_GESTURE_PREVIEW_TRAIL)
     val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
@@ -76,16 +77,17 @@ fun GestureTypingScreen(
 
 
     val items = remember(
-        hasGestureLib, gestureEnabled, gestureFloatingPreviewEnabled, previewTrailEnabled,
+        hasGestureLib, swipeTyping, gestureFloatingPreviewEnabled, previewTrailEnabled,
         prefChanged.value
     ) {
         buildList {
             add(R.string.settings_category_configuration)
-            if (helium314.keyboard.latin.BuildConfig.FLICK) {
+            add(Settings.PREF_GESTURE_INPUT)
+            if (swipeTyping == Settings.PREF_FLICK_TYPING) {
                 add(Settings.PREF_FLICK_DISTANCE)
                 add(Settings.PREF_FLICK_DOWN_SYMBOLS)
-            } else add(Settings.PREF_GESTURE_INPUT)
-            if (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available) {
+            }
+            if (gestureEnabled && (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available)) {
                 add(SettingsWithoutKey.LOAD_GESTURE_LIB)
             }
 
@@ -109,10 +111,10 @@ fun GestureTypingScreen(
             add(Settings.PREF_SPACE_HORIZONTAL_SWIPE)
             add(Settings.PREF_DELETE_SWIPE)
             add(Settings.PREF_DELETE_SWIPE_WORD_BY_WORD)
-            if (!helium314.keyboard.latin.BuildConfig.FLICK) add(Settings.PREF_FULL_KEYBOARD_SWIPE)
+            add(Settings.PREF_FULL_KEYBOARD_SWIPE)
             add(Settings.PREF_TOUCHPAD_FULLSCREEN)
             add(R.string.fine_tune_swipes_title)
-            if (!helium314.keyboard.latin.BuildConfig.FLICK && Settings.readFullKeyboardSwipe(prefs) != KeyboardActionListener.SWIPE_NO_ACTION
+            if (Settings.readFullKeyboardSwipe(prefs) != KeyboardActionListener.SWIPE_NO_ACTION
                 || Settings.readHorizontalSpaceSwipe(prefs) == KeyboardActionListener.SWIPE_SWITCH_LANGUAGE) {
                 add(Settings.PREF_LANGUAGE_SWIPE_DISTANCE)
             }
@@ -178,9 +180,8 @@ fun GestureTypingScreen(
     )
 }
 
-fun createGestureTypingSettings(context: Context) = listOfNotNull(
-    if (!helium314.keyboard.latin.BuildConfig.FLICK) null
-    else Setting(context, Settings.PREF_FLICK_DISTANCE, R.string.flick_distance, R.string.flick_distance_summary) {
+fun createGestureTypingSettings(context: Context) = listOf(
+    Setting(context, Settings.PREF_FLICK_DISTANCE, R.string.flick_distance, R.string.flick_distance_summary) {
         SliderPreference(
             name = it.title,
             key = it.key,
@@ -193,19 +194,28 @@ fun createGestureTypingSettings(context: Context) = listOfNotNull(
             }
         )
     },
-    if (!helium314.keyboard.latin.BuildConfig.FLICK) null
-    else Setting(context, Settings.PREF_FLICK_DOWN_SYMBOLS, R.string.flick_down_symbols, R.string.flick_down_symbols_summary) {
+    Setting(context, Settings.PREF_FLICK_DOWN_SYMBOLS, R.string.flick_down_symbols, R.string.flick_down_symbols_summary) {
         SwitchPreference(it, Defaults.PREF_FLICK_DOWN_SYMBOLS)
     },
-    Setting(context, Settings.PREF_GESTURE_INPUT, R.string.gesture_input, R.string.gesture_input_summary) {
+    Setting(context, Settings.PREF_GESTURE_INPUT, R.string.swipe_on_letters) {
         val ctx = LocalContext.current
-        SwitchPreference(it, Defaults.PREF_GESTURE_INPUT) { enabled ->
-            if (enabled) {
-                ctx.prefs().edit {
+        val prefChanged = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
+        val items = listOf(
+            stringResource(R.string.fine_tune_gesture_title) to Settings.PREF_GESTURE_INPUT,
+            stringResource(R.string.flick_typing) to Settings.PREF_FLICK_TYPING,
+            stringResource(R.string.action_none) to "",
+        )
+        val current = remember(prefChanged?.value) { swipeTyping(ctx.prefs()) }
+        ListPreference(it, items, current, persist = false) { selected ->
+            ctx.prefs().edit {
+                putBoolean(Settings.PREF_GESTURE_INPUT, selected == Settings.PREF_GESTURE_INPUT)
+                putBoolean(Settings.PREF_FLICK_TYPING, selected == Settings.PREF_FLICK_TYPING)
+                if (selected.isNotEmpty()) {
                     putString(Settings.PREF_FULL_KEYBOARD_SWIPE, "none")
                     putBoolean(Settings.PREF_FULL_SWIPE_SWITCH_LANGUAGE, false)
                 }
             }
+            KeyboardSwitcher.getInstance().setThemeNeedsReload()
         }
     },
     Setting(context, Settings.PREF_GESTURE_PREVIEW_TRAIL, R.string.gesture_preview_trail) {
@@ -279,8 +289,12 @@ fun createGestureTypingSettings(context: Context) = listOfNotNull(
         val ctx = LocalContext.current
         ListPreference(it, items, Defaults.PREF_FULL_KEYBOARD_SWIPE) { selected ->
             if (selected != "none") {
-                ctx.prefs().edit { putBoolean(Settings.PREF_GESTURE_INPUT, false) }
+                ctx.prefs().edit {
+                    putBoolean(Settings.PREF_GESTURE_INPUT, false)
+                    putBoolean(Settings.PREF_FLICK_TYPING, false)
+                }
             }
+            KeyboardSwitcher.getInstance().setThemeNeedsReload()
         }
     },
     Setting(context, Settings.PREF_LANGUAGE_SWIPE_DISTANCE, R.string.prefs_language_swipe_distance) { setting ->
@@ -422,4 +436,12 @@ private fun Preview() {
             GestureTypingScreen { }
         }
     }
+}
+
+/** The key of the enabled way to type by swiping on letters, or an empty string if there is none */
+internal fun swipeTyping(prefs: SharedPreferences) = when {
+    Settings.readFullKeyboardSwipe(prefs) != KeyboardActionListener.SWIPE_NO_ACTION -> ""
+    prefs.getBoolean(Settings.PREF_FLICK_TYPING, Defaults.PREF_FLICK_TYPING) -> Settings.PREF_FLICK_TYPING
+    prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT) -> Settings.PREF_GESTURE_INPUT
+    else -> ""
 }

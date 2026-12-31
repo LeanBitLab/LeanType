@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Molt agressiu"</string>
     <string name="bigram_prediction">Suggeriments de paraula següent</string>
     <string name="bigram_prediction_summary">"Utilitza la paraula anterior per fer suggeriments"</string>
-    <string name="gesture_input">"Activa l\'escriptura gestual"</string>
-    <string name="gesture_input_summary">"Escriu una paraula fent lliscar el dit per les lletres"</string>
     <string name="gesture_preview_trail">Mostra el rastre del gest</string>
     <string name="gesture_floating_preview_text">"Previsualització dinàmica flotant"</string>
     <string name="gesture_space_aware">"Gest de frase"</string>

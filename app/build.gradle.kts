@@ -28,8 +28,6 @@ android {
         // the lite release APKs are the ones built with -PenglishOnly
         buildConfigField("boolean", "LITE", providers.gradleProperty("englishOnly").isPresent.toString())
         buildConfigField("String", "BETA_SUFFIX", "\"$betaSuffix\"")
-        // the flick release APK is built with -Pflick: flick typing instead of gesture typing
-        buildConfigField("boolean", "FLICK", providers.gradleProperty("flick").isPresent.toString())
         minSdk = 23
         targetSdk = 35
         // ponytail: release version 4.3.3

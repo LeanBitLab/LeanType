@@ -121,6 +121,7 @@ fun LoadGestureLibPreference(
             putString(Settings.PREF_LIBRARY_CHECKSUM, checksum)
             putBoolean("pref_gesture_lib_just_installed", true)
             putBoolean(Settings.PREF_GESTURE_INPUT, true)
+            putBoolean(Settings.PREF_FLICK_TYPING, false)
         }
         file.copyTo(libFile)
         removedUntilRestart = false

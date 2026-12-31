@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Labai atkakliai"</string>
     <string name="bigram_prediction">"Kito žodžio pasiūlymai"</string>
     <string name="bigram_prediction_summary">"Sudarant pasiūlymus naudoti ankstesnį žodį"</string>
-    <string name="gesture_input">"Įgalinti įvestį gestais"</string>
-    <string name="gesture_input_summary">"Įvesti žodį slenkant raidėmis"</string>
     <string name="gesture_preview_trail">"Rodyti gestų kelią"</string>
     <string name="gesture_floating_preview_text">"Dinaminė slankioji peržiūra"</string>
     <string name="gesture_space_aware">"Frazės gestas"</string>
@@ -981,8 +979,6 @@
     <string name="setup_choose_languages_button">Pasirinkti kalbas</string>
     <string name="setup_step4_title_libraries">Bibliotekos</string>
     <string name="setup_step4_instruction_libraries">Atsisiųskite jaustukų ir gestų bibliotekas, kad pagerintumėte rašymą ir pasiūlymus.</string>
-    <string name="setup_enable_gesture_typing">Įjungti braukimo rašymą</string>
-    <string name="setup_gesture_typing_summary">Braukite per klavišus, kad rašytumėte žodžius</string>
     <string name="setup_step5_title_offline_ai">AI integravimas neprisijungus</string>
     <string name="setup_step5_instruction_offline_ai">Sukonfigūruokite įrenginyje esančius GGUF AI modelius vietinei korektūrai ir vertimui be interneto.</string>
     <string name="setup_step5_title_cloud_ai">AI integracija</string>

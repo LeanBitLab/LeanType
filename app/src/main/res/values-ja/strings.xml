@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"最も強い"</string>
     <string name="bigram_prediction">"次の入力候補"</string>
     <string name="bigram_prediction_summary">"前の単語に基づいて入力候補を表示する"</string>
-    <string name="gesture_input">"ジェスチャー入力を有効にする"</string>
-    <string name="gesture_input_summary">"文字間をスライドして単語を入力できます"</string>
     <string name="gesture_preview_trail">"ジェスチャートレイルを表示"</string>
     <string name="gesture_floating_preview_text">"動的フローティングプレビュー"</string>
     <string name="gesture_space_aware">"フレーズジェスチャー"</string>
@@ -1144,8 +1142,6 @@
     <string name="setup_choose_languages_button">言語を選択</string>
     <string name="setup_step4_title_libraries">ライブラリ</string>
     <string name="setup_step4_instruction_libraries">絵文字とジェスチャーのライブラリをダウンロードして、入力と入力候補を改善します。</string>
-    <string name="setup_enable_gesture_typing">ジェスチャー入力を有効にする</string>
-    <string name="setup_gesture_typing_summary">キーの上をなぞって単語を入力します</string>
     <string name="setup_step5_title_offline_ai">オフラインAI連携</string>
     <string name="setup_step5_instruction_offline_ai">端末上のGGUF AIモデルを設定すると、インターネットなしでローカルの校正や翻訳ができます。</string>
     <string name="setup_step5_title_cloud_ai">AI連携</string>

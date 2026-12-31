@@ -293,10 +293,6 @@
     <string name="compress_screenshots">Compress screenshot suggestions</string>
     <!-- Description for the "compress screenshots" option. -->
     <string name="compress_screenshots_summary">Reduce quality and size of screenshot suggestions to save space</string>
-    <!-- Option to enable gesture input. The user can input a word by tracing the letters of a word without releasing the finger from the screen.-->
-    <string name="gesture_input">Enable gesture typing</string>
-    <!-- Description for "gesture_input" option. The user can input a word by tracing the letters of a word without releasing the finger from the screen.-->
-    <string name="gesture_input_summary">Input a word by sliding through the letters</string>
     <string name="glide_typing_no_dict_warning_title">Dictionary required for glide typing</string>
     <string name="glide_typing_no_dict_warning_summary">Glide typing cannot recognize words without a dictionary installed. Please download or import a dictionary for your language.</string>
     <string name="glide_typing_no_dict_warning_toast">Glide typing requires a dictionary. Please download one in Dictionary settings.</string>
@@ -1645,6 +1641,10 @@ New dictionary:
     <string name="cursor_swipe_step">Cursor swipe distance</string>
     <!-- Description of the setting for how far the finger moves per character when swiping to move the cursor or delete -->
     <string name="cursor_swipe_step_summary">Finger travel for each character when swiping on the space bar or delete key. Higher is slower</string>
+    <!-- Title of the setting for what a swipe over the letter keys does. The choices are gesture typing, flick typing and none -->
+    <string name="swipe_on_letters">Swipe on letters</string>
+    <!-- One choice of "swipe_on_letters". A flick is a short swipe on one key, it types the symbol or the capital letter of that key -->
+    <string name="flick_typing">Flick typing</string>
     <!-- Title of the setting for how far the finger has to move on a key for a flick (a short swipe that types another character) -->
     <string name="flick_distance">Flick distance</string>
     <!-- Description of the setting for the flick distance, the value is a percentage of the key height -->
@@ -1900,8 +1900,6 @@ New dictionary:
     <string name="setup_choose_languages_button">Choose Languages</string>
     <string name="setup_step4_title_libraries">Libraries</string>
     <string name="setup_step4_instruction_libraries">Download emoji and gesture libraries to improve typing and suggestions.</string>
-    <string name="setup_enable_gesture_typing">Enable Gesture Typing</string>
-    <string name="setup_gesture_typing_summary">Slide across keys to type words</string>
     <string name="setup_step5_title_offline_ai">Offline AI Integration</string>
     <string name="setup_step5_instruction_offline_ai">Configure on-device GGUF AI models for local proofreading and translation without internet.</string>
     <string name="setup_step5_title_cloud_ai">AI Integration</string>
@@ -2470,7 +2468,7 @@ New dictionary:
         <item>auto_cap|uppercase shift</item>
         <item>show_suggestions|prediction bar strip</item>
         <item>next_word_prediction|predict</item>
-        <item>gesture_input|swipe glide slide</item>
+        <item>gesture_input|gesture glide slide flick</item>
         <item>show_number_row|digits numbers</item>
         <item>show_emoji_key|smiley emoticon</item>
         <item>use_double_space_period|full stop dot</item>

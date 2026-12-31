@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"매우 강력"</string>
     <string name="bigram_prediction">"다음 단어 추천"</string>
     <string name="bigram_prediction_summary">"추천할 때 이전 단어를 사용"</string>
-    <string name="gesture_input">"제스처 타이핑 사용"</string>
-    <string name="gesture_input_summary">"문자를 슬라이드하여 단어 입력"</string>
     <string name="gesture_preview_trail">"제스처 흔적 표시"</string>
     <string name="gesture_floating_preview_text">"동적 플로팅 미리보기"</string>
     <string name="gesture_space_aware">"구문 제스처"</string>
@@ -1142,8 +1140,6 @@
     <string name="setup_choose_languages_button">언어 선택</string>
     <string name="setup_step4_title_libraries">라이브러리</string>
     <string name="setup_step4_instruction_libraries">이모지 및 제스처 라이브러리를 다운로드하여 입력과 추천 기능을 향상하세요.</string>
-    <string name="setup_enable_gesture_typing">제스처 입력 사용</string>
-    <string name="setup_gesture_typing_summary">키 위를 밀어서 단어 입력</string>
     <string name="setup_step5_title_offline_ai">오프라인 AI 연동</string>
     <string name="setup_step5_instruction_offline_ai">인터넷 없이 로컬에서 교정 및 번역을 할 수 있도록 기기 내 GGUF AI 모델을 설정하세요.</string>
     <string name="setup_step5_title_cloud_ai">AI 연동</string>
