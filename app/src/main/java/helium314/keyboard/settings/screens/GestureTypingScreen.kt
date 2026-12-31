@@ -67,7 +67,8 @@ fun GestureTypingScreen(
     val prefChanged = (activity?.prefChanged ?: MutableStateFlow(0)).collectAsState()
 
     val hasGestureLib = JniUtils.sHaveNativeGestureLib || SwipeDecoder.isInstalled(ctx)
-    val gestureEnabled = prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
+    // the flick build has a switch per keyboard, in its layout settings
+    val gestureEnabled = helium314.keyboard.latin.BuildConfig.FLICK || prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
     val gestureFloatingPreviewEnabled = prefs.getBoolean(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
     val previewTrailEnabled = prefs.getBoolean(Settings.PREF_GESTURE_PREVIEW_TRAIL, Defaults.PREF_GESTURE_PREVIEW_TRAIL)
     val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
@@ -79,9 +80,12 @@ fun GestureTypingScreen(
         prefChanged.value
     ) {
         buildList {
-            if (!helium314.keyboard.latin.BuildConfig.FLICK) add(R.string.settings_category_configuration)
-            if (!helium314.keyboard.latin.BuildConfig.FLICK) add(Settings.PREF_GESTURE_INPUT)
-            if (!helium314.keyboard.latin.BuildConfig.FLICK && (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available)) {
+            add(R.string.settings_category_configuration)
+            if (helium314.keyboard.latin.BuildConfig.FLICK) {
+                add(Settings.PREF_FLICK_DISTANCE)
+                add(Settings.PREF_FLICK_DOWN_SYMBOLS)
+            } else add(Settings.PREF_GESTURE_INPUT)
+            if (helium314.keyboard.latin.BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available) {
                 add(SettingsWithoutKey.LOAD_GESTURE_LIB)
             }
 
@@ -174,7 +178,25 @@ fun GestureTypingScreen(
     )
 }
 
-fun createGestureTypingSettings(context: Context) = listOf(
+fun createGestureTypingSettings(context: Context) = listOfNotNull(
+    if (!helium314.keyboard.latin.BuildConfig.FLICK) null
+    else Setting(context, Settings.PREF_FLICK_DISTANCE, R.string.flick_distance, R.string.flick_distance_summary) {
+        SliderPreference(
+            name = it.title,
+            key = it.key,
+            default = Defaults.PREF_FLICK_DISTANCE,
+            range = 20f..80f,
+            stepSize = 5,
+            description = { value ->
+                if (value.toInt() == Defaults.PREF_FLICK_DISTANCE) "${value.toInt()}% (${stringResource(R.string.button_default)})"
+                else "${value.toInt()}%"
+            }
+        )
+    },
+    if (!helium314.keyboard.latin.BuildConfig.FLICK) null
+    else Setting(context, Settings.PREF_FLICK_DOWN_SYMBOLS, R.string.flick_down_symbols, R.string.flick_down_symbols_summary) {
+        SwitchPreference(it, Defaults.PREF_FLICK_DOWN_SYMBOLS)
+    },
     Setting(context, Settings.PREF_GESTURE_INPUT, R.string.gesture_input, R.string.gesture_input_summary) {
         val ctx = LocalContext.current
         SwitchPreference(it, Defaults.PREF_GESTURE_INPUT) { enabled ->

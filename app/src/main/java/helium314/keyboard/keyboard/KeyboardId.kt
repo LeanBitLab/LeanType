@@ -12,6 +12,7 @@ import android.text.TextUtils
 import android.view.inputmethod.EditorInfo
 import helium314.keyboard.compat.EditorInfoCompatUtils
 import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET
@@ -83,6 +84,9 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
     /** A kana grid is complete as written: nothing is added to it, it is not split, and swiping it types no words */
     val isKanaGrid: Boolean
         get() = isAlphabetKeyboard && LayoutParser.isKanaGridLayout(mSubtype.mainLayoutName, mContext)
+
+    /** Whether the keys have flicks. A kana grid always has them, swiping it types no words. */
+    val isFlick: Boolean by lazy { mSubtype.usesFlicks || BuildConfig.FLICK && isKanaGrid }
 
     /** Whether this keyboard is really split: hexagonal, kana and number layouts stay whole when split mode is on. */
     val isSplit: Boolean

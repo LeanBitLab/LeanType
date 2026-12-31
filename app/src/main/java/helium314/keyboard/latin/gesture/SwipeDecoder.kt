@@ -7,7 +7,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import androidx.core.os.UserManagerCompat
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.common.InputPointers
@@ -39,7 +38,7 @@ object SwipeDecoder {
 
     /** The device can run the plugin: 64-bit arm. */
     val available: Boolean =
-        !BuildConfig.FLICK && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Process.is64Bit() && Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a")
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Process.is64Bit() && Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a")
 
     /** The plugin's engine and its model file, or null if no plugin is installed or it does not load. */
     private fun backend(context: Context): Pair<ISwipeEngine, String>? {

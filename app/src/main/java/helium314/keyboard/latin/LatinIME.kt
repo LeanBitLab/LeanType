@@ -848,6 +848,8 @@ class LatinIME : InputMethodService(),
         richImm.onSubtypeChanged(subtype)
         inputLogic.onSubtypeChanged(SubtypeLocaleUtils.getCombiningRulesExtraValue(subtype), settings.current)
         loadKeyboard()
+        // for another language this happens when its dictionaries are loaded
+        if (BuildConfig.FLICK && subtype.locale() == oldSubtype.locale()) prepareBuiltInSwipe()
         
         suggestionStripView?.setRtl(richImm.currentSubtype.isRtlSubtype)
         // there is no editor before the first input started

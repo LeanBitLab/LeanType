@@ -27,30 +27,30 @@ class KeyFlickTest {
 
     private val flick = KeyFlick("x", null, 'x'.code, null)
     private fun flicks(vararg directions: FlickDirection) = FlickDirection.entries.map { if (it in directions) flick else null }
-    private fun up(key: Key) = KeyFlick.letterFlicks(key, Locale.ENGLISH)[N.ordinal]
-    private fun down(key: Key, locale: Locale = Locale.ENGLISH) = KeyFlick.letterFlicks(key, locale)[S.ordinal]
+    private fun up(key: Key) = KeyFlick.letterFlicks(key, Locale.ENGLISH, false)[N.ordinal]
+    private fun down(key: Key, locale: Locale = Locale.ENGLISH) = KeyFlick.letterFlicks(key, locale, false)[S.ordinal]
 
     @Test fun `only a long, mostly vertical move is a flick on a key with up and down`() {
         val vertical = flicks(N, S)
-        assertNull(FlickDirection.of(0, 0, 100, vertical))
-        assertNull(FlickDirection.of(0, -39, 100, vertical))
-        assertEquals(N, FlickDirection.of(0, -41, 100, vertical))
-        assertEquals(S, FlickDirection.of(20, 60, 100, vertical))
-        assertNull(FlickDirection.of(60, 50, 100, vertical))
-        assertNull(FlickDirection.of(-80, 0, 100, vertical))
+        assertNull(FlickDirection.of(0, 0, 40f, vertical))
+        assertNull(FlickDirection.of(0, -39, 40f, vertical))
+        assertEquals(N, FlickDirection.of(0, -41, 40f, vertical))
+        assertEquals(S, FlickDirection.of(20, 60, 40f, vertical))
+        assertNull(FlickDirection.of(60, 50, 40f, vertical))
+        assertNull(FlickDirection.of(-80, 0, 40f, vertical))
     }
 
     @Test fun `each of the eight directions can be reached`() {
         val all = flicks(*FlickDirection.entries.toTypedArray())
         for (direction in FlickDirection.entries)
-            assertEquals(direction, FlickDirection.of((direction.dx * 60).toInt(), (direction.dy * 60).toInt(), 100, all))
-        assertEquals(E, FlickDirection.of(60, 20, 100, all))
-        assertEquals(SE, FlickDirection.of(60, 30, 100, all))
+            assertEquals(direction, FlickDirection.of((direction.dx * 60).toInt(), (direction.dy * 60).toInt(), 40f, all))
+        assertEquals(E, FlickDirection.of(60, 20, 40f, all))
+        assertEquals(SE, FlickDirection.of(60, 30, 40f, all))
     }
 
     @Test fun `a free direction goes to a neighbor, but not further`() {
-        assertEquals(E, FlickDirection.of(60, 30, 100, flicks(N, E, S, W)))
-        assertNull(FlickDirection.of(60, 0, 100, flicks(S)))
+        assertEquals(E, FlickDirection.of(60, 30, 40f, flicks(N, E, S, W)))
+        assertNull(FlickDirection.of(60, 0, 40f, flicks(S)))
     }
 
     @Test fun `flicks of the layout replace those of letters`() {
@@ -58,7 +58,7 @@ class KeyFlickTest {
         `when`(key.flicks).thenReturn(flicks(N, E))
         assertEquals(flick, up(key))
         assertEquals("A", down(key)?.label)
-        assertEquals(flick, KeyFlick.letterFlicks(key, Locale.ENGLISH)[E.ordinal])
+        assertEquals(flick, KeyFlick.letterFlicks(key, Locale.ENGLISH, false)[E.ordinal])
     }
 
     @Test fun `up types the symbol shown on the key, not the first popup`() {
@@ -79,6 +79,20 @@ class KeyFlickTest {
         assertEquals(0x130, down(key('i'.code, null), Locale.forLanguageTag("tr"))?.code)
         assertNull(down(key('A'.code, null)))
         assertNull(down(key('.'.code, null)))
+    }
+
+    @Test fun `up and down can be swapped, except those of the layout`() {
+        val key = key('a'.code, "@", "@")
+        val swapped = KeyFlick.letterFlicks(key, Locale.ENGLISH, true)
+        assertEquals("A", swapped[N.ordinal]?.label)
+        assertEquals("@", swapped[S.ordinal]?.label)
+        `when`(key.flicks).thenReturn(flicks(N))
+        assertEquals(flick, KeyFlick.letterFlicks(key, Locale.ENGLISH, true)[N.ordinal])
+    }
+
+    @Test fun `a longer distance setting needs a longer move`() {
+        assertEquals(N, FlickDirection.of(0, -50, 40f, flicks(N)))
+        assertNull(FlickDirection.of(0, -50, 60f, flicks(N)))
     }
 
     @Test fun `other builds have no flicks`() {
