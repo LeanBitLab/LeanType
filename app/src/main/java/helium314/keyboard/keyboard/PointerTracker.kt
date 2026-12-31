@@ -1058,7 +1058,7 @@ class PointerTracker private constructor(
         // a delete swipe or a repeating key goes on until the finger is lifted
         if (mInHorizontalSwipe || mInVerticalSwipe || mCurrentRepeatingKeyCode != Constants.NOT_A_CODE) return
         val direction = FlickDirection.of(x - CoordinateUtils.x(mDownCoordinates), y - CoordinateUtils.y(mDownCoordinates),
-            mKeyboard?.mMostCommonKeyHeight ?: return, flicks)
+            (mKeyboard?.mMostCommonKeyHeight ?: return) * Settings.getValues().mFlickDistance / 100f, flicks)
         if (direction == mFlickDirection) return
         mFlickDirection = direction
         mFlick = direction?.let { flicks[it.ordinal] }

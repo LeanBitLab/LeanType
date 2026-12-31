@@ -24,6 +24,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_NORMAL
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
+import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.JniUtils
@@ -106,6 +107,10 @@ open class SettingsValues(
     val mSpaceSwipeVertical: Int
     val mSpaceSwipeVerticalDown: Int
     val mVerticalSwipeThreshold: Int
+    /** finger travel for a flick, in percent of the key height */
+    val mFlickDistance: Int
+    /** whether a flick down types the symbol and up the capital, instead of the other way round */
+    val mFlickDownSymbols: Boolean
     /** finger travel in dp for one character when moving the cursor or deleting by swipe */
     val mCursorSwipeStep: Int
     val mLanguageSwipeDistance: Int
@@ -426,7 +431,10 @@ open class SettingsValues(
         mEnableEmojiAltPhysicalKey = prefs.getBoolean(Settings.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY, Defaults.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY)
         mGestureMethod = prefs.getString(Settings.PREF_GESTURE_METHOD, "fallback") ?: "fallback"
         mFullKeyboardSwipe = if (BuildConfig.FLICK) KeyboardActionListener.SWIPE_NO_ACTION else Settings.readFullKeyboardSwipe(prefs)
-        mGestureInputEnabled = !BuildConfig.FLICK && JniUtils.sHaveGestureLib && mFullKeyboardSwipe == KeyboardActionListener.SWIPE_NO_ACTION && prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
+        mGestureInputEnabled = JniUtils.sHaveGestureLib && mFullKeyboardSwipe == KeyboardActionListener.SWIPE_NO_ACTION &&
+            // the flick build has a switch per keyboard instead
+            if (BuildConfig.FLICK) !RichInputMethodSubtype.get(selectedSubtype).usesFlicks
+            else prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
         mGestureTrailEnabled = prefs.getBoolean(Settings.PREF_GESTURE_PREVIEW_TRAIL, Defaults.PREF_GESTURE_PREVIEW_TRAIL)
         mGestureFloatingPreviewTextEnabled = !mInputAttributes.mDisableGestureFloatingPreviewText && prefs.getBoolean(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
         mGestureFloatingPreviewDynamicEnabled = Settings.readGestureDynamicPreviewEnabled(prefs)
@@ -457,6 +465,8 @@ open class SettingsValues(
         mSpaceSwipeVertical = Settings.readVerticalSpaceSwipe(prefs)
         mSpaceSwipeVerticalDown = Settings.readVerticalDownSpaceSwipe(prefs)
         mVerticalSwipeThreshold = prefs.getInt(Settings.PREF_VERTICAL_SWIPE_THRESHOLD, Defaults.PREF_VERTICAL_SWIPE_THRESHOLD)
+        mFlickDistance = prefs.getInt(Settings.PREF_FLICK_DISTANCE, Defaults.PREF_FLICK_DISTANCE)
+        mFlickDownSymbols = prefs.getBoolean(Settings.PREF_FLICK_DOWN_SYMBOLS, Defaults.PREF_FLICK_DOWN_SYMBOLS)
         mCursorSwipeStep = prefs.getInt(Settings.PREF_CURSOR_SWIPE_STEP, Defaults.PREF_CURSOR_SWIPE_STEP)
         mLanguageSwipeDistance = prefs.getInt(Settings.PREF_LANGUAGE_SWIPE_DISTANCE, Defaults.PREF_LANGUAGE_SWIPE_DISTANCE)
         mTouchpadSensitivity = prefs.getInt(Settings.PREF_TOUCHPAD_SENSITIVITY, Defaults.PREF_TOUCHPAD_SENSITIVITY)

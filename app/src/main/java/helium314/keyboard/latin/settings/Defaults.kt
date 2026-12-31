@@ -142,6 +142,9 @@ object Defaults {
     const val PREF_SPACE_VERTICAL_DOWN_SWIPE = "none"
     const val PREF_VERTICAL_SWIPE_THRESHOLD = 25
     const val PREF_CURSOR_SWIPE_STEP = 10
+    // a tap in fast typing drifts too, so a flick needs a good part of a key's height
+    const val PREF_FLICK_DISTANCE = 40
+    const val PREF_FLICK_DOWN_SYMBOLS = false
     const val PREF_DELETE_SWIPE = true
     const val PREF_DELETE_SWIPE_WORD_BY_WORD = false
     const val PREF_AUTO_PAIR_SYMBOLS = false

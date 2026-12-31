@@ -21,19 +21,18 @@ enum class FlickDirection(val dx: Float, val dy: Float) {
     S(0f, 1f), SW(-DIAGONAL, DIAGONAL), W(-1f, 0f), NW(-DIAGONAL, -DIAGONAL);
 
     companion object {
-        // a tap in fast typing drifts too, so a flick needs a good part of a key's height
-        private const val MIN_KEY_HEIGHTS = 0.4f
         // up to 45 degrees off, so that a key with only up and down does nothing on a sideways move
         private const val MIN_COSINE = 0.7f
 
-        /** The closest direction that has a flick in [flicks], for a finger [dx], [dy] away from where it touched. */
-        fun of(dx: Int, dy: Int, keyHeight: Int, flicks: List<KeyFlick?>): FlickDirection? {
+        /** The closest direction that has a flick in [flicks], for a finger [dx], [dy] away from where it touched.
+         *  It has to be [minDistance] away. */
+        fun of(dx: Int, dy: Int, minDistance: Float, flicks: List<KeyFlick?>): FlickDirection? {
             var best: FlickDirection? = null
             var bestDistance = hypot(dx.toFloat(), dy.toFloat()) * MIN_COSINE
             for (direction in entries) {
                 if (flicks[direction.ordinal] == null) continue
                 val distance = dx * direction.dx + dy * direction.dy
-                if (distance < keyHeight * MIN_KEY_HEIGHTS || distance <= bestDistance) continue
+                if (distance < minDistance || distance <= bestDistance) continue
                 best = direction
                 bestDistance = distance
             }
@@ -92,23 +91,26 @@ data class KeyFlick(val label: String?, val icon: String?, val code: Int, val ou
             else -> null
         }
 
-        /** Character keys of an alphabet keyboard. The Japanese kana grid is not supported yet. */
+        /** Character keys of an alphabet keyboard. A kana grid sets its own flicks in the layout. */
         private fun hasLetterFlicks(key: Key, keyboard: Keyboard) =
             key.code > Constants.CODE_SPACE && keyboard.mId.isAlphabetKeyboard && !keyboard.mId.isKanaGrid
 
         /** All flicks of the [key], or null if it is a normal key. */
         fun allOf(key: Key, keyboard: Keyboard): List<KeyFlick?>? {
-            if (!BuildConfig.FLICK || key.isModifier()) return null
+            if (!BuildConfig.FLICK || !keyboard.mId.isFlick || key.isModifier()) return null
             val own = key.flicks
             if (!hasLetterFlicks(key, keyboard)) return own
-            return letterFlicks(key, keyboard.mId.locale)
+            return letterFlicks(key, keyboard.mId.locale, Settings.getValues().mFlickDownSymbols)
         }
 
-        /** Up types the symbol shown on the key, down the capital letter, if the layout has nothing else there. */
-        fun letterFlicks(key: Key, locale: Locale): List<KeyFlick?> = FlickDirection.entries.map {
+        /** Direction that types the capital letter, the opposite one types the symbol. */
+        fun capitalDirection(downSymbols: Boolean) = if (downSymbols) FlickDirection.N else FlickDirection.S
+
+        /** Up types the symbol shown on the key, down the capital letter, if the layout has nothing else there. [downSymbols] swaps them. */
+        fun letterFlicks(key: Key, locale: Locale, downSymbols: Boolean): List<KeyFlick?> = FlickDirection.entries.map {
             key.flicks?.get(it.ordinal) ?: when (it) {
-                FlickDirection.N -> hint(key)
-                FlickDirection.S -> capital(key, locale)
+                capitalDirection(downSymbols) -> capital(key, locale)
+                capitalDirection(!downSymbols) -> hint(key)
                 else -> null
             }
         }

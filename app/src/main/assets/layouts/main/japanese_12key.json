@@ -2,30 +2,30 @@
 // kana-grid (keep this line in a copy: no extra keys or popups are added, and no split or gesture typing)
   [
     {"label": "emoji", "width": 0.2},
-    {"label": "あ", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "あ"}, {"label": "い"}, {"label": "う"}, {"label": "え"}, {"label": "お"}, {"label": "ぁ"}, {"label": "ぃ"}, {"label": "ぅ"}, {"label": "ぇ"}, {"label": "ぉ"}]}},
-    {"label": "か", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "か"}, {"label": "き"}, {"label": "く"}, {"label": "け"}, {"label": "こ"}, {"label": "が"}, {"label": "ぎ"}, {"label": "ぐ"}, {"label": "げ"}, {"label": "ご"}]}},
-    {"label": "さ", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "さ"}, {"label": "し"}, {"label": "す"}, {"label": "せ"}, {"label": "そ"}, {"label": "ざ"}, {"label": "じ"}, {"label": "ず"}, {"label": "ぜ"}, {"label": "ぞ"}]}},
+    {"label": "あ", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "あ"}, {"label": "い"}, {"label": "う"}, {"label": "え"}, {"label": "お"}, {"label": "ぁ"}, {"label": "ぃ"}, {"label": "ぅ"}, {"label": "ぇ"}, {"label": "ぉ"}, {"label": "!swipe_w!い"}, {"label": "!swipe_n!う"}, {"label": "!swipe_e!え"}, {"label": "!swipe_s!お"}]}},
+    {"label": "か", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "か"}, {"label": "き"}, {"label": "く"}, {"label": "け"}, {"label": "こ"}, {"label": "が"}, {"label": "ぎ"}, {"label": "ぐ"}, {"label": "げ"}, {"label": "ご"}, {"label": "!swipe_w!き"}, {"label": "!swipe_n!く"}, {"label": "!swipe_e!け"}, {"label": "!swipe_s!こ"}]}},
+    {"label": "さ", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "さ"}, {"label": "し"}, {"label": "す"}, {"label": "せ"}, {"label": "そ"}, {"label": "ざ"}, {"label": "じ"}, {"label": "ず"}, {"label": "ぜ"}, {"label": "ぞ"}, {"label": "!swipe_w!し"}, {"label": "!swipe_n!す"}, {"label": "!swipe_e!せ"}, {"label": "!swipe_s!そ"}]}},
     {"label": "delete", "width": 0.2}
   ],
   [
     {"label": "left", "width": 0.2},
-    {"label": "た", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "た"}, {"label": "ち"}, {"label": "つ"}, {"label": "て"}, {"label": "と"}, {"label": "だ"}, {"label": "ぢ"}, {"label": "づ"}, {"label": "で"}, {"label": "ど"}, {"label": "っ"}]}},
-    {"label": "な", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "な"}, {"label": "に"}, {"label": "ぬ"}, {"label": "ね"}, {"label": "の"}]}},
-    {"label": "は", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "は"}, {"label": "ひ"}, {"label": "ふ"}, {"label": "へ"}, {"label": "ほ"}, {"label": "ば"}, {"label": "び"}, {"label": "ぶ"}, {"label": "べ"}, {"label": "ぼ"}, {"label": "ぱ"}, {"label": "ぴ"}, {"label": "ぷ"}, {"label": "ぺ"}, {"label": "ぽ"}]}},
+    {"label": "た", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "た"}, {"label": "ち"}, {"label": "つ"}, {"label": "て"}, {"label": "と"}, {"label": "だ"}, {"label": "ぢ"}, {"label": "づ"}, {"label": "で"}, {"label": "ど"}, {"label": "っ"}, {"label": "!swipe_w!ち"}, {"label": "!swipe_n!つ"}, {"label": "!swipe_e!て"}, {"label": "!swipe_s!と"}]}},
+    {"label": "な", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "な"}, {"label": "に"}, {"label": "ぬ"}, {"label": "ね"}, {"label": "の"}, {"label": "!swipe_w!に"}, {"label": "!swipe_n!ぬ"}, {"label": "!swipe_e!ね"}, {"label": "!swipe_s!の"}]}},
+    {"label": "は", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "は"}, {"label": "ひ"}, {"label": "ふ"}, {"label": "へ"}, {"label": "ほ"}, {"label": "ば"}, {"label": "び"}, {"label": "ぶ"}, {"label": "べ"}, {"label": "ぼ"}, {"label": "ぱ"}, {"label": "ぴ"}, {"label": "ぷ"}, {"label": "ぺ"}, {"label": "ぽ"}, {"label": "!swipe_w!ひ"}, {"label": "!swipe_n!ふ"}, {"label": "!swipe_e!へ"}, {"label": "!swipe_s!ほ"}]}},
     {"label": "right", "width": 0.2}
   ],
   [
     {"label": "language_switch", "width": 0.2},
-    {"label": "ま", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "ま"}, {"label": "み"}, {"label": "む"}, {"label": "め"}, {"label": "も"}]}},
-    {"label": "や", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!3"}, {"label": "や"}, {"label": "ゆ"}, {"label": "よ"}, {"label": "ゃ"}, {"label": "ゅ"}, {"label": "ょ"}]}},
-    {"label": "ら", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "ら"}, {"label": "り"}, {"label": "る"}, {"label": "れ"}, {"label": "ろ"}]}},
+    {"label": "ま", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "ま"}, {"label": "み"}, {"label": "む"}, {"label": "め"}, {"label": "も"}, {"label": "!swipe_w!み"}, {"label": "!swipe_n!む"}, {"label": "!swipe_e!め"}, {"label": "!swipe_s!も"}]}},
+    {"label": "や", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!3"}, {"label": "や"}, {"label": "ゆ"}, {"label": "よ"}, {"label": "ゃ"}, {"label": "ゅ"}, {"label": "ょ"}, {"label": "!swipe_w!「"}, {"label": "!swipe_n!ゆ"}, {"label": "!swipe_e!」"}, {"label": "!swipe_s!よ"}]}},
+    {"label": "ら", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "ら"}, {"label": "り"}, {"label": "る"}, {"label": "れ"}, {"label": "ろ"}, {"label": "!swipe_w!り"}, {"label": "!swipe_n!る"}, {"label": "!swipe_e!れ"}, {"label": "!swipe_s!ろ"}]}},
     {"label": "space", "width": 0.2}
   ],
   [
     {"label": "symbol_alpha", "width": 0.2},
-    {"label": "、", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "、"}, {"label": "？"}, {"label": "！"}, {"label": "…"}, {"label": "・"}]}},
-    {"label": "わ", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "わ"}, {"label": "を"}, {"label": "ん"}, {"label": "ー"}, {"label": "〜"}, {"label": "ゎ"}]}},
-    {"label": "。", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!3"}, {"label": "。"}, {"label": "「"}, {"label": "」"}]}},
+    {"label": "、", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "、"}, {"label": "？"}, {"label": "！"}, {"label": "…"}, {"label": "・"}, {"label": "!swipe_w!。"}, {"label": "!swipe_n!？"}, {"label": "!swipe_e!！"}, {"label": "!swipe_s!…"}]}},
+    {"label": "わ", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!5"}, {"label": "わ"}, {"label": "を"}, {"label": "ん"}, {"label": "ー"}, {"label": "〜"}, {"label": "ゎ"}, {"label": "!swipe_w!を"}, {"label": "!swipe_n!ん"}, {"label": "!swipe_e!ー"}, {"label": "!swipe_s!〜"}]}},
+    {"label": "。", "width": 0.2, "popup": {"relevant": [{"label": "!fixedOrder!3"}, {"label": "。"}, {"label": "「"}, {"label": "」"}, {"label": "!swipe_w!「"}, {"label": "!swipe_e!」"}]}},
     {"label": "action", "width": 0.2}
   ]
 ]

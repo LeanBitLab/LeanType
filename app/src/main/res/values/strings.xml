@@ -1645,6 +1645,14 @@ New dictionary:
     <string name="cursor_swipe_step">Cursor swipe distance</string>
     <!-- Description of the setting for how far the finger moves per character when swiping to move the cursor or delete -->
     <string name="cursor_swipe_step_summary">Finger travel for each character when swiping on the space bar or delete key. Higher is slower</string>
+    <!-- Title of the setting for how far the finger has to move on a key for a flick (a short swipe that types another character) -->
+    <string name="flick_distance">Flick distance</string>
+    <!-- Description of the setting for the flick distance, the value is a percentage of the key height -->
+    <string name="flick_distance_summary">Finger travel for a flick, compared to the key height. Raise it if taps turn into flicks</string>
+    <!-- Title of the setting to type the symbol of a key by flicking down instead of up -->
+    <string name="flick_down_symbols">Flick down for symbols</string>
+    <!-- Description of the setting to type the symbol of a key by flicking down instead of up -->
+    <string name="flick_down_symbols_summary">Flicking up then types the capital letter</string>
     <!-- Title of the setting to auto hide pinned keys when toolbar is expanded -->
     <string name="auto_hide_pinned_keys">Auto hide pinned keys</string>
     <!-- Description of the setting to auto hide pinned keys when toolbar is expanded -->

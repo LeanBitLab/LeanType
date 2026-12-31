@@ -205,6 +205,8 @@ class MainKeyboardView @JvmOverloads constructor(
         mLanguageOnSpacebarTextSize = (keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap) * mLanguageOnSpacebarTextRatio
         val sv = Settings.getValues()
         val isAlpha = keyboard.mId.isAlphabetKeyboard
+        // the switch to this keyboard can change it, without a new input
+        PointerTracker.setGestureHandlingEnabledByUser(sv.mGestureInputEnabled)
         setGesturePreviewMode(
             isAlpha && sv.mGestureInputEnabled && sv.mGestureTrailEnabled,
             isAlpha && sv.mGestureInputEnabled && sv.mGestureFloatingPreviewTextEnabled

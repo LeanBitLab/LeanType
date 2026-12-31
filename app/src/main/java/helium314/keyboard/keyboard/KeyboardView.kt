@@ -699,6 +699,7 @@ open class KeyboardView @JvmOverloads constructor(
     /** Draws what the flicks of the key do around its label, the one the finger is making now is larger. */
     private fun drawFlicks(key: Key, flicks: List<KeyFlick?>, canvas: Canvas, paint: Paint, params: KeyDrawParams) {
         val active = key.activeFlick
+        val capitalDirection = KeyFlick.capitalDirection((mSettingsValues ?: Settings.getValues()).mFlickDownSymbols)
         val hexBg = getHexFunctionalBgColor(key)
         val baseColor = mColors.get(when {
             key.hasActionKeyBackground() -> ColorType.ACTION_KEY_ICON
@@ -713,7 +714,7 @@ open class KeyboardView @JvmOverloads constructor(
             val flick = flicks[direction.ordinal] ?: continue
             val isActive = flick == active
             // a capital needs no hint, it is not set by the layout
-            if (!isActive && (!mShowsHints || direction == FlickDirection.S && key.flicks?.get(direction.ordinal) == null)) continue
+            if (!isActive && (!mShowsHints || direction == capitalDirection && key.flicks?.get(direction.ordinal) == null)) continue
             val size = if (isActive) normalSize * 1.25f else normalSize
             val alpha = params.mAnimAlpha * (if (isActive) 1f else 0.6f)
             paint.color = (baseColor and 0x00FFFFFF) or (alpha.toInt() shl 24)

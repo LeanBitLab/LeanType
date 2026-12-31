@@ -127,6 +127,9 @@ object Constants {
             /** Overrides the general "more popups" setting */
             const val MORE_POPUPS = "MorePopups"
 
+            /** Whether swiping over letters types words ("true") or flicks. Only read in the flick build, where flicks are the default */
+            const val GLIDE_TYPING = "GlideTyping"
+
             /** Overrides the general "localized number row" setting */
             const val LOCALIZED_NUMBER_ROW = "LocalizedNumberRow"
 

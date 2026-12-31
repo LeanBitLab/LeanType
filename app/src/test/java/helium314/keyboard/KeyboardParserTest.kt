@@ -586,7 +586,7 @@ f""", // no newline at the end
             { "label": "!swipe_n!b" }, { "label": "x" } ] } }]]""")[0][0].compute(params)!!.toKeyParams(params)
         assertEquals(listOf("x"), key.mPopupKeys?.map { it.mLabel })
         assertEquals("x", key.mHintLabel)
-        assertEquals(null, key.flicks) // only the flick build uses them
+        assertEquals(BuildConfig.FLICK, key.flicks != null) // only the flick build uses them
         val onlyFlicks = LayoutParser.parseJsonString("""[[{ "label": "a", "popup": { "main": { "label": "!swipe_n!b" } } }]]""")
         assertEquals(null, onlyFlicks[0][0].compute(params)!!.toKeyParams(params).mPopupKeys)
     }
@@ -976,6 +976,46 @@ f""", // no newline at the end
         // every popup is typed as exactly its own kana
         keys.flatten().filter { it.mLabel != null && popups.getValue(it.mLabel).isNotEmpty() }.forEach { key ->
             key.mPopupKeys!!.forEach { assertEquals(it.mLabel!!.single().code, it.mCode, "popup ${it.mLabel}") }
+        }
+    }
+
+    @Test fun japanese12KeyFlicksAreTheStandardOnes() {
+        val content = latinIME.assets.open("layouts/main/${LayoutUtils.JAPANESE_12KEY}.json").reader().use { it.readText() }
+        val directions = listOf(FlickDirection.W, FlickDirection.N, FlickDirection.E, FlickDirection.S)
+        val flicks = LayoutParser.parseJsonString(content).flatten().map { it.compute(params)!! }.mapNotNull { key ->
+            val parsed = KeyFlick.parse(key.popup.getPopupKeyLabels(params)?.toList() ?: return@mapNotNull null, params, false, Locale.JAPANESE)
+                ?: return@mapNotNull null
+            parsed.filterNotNull().forEach { assertEquals(it.label!!.single().code, it.code) }
+            key.label to directions.joinToString("") { parsed[it.ordinal]?.label ?: "_" }
+        }.toMap()
+        assertEquals(mapOf(
+            "あ" to "いうえお", "か" to "きくけこ", "さ" to "しすせそ", "た" to "ちつてと", "な" to "にぬねの", "は" to "ひふへほ",
+            "ま" to "みむめも", "や" to "「ゆ」よ", "ら" to "りるれろ", "、" to "。？！…", "わ" to "をんー〜", "。" to "「_」_"
+        ), flicks)
+    }
+
+    @Test fun flickOrGlideIsChosenPerKeyboard() {
+        val flick = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val glide = flick.toSettingsSubtype().with(Constants.Subtype.ExtraValue.GLIDE_TYPING, "true").toAdditionalSubtype()
+        val kana = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.JAPANESE, LayoutUtils.JAPANESE_12KEY, true)
+            .toSettingsSubtype().with(Constants.Subtype.ExtraValue.GLIDE_TYPING, "true").toAdditionalSubtype()
+        fun flickCount(subtype: InputMethodSubtype) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+            .let { kb -> kb.sortedKeys.count { KeyFlick.allOf(it, kb) != null } }
+        assertEquals(0, flickCount(glide))
+        assertEquals(BuildConfig.FLICK, flickCount(flick) > 26)
+        assertEquals(BuildConfig.FLICK, flickCount(kana) >= 12) // no words to glide there, so always flicks
+
+        val hadGestureLib = JniUtils.sHaveGestureLib
+        JniUtils.sHaveGestureLib = true
+        try {
+            assertEquals(if (BuildConfig.FLICK) listOf(false, true) else listOf(true, true), listOf(flick, glide).map {
+                latinIME.prefs().edit { putString(Settings.PREF_ADDITIONAL_SUBTYPES, it.toSettingsSubtype().toPref()) }
+                SubtypeSettings.setSelectedSubtype(latinIME.prefs(), it)
+                Settings.getInstance().loadSettings(latinIME, Locale.ENGLISH, Settings.getValues().mInputAttributes, "Latn")
+                Settings.getValues().mGestureInputEnabled
+            })
+        } finally {
+            JniUtils.sHaveGestureLib = hadGestureLib
         }
     }
 
