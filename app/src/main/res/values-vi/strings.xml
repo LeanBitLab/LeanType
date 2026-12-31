@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Rất linh hoạt"</string>
     <string name="bigram_prediction">"Đề xuất từ tiếp theo"</string>
     <string name="bigram_prediction_summary">"Sử dụng từ trước đó khi đưa ra đề xuất"</string>
-    <string name="gesture_input">"Bật nhập bằng cử chỉ"</string>
-    <string name="gesture_input_summary">"Nhập từ bằng cách trượt qua các chữ cái"</string>
     <string name="gesture_preview_trail">"Hiển thị vệt cử chỉ"</string>
     <string name="gesture_floating_preview_text">"Xem trước nổi động"</string>
     <string name="gesture_space_aware">"Cử chỉ nhập cụm từ"</string>
@@ -1141,8 +1139,6 @@ Từ điển mới:
     <string name="setup_choose_languages_button">Chọn ngôn ngữ</string>
     <string name="setup_step4_title_libraries">Thư viện</string>
     <string name="setup_step4_instruction_libraries">Tải xuống thư viện biểu tượng cảm xúc và cử chỉ để cải thiện khả năng nhập và gợi ý.</string>
-    <string name="setup_enable_gesture_typing">Bật nhập bằng cử chỉ</string>
-    <string name="setup_gesture_typing_summary">Lướt qua các phím để nhập từ</string>
     <string name="setup_step5_title_offline_ai">Tích hợp AI ngoại tuyến</string>
     <string name="setup_step5_instruction_offline_ai">Định cấu hình mô hình AI GGUF trên thiết bị để hiệu đính và dịch cục bộ mà không cần mạng internet.</string>
     <string name="setup_step5_title_cloud_ai">Tích hợp AI</string>

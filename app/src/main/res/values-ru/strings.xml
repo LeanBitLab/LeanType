@@ -35,8 +35,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">Агрессивное</string>
     <string name="bigram_prediction">Подсказки следующего слова</string>
     <string name="bigram_prediction_summary">Учитывать предыдущее слово при подборе подсказок</string>
-    <string name="gesture_input">Включить распознавание жестов при вводе</string>
-    <string name="gesture_input_summary">Набирайте текст, проводя по буквам и не отрывая палец от экрана</string>
     <string name="gesture_preview_trail">Показывать траекторию жеста</string>
     <string name="gesture_floating_preview_text">Динамический плавающий предпросмотр</string>
     <string name="gesture_space_aware">Непрерывный ввод фраз</string>
@@ -1013,8 +1011,6 @@
     <string name="setup_choose_languages_button">Выбрать языки</string>
     <string name="setup_step4_title_libraries">Библиотеки</string>
     <string name="setup_step4_instruction_libraries">Загрузите библиотеки эмодзи и жестов для улучшения набора текста и подсказок.</string>
-    <string name="setup_enable_gesture_typing">Включить ввод жестами</string>
-    <string name="setup_gesture_typing_summary">Проводите пальцем по клавишам для ввода слов</string>
     <string name="setup_step5_title_offline_ai">Офлайн-интеграция AI</string>
     <string name="setup_step5_instruction_offline_ai">Настройте локальные модели GGUF AI на устройстве для проверки текста и перевода без интернета.</string>
     <string name="setup_step5_title_cloud_ai">Интеграция AI</string>

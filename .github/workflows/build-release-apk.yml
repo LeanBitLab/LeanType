@@ -56,17 +56,6 @@ jobs:
           done
           ls -l dist
 
-      # The standard APK with flick typing instead of gesture typing. Built after the main APKs
-      # were moved, so nothing changes for them or for the F-Droid build.
-      - name: Build flick APK
-        run: |
-          ./gradlew assembleStandardRelease -Pflick
-          for apk in app/build/outputs/apk/standard/release/*.apk; do
-            name=$(basename "$apk")
-            mv "$apk" "dist/${name%-release.apk}-flick-release.apk"
-          done
-          ls -l dist
-
       - name: Generate Release Notes
         # ponytail: generate release notes from changelog during build
         run: python3 docs/scripts/generate_release_notes.py

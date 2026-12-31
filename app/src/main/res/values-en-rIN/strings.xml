@@ -35,8 +35,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Very aggressive"</string>
     <string name="bigram_prediction">"Next-word suggestions"</string>
     <string name="bigram_prediction_summary">"Use the previous word when making suggestions"</string>
-    <string name="gesture_input">"Enable gesture typing"</string>
-    <string name="gesture_input_summary">"Input a word by sliding through the letters"</string>
     <string name="gesture_preview_trail">"Show gesture trail"</string>
     <string name="gesture_floating_preview_text">"Dynamic floating preview"</string>
     <string name="gesture_space_aware">"Phrase gesture"</string>

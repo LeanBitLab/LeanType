@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"بہت پر جوش"</string>
     <string name="bigram_prediction">"اگلے الفاظ کی تجاویز"</string>
     <string name="bigram_prediction_summary">"تجاویز پیش کرتے وقت گزشتہ لفظ استعمال کریں"</string>
-    <string name="gesture_input">"اشارہ جاتی ٹائپنگ کو فعال کریں"</string>
-    <string name="gesture_input_summary">"حروف پر سلائیڈ کر کے ایک لفظ درج کریں"</string>
     <string name="gesture_preview_trail">"اشارہ ٹریل دکھائیں"</string>
     <string name="gesture_floating_preview_text">"ڈائنیمک فلوٹنگ پیش منظر"</string>
     <string name="gesture_space_aware">"جملہ کا اشارہ"</string>
@@ -1051,8 +1049,6 @@
     <string name="setup_choose_languages_button">زبانیں منتخب کریں</string>
     <string name="setup_step4_title_libraries">لائبریریاں</string>
     <string name="setup_step4_instruction_libraries">ٹائپنگ اور تجاویز کو بہتر بنانے کے لیے ایموجی اور اشاروں کی لائبریریاں ڈاؤن لوڈ کریں۔</string>
-    <string name="setup_enable_gesture_typing">اشاروں سے ٹائپنگ فعال کریں</string>
-    <string name="setup_gesture_typing_summary">الفاظ ٹائپ کرنے کے لیے کیز پر انگلی سلائیڈ کریں</string>
     <string name="setup_step5_title_offline_ai">آف لائن AI انضمام</string>
     <string name="setup_step5_instruction_offline_ai">انٹرنیٹ کے بغیر مقامی پروف ریڈنگ اور ترجمے کے لیے ڈیوائس پر GGUF AI ماڈلز ترتیب دیں۔</string>
     <string name="setup_step5_title_cloud_ai">AI انضمام</string>

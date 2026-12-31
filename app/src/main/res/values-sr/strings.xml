@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Веома агресивно"</string>
     <string name="bigram_prediction">"Предлози за следећу реч"</string>
     <string name="bigram_prediction_summary">"Користи претходну реч при давању предлога"</string>
-    <string name="gesture_input">"Омогући унос покретом"</string>
-    <string name="gesture_input_summary">"Унесите реч превлачењем прста преко од слова до слова на екрану"</string>
     <string name="gesture_preview_trail">"Прикажи траг покрета"</string>
     <string name="gesture_floating_preview_text">"Динамички плутајући преглед"</string>
     <string name="gesture_space_aware">"Покрет за фразе"</string>

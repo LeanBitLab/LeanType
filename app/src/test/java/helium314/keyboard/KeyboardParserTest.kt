@@ -44,8 +44,6 @@ import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
 import helium314.keyboard.latin.utils.clearCustomToolbarKeyCodes
-import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
-import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.withMoreSymbols
@@ -586,7 +584,7 @@ f""", // no newline at the end
             { "label": "!swipe_n!b" }, { "label": "x" } ] } }]]""")[0][0].compute(params)!!.toKeyParams(params)
         assertEquals(listOf("x"), key.mPopupKeys?.map { it.mLabel })
         assertEquals("x", key.mHintLabel)
-        assertEquals(BuildConfig.FLICK, key.flicks != null) // only the flick build uses them
+        assertEquals(null, key.flicks) // only used with flick typing
         val onlyFlicks = LayoutParser.parseJsonString("""[[{ "label": "a", "popup": { "main": { "label": "!swipe_n!b" } } }]]""")
         assertEquals(null, onlyFlicks[0][0].compute(params)!!.toKeyParams(params).mPopupKeys)
     }
@@ -603,14 +601,13 @@ f""", // no newline at the end
     }
 
     @Test fun accessibilityDispatchesOnlyAvailableFlicks() {
-        org.junit.Assume.assumeTrue(BuildConfig.FLICK)
         val name = LayoutUtilsCustom.getLayoutName("accessible", LayoutType.MAIN, Locale.ENGLISH)
         val file = LayoutUtilsCustom.getLayoutFile(name, LayoutType.MAIN, latinIME)
         val board = try {
             file.writeText("q\nw\ne\n\na\nh !swipe_e!p !swipe_w!\nd\n\nz\nx\nc")
             LayoutUtilsCustom.onLayoutFileChanged()
             val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
-            buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+            buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, flickTyping = true).first
         } finally {
             file.delete()
             LayoutUtilsCustom.onLayoutFileChanged()
@@ -994,28 +991,41 @@ f""", // no newline at the end
         ), flicks)
     }
 
-    @Test fun flickOrGlideIsChosenPerKeyboard() {
-        val flick = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
-        val glide = flick.toSettingsSubtype().with(Constants.Subtype.ExtraValue.GLIDE_TYPING, "true").toAdditionalSubtype()
+    @Test fun swipesOnLettersAreGesturesFlicksOrNothing() {
+        val latin = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
         val kana = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.JAPANESE, LayoutUtils.JAPANESE_12KEY, true)
-            .toSettingsSubtype().with(Constants.Subtype.ExtraValue.GLIDE_TYPING, "true").toAdditionalSubtype()
-        fun flickCount(subtype: InputMethodSubtype) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
-            .let { kb -> kb.sortedKeys.count { KeyFlick.allOf(it, kb) != null } }
-        assertEquals(0, flickCount(glide))
-        assertEquals(BuildConfig.FLICK, flickCount(flick) > 26)
-        assertEquals(BuildConfig.FLICK, flickCount(kana) >= 12) // no words to glide there, so always flicks
+        fun flickCount(subtype: InputMethodSubtype, flickTyping: Boolean, fullSwipe: Boolean = false) =
+            buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, false, flickTyping, fullSwipe).first
+                .let { kb -> kb.sortedKeys.count { KeyFlick.allOf(it, kb) != null } }
+        assertEquals(0, flickCount(latin, false))
+        assertTrue(flickCount(latin, true) > 26)
+        assertTrue(flickCount(kana, false) >= 12) // no words to swipe there, so always flicks
+        assertEquals(0, flickCount(kana, false, fullSwipe = true))
 
         val hadGestureLib = JniUtils.sHaveGestureLib
         JniUtils.sHaveGestureLib = true
+        fun gestureAndFlick(gesture: Boolean, flick: Boolean, fullSwipe: String = "none"): Pair<Boolean, Boolean> {
+            latinIME.prefs().edit {
+                putBoolean(Settings.PREF_GESTURE_INPUT, gesture)
+                putBoolean(Settings.PREF_FLICK_TYPING, flick)
+                putString(Settings.PREF_FULL_KEYBOARD_SWIPE, fullSwipe)
+            }
+            Settings.getInstance().loadSettings(latinIME, Locale.ENGLISH, Settings.getValues().mInputAttributes, "Latn")
+            return Settings.getValues().mGestureInputEnabled to Settings.getValues().mFlickTyping
+        }
         try {
-            assertEquals(if (BuildConfig.FLICK) listOf(false, true) else listOf(true, true), listOf(flick, glide).map {
-                latinIME.prefs().edit { putString(Settings.PREF_ADDITIONAL_SUBTYPES, it.toSettingsSubtype().toPref()) }
-                SubtypeSettings.setSelectedSubtype(latinIME.prefs(), it)
-                Settings.getInstance().loadSettings(latinIME, Locale.ENGLISH, Settings.getValues().mInputAttributes, "Latn")
-                Settings.getValues().mGestureInputEnabled
-            })
+            assertEquals(true to false, gestureAndFlick(true, false))
+            assertEquals(false to true, gestureAndFlick(false, true))
+            assertEquals(false to false, gestureAndFlick(false, false))
+            assertEquals(false to true, gestureAndFlick(true, true)) // never both
+            assertEquals(false to false, gestureAndFlick(true, true, "switch_language"))
         } finally {
             JniUtils.sHaveGestureLib = hadGestureLib
+            latinIME.prefs().edit {
+                remove(Settings.PREF_GESTURE_INPUT)
+                remove(Settings.PREF_FLICK_TYPING)
+                remove(Settings.PREF_FULL_KEYBOARD_SWIPE)
+            }
         }
     }
 
@@ -1159,9 +1169,12 @@ f""", // no newline at the end
         }
     }
 
-    private fun buildKeyboard(editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int, split: Boolean = false): Pair<Keyboard, List<List<KeyParams>>> {
+    private fun buildKeyboard(editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int, split: Boolean = false,
+                              flickTyping: Boolean = false, fullSwipe: Boolean = false): Pair<Keyboard, List<List<KeyParams>>> {
         val layoutParams = KeyboardLayoutSet.Params()
         layoutParams.mIsSplitLayoutEnabled = split
+        layoutParams.mFlickTyping = flickTyping
+        layoutParams.mFullKeyboardSwipe = fullSwipe
         val editorInfoField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mEditorInfo").apply { isAccessible = true }
         editorInfoField.set(layoutParams, editorInfo)
         val modeField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mMode").apply { isAccessible = true }

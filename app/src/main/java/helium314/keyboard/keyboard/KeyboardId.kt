@@ -12,7 +12,6 @@ import android.text.TextUtils
 import android.view.inputmethod.EditorInfo
 import helium314.keyboard.compat.EditorInfoCompatUtils
 import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET
@@ -36,6 +35,8 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
     val mNumberRowEnabled: Boolean = params.mNumberRowEnabled
     val mNumberRowInSymbols: Boolean = params.mNumberRowInSymbols
     val mCompactNumberRowInSymbols: Boolean = params.mCompactNumberRowInSymbols
+    private val mFlickTyping: Boolean = params.mFlickTyping
+    private val mFullKeyboardSwipe: Boolean = params.mFullKeyboardSwipe
     val mLanguageSwitchKeyEnabled: Boolean = params.mLanguageSwitchKeyEnabled
     val mEmojiKeyEnabled: Boolean = params.mEmojiKeyEnabled
     val mCustomActionLabel: String? =
@@ -57,6 +58,8 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
                 && other.mDeviceLocked == mDeviceLocked
                 && other.mHasShortcutKey == mHasShortcutKey
                 && other.mNumberRowEnabled == mNumberRowEnabled
+                && other.mFlickTyping == mFlickTyping
+                && other.mFullKeyboardSwipe == mFullKeyboardSwipe
                 && other.mLanguageSwitchKeyEnabled == mLanguageSwitchKeyEnabled
                 && other.mEmojiKeyEnabled == mEmojiKeyEnabled
                 && other.isMultiLine == isMultiLine
@@ -85,8 +88,8 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
     val isKanaGrid: Boolean
         get() = isAlphabetKeyboard && LayoutParser.isKanaGridLayout(mSubtype.mainLayoutName, mContext)
 
-    /** Whether the keys have flicks. A kana grid always has them, swiping it types no words. */
-    val isFlick: Boolean by lazy { mSubtype.usesFlicks || BuildConfig.FLICK && isKanaGrid }
+    /** Whether the keys have flicks. A kana grid also has them without flick typing, unless swipes on all keys do something else. */
+    val isFlick: Boolean by lazy { mFlickTyping || !mFullKeyboardSwipe && isKanaGrid }
 
     /** Whether this keyboard is really split: hexagonal, kana and number layouts stay whole when split mode is on. */
     val isSplit: Boolean
@@ -244,6 +247,8 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
                 id.mDeviceLocked,
                 id.mHasShortcutKey,
                 id.mNumberRowEnabled,
+                id.mFlickTyping,
+                id.mFullKeyboardSwipe,
                 id.mLanguageSwitchKeyEnabled,
                 id.mEmojiKeyEnabled,
                 id.isMultiLine,

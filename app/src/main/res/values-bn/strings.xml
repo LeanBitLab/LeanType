@@ -48,8 +48,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">অতি আগ্রাসী</string>
     <string name="bigram_prediction">পরবর্তী শব্দের পরামর্শ</string>
     <string name="bigram_prediction_summary">পরামর্শ দিতে পূর্ববর্তী শব্দ ব্যবহার</string>
-    <string name="gesture_input">অঙ্গুলিহেলন টাইপিং সক্ষম করুন</string>
-    <string name="gesture_input_summary">বর্ণের মাঝে স্লাইড করে শব্দ সন্নিবেশ</string>
     <string name="gesture_preview_trail">অঙ্গুলিহেলনের শেষাংশ প্রদর্শন</string>
     <string name="gesture_floating_preview_text">পরিবর্তনশীল ভাসমান প্রাগ্‌দর্শন</string>
     <string name="gesture_space_aware">শব্দগুচ্ছ অঙ্গুলিহেলন</string>
@@ -1029,8 +1027,6 @@
     <string name="setup_choose_languages_button">ভাষা নির্বাচন করুন</string>
     <string name="setup_step4_title_libraries">লাইব্রেরি</string>
     <string name="setup_step4_instruction_libraries">টাইপিং ও পরামর্শ উন্নত করতে ইমোজি এবং জেসচার লাইব্রেরি ডাউনলোড করুন।</string>
-    <string name="setup_enable_gesture_typing">জেসচার টাইপিং সক্রিয় করুন</string>
-    <string name="setup_gesture_typing_summary">শব্দ টাইপ করতে কি-এর উপর আঙুল সোয়াইপ করুন</string>
     <string name="setup_step5_title_offline_ai">অফলাইন AI ইন্টিগ্রেশন</string>
     <string name="setup_step5_instruction_offline_ai">ইন্টারনেট ছাড়া স্থানীয় প্রুفريডিং ও অনুবাদের জন্য অন-ডিভাইস GGUF AI মডেল কনফিগার করুন।</string>
     <string name="setup_step5_title_cloud_ai">AI ইন্টিগ্রেশন</string>

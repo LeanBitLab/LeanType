@@ -14,7 +14,6 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import androidx.core.util.TypedValueCompat
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.compat.AppQuirksManager
 import kotlin.math.roundToInt
 import helium314.keyboard.compat.locale
@@ -24,7 +23,6 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_NORMAL
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
-import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.JniUtils
@@ -107,6 +105,8 @@ open class SettingsValues(
     val mSpaceSwipeVertical: Int
     val mSpaceSwipeVerticalDown: Int
     val mVerticalSwipeThreshold: Int
+    /** whether a flick on a letter types its symbol or capital, instead of gesture typing */
+    val mFlickTyping: Boolean
     /** finger travel for a flick, in percent of the key height */
     val mFlickDistance: Int
     /** whether a flick down types the symbol and up the capital, instead of the other way round */
@@ -430,11 +430,10 @@ open class SettingsValues(
         mSoundVolModifiers = prefs.getFloat(Settings.PREF_SOUND_VOL_MODIFIERS, Defaults.PREF_SOUND_VOL_MODIFIERS)
         mEnableEmojiAltPhysicalKey = prefs.getBoolean(Settings.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY, Defaults.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY)
         mGestureMethod = prefs.getString(Settings.PREF_GESTURE_METHOD, "fallback") ?: "fallback"
-        mFullKeyboardSwipe = if (BuildConfig.FLICK) KeyboardActionListener.SWIPE_NO_ACTION else Settings.readFullKeyboardSwipe(prefs)
-        mGestureInputEnabled = JniUtils.sHaveGestureLib && mFullKeyboardSwipe == KeyboardActionListener.SWIPE_NO_ACTION &&
-            // the flick build has a switch per keyboard instead
-            if (BuildConfig.FLICK) !RichInputMethodSubtype.get(selectedSubtype).usesFlicks
-            else prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
+        mFullKeyboardSwipe = Settings.readFullKeyboardSwipe(prefs)
+        mFlickTyping = mFullKeyboardSwipe == KeyboardActionListener.SWIPE_NO_ACTION && prefs.getBoolean(Settings.PREF_FLICK_TYPING, Defaults.PREF_FLICK_TYPING)
+        mGestureInputEnabled = JniUtils.sHaveGestureLib && mFullKeyboardSwipe == KeyboardActionListener.SWIPE_NO_ACTION && !mFlickTyping &&
+            prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
         mGestureTrailEnabled = prefs.getBoolean(Settings.PREF_GESTURE_PREVIEW_TRAIL, Defaults.PREF_GESTURE_PREVIEW_TRAIL)
         mGestureFloatingPreviewTextEnabled = !mInputAttributes.mDisableGestureFloatingPreviewText && prefs.getBoolean(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
         mGestureFloatingPreviewDynamicEnabled = Settings.readGestureDynamicPreviewEnabled(prefs)

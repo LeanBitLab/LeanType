@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Sehr stark"</string>
     <string name="bigram_prediction">"Vorschläge für nächstes Wort"</string>
     <string name="bigram_prediction_summary">"Anhand des vorherigen Wortes Vorschläge machen"</string>
-    <string name="gesture_input">Gesten-Tippen aktivieren</string>
-    <string name="gesture_input_summary">Gib ein Wort ein, indem du durch die Buchstaben gleitest</string>
     <string name="gesture_preview_trail">Gestenspur anzeigen</string>
     <string name="gesture_floating_preview_text">Schwebender Echtzeit-Vorschlag</string>
     <string name="gesture_space_aware">"Phrasengeste"</string>
@@ -1040,8 +1038,6 @@
     <string name="setup_choose_languages_button">Sprachen auswählen</string>
     <string name="setup_step4_title_libraries">Bibliotheken</string>
     <string name="setup_step4_instruction_libraries">Emoji- und Gestenbibliotheken herunterladen, um Tippen und Vorschläge zu verbessern.</string>
-    <string name="setup_enable_gesture_typing">Gesten-Tippen aktivieren</string>
-    <string name="setup_gesture_typing_summary">Über Tasten gleiten, um Wörter zu schreiben</string>
     <string name="setup_step5_title_offline_ai">Offline-AI-Integration</string>
     <string name="setup_step5_instruction_offline_ai">Auf dem Gerät ausgeführte GGUF-AI-Modelle für lokales Korrekturlesen und Übersetzen ohne Internet einrichten.</string>
     <string name="setup_step5_title_cloud_ai">AI-Integration</string>

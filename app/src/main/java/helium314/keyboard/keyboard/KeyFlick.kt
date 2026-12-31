@@ -6,7 +6,6 @@ import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.PopupKeySpec
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.settings.Settings
@@ -97,7 +96,7 @@ data class KeyFlick(val label: String?, val icon: String?, val code: Int, val ou
 
         /** All flicks of the [key], or null if it is a normal key. */
         fun allOf(key: Key, keyboard: Keyboard): List<KeyFlick?>? {
-            if (!BuildConfig.FLICK || !keyboard.mId.isFlick || key.isModifier()) return null
+            if (!keyboard.mId.isFlick || key.isModifier()) return null
             val own = key.flicks
             if (!hasLetterFlicks(key, keyboard)) return own
             return letterFlicks(key, keyboard.mId.locale, Settings.getValues().mFlickDownSymbols)

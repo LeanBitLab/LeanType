@@ -35,8 +35,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Дуже активне"</string>
     <string name="bigram_prediction">"Пропозиції наступного слова"</string>
     <string name="bigram_prediction_summary">"Використовувати попереднє слово, щоб надавати пропозиції"</string>
-    <string name="gesture_input">"Увімкнути ввід жестами"</string>
-    <string name="gesture_input_summary">"Вводьте слова, проводячи пальцем по літерах"</string>
     <string name="gesture_preview_trail">"Показувати слід жестів"</string>
     <string name="gesture_floating_preview_text">"Показувати підказки"</string>
     <string name="gesture_space_aware">"Безперервний ввід фраз"</string>
@@ -946,8 +944,6 @@
     <string name="setup_choose_languages_button">Вибрати мови</string>
     <string name="setup_step4_title_libraries">Бібліотеки</string>
     <string name="setup_step4_instruction_libraries">Завантажте бібліотеки емодзі та жестів для поліпшення введення та підказок.</string>
-    <string name="setup_enable_gesture_typing">Увімкнути введення жестами</string>
-    <string name="setup_gesture_typing_summary">Проводьте пальцем по клавішах для введення слів</string>
     <string name="setup_step5_title_offline_ai">Офлайн AI інтеграція</string>
     <string name="setup_step5_instruction_offline_ai">Налаштуйте локальні моделі GGUF AI на пристрої для вичитки та перекладу без інтернету.</string>
     <string name="setup_step5_title_cloud_ai">AI інтеграція</string>

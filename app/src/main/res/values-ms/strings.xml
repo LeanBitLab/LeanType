@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Sangat agresif"</string>
     <string name="bigram_prediction">"Cadangan perkataan seterusnya"</string>
     <string name="bigram_prediction_summary">"Gunakan perkataan sebelumnya dalam membuat cadangan"</string>
-    <string name="gesture_input">"Dayakan taipan gerak isyarat"</string>
-    <string name="gesture_input_summary">"Input perkataan dengan meluncur melalui huruf"</string>
     <string name="gesture_preview_trail">"Tunjukkan jejak gerak isyarat"</string>
     <string name="gesture_floating_preview_text">"Pratonton terapung dinamik"</string>
     <string name="gesture_space_aware">"Gerak isyarat frasa"</string>
@@ -1143,8 +1141,6 @@ Kamus baharu:
     <string name="setup_choose_languages_button">Pilih Bahasa</string>
     <string name="setup_step4_title_libraries">Pustaka</string>
     <string name="setup_step4_instruction_libraries">Muat turun pustaka emoji dan gerak isyarat untuk meningkatkan penaipan dan cadangan.</string>
-    <string name="setup_enable_gesture_typing">Dayakan Penaipan Gerak Isyarat</string>
-    <string name="setup_gesture_typing_summary">Luncurkan merentasi kekunci untuk menaip perkataan</string>
     <string name="setup_step5_title_offline_ai">Penyepaduan AI Luar Talian</string>
     <string name="setup_step5_instruction_offline_ai">Konfigurasikan model AI GGUF pada peranti untuk pruf dan terjemahan setempat tanpa internet.</string>
     <string name="setup_step5_title_cloud_ai">Penyepaduan AI</string>

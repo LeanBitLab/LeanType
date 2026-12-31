@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Maksimal"</string>
     <string name="bigram_prediction">"Forslag til næste ord"</string>
     <string name="bigram_prediction_summary">"Brug det forrige ord til at give forslag"</string>
-    <string name="gesture_input">"Aktivér glidende indtastning"</string>
-    <string name="gesture_input_summary">Indtast et ord ved at glide mellem bogstaverne</string>
     <string name="gesture_preview_trail">"Vis glidende trykspor"</string>
     <string name="gesture_floating_preview_text">"Dynamiske ordeksempler"</string>
     <string name="gesture_space_aware">"Glidende mellemrum"</string>

@@ -35,8 +35,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Bardzo agresywna"</string>
     <string name="bigram_prediction">"Podpowiadaj kolejne słowo"</string>
     <string name="bigram_prediction_summary">"Pokazuj podpowiedzi na podstawie poprzedniego słowa"</string>
-    <string name="gesture_input">"Włącz pisanie gestami"</string>
-    <string name="gesture_input_summary">"Wpisuj słowa, przesuwając palcem po literach"</string>
     <string name="gesture_preview_trail">"Pokazuj ślad gestu"</string>
     <string name="gesture_floating_preview_text">"Dynamiczny podgląd słowa"</string>
     <string name="gesture_space_aware">"Gest wyrażenia"</string>
@@ -990,8 +988,6 @@
     <string name="setup_choose_languages_button">Wybierz języki</string>
     <string name="setup_step4_title_libraries">Biblioteki</string>
     <string name="setup_step4_instruction_libraries">Pobierz biblioteki emoji i gestów, aby ulepszyć pisanie i podpowiedzi.</string>
-    <string name="setup_enable_gesture_typing">Włącz pisanie gestami</string>
-    <string name="setup_gesture_typing_summary">Przesuwaj palcem po klawiszach, aby pisać słowa</string>
     <string name="setup_step5_title_offline_ai">Integracja offline AI</string>
     <string name="setup_step5_instruction_offline_ai">Skonfiguruj modele GGUF AI na urządzeniu do lokalnej korekty i tłumaczenia bez internetu.</string>
     <string name="setup_step5_title_cloud_ai">Integracja AI</string>

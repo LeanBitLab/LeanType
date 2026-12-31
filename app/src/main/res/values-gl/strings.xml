@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Moi agresiva"</string>
     <string name="bigram_prediction">"Suxerir palabra seguinte"</string>
     <string name="bigram_prediction_summary">"Utiliza a palabra anterior para facer suxestións"</string>
-    <string name="gesture_input">"Activar escritura por xestos"</string>
-    <string name="gesture_input_summary">"Pasa o dedo entre as letras para introducir unha palabra"</string>
     <string name="gesture_preview_trail">"Mostrar percorrido dos xestos"</string>
     <string name="gesture_floating_preview_text">"Vista previa flotante dinámica"</string>
     <string name="gesture_space_aware">"Xesto de frase"</string>

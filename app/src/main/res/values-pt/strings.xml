@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Muito agressivo"</string>
     <string name="bigram_prediction">"Sugerir palavra seguinte"</string>
     <string name="bigram_prediction_summary">"Usar a palavra anterior ao fazer sugestões"</string>
-    <string name="gesture_input">"Ativar a escrita com gestos"</string>
-    <string name="gesture_input_summary">"Inserir uma palavra deslizando os dedos pelas letras"</string>
     <string name="gesture_preview_trail">"Mostrar percurso do gesto"</string>
     <string name="gesture_floating_preview_text">"Previsão dinâmica flutuante"</string>
     <string name="gesture_space_aware">"Gesto de frase"</string>
@@ -1012,8 +1010,6 @@
     <string name="setup_choose_languages_button">Escolher idiomas</string>
     <string name="setup_step4_title_libraries">Bibliotecas</string>
     <string name="setup_step4_instruction_libraries">Transfira bibliotecas de emojis e gestos para melhorar a escrita e as sugestões.</string>
-    <string name="setup_enable_gesture_typing">Ativar digitação por gestos</string>
-    <string name="setup_gesture_typing_summary">Deslize sobre as teclas para escrever palavras</string>
     <string name="setup_step5_title_offline_ai">Integração de AI offline</string>
     <string name="setup_step5_instruction_offline_ai">Configure modelos GGUF de AI no dispositivo para revisão e tradução locais sem internet.</string>
     <string name="setup_step5_title_cloud_ai">Integração de AI</string>

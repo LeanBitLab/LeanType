@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Vrlo agresivno"</string>
     <string name="bigram_prediction">"Prijedlozi za sljedeću riječ"</string>
     <string name="bigram_prediction_summary">"Koristi se prethodnom riječi u izradi prijedloga"</string>
-    <string name="gesture_input">"Omogući pisanje kretnjama"</string>
-    <string name="gesture_input_summary">"Unesite riječ klizanjem preko slova"</string>
     <string name="gesture_preview_trail">"Prikaži trag pokreta"</string>
     <string name="gesture_floating_preview_text">"Dinamički plutajući pregled"</string>
     <string name="gesture_space_aware">"Unos izraza kretnjom"</string>
@@ -943,8 +941,6 @@
     <string name="setup_choose_languages_button">Odaberi jezike</string>
     <string name="setup_step4_title_libraries">Biblioteke</string>
     <string name="setup_step4_instruction_libraries">Preuzmite biblioteke emotikona i gesti za poboljšanje tipkanja i prijedloga.</string>
-    <string name="setup_enable_gesture_typing">Omogući tipkanje gestama</string>
-    <string name="setup_gesture_typing_summary">Klizite preko tipki za tipkanje riječi</string>
     <string name="setup_step5_title_offline_ai">Integracija offline AI</string>
     <string name="setup_step5_instruction_offline_ai">Konfigurirajte GGUF AI modele na uređaju za lokalno lektoriranje i prevođenje bez interneta.</string>
     <string name="setup_step5_title_cloud_ai">Integracija AI</string>

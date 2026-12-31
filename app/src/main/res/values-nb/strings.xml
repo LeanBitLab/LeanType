@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Veldig omfattende"</string>
     <string name="bigram_prediction">"Forslag til neste ord"</string>
     <string name="bigram_prediction_summary">"Bruk forrige ord til å lage forslag"</string>
-    <string name="gesture_input">"Aktiver ordføring"</string>
-    <string name="gesture_input_summary">"Skriv inn et ord ved å sveipe langsmed bokstavene"</string>
     <string name="gesture_preview_trail">"Vis bevegelsesspor"</string>
     <string name="gesture_floating_preview_text">"Dynamiske ordforslag"</string>
     <string name="gesture_space_aware">"Frasebevegelse"</string>

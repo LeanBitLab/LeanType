@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"極大幅度更正"</string>
     <string name="bigram_prediction">"建議下一個字詞"</string>
     <string name="bigram_prediction_summary">"根據前一個字詞提供建議"</string>
-    <string name="gesture_input">"啟用滑行輸入"</string>
-    <string name="gesture_input_summary">"以滑動方式寫出字詞中字母來輸入字詞"</string>
     <string name="gesture_preview_trail">"顯示手勢軌跡"</string>
     <string name="gesture_floating_preview_text">"動態浮動預覽"</string>
     <string name="gesture_space_aware">"詞組手勢"</string>
@@ -1092,8 +1090,6 @@
     <string name="setup_choose_languages_button">選擇語言</string>
     <string name="setup_step4_title_libraries">資源庫</string>
     <string name="setup_step4_instruction_libraries">下載表情符號與手勢資源庫，以改善輸入與建議體驗。</string>
-    <string name="setup_enable_gesture_typing">啟用滑行輸入</string>
-    <string name="setup_gesture_typing_summary">在按鍵上滑動即可輸入字詞</string>
     <string name="setup_step5_title_offline_ai">離線 AI 整合</string>
     <string name="setup_step5_instruction_offline_ai">設定裝置端 GGUF AI 模型，無需網際網路即可進行本機校對與翻譯。</string>
     <string name="setup_step5_title_cloud_ai">AI 整合</string>

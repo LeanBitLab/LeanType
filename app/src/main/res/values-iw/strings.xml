@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"מחמיר מאוד"</string>
     <string name="bigram_prediction">"הצעות למילה הבאה"</string>
     <string name="bigram_prediction_summary">שימוש במילה הקודמת ביצירת הצעות</string>
-    <string name="gesture_input">"אפשר הקלדה רציפה"</string>
-    <string name="gesture_input_summary">"הזן מילה על ידי החלקת האצבע מאות לאות"</string>
     <string name="gesture_preview_trail">"הצגת שובל תנועות"</string>
     <string name="gesture_floating_preview_text">"תצוגה צפה דינמית"</string>
     <string name="gesture_space_aware">"הקלדה רציפה של משפט"</string>
@@ -951,8 +949,6 @@
     <string name="setup_choose_languages_button">בחר שפות</string>
     <string name="setup_step4_title_libraries">ספריות</string>
     <string name="setup_step4_instruction_libraries">הורד ספריות אימוג\'י ומחוות כדי לשפר את ההקלדה וההצעות.</string>
-    <string name="setup_enable_gesture_typing">הפעל הקלדה במחוות</string>
-    <string name="setup_gesture_typing_summary">החלק על פני מקשים כדי להקליד מילים</string>
     <string name="setup_step5_title_offline_ai">שילוב AI לא מקוון</string>
     <string name="setup_step5_instruction_offline_ai">הגדר מודלי GGUF AI במכשיר להגהה ותרגום מקומיים ללא אינטרנט.</string>
     <string name="setup_step5_title_cloud_ai">שילוב AI</string>

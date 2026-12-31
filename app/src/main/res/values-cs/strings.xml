@@ -35,8 +35,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Velmi agresivní"</string>
     <string name="bigram_prediction">"Návrhy dalšího slova"</string>
     <string name="bigram_prediction_summary">"Návrhy na základě předchozího slova"</string>
-    <string name="gesture_input">"Aktivovat psaní gesty"</string>
-    <string name="gesture_input_summary">"Zadávat slova přejetím po písmenech"</string>
     <string name="gesture_preview_trail">"Zobrazovat stopu gesta"</string>
     <string name="gesture_floating_preview_text">"Dynamický plovoucí náhled"</string>
     <string name="gesture_space_aware">"Frázové gesto"</string>
@@ -945,8 +943,6 @@
     <string name="setup_choose_languages_button">Vybrat jazyky</string>
     <string name="setup_step4_title_libraries">Knihovny</string>
     <string name="setup_step4_instruction_libraries">Stáhněte si knihovny emotikonů a gest pro vylepšení psaní a návrhů.</string>
-    <string name="setup_enable_gesture_typing">Povolit psaní gesty</string>
-    <string name="setup_gesture_typing_summary">Posouváním po klávesách pište slova</string>
     <string name="setup_step5_title_offline_ai">Integrace offline AI</string>
     <string name="setup_step5_instruction_offline_ai">Nakonfigurujte GGUF AI modely v zařízení pro místní korektury a překlad bez internetu.</string>
     <string name="setup_step5_title_cloud_ai">Integrace AI</string>

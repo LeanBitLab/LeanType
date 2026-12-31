@@ -67,6 +67,8 @@ class KeyboardLayoutSet internal constructor(
         var mNumberRowEnabled: Boolean = false
         var mNumberRowInSymbols: Boolean = false
         var mCompactNumberRowInSymbols: Boolean = false
+        var mFlickTyping: Boolean = false
+        var mFullKeyboardSwipe: Boolean = false
         var mLanguageSwitchKeyEnabled: Boolean = false
         var mEmojiKeyEnabled: Boolean = false
         var mOneHandedModeEnabled: Boolean = false
@@ -198,6 +200,16 @@ class KeyboardLayoutSet internal constructor(
             return this
         }
 
+        fun setFlickTyping(enabled: Boolean): Builder {
+            mParams.mFlickTyping = enabled
+            return this
+        }
+
+        fun setFullKeyboardSwipe(enabled: Boolean): Builder {
+            mParams.mFullKeyboardSwipe = enabled
+            return this
+        }
+
         fun setLanguageSwitchKeyEnabled(enabled: Boolean): Builder {
             mParams.mLanguageSwitchKeyEnabled = enabled
             return this
@@ -233,6 +245,8 @@ class KeyboardLayoutSet internal constructor(
                 .setNumberRowEnabled(settingsValues.mShowsNumberRow)
                 .setNumberRowInSymbolsEnabled(settingsValues.mShowsNumberRowInSymbols)
                 .setCompactNumberRowInSymbolsEnabled(settingsValues.mCompactNumberRowInSymbols)
+                .setFlickTyping(settingsValues.mFlickTyping)
+                .setFullKeyboardSwipe(settingsValues.mFullKeyboardSwipe != KeyboardActionListener.SWIPE_NO_ACTION)
                 .setLanguageSwitchKeyEnabled(settingsValues.isLanguageSwitchKeyEnabled())
                 .setEmojiKeyEnabled(settingsValues.mShowsEmojiKey)
                 .setSplitLayoutEnabled(settingsValues.mIsSplitKeyboardEnabled && !FloatingKeyboardManager.isFloatingMode(mContext))

@@ -43,12 +43,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_MORE
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_NORMAL
 import helium314.keyboard.keyboard.internal.keyboard_parser.hasLocalizedNumberRow
 import helium314.keyboard.keyboard.internal.keyboard_parser.morePopupKeysResId
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.gesture.SwipeDecoder
-import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
-import helium314.keyboard.settings.preferences.LoadGestureLibPreference
-import helium314.keyboard.settings.preferences.isGestureLibInstalled
 import helium314.keyboard.latin.handwriting.HandwritingModelImporter
 import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue
@@ -190,30 +185,6 @@ fun SubtypeScreen(
                     Column(Modifier.padding(vertical = 4.dp, horizontal = 8.dp)) {
                         PreferenceCategory(stringResource(R.string.settings_category_configuration))
                         MainLayoutRow(currentSubtype, customMainLayouts) { setCurrentSubtype(it) }
-                        if (BuildConfig.FLICK && !LayoutParser.isKanaGridLayout(currentSubtype.mainLayoutName() ?: SubtypeLocaleUtils.QWERTY, ctx)) {
-                            val glide = currentSubtype.getExtraValueOf(ExtraValue.GLIDE_TYPING).toBoolean()
-                            WithSmallTitle(stringResource(R.string.fine_tune_gesture_title)) {
-                                ActionRow {
-                                    Text(stringResource(R.string.gesture_input),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .padding(start = 10.dp)
-                                    )
-                                    Switch(
-                                        checked = glide,
-                                        onCheckedChange = {
-                                            setCurrentSubtype(
-                                                if (it) currentSubtype.with(ExtraValue.GLIDE_TYPING, "true")
-                                                else currentSubtype.without(ExtraValue.GLIDE_TYPING)
-                                            )
-                                        }
-                                    )
-                                }
-                                if (glide && !isGestureLibInstalled(ctx) && !SwipeDecoder.isInstalled(ctx)
-                                    && (BuildConfig.BUILD_TYPE != "nouserlib" || SwipeDecoder.available))
-                                    LoadGestureLibPreference(stringResource(R.string.load_gesture_library))
-                            }
-                        }
                         if (availableLocalesForScript.isNotEmpty()) {
                             WithSmallTitle(stringResource(R.string.secondary_locale)) {
                                 ActionRow(onClick = { showSecondaryLocaleDialog = true }) {

@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Zeer agressief"</string>
     <string name="bigram_prediction">"Suggesties voor volgend woord"</string>
     <string name="bigram_prediction_summary">"Het vorige woord gebruiken bij het doen van suggesties"</string>
-    <string name="gesture_input">Typen met gebaren inschakelen</string>
-    <string name="gesture_input_summary">Voer een woord in door van letter naar letter te vegen</string>
     <string name="gesture_preview_trail">Veegspoor weergeven</string>
     <string name="gesture_floating_preview_text">"Dynamisch zwevend voorbeeld"</string>
     <string name="gesture_space_aware">Woordgroepen gebaren</string>
@@ -993,8 +991,6 @@
     <string name="setup_choose_languages_button">Talen kiezen</string>
     <string name="setup_step4_title_libraries">Bibliotheken</string>
     <string name="setup_step4_instruction_libraries">Download emoji- en gebarenbibliotheken om typen en suggesties te verbeteren.</string>
-    <string name="setup_enable_gesture_typing">Veegtypen inschakelen</string>
-    <string name="setup_gesture_typing_summary">Glij over toetsen om woorden te typen</string>
     <string name="setup_step5_title_offline_ai">Offline AI-integratie</string>
     <string name="setup_step5_instruction_offline_ai">Configureer GGUF AI-modellen op het apparaat voor lokale proeflezing en vertaling zonder internet.</string>
     <string name="setup_step5_title_cloud_ai">AI-integratie</string>

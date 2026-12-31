@@ -113,7 +113,8 @@ The features most people use, each with the section that explains it. Everything
 | **Emoji Search** | Search emojis by name/keyword directly from the emoji palette. | `Emoji Key > Search Icon` |
 | **Blocked Words Blacklist** | Prevent unwanted words from being suggested with regex pattern matching. | `Languages & Layouts > Dictionaries > Blocked words` |
 | **Smart Learning & Boost** | Adjustable personal dictionary learning threshold (3-10 times) and temporary session word boost. | `Languages & Layouts > Dictionaries > Learning threshold` |
-| **Gesture Typing** | Swipe typing needs a separately loaded gesture typing library. | `Gestures & swipes > Configuration > Enable gesture typing` |
+| **Gesture Typing** | Swipe typing needs a separately loaded gesture typing library. | `Gestures & swipes > Configuration > Swipe on letters` |
+| **Flick Typing** | A short swipe up on a key types its symbol, down its capital letter. Replaces gesture typing. | `Gestures & swipes > Configuration > Swipe on letters` |
 | **Direct Switch Target IME** | Fast 1-tap switching to another configured IME using custom keycode `-10076`. | `Preferences > Additional keys > Direct Switch Target IME` |
 | **Custom Layout Profiles** | Up to 5 custom secondary layouts, opened with their own keycodes. | `Languages & Layouts > Secondary layouts` |
 | **In-App Update Checker** | Checks GitHub releases with changelogs and 1-tap release viewing (`standard` flavor). | `Settings > Updates` |
@@ -1360,7 +1361,7 @@ graph LR
 </details>
 <details><summary><b>Settings → Gestures & swipes</b> (25)</summary>
 
-- **Configuration**: Flick distance, Flick down for symbols, Enable gesture typing, Load gesture typing library
+- **Configuration**: Swipe on letters, Flick distance, Flick down for symbols, Load gesture typing library
 - **Visuals & Preview**: Show gesture trail, Floating preview, Dynamic floating preview, Gesture trail lifespan, Phrase gesture, Rapid typing cooldown, Autospace before gesture typing a word, Autospace after gesture typing a word
 - **Advanced Gestures**: Horizontal spacebar swipe gesture, Delete swipe, Delete word by word, Full keyboard swipe gesture, Full-screen touchpad
 - **Swipe gestures and touchpad**: Horizontal swipe threshold, Cursor swipe distance, Vertical swipe threshold, Vertical up spacebar swipe gesture, Vertical down spacebar swipe gesture, Toolbar swipe up gesture, Toolbar swipe down gesture, Touchpad sensitivity

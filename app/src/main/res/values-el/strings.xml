@@ -35,8 +35,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Πολύ υψηλή λεπτομέρεια"</string>
     <string name="bigram_prediction">"Προτάσεις επόμενων λέξεων"</string>
     <string name="bigram_prediction_summary">"Χρήση της προηγούμενης λέξης για τη δημιουργία προτάσεων"</string>
-    <string name="gesture_input">"Ενεργ. πληκτρολ. με κινήσεις"</string>
-    <string name="gesture_input_summary">"Εισαγάγετε μια λέξη με ολίσθηση μεταξύ των γραμμάτων"</string>
     <string name="gesture_preview_trail">"Εμφάνιση διαδρομής χειρονομίας"</string>
     <string name="gesture_floating_preview_text">"Προεπισκόπ. δυναμικής κίνησης"</string>
     <string name="gesture_space_aware">"Εισαγωγή φράσεων με κίνηση"</string>
@@ -1051,8 +1049,6 @@
     <string name="setup_choose_languages_button">Επιλογή γλωσσών</string>
     <string name="setup_step4_title_libraries">Βιβλιοθήκες</string>
     <string name="setup_step4_instruction_libraries">Κάντε λήψη βιβλιοθηκών emoji και χειρονομιών για βελτίωση της πληκτρολόγησης και των προτάσεων.</string>
-    <string name="setup_enable_gesture_typing">Ενεργοποίηση πληκτρολόγησης με χειρονομίες</string>
-    <string name="setup_gesture_typing_summary">Σύρετε στα πλήκτρα για να γράψετε λέξεις</string>
     <string name="setup_step5_title_offline_ai">Ενσωμάτωση AI εκτός σύνδεσης</string>
     <string name="setup_step5_instruction_offline_ai">Διαμορφώστε μοντέλα GGUF AI στη συσκευή για τοπική διόρθωση και μετάφραση χωρίς διαδίκτυο.</string>
     <string name="setup_step5_title_cloud_ai">Ενσωμάτωση AI</string>

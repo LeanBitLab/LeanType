@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Zelo agresivno"</string>
     <string name="bigram_prediction">"Predlogi za naslednjo besedo"</string>
     <string name="bigram_prediction_summary">"Pri predlogu upoštevaj prejšnjo besedo"</string>
-    <string name="gesture_input">"Omogoči vnos s potezo"</string>
-    <string name="gesture_input_summary">"Vnos besede s podrsavanjem od črke do črke"</string>
     <string name="gesture_preview_trail">"Prikaži pot poteze"</string>
     <string name="gesture_floating_preview_text">"Dinamični plavajoči predogled"</string>
     <string name="gesture_space_aware">"Vnos besed s potezami"</string>

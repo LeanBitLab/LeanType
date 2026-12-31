@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Nagyon agresszív"</string>
     <string name="bigram_prediction">"Következő szóra vonatkozó javaslatok"</string>
     <string name="bigram_prediction_summary">"Az előző szó felhasználása a javaslatoknál"</string>
-    <string name="gesture_input">Kézmozdulat-gépelés engedélyezése</string>
-    <string name="gesture_input_summary">Szó beírása a betűkön való csúsztatással</string>
     <string name="gesture_preview_trail">Kézmozdulat nyomának megjelenítése</string>
     <string name="gesture_floating_preview_text">"Dinamikus lebegő előnézet"</string>
     <string name="gesture_space_aware">Kifejezés-ujjmozdulat</string>
@@ -943,8 +941,6 @@
     <string name="setup_choose_languages_button">Nyelvek kiválasztása</string>
     <string name="setup_step4_title_libraries">Könyvtárak</string>
     <string name="setup_step4_instruction_libraries">Töltsön le emoji és gesztuskönyvtárakat a gépelés és a javaslatok javításához.</string>
-    <string name="setup_enable_gesture_typing">Gesztusalapú gépelés engedélyezése</string>
-    <string name="setup_gesture_typing_summary">Csúsztassa ujját a billentyűkön a szavak beírásához</string>
     <string name="setup_step5_title_offline_ai">Offline AI integráció</string>
     <string name="setup_step5_instruction_offline_ai">Konfigurálja az eszközön futó GGUF AI modelleket a helyi lektoráláshoz és fordításhoz internet nélkül.</string>
     <string name="setup_step5_title_cloud_ai">AI integráció</string>

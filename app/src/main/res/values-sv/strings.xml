@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Mycket aggressivt"</string>
     <string name="bigram_prediction">"Föreslå nästa ord"</string>
     <string name="bigram_prediction_summary">"Ge förslag utifrån föregående ord"</string>
-    <string name="gesture_input">"Aktivera svepskrivning"</string>
-    <string name="gesture_input_summary">"Skriv genom att dra från tecken till tecken utan att lyfta handen"</string>
     <string name="gesture_preview_trail">"Visa spår efter rörelse"</string>
     <string name="gesture_floating_preview_text">Dynamisk flytande förhandsvis.</string>
     <string name="gesture_space_aware">"Frasrörelse"</string>

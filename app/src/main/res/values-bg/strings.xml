@@ -34,8 +34,6 @@
     <string name="auto_correction_threshold_mode_very_aggressive">"Много агресивно"</string>
     <string name="bigram_prediction">"Предл. за следваща дума"</string>
     <string name="bigram_prediction_summary">"Използване на предишната дума при даване на предложения"</string>
-    <string name="gesture_input">"Актив. на въвеждане чрез жест"</string>
-    <string name="gesture_input_summary">"Въвеждане на дума чрез плъзгане на пръст през буквите"</string>
     <string name="gesture_preview_trail">"Следа от жестовете"</string>
     <string name="gesture_floating_preview_text">Динамична плаваща визуализация</string>
     <string name="gesture_space_aware">"Жест за фрази"</string>
@@ -980,8 +978,6 @@
     <string name="setup_choose_languages_button">Избор на езици</string>
     <string name="setup_step4_title_libraries">Библиотеки</string>
     <string name="setup_step4_instruction_libraries">Изтеглете библиотеки за емоджи и жестове за по-добро писане и предложения.</string>
-    <string name="setup_enable_gesture_typing">Активиране на въвеждане с жестове</string>
-    <string name="setup_gesture_typing_summary">Плъзгайте през клавишите за въвеждане на думи</string>
     <string name="setup_step5_title_offline_ai">Интеграция на офлайн AI</string>
     <string name="setup_step5_instruction_offline_ai">Конфигурирайте локални GGUF AI модели за редакция и превод без интернет.</string>
     <string name="setup_step5_title_cloud_ai">Интеграция на AI</string>
