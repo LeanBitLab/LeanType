@@ -77,9 +77,10 @@ object VoiceDownloadDispatcher {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) = withContext(Dispatchers.IO) {
-        if (!pluginManager.isPluginInstalled()) {
+        // before the download: without the plugin the model cannot be imported
+        if (!pluginManager.bindIfNeeded()) {
             withContext(Dispatchers.Main) {
-                onError(context.getString(R.string.voice_plugin_not_installed))
+                onError(pluginManager.bindError)
             }
             return@withContext
         }
