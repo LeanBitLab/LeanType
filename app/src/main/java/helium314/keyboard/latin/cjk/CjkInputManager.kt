@@ -189,6 +189,13 @@ class CjkInputManager private constructor(private val context: Context) {
             return
         }
 
+        // The app emptied the field, e.g. after sending a message: the engine would add the old text again with the next key.
+        // Ask the editor, because the update can also be a late one from before the current composition.
+        if (newSelStart == 0 && composingSpanStart < 0 && ic?.getTextBeforeCursor(1, 0)?.isEmpty() == true) {
+            clearComposition(ic)
+            return
+        }
+
         // Only validate cursor bounds if editor accurately reports the composing span
         if (composingSpanStart >= 0 && composingSpanEnd >= composingSpanStart) {
             if (newSelStart < composingSpanStart || newSelEnd > composingSpanEnd) {
