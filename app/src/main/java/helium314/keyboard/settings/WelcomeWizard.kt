@@ -68,6 +68,7 @@ import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.UncachedInputMethodManagerUtils
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.settings.dialogs.hasNightColors
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.LoadEmojiLibPreference
 import helium314.keyboard.settings.preferences.LoadGestureLibPreference
@@ -421,6 +422,7 @@ fun WelcomeWizard(
                         SetupSettings(
                             Settings.PREF_THEME_STYLE,
                             Settings.PREF_THEME_COLORS,
+                            if (hasNightColors(LocalContext.current.prefs())) Settings.PREF_THEME_COLORS_NIGHT else null,
                             Settings.PREF_THEME_KEY_BORDERS,
                             Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
                             Settings.PREF_SHOW_NUMBER_ROW,
@@ -737,9 +739,9 @@ private fun SetupMainDictionaries(subtypes: List<InputMethodSubtype>) {
 
 /** the same preferences as on the settings screens, grouped on one background */
 @Composable
-private fun SetupSettings(vararg keys: String) {
+private fun SetupSettings(vararg keys: String?) {
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)) {
-        keys.forEach { SettingsActivity.settingsContainer[it]?.Preference() }
+        keys.filterNotNull().forEach { SettingsActivity.settingsContainer[it]?.Preference() }
     }
 }
 

@@ -14,6 +14,7 @@ import helium314.keyboard.latin.utils.ScreenProfile
 import helium314.keyboard.latin.utils.ScreenProfileProvider
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.settings.dialogs.hasNightColors
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.SettingsWithoutKey
@@ -26,7 +27,7 @@ fun ThemeScreen(onClickBack: () -> Unit) {
     // recompose when a setting changes, some rows depend on others
     val prefChanged = ((ctx.getActivity() as? SettingsActivity)?.prefChanged ?: MutableStateFlow(0)).collectAsState()
     if (prefChanged.value < 0) return
-    val dayNightMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
+    val dayNightMode = hasNightColors(prefs)
     val borders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
     val items = listOf(
         R.string.theme_colors,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import android.os.Build
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
@@ -45,6 +46,7 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.common.decodeBase36
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
@@ -69,6 +71,15 @@ import androidx.core.content.edit
 
 /** marks a category title in the list, can't be part of a theme name */
 private const val HEADER = "\u0000"
+
+/** Whether the night has its own colors, see KeyboardTheme.getColorsForCurrentTheme */
+fun hasNightColors(prefs: SharedPreferences) =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
+
+/** Says that the colors are for the day while the night has its own, otherwise a choice made in dark mode seems to do nothing. */
+@Composable
+fun dayColorsTitle(setting: Setting) =
+    if (hasNightColors(LocalContext.current.prefs())) "${setting.title} (${stringResource(R.string.day_or_night_day)})" else setting.title
 
 @Composable
 fun ColorThemePickerDialog(
@@ -125,7 +136,7 @@ fun ColorThemePickerDialog(
         confirmButtonText = stringResource(R.string.add),
         neutralButtonText = stringResource(R.string.load),
         onNeutral = { showLoadDialog = true },
-        title = { Text(setting.title) },
+        title = { Text(if (isNight) setting.title else dayColorsTitle(setting)) },
         content = {
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.bodyLarge
