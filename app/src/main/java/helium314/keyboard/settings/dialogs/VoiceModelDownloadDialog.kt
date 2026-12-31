@@ -107,14 +107,14 @@ fun VoiceModelDownloadDialog(
                     )
                 }
 
-                // folded lists still show the model that is installed or downloading
+                // folded lists still show the models for the enabled languages, and the one that is installed or downloading
                 val isInUse = { model: VoiceModelItem ->
                     activeDownloadingId == model.id || isWhisperInstalled && installedWhisperId == model.id
                 }
 
                 var showTinyAsr by rememberSaveable { mutableStateOf(false) }
                 FoldableCategory("TinyASR (${stringResource(R.string.button_default)})", showTinyAsr) { showTinyAsr = !showTinyAsr }
-                (recommended + (VoiceModelRegistry.tinyAsrModels - recommended)).filter { showTinyAsr || isInUse(it) }.forEach { showModel(it) }
+                (recommended + (VoiceModelRegistry.tinyAsrModels - recommended)).filter { showTinyAsr || it in recommended || isInUse(it) }.forEach { showModel(it) }
 
                 var showWhisper by rememberSaveable { mutableStateOf(false) }
                 FoldableCategory("Whisper", showWhisper) { showWhisper = !showWhisper }

@@ -214,7 +214,7 @@ LeanType offers a flexible translation architecture supporting all app flavors:
 LeanType integrates high-accuracy, private speech-to-text powered by OpenAI's Whisper architecture via `whisper.cpp` and the [LeanType Voice Plugin](https://github.com/LeanBitLab/LeanType-Voice-Plugin).
 
 ### TinyASR Models (Default)
-From LeanType v4.4.7-beta4 with voice plugin v1.1.0, the first list holds the [TinyASR](https://github.com/dkaraush/tinyasr) packs, those for your keyboard languages on top: 30 to 40 MB, fast, and accurate for the one to six languages they contain (38 packs, more than 70 languages). They don't detect the language: **Auto-detect** uses the keyboard language. The plugin holds one model at a time.
+From LeanType v4.4.7-beta4 with voice plugin v1.1.0, the first list holds the [TinyASR](https://github.com/dkaraush/tinyasr) packs, those for your enabled keyboard languages on top and visible without opening the list: 30 to 40 MB, fast, and accurate for the one to six languages they contain (38 packs, more than 70 languages). They don't detect the language: **Auto-detect** uses the keyboard language. The plugin holds one model at a time.
 
 ### Available Whisper Models
 The built-in downloads are the official LeanType models (quantized Q5_1, from [leantype-whisper-models](https://github.com/LeanBitLab/leantype-whisper-models)):
