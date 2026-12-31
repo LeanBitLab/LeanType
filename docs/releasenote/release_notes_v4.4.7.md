@@ -9,7 +9,7 @@ Keep LeanType fast and independent. As a community-funded, open-source project, 
 - **Thanks to the contributors behind Flick**: @Kommynct (flick typing, #1187, and flick hints on the keys, #1188) and @AsafMah (shortcut actions, #241), whose ideas and pull requests it is based on.
 
 ### Fixed
-- **Voice plugin reported as not installed (LeanType-Voice-Plugin#12)**: On some Motorola Edge 50 phones Android tells LeanType that the voice plugin's service does not exist, although the plugin is installed, until it is reinstalled. LeanType now looks for the service in a second way when the first one finds nothing. We can't reproduce this ourselves, so please tell us whether it helps. If voice input still fails, the log from the About screen now shows what each attempt found.
+- **Voice plugin reported as not installed (LeanType-Voice-Plugin#12)**: On some Motorola phones the "Manage background apps" battery setting hides the installed voice plugin from LeanType. LeanType can't prevent this, but it no longer says that the plugin is not installed: it now names the setting to turn off. The log from the About screen also shows what each connection attempt found.
 - **Leaving caps lock (#1331, #883)**: After a long press on shift turned caps lock on, one tap on shift now turns it off again.
 
 ### Maintenance

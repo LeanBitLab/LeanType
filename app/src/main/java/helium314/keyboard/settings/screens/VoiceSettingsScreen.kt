@@ -633,7 +633,7 @@ fun VoiceSettingsScreen(
             val message = when {
                 isPluginInstalled && updateAvailable -> stringResource(R.string.voice_plugin_update_available_msg, pluginVersion.orEmpty(), remoteVersion.orEmpty())
                 isPluginConnected -> stringResource(R.string.voice_plugin_active_msg, pluginVersion ?: "v1.0.0")
-                isPluginInstalled -> stringResource(R.string.voice_plugin_disconnected_msg)
+                isPluginInstalled -> pluginManager.bindError.ifEmpty { stringResource(R.string.voice_plugin_disconnected_msg) }
                 remoteVersion != null -> stringResource(R.string.voice_plugin_download_latest_msg, remoteVersion.orEmpty())
                 else -> stringResource(R.string.voice_plugin_download_required_msg)
             }

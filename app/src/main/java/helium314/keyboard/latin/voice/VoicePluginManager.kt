@@ -3,6 +3,7 @@ package helium314.keyboard.latin.voice
 
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Build
 import com.leanbitlab.leantype.gif.SigningCerts
 import android.content.ComponentName
 import android.content.Context
@@ -84,7 +85,13 @@ class VoicePluginManager(
         this.connectionListener = listener
     }
 
-    fun isPluginInstalled(): Boolean = serviceIntents().any(::isServiceFound)
+    /** Also true while the phone hides the plugin's service, see [serviceIntents]: then [bindIfNeeded] fails */
+    fun isPluginInstalled(): Boolean = try {
+        context.packageManager.getPackageInfo(getPluginPackageName(), 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
 
     private fun isServiceFound(intent: Intent) = context.packageManager.queryIntentServices(intent, 0).isNotEmpty()
 
@@ -173,6 +180,7 @@ class VoicePluginManager(
             }
         }
         isConnecting = true
+        bindError = ""
         val flags = Context.BIND_AUTO_CREATE or Context.BIND_NOT_FOREGROUND
         val success = serviceIntents().any { intent ->
             Log.i(TAG, "Binding to voice plugin service: ${intent.component ?: intent.action}")
@@ -189,9 +197,13 @@ class VoicePluginManager(
 
         if (!success) {
             isConnecting = false
-            bindError = if (isPluginInstalled())
-                "Android refused to start the voice plugin. Restart the phone or reinstall the plugin."
-            else context.getString(R.string.voice_plugin_not_installed)
+            bindError = when {
+                !isPluginInstalled() -> context.getString(R.string.voice_plugin_not_installed)
+                // voice plugin issue 12: Motorola's battery manager hides the service until it is turned off
+                serviceIntents().none(::isServiceFound) && Build.MANUFACTURER.equals("motorola", ignoreCase = true) ->
+                    "Your phone hides the voice plugin from LeanType. Turn off \"Manage background apps\" in Settings > Battery."
+                else -> "Android refused to start the voice plugin. Restart the phone or reinstall the plugin."
+            }
             Log.e(TAG, "bindService failed: $bindError (${pluginState(component.packageName)})")
         }
         return success
@@ -380,9 +392,8 @@ class VoicePluginManager(
 
     suspend fun getOrAwaitEngine(timeoutMs: Long = 5000L): IVoiceEngine? {
         if (isPluginConnected()) return engine
-        if (!isPluginInstalled()) return null
+        if (!isPluginInstalled() || !bindIfNeeded()) return null
 
-        bindIfNeeded()
         return withTimeoutOrNull(timeoutMs) {
             while (!isPluginConnected()) {
                 delay(50L)

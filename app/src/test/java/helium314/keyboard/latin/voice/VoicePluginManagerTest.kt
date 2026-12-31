@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.PackageInfo
 import android.content.pm.ResolveInfo
 import android.content.pm.ServiceInfo
 import android.os.Binder
@@ -14,12 +15,16 @@ import android.os.IBinder
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.leanbitlab.leantype.voice.VoiceEngineInfo
+import helium314.keyboard.latin.R
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowBuild
 import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -34,6 +39,8 @@ class VoicePluginManagerTest {
         var unbindCalls = 0
         /** as on the phones of voice plugin issue 12: the service does not exist when asked for by name */
         var hideComponent = false
+        /** as on Motorola phones with "Manage background apps": not found by action either */
+        var hideService = false
         var lastConn: ServiceConnection? = null
         private var activeConn: ServiceConnection? = null
 
@@ -43,7 +50,7 @@ class VoicePluginManagerTest {
 
         override fun bindService(service: Intent, conn: ServiceConnection, flags: Int): Boolean {
             bindCalls++
-            if (hideComponent && service.component != null) return false
+            if (hideService || hideComponent && service.component != null) return false
             lastConn = conn
             activeConn = conn
             return true
@@ -92,12 +99,37 @@ class VoicePluginManagerTest {
             Intent("com.leanbitlab.leantype.voice.offline.ENGINE").setPackage(service.packageName),
             ResolveInfo().apply { serviceInfo = service }
         )
-        assertTrue(manager.isPluginInstalled())
         assertTrue(manager.bindIfNeeded())
         assertEquals(2, fakeContext.bindCalls)
         assertEquals(1, fakeContext.unbindCalls) // the refused one is released
         fakeContext.simulateConnected()
         assertTrue(manager.isPluginConnected())
+    }
+
+    @Test
+    fun aMissingPluginIsReportedAsNotInstalled() {
+        fakeContext.hideService = true
+        assertFalse(manager.isPluginInstalled())
+        assertFalse(manager.bindIfNeeded())
+        assertEquals(fakeContext.getString(R.string.voice_plugin_not_installed), manager.bindError)
+    }
+
+    @Test
+    fun anInstalledPluginWithHiddenServiceIsNotReportedAsNotInstalled() {
+        fakeContext.hideService = true
+        shadowOf(fakeContext.packageManager).installPackage(PackageInfo().apply {
+            packageName = "com.leanbitlab.leantype.voice.offline"
+        })
+        assertTrue(manager.isPluginInstalled())
+        assertFalse(manager.bindIfNeeded())
+        assertTrue("reinstall the plugin" in manager.bindError, manager.bindError)
+
+        ShadowBuild.setManufacturer("motorola")
+        assertFalse(manager.bindIfNeeded())
+        assertTrue("Manage background apps" in manager.bindError, manager.bindError)
+
+        // an import fails at once instead of waiting for a connection
+        assertNull(runBlocking { withTimeout(1000) { manager.getOrAwaitEngine() } })
     }
 
     @Test
