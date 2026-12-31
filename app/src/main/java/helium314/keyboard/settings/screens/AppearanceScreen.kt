@@ -34,6 +34,7 @@ import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
 import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.dialogs.ColorThemePickerDialog
+import helium314.keyboard.settings.dialogs.dayColorsTitle
 import helium314.keyboard.settings.dialogs.CustomizeIconsDialog
 import helium314.keyboard.settings.dialogs.InfoDialog
 import helium314.keyboard.settings.initPreview
@@ -171,7 +172,7 @@ fun createThemeSettings(context: Context) = listOf(
             Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
         var showDialog by rememberSaveable { mutableStateOf(false) }
         Preference(
-            name = setting.title,
+            name = dayColorsTitle(setting),
             description = (prefs.getString(setting.key, Defaults.PREF_THEME_COLORS) ?: Defaults.PREF_THEME_COLORS).getStringResourceOrName("theme_name_", ctx),
             onClick = { showDialog = true }
         )
