@@ -402,8 +402,15 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         if (isBlacklisted(suggestion)) return
         val preferredGroup = currentlyPreferredDictionaryGroup
         val lowerCasedSuggestion = suggestion.lowercase(preferredGroup.locale)
-        val isMainDictWord = preferredGroup.getDict(Dictionary.TYPE_MAIN)?.isValidWord(lowerCasedSuggestion) == true
-        val recordAsAutoCap = wasAutoCapitalized || (suggestion != lowerCasedSuggestion && isMainDictWord)
+        val mainDict = preferredGroup.getDict(Dictionary.TYPE_MAIN)
+        val knownLowercase = mainDict?.isValidWord(lowerCasedSuggestion) == true
+        // A lowercase variant of a capitalized word must not start the personal dictionary
+        // counter or enter history. An exact spelling in another active dictionary still wins.
+        val capitalized = if (knownLowercase) null
+            else mainDict?.capitalizedSpelling(suggestion, lowerCasedSuggestion, preferredGroup.locale)
+        if (capitalized != null && suggestion != capitalized && !isValidSuggestionWord(suggestion)) return
+        val recordAsAutoCap = (wasAutoCapitalized && capitalized == null) ||
+            (suggestion != lowerCasedSuggestion && knownLowercase)
 
         // Record in session boost for personalized ranking across restarts
         // the auto-add to the personal dictionary counts words here too, and is a separate opt-in
@@ -449,6 +456,16 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         ) {
             addToPersonalDictionaryIfInvalidButInHistory(suggestion, wasAutoCapitalized)
         }
+    }
+
+    private fun Dictionary.capitalizedSpelling(word: String, lowercase: String, locale: Locale): String? {
+        if (lowercase.firstOrNull()?.isLowerCase() != true) return null
+        val capitalized = StringUtils.capitalizeFirstCodePoint(lowercase, locale)
+        if (word != lowercase && word != capitalized) return null // deliberate mixed case
+        if (isValidWord(capitalized)) return capitalized
+        // Some dictionaries only contain straight apostrophes.
+        if ('’' !in lowercase || isValidWord(lowercase.replace('’', '\''))) return null
+        return capitalized.replace('’', '\'').takeIf { isValidWord(it) }
     }
 
     private fun addWordToUserHistory(
@@ -1027,9 +1044,10 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
     override fun isLowercaseFormMainDictWord(word: String): Boolean = dictionaryGroups.any { it.isLowercaseFormMainDictWord(word) }
 
-    // this is unused, so leave it for now (redirecting to isValidWord seems to defeat the purpose...)
+    // Query the dictionaries directly. Spelling caches can also contain learned entries.
     override fun isValidSuggestionWord(word: String): Boolean {
-        return isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, dictionaryGroups[0])
+        // A spelling in a secondary language also takes precedence over a case correction.
+        return dictionaryGroups.any { isValidWord(word, DICTIONARY_TYPES_EXCLUDING_HISTORY, it) }
     }
 
     // todo: move into dictionaryGroup?

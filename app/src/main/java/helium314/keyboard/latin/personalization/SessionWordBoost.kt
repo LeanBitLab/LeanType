@@ -53,16 +53,13 @@ class SessionWordBoost private constructor(
         if (rawNormalized.length <= 1) return // skip single chars
         val normalized = if (wasAutoCapitalized) rawNormalized.lowercase() else rawNormalized
         val now = System.currentTimeMillis()
+        // The facilitator already chose the casing to learn. Falling back on writes would
+        // keep incrementing an old lowercase typo when the capitalized word is committed.
         val existing = entries[normalized]
-            ?: entries[normalized.lowercase()]
 
         if (existing != null) {
             existing.count++
             existing.lastSeenMs = now
-            if (wasAutoCapitalized && existing.word != normalized) {
-                entries.remove(existing.word)
-                entries[normalized] = existing
-            }
         } else {
             entries[normalized] = WordEntry(normalized, 1, now, now)
             evictIfNeeded()
