@@ -1372,6 +1372,7 @@ New dictionary:
     <string name="select_color_accent">Accent</string>
     <!-- Selection: gesture color. -->
     <string name="select_color_gesture">Gesture input</string>
+    <string name="select_color_training_feedback">Training feedback</string>
     <!-- Selection: toolbar background color. -->
     <string name="select_color_strip_background">Toolbar background</string>
     <!-- Selection: toolbar keys / icons color. -->

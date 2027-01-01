@@ -508,6 +508,7 @@ class DefaultColors (
     private var keyboardBackground: Drawable? = null,
     private val stripBackgroundOverride: Int? = null,
     private val toolbarKeyOverride: Int? = null,
+    override val trainingFeedback: Int? = null,
     /** own colors for the auto-correction, the typed word and the other suggestions */
     private val autoCorrectOverride: Int? = null,
     private val typedWordOverride: Int? = null,
@@ -718,7 +719,13 @@ class DefaultColors (
     }
 }
 
-class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val themeStyle: String, override val hasKeyBorders: Boolean, backgroundImage: Drawable?) : Colors {
+class AllColors(
+    private val colorMap: EnumMap<ColorType, Int>,
+    override val themeStyle: String,
+    override val hasKeyBorders: Boolean,
+    backgroundImage: Drawable?,
+    override val trainingFeedback: Int? = null
+) : Colors {
     override val stripShowsImage = backgroundImage != null && Color.alpha(get(ColorType.STRIP_BACKGROUND)) < 255
     private var keyboardBackground: Drawable? = backgroundImage
     private val stateListMap = EnumMap<ColorType, ColorStateList>(ColorType::class.java)

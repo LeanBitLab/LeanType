@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
+import androidx.core.graphics.ColorUtils
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import helium314.keyboard.latin.R
@@ -153,6 +154,7 @@ private constructor(val themeId: Int, val mStyleId: Int) {
         // named colors, with names from old settings
         const val COLOR_ACCENT = "accent"
         const val COLOR_GESTURE = "gesture"
+        const val COLOR_TRAINING_FEEDBACK = "training_feedback"
         const val COLOR_SUGGESTION_TEXT = "suggestion_text"
         const val COLOR_TEXT = "text"
         const val COLOR_HINT_TEXT = "hint_text"
@@ -449,7 +451,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                     val colorSettings = readUserColors(prefs, themeName)
                     val colors = readUserColorTheme(themeStyle, hasBorders, colorSettings, context, isNight, backgroundImage)
                     if (readUserMoreColors(prefs, themeName) == 2)
-                        AllColors(readUserAllColors(prefs, themeName, colors), themeStyle, hasBorders, backgroundImage)
+                        AllColors(readUserAllColors(prefs, themeName, colors), themeStyle, hasBorders, backgroundImage,
+                            trainingFeedback = colors.trainingFeedback)
                     else {
                         colors
                     }
@@ -473,6 +476,7 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                 determineUserColor(colorSettings, context, COLOR_GESTURE, isNight),
                 backgroundImage,
                 stripBackgroundOverride = colorSettings.firstOrNull { it.name == COLOR_STRIP_BACKGROUND && it.auto != true }?.color,
+                trainingFeedback = colorSettings.firstOrNull { it.name == COLOR_TRAINING_FEEDBACK && it.auto == false }?.color,
                 toolbarKeyOverride = colorSettings.firstOrNull { it.name == COLOR_TOOLBAR_KEY && it.auto != true }?.color,
             )
         }
@@ -630,6 +634,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                     return ContextCompat.getColor(Settings.getDayNightContext(context, isNight), R.color.accent)
                 }
                 COLOR_GESTURE -> return determineUserColor(colors, context, COLOR_ACCENT, isNight)
+                COLOR_TRAINING_FEEDBACK -> return ColorUtils.setAlphaComponent(
+                    determineUserColor(colors, context, COLOR_ACCENT, isNight), DEFAULT_TRAINING_ALPHA)
                 COLOR_SUGGESTION_TEXT ->
                     return determineUserColor(colors, context, COLOR_TEXT, isNight)
                 COLOR_TEXT -> {

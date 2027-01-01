@@ -4,6 +4,7 @@ package helium314.keyboard
 import kotlin.test.assertNotEquals
 import org.robolectric.annotation.GraphicsMode
 import helium314.keyboard.keyboard.MainKeyboardView
+import helium314.keyboard.keyboard.ColorSetting
 import helium314.keyboard.keyboard.KeyboardTheme
 import android.view.ContextThemeWrapper
 import android.graphics.Canvas
@@ -1476,6 +1477,41 @@ f""", // no newline at the end
             prefs.edit { if (original == null) remove(Settings.PREF_POPUP_KEYS_ORDER) else putString(Settings.PREF_POPUP_KEYS_ORDER, original) }
             Settings.getInstance().loadSettings(latinIME)
         }
+    }
+
+    @Test fun transparentTrainingKeepsTheDimmedKeyAndInputDelay() {
+        val prefs = latinIME.prefs()
+        KeyboardTheme.writeUserColors(prefs, "Clear", listOf(
+            ColorSetting(KeyboardTheme.COLOR_TRAINING_FEEDBACK, false, 0x00ff3399)
+        ))
+        prefs.edit {
+            putBoolean(Settings.PREF_THEME_DAY_NIGHT, false)
+            putString(Settings.PREF_THEME_COLORS, "Clear")
+        }
+        val view = trainingView()
+        val board = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET).first
+        view.setKeyboard(board)
+        val session = checkNotNull(view.training)
+        val (left, right) = board.sortedKeys.filter { it.code == 'h'.code }.sortedBy { it.x }
+        session.dispatch(left, left.code) {
+            session.onInput(accepted(Event.createSoftwareKeypressEvent(left.code, 0, left.x, left.y, false)))
+        }
+        val drawn = mutableListOf<Pair<Int, Int>>()
+        val canvas = object : Canvas() {
+            override fun drawRect(left: Float, top: Float, right: Float, bottom: Float, p: android.graphics.Paint) {
+                drawn.add(p.color to p.alpha)
+            }
+        }
+        session.drawFeedback(left, canvas)
+        assertTrue(session.accepts(right))
+        assertFalse(session.accepts(left))
+        assertFalse(session.accepts(right))
+        session.drawFeedback(left, canvas)
+        assertEquals(2, drawn.size)
+        assertEquals(drawn[0], drawn[1])
+        session.reset()
+        assertTrue(session.accepts(right))
+        view.closing()
     }
 
     @Test fun japanese12KeyIsNotSplit() {
