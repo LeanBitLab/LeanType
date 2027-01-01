@@ -43,8 +43,8 @@ interface Colors {
     val themeStyle: String
     /** used in parser to decide background of ZWNJ key */
     val hasKeyBorders: Boolean
-    /** whether the user set an image behind the keyboard */
-    val hasBackgroundImage: Boolean
+    /** whether the user set an image behind the keyboard, and the strip does not cover it with an opaque color */
+    val stripShowsImage: Boolean
 
     /** use to check whether colors have changed, for colors (in)directly derived from context,
      *  e.g. night mode or potentially changing system colors */
@@ -118,7 +118,7 @@ class DynamicColors(
     /** SUBTLE has neutral functional keys, VIVID an accent tinted background and keys */
     enum class Variant { DEFAULT, SUBTLE, VIVID }
     private val vivid get() = variant == Variant.VIVID
-    override val hasBackgroundImage = keyboardBackground != null
+    override val stripShowsImage = keyboardBackground != null
 
     companion object {
         fun getFreshContext(context: Context): Context =
@@ -503,7 +503,7 @@ class DefaultColors (
     private val typedWordOverride: Int? = null,
     private val suggestionOverride: Int? = null,
 ) : Colors {
-    override val hasBackgroundImage = keyboardBackground != null
+    override val stripShowsImage = keyboardBackground != null && Color.alpha(stripBackgroundOverride ?: Color.TRANSPARENT) < 255
     private val navBar: Int
     /** brightened or darkened variant of [background], to be used if exact background color would be
      *  bad contrast, e.g. popup keys popup or no border space bar */
@@ -707,7 +707,7 @@ class DefaultColors (
 }
 
 class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val themeStyle: String, override val hasKeyBorders: Boolean, backgroundImage: Drawable?) : Colors {
-    override val hasBackgroundImage = backgroundImage != null
+    override val stripShowsImage = backgroundImage != null && Color.alpha(get(ColorType.STRIP_BACKGROUND)) < 255
     private var keyboardBackground: Drawable? = backgroundImage
     private val stateListMap = EnumMap<ColorType, ColorStateList>(ColorType::class.java)
     private var backgroundSetupDone = false

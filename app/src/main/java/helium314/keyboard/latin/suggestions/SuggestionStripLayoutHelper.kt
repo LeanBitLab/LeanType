@@ -147,7 +147,7 @@ internal class SuggestionStripLayoutHelper(
             res,
             res.getDimension(R.dimen.config_more_suggestions_hint_text_size),
             colorMoreSuggestionsHint,
-            OutlinedTextView.outlineColor(colors)
+            if (colors.stripShowsImage) OutlinedTextView.outlineColor(colorMoreSuggestionsHint) else null
         )
         mOriginalCenterSuggestionWeight = mCenterSuggestionWeight
         mCenterPositionInStrip = mSuggestionsCountInStrip / 2

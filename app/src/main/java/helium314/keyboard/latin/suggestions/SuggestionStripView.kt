@@ -125,9 +125,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         colors.setBackground(this, ColorType.STRIP_BACKGROUND)
         val customTypeface = Settings.getInstance().customTypeface
         repeat(SuggestedWords.MAX_SUGGESTIONS) {
-            // the strip has no background of its own over an image, an outline keeps the words readable (#1039)
-            val outlineColor = OutlinedTextView.outlineColor(colors)
-            val word = if (outlineColor != null) OutlinedTextView(context, outlineColor)
+            // an outline keeps the words readable on an image (#1039), on a plain strip it only gets in the way (#1386)
+            val word = if (colors.stripShowsImage) OutlinedTextView(context)
                 else TextView(context, null, R.attr.suggestionWordStyle)
             // a word may be measured and then not fit, setting its text crashes if it has no params by then
             word.layoutParams = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT)
