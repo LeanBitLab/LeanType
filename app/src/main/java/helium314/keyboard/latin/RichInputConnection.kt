@@ -113,7 +113,24 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
         return (SystemClock.uptimeMillis() - mLastLargeCommitTime) <= LARGE_COMMIT_GUARD_DURATION_MS
     }
 
+    private var pendingClipboard: ClipboardRequest? = null
+
+    private class ClipboardRequest(val editor: InputConnection, val action: Int) {
+        val expires = SystemClock.uptimeMillis() + 1_000L
+        var end = 0 // No nonempty selection reported yet.
+    }
+
+    internal fun selectAllThen(action: Int) {
+        if (mExpectedSelStart < 0 || mExpectedSelStart != mExpectedSelEnd) return
+        val editor = refreshInputConnection() ?: return
+        val request = ClipboardRequest(editor, action)
+        pendingClipboard = request
+        if (!performContextMenuAction(android.R.id.selectAll, editor) && pendingClipboard === request)
+            pendingClipboard = null
+    }
+
     fun onStartInput() {
+        pendingClipboard = null
         mLastSlowInputConnectionTime = -SLOW_INPUTCONNECTION_PERSIST_MS
         mLastLargeCommitTime = -LARGE_COMMIT_GUARD_DURATION_MS
         mNestLevel = 0
@@ -124,8 +141,36 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
     }
 
     /** Called for every selection update from the editor, before it is compared with the expected one. */
-    fun onEditorReportedSelection(selStart: Int) {
+    fun onEditorReportedSelection(selStart: Int, selEnd: Int = selStart) {
         mReportedSelStart = selStart
+        val request = pendingClipboard ?: return
+        val end = maxOf(selStart, selEnd)
+        val now = SystemClock.uptimeMillis()
+        when {
+            now > request.expires -> pendingClipboard = null
+            // Finishing composition can echo the caret before Select All takes effect.
+            request.end == 0 && selStart == selEnd && selStart == mExpectedSelStart -> return
+            minOf(selStart, selEnd) != 0 || end <= 0 -> pendingClipboard = null
+            request.end == 0 -> {
+                request.end = end
+                // Let the IME apply this selection before checking the editor.
+                (mParent as? LatinIME)?.handler?.postAtTime({ finishClipboardAction(request) }, now)
+            }
+            request.end != end -> pendingClipboard = null
+        }
+    }
+
+    private fun finishClipboardAction(request: ClipboardRequest) {
+        // A prefix also starts at zero. Check both edges, stopping if the editor changes
+        // or re-enters the IME during either query.
+        fun selectionMatches() = pendingClipboard === request && mIC === request.editor &&
+            minOf(mExpectedSelStart, mExpectedSelEnd) == 0 && maxOf(mExpectedSelStart, mExpectedSelEnd) == request.end &&
+            SystemClock.uptimeMillis() <= request.expires && refreshInputConnection() === request.editor
+        val wholeField = selectionMatches() && getTextBeforeCursorFromEditor(1)?.isEmpty() == true &&
+            selectionMatches() && getTextAfterCursor(1, 0)?.isEmpty() == true && selectionMatches()
+        if (pendingClipboard !== request) return
+        pendingClipboard = null
+        if (wholeField) performContextMenuAction(request.action, request.editor)
     }
 
     /**
@@ -138,6 +183,7 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
     }
 
     fun onFinishInput() {
+        pendingClipboard = null
         // Close any active batch edit on the underlying InputConnection before releasing
         // the reference - prevents leaving the IC in a dangling open-batch state if a
         // lifecycle interruption occurred mid-keystroke. A host app that violates the
@@ -200,6 +246,7 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
 
     fun beginBatchEdit() {
         if (++mNestLevel == 1) {
+            if (!isSelectionUpdateInProgress) pendingClipboard = null
             mIC = refreshInputConnection()
             if (isConnected()) {
                 try {
@@ -257,6 +304,7 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
     }
 
     fun ensureBatchEditClosed() {
+        pendingClipboard = null
         if (mNestLevel > 0 && isConnected()) {
             try {
                 mIC?.endBatchEdit()
@@ -398,6 +446,7 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
 
     fun commitText(text: CharSequence?, newCursorPosition: Int) {
         if (text == null) return
+        pendingClipboard = null
         if (DEBUG_BATCH_NESTING) checkBatchEdit()
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug()
 
@@ -1187,8 +1236,9 @@ class RichInputConnection(private val mParent: InputMethodService) : PrivateComm
         return reloadTextCache()
     }
 
-    fun performContextMenuAction(actionId: Int): Boolean {
+    private fun performContextMenuAction(actionId: Int, editor: InputConnection? = null): Boolean {
         mIC = refreshInputConnection()
+        if (editor != null && mIC !== editor) return false
 
         return if (isConnected()) {
             try {

@@ -49,6 +49,7 @@
     <string name="settings_category_additional_keys">Additional keys</string>
     <!-- Settings category title for Preference/Additional keys settings -->
     <string name="settings_category_clipboard_history">Clipboard history</string>
+    <string name="settings_category_clipboard_actions">Clipboard actions</string>
     <!-- Settings category title for Text correction/Corrections -->
     <string name="settings_category_correction">Corrections</string>
     <!-- Settings category title for Text correction/Space -->
@@ -317,6 +318,10 @@
     <string name="gesture_fast_typing_cooldown_instant">Always start instantly</string>
     <!-- Title of the setting to adjust the gesture trail fadeout duration-->
     <string name="gesture_trail_fadeout_duration">Gesture trail lifespan</string>
+    <string name="select_all_on_copy">Select all on copy</string>
+    <string name="select_all_on_copy_summary">When nothing is selected, highlight the whole field before copying</string>
+    <string name="select_all_on_cut">Select all on cut</string>
+    <string name="select_all_on_cut_summary">When nothing is selected, cut all the text in the field</string>
     <!-- Preferences item for enabling clipboard history -->
     <string name="enable_clipboard_history">Enable clipboard history</string>
     <!-- Description for enabling/disabling clipboard history mentioning that if disabled, clipboard content is pasted -->
@@ -2474,6 +2479,8 @@ New dictionary:
         <item>use_double_space_period|full stop dot</item>
         <item>split_keyboard|tablet landscape thumbs</item>
         <item>enable_clipboard_history|copy</item>
+        <item>select_all_on_copy|clipboard</item>
+        <item>select_all_on_cut|clipboard</item>
         <item>always_incognito_mode|private privacy history</item>
         <item>backup_restore|export import save transfer phone</item>
         <item>horizontal_space_swipe|cursor move arrow</item>

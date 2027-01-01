@@ -1233,7 +1233,7 @@ class LatinIME : InputMethodService(),
             val catchingUp = newSelStart == newSelEnd && newSelStart > oldSelStart && newSelStart <= it.cursor
             if (!catchingUp && (newSelStart != it.cursor || newSelEnd != it.cursor)) dismissPhysicalKeyChoices()
         }
-        inputLogic.connection.onEditorReportedSelection(newSelStart)
+        inputLogic.connection.onEditorReportedSelection(newSelStart, newSelEnd)
         // after this update has reached the input logic, so Cut and Copy read the new selection
         if ((oldSelStart != oldSelEnd) != (newSelStart != newSelEnd)) mHandler.post { keyboardSwitcher.suggestionStripView?.updateClipboardKeysDimmed() }
         voiceInputManager?.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, composingSpanStart, composingSpanEnd)
