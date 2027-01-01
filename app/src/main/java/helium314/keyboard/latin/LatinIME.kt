@@ -737,7 +737,8 @@ class LatinIME : InputMethodService(),
     fun findNavigationBarFrame(): View? {
         fun find(group: ViewGroup): View? {
             for (i in 0 until group.childCount) {
-                val child = group.getChildAt(i)
+                // the hierarchy can change while the input view is being inflated, so a child may be gone already
+                val child = group.getChildAt(i) ?: continue
                 if (child.javaClass.name.contains("NavigationBarFrame")) return child
                 if (child is ViewGroup && child !is InputView) find(child)?.let { return it }
             }
