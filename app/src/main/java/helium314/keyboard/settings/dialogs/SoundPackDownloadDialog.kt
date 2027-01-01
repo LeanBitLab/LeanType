@@ -40,10 +40,12 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -69,6 +71,7 @@ fun SoundPackDownloadDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
     val prefs = remember { context.prefs() }
     val isOffline = BuildConfig.FLAVOR == "offline"
 
@@ -79,6 +82,7 @@ fun SoundPackDownloadDialog(
     var searchQuery by remember { mutableStateOf("") }
     var customPacks by remember { mutableStateOf(SoundPackImporter.getInstalledCustomPacks(context)) }
     var remotePacks by remember { mutableStateOf<List<RemoteSoundPack>>(SoundPackUrls.FALLBACK_CATALOG) }
+    var showAllPacks by rememberSaveable { mutableStateOf(false) }
     var isLoadingRemote by remember { mutableStateOf(false) }
     val downloadingMap = remember { mutableStateMapOf<String, Boolean>() }
     val downloadProgressMap = remember { mutableStateMapOf<String, Float>() }
@@ -314,6 +318,9 @@ fun SoundPackDownloadDialog(
                                 (searchQuery.isBlank() || rp.name.contains(searchQuery, ignoreCase = true) || (rp.summary?.contains(searchQuery, ignoreCase = true) == true))
                         }
 
+                        val (builtIn, more) = availableRemote.partition { rp -> SoundPackUrls.FALLBACK_CATALOG.any { it.id == rp.id } }
+                        val showMore = showAllPacks || searchQuery.isNotBlank()
+
                         if (availableRemote.isNotEmpty()) {
                             item {
                                 Text(
@@ -324,7 +331,7 @@ fun SoundPackDownloadDialog(
                                 )
                             }
 
-                            items(availableRemote, key = { it.id }) { rPack ->
+                            items(if (showMore) builtIn + more else builtIn, key = { it.id }) { rPack ->
                                 val isDownloading = downloadingMap[rPack.id] == true
                                 val downloadProgress = downloadProgressMap[rPack.id] ?: 0f
                                 Surface(
@@ -432,6 +439,17 @@ fun SoundPackDownloadDialog(
                                             }
                                         }
                                     }
+                                }
+                            }
+                        }
+
+                        if (isOffline || (more.isNotEmpty() && !showMore)) {
+                            item {
+                                OutlinedButton(
+                                    onClick = { if (isOffline) uriHandler.openUri(SoundPackUrls.PACK_LIST_URL) else showAllPacks = true },
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                ) {
+                                    Text(stringResource(R.string.label_all))
                                 }
                             }
                         }
