@@ -544,6 +544,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         /** set while the navigation bar color is off only because a wallpaper was set */
         const val PREF_NAVBAR_COLOR_OFF_FOR_WALLPAPER = "navbar_color_off_for_wallpaper"
         const val PREF_NARROW_KEY_GAPS = "narrow_key_gaps"
+        const val PREF_SPLIT_KEEP_SPACE_WHOLE = "split_keep_space_whole"
         const val PREF_NARROW_KEY_GAPS_LEVEL = "narrow_key_gaps_level"
         const val PREF_ENABLED_SUBTYPES = "enabled_subtypes"
         const val PREF_SELECTED_SUBTYPE = "selected_subtype"

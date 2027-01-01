@@ -177,7 +177,7 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
                 val spaceLeftWidth = (maxWidthBeforeSpacer - widthBeforeSpace).coerceAtLeast(mParams.mDefaultKeyWidth)
                 val spaceRightWidth = (maxWidthAfterSpacer - widthAfterSpace).coerceAtLeast(mParams.mDefaultKeyWidth)
                 val spacerWidth = spaceLeft.mWidth + spacerRelativeWidth - spaceLeftWidth - spaceRightWidth
-                if (spacerWidth > 0.05f) {
+                if (spacerWidth > 0.05f && !Settings.getValues().mSplitKeepSpaceWhole) {
                     // only insert if the spacer has a reasonable width
                     val spaceRight = KeyParams(spaceLeft)
                     spaceLeft.mWidth = spaceLeftWidth
@@ -186,7 +186,7 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
                     row.add(insertIndex, spaceRight)
                     row.add(insertIndex, spacer)
                 } else {
-                    // otherwise increase space width, so other keys are resized properly
+                    // otherwise (or if the user wants one space key) let space span the gap, so other keys are resized properly
                     spaceLeft.mWidth += spacerWidth
                 }
             } else {

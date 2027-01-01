@@ -139,6 +139,7 @@ open class SettingsValues(
     val mOneHandedModeGravity: Int
     val mOneHandedModeScale: Float
     val mNarrowKeyGaps: Boolean
+    val mSplitKeepSpaceWhole: Boolean
     val mNarrowKeyGapsLevel: Int
     val mThemeKeyBorders: Boolean
     val mKeyBorderRadius: Float
@@ -507,6 +508,7 @@ open class SettingsValues(
         mUseAppsDictionary = prefs.getBoolean(Settings.PREF_USE_APPS, Defaults.PREF_USE_APPS)
         mCustomNavBarColor = prefs.getBoolean(Settings.PREF_NAVBAR_COLOR, Defaults.PREF_NAVBAR_COLOR)
         mNarrowKeyGaps = prefs.getBoolean(Settings.PREF_NARROW_KEY_GAPS, Defaults.PREF_NARROW_KEY_GAPS)
+        mSplitKeepSpaceWhole = prefs.getBoolean(Settings.PREF_SPLIT_KEEP_SPACE_WHOLE, Defaults.PREF_SPLIT_KEEP_SPACE_WHOLE)
         mNarrowKeyGapsLevel = prefs.getInt(Settings.PREF_NARROW_KEY_GAPS_LEVEL, Defaults.PREF_NARROW_KEY_GAPS_LEVEL)
         mThemeKeyBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
         mKeyBorderRadius = prefs.getFloat(Settings.PREF_KEY_BORDER_RADIUS, Defaults.PREF_KEY_BORDER_RADIUS)
