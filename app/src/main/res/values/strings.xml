@@ -1252,6 +1252,11 @@ New dictionary:
     <string name="user_dict_clear_all_confirmation">Are you sure you want to clear all words from this dictionary?</string>
     <string name="user_dict_delete_selected">Delete selected entries (%1$d)?</string>
     <string name="user_dict_delete_failed">Could not delete all selected entries</string>
+    <string name="user_dict_never_add">Never auto-add</string>
+    <string name="user_dict_never_add_summary">LeanType will stop saving these words automatically in this dictionary. You can still add them manually.</string>
+    <string name="user_dict_never_add_all">LeanType will stop saving these words automatically in all languages. You can still add them manually.</string>
+    <string name="user_dict_auto_add_exceptions">Auto-add exceptions</string>
+    <string name="user_dict_allow_again">Choose a word to allow auto-add again</string>
     <!-- User dictionary sort options -->
     <string name="user_dict_sort_title">Sort by</string>
     <string name="user_dict_sort_alphabetical">Alphabetical</string>

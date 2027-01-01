@@ -14,6 +14,7 @@ import android.net.Uri
 import android.provider.UserDictionary
 import androidx.compose.ui.test.*
 import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.PersonalDictionaryExclusions
 import helium314.keyboard.latin.R
 import helium314.keyboard.settings.screens.PersonalDictionaryScreen
 import helium314.keyboard.settings.screens.deleteDictionaryRows
@@ -30,24 +31,50 @@ import kotlin.test.assertEquals
 class PersonalDictionaryDeleteTest {
     @OptIn(ExperimentalTestApi::class)
     @Config(sdk = [34])
-    @Test fun `long press selects and confirmation only deletes checked rows`() {
+    @Test fun `long press selects and confirmation only deletes checked rows`() = withDictionary { context ->
+        val delete = context.getString(R.string.delete)
+        onNodeWithText("alpha").performTouchInput { longClick() }
+        onNodeWithText("alpha").assertIsSelected()
+        onNodeWithText("beta").performClick().assertIsSelected()
+        onNodeWithText("gamma").performClick().performClick().assertIsNotSelected()
+        onNodeWithContentDescription(delete).performClick()
+        assertEquals(4, size())
+        onNodeWithText(delete).performClick()
+        waitUntil(timeoutMillis = 5000) { size() == 1 }
+        waitUntilDoesNotExist(hasText("alpha"), timeoutMillis = 5000)
+        waitUntilExactlyOneExists(hasText("gamma"), timeoutMillis = 5000)
+        assertEquals(emptySet(), PersonalDictionaryExclusions.words(context, Locale.US))
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Config(sdk = [34])
+    @Test fun `never auto-add removes selected words and can be reversed`() = withDictionary { context ->
+        val never = context.getString(R.string.user_dict_never_add)
+        onNodeWithText("alpha").performTouchInput { longClick() }
+        onNodeWithText("gamma").performClick()
+        onNodeWithContentDescription("menu").performClick()
+        onNodeWithText(never).performClick()
+        onNodeWithText(never).performClick()
+        waitUntil(timeoutMillis = 5000) { size() == 1 }
+        waitUntilDoesNotExist(hasText("alpha"), timeoutMillis = 5000)
+        waitUntilExactlyOneExists(hasText("beta"), timeoutMillis = 5000)
+        assertEquals(setOf("alpha", "gamma"), PersonalDictionaryExclusions.words(context, Locale.US))
+        onNodeWithContentDescription("menu").performClick()
+        onNodeWithText(context.getString(R.string.user_dict_auto_add_exceptions)).performClick()
+        onNodeWithText("alpha").performClick()
+        waitUntil(timeoutMillis = 5000) { PersonalDictionaryExclusions.words(context, Locale.US) == setOf("gamma") }
+        assertEquals(1, size())
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    private fun withDictionary(test: ComposeUiTest.(Context) -> Unit) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         prepareScreen(context)
         for (word in listOf("alpha", "beta", "gamma", "alpha")) add(word, null, 100, Locale.US)
-        val delete = context.getString(R.string.delete)
         runComposeUiTest {
             setContent { PersonalDictionaryScreen({}, Locale.US) }
             waitUntilExactlyOneExists(hasText("alpha"), timeoutMillis = 5000)
-            onNodeWithText("alpha").performTouchInput { longClick() }
-            onNodeWithText("alpha").assertIsSelected()
-            onNodeWithText("beta").performClick().assertIsSelected()
-            onNodeWithText("gamma").performClick().performClick().assertIsNotSelected()
-            onNodeWithContentDescription(delete).performClick()
-            assertEquals(4, size())
-            onNodeWithText(delete).performClick()
-            waitUntil(timeoutMillis = 5000) { size() == 1 }
-            waitUntilDoesNotExist(hasText("alpha"), timeoutMillis = 5000)
-            waitUntilExactlyOneExists(hasText("gamma"), timeoutMillis = 5000)
+            test(context)
         }
     }
 

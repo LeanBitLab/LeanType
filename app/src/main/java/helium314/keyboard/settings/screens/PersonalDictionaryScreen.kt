@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.PersonalDictionaryExclusions
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
@@ -65,6 +66,8 @@ import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.dialogs.ListPickerDialog
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 import java.util.Locale
+
+private enum class Removal { DELETE, NEVER_ADD }
 
 @Composable
 fun PersonalDictionaryScreen(
@@ -80,13 +83,19 @@ fun PersonalDictionaryScreen(
     var refreshTrigger by remember { mutableStateOf(0) }
     // keeps the shown words while they are loaded again, an empty list would lose the scroll position
     var loaded by remember(locale) { mutableStateOf<List<Word>?>(null) }
+    var exclusions by remember(locale) { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(locale, refreshTrigger, sortOrder) {
-        loaded = withContext(Dispatchers.IO) { getAll(locale, ctx, sortOrder) }
+        val (entries, rules) = withContext(Dispatchers.IO) {
+            getAll(locale, ctx, sortOrder) to PersonalDictionaryExclusions.words(ctx, locale)
+        }
+        exclusions = rules
+        loaded = entries
     }
     val words = loaded.orEmpty()
     var selectedWord: Word? by remember(locale) { mutableStateOf(null) }
     val selection = remember(locale) { mutableStateSetOf<Word>() }
-    var confirmDelete by remember(locale) { mutableStateOf(false) }
+    var removal by remember(locale) { mutableStateOf<Removal?>(null) }
+    var showExclusions by remember(locale) { mutableStateOf(false) }
     var deleting by remember(locale) { mutableStateOf(false) }
     val selecting = selection.isNotEmpty()
     fun toggle(word: Word) {
@@ -129,16 +138,21 @@ fun PersonalDictionaryScreen(
                 }
             },
             actions = {
-                if (selecting) IconButton(onClick = { confirmDelete = true }, enabled = !deleting) {
+                if (selecting) IconButton(onClick = { removal = Removal.DELETE }, enabled = !deleting) {
                     Icon(painterResource(R.drawable.ic_bin), stringResource(R.string.delete))
                 }
             },
-            menu = if (selecting || loaded == null || deleting) null else listOf(
+            menu = if (deleting || loaded == null) null else if (selecting) listOf(
+                stringResource(R.string.user_dict_never_add) to { removal = Removal.NEVER_ADD }
+            ) else listOfNotNull(
                 stringResource(R.string.personal_dict_export) to {
                     val tag = locale?.toLanguageTag() ?: "all"
                     exportLauncher.launch("dictionary_$tag.txt")
                 },
                 stringResource(R.string.user_dict_sort_title) to { showSortDialog = true },
+                if (exclusions.isEmpty()) null else stringResource(R.string.user_dict_auto_add_exceptions) to {
+                    showExclusions = true
+                },
                 stringResource(R.string.clear_all) to { showClearAllDialog = true }
             ),
             headerContent = {
@@ -225,18 +239,39 @@ fun PersonalDictionaryScreen(
             )
         }
     }
-    if (confirmDelete) {
+    if (showExclusions) {
+        ListPickerDialog(
+            onDismissRequest = { showExclusions = false },
+            title = { Text(stringResource(R.string.user_dict_allow_again)) },
+            items = remember(exclusions) { exclusions.sorted() },
+            showRadioButtons = false,
+            onItemSelected = { word ->
+                scope.launch {
+                    exclusions = withContext(Dispatchers.IO) { PersonalDictionaryExclusions.allow(ctx, locale, word) }
+                }
+            }
+        )
+    }
+    if (removal != null) {
+        val exclude = removal == Removal.NEVER_ADD
         ConfirmationDialog(
-            onDismissRequest = { confirmDelete = false },
+            onDismissRequest = { removal = null },
             title = { Text(stringResource(R.string.user_dict_delete_selected, selection.size)) },
-            content = { Text(selection.joinToString(limit = 6) { it.word }) },
-            confirmButtonText = stringResource(R.string.delete),
+            content = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(selection.joinToString(limit = 6) { it.word })
+                    if (exclude) Text(stringResource(if (locale == null) R.string.user_dict_never_add_all
+                        else R.string.user_dict_never_add_summary))
+                }
+            },
+            confirmButtonText = stringResource(if (exclude) R.string.user_dict_never_add else R.string.delete),
             onConfirmed = {
                 val chosen = selection.toSet()
                 deleting = true
                 scope.launch {
                     try {
                         withContext(Dispatchers.IO) {
+                            if (exclude) PersonalDictionaryExclusions.exclude(ctx, locale, chosen.map { it.word })
                             deleteDictionaryRows(ctx.contentResolver, locale, chosen.flatMap { it.rowIds })
                         }
                     } catch (e: kotlinx.coroutines.CancellationException) {
