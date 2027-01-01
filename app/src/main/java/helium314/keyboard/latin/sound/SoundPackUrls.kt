@@ -23,7 +23,13 @@ object SoundPackUrls {
 
     const val DEFAULT_INDEX_URL = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/index.json"
 
-    // Default fallback remote catalog if offline or index cannot be reached
+    // every release holds all packs, so this link always has the newest version of each
+    private const val RELEASE_URL = "https://github.com/LeanBitLab/LeanType-SoundPacks/releases/latest/download"
+
+    // where the offline version, which cannot load the index, finds the packs that are not built in
+    const val PACK_LIST_URL = "https://github.com/LeanBitLab/LeanType-SoundPacks#-available-official-packs"
+
+    // Shown first. Packs that are only in the index come after the "All" button, they do not need to be added here
     val FALLBACK_CATALOG = listOf(
         RemoteSoundPack(
             id = "dev.leantype.sounds.thock",
@@ -31,8 +37,8 @@ object SoundPackUrls {
             summary = "Deep lubricated switch clack.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/thock.zip",
-            sizeBytes = 29856
+            downloadUrl = "$RELEASE_URL/thock.zip",
+            sizeBytes = 37183
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.clicky",
@@ -40,8 +46,8 @@ object SoundPackUrls {
             summary = "High-pitched sharp click.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/clicky.zip",
-            sizeBytes = 30437
+            downloadUrl = "$RELEASE_URL/clicky.zip",
+            sizeBytes = 37748
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.tactile",
@@ -49,8 +55,8 @@ object SoundPackUrls {
             summary = "Snappy tactile bump and pop.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/tactile.zip",
-            sizeBytes = 30394
+            downloadUrl = "$RELEASE_URL/tactile.zip",
+            sizeBytes = 37680
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.mechanical",
@@ -58,8 +64,8 @@ object SoundPackUrls {
             summary = "Retro mechanical spring click.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/mechanical.zip",
-            sizeBytes = 31909
+            downloadUrl = "$RELEASE_URL/mechanical.zip",
+            sizeBytes = 39238
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.typewriter",
@@ -67,8 +73,8 @@ object SoundPackUrls {
             summary = "Vintage carriage and chime.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/typewriter.zip",
-            sizeBytes = 30870
+            downloadUrl = "$RELEASE_URL/typewriter.zip",
+            sizeBytes = 38266
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.creamy",
@@ -76,8 +82,8 @@ object SoundPackUrls {
             summary = "Soft dampened linear tap.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/creamy.zip",
-            sizeBytes = 27676
+            downloadUrl = "$RELEASE_URL/creamy.zip",
+            sizeBytes = 35077
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.chiptune",
@@ -85,8 +91,8 @@ object SoundPackUrls {
             summary = "Retro square-wave arcade blips.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/chiptune.zip",
-            sizeBytes = 31549
+            downloadUrl = "$RELEASE_URL/chiptune.zip",
+            sizeBytes = 38855
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.glass",
@@ -94,8 +100,8 @@ object SoundPackUrls {
             summary = "Polished mineral tap.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/glass.zip",
-            sizeBytes = 28859
+            downloadUrl = "$RELEASE_URL/glass.zip",
+            sizeBytes = 36395
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.bubble",
@@ -103,8 +109,8 @@ object SoundPackUrls {
             summary = "Soft liquid droplet burst.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/bubble.zip",
-            sizeBytes = 28296
+            downloadUrl = "$RELEASE_URL/bubble.zip",
+            sizeBytes = 35822
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.woodblock",
@@ -112,8 +118,8 @@ object SoundPackUrls {
             summary = "Acoustic wooden mallet tap.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/woodblock.zip",
-            sizeBytes = 30088
+            downloadUrl = "$RELEASE_URL/woodblock.zip",
+            sizeBytes = 37444
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.piano",
@@ -121,8 +127,8 @@ object SoundPackUrls {
             summary = "Warm harmonic key strike.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/piano.zip",
-            sizeBytes = 30014
+            downloadUrl = "$RELEASE_URL/piano.zip",
+            sizeBytes = 37411
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.acoustic-pluck",
@@ -130,8 +136,8 @@ object SoundPackUrls {
             summary = "Plucked nylon string tone.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/acoustic-pluck.zip",
-            sizeBytes = 31686
+            downloadUrl = "$RELEASE_URL/acoustic-pluck.zip",
+            sizeBytes = 39124
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.folk-drum",
@@ -139,8 +145,8 @@ object SoundPackUrls {
             summary = "High-tension rim and drum hit.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/folk-drum.zip",
-            sizeBytes = 29959
+            downloadUrl = "$RELEASE_URL/folk-drum.zip",
+            sizeBytes = 37276
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.resonant-drum",
@@ -148,8 +154,8 @@ object SoundPackUrls {
             summary = "Deep pitch-bending drum tap.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/resonant-drum.zip",
-            sizeBytes = 29543
+            downloadUrl = "$RELEASE_URL/resonant-drum.zip",
+            sizeBytes = 36967
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.kalimba",
@@ -157,8 +163,8 @@ object SoundPackUrls {
             summary = "Plucked metal tines.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/kalimba.zip",
-            sizeBytes = 30265
+            downloadUrl = "$RELEASE_URL/kalimba.zip",
+            sizeBytes = 37661
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.pizzicato",
@@ -166,8 +172,8 @@ object SoundPackUrls {
             summary = "Short finger-plucked string.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/pizzicato.zip",
-            sizeBytes = 30498
+            downloadUrl = "$RELEASE_URL/pizzicato.zip",
+            sizeBytes = 37983
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.soft-pudding-synth",
@@ -175,8 +181,8 @@ object SoundPackUrls {
             summary = "Procedurally recreated soft dampened tap from v4.1.8.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/soft-pudding-synth.zip",
-            sizeBytes = 17024
+            downloadUrl = "$RELEASE_URL/soft-pudding-synth.zip",
+            sizeBytes = 21761
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.muted-marshmallow",
@@ -184,8 +190,8 @@ object SoundPackUrls {
             summary = "Ultra-dead, heavy sub-bass thud. Extremely soft.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/muted-marshmallow.zip",
-            sizeBytes = 16888
+            downloadUrl = "$RELEASE_URL/muted-marshmallow.zip",
+            sizeBytes = 21626
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.felted-thock",
@@ -193,8 +199,8 @@ object SoundPackUrls {
             summary = "Classic dampened enthusiast keyboard sound.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/felted-thock.zip",
-            sizeBytes = 18027
+            downloadUrl = "$RELEASE_URL/felted-thock.zip",
+            sizeBytes = 22702
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.membrane-squish",
@@ -202,8 +208,8 @@ object SoundPackUrls {
             summary = "Retro rubber dome office keyboard feel.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/membrane-squish.zip",
-            sizeBytes = 17122
+            downloadUrl = "$RELEASE_URL/membrane-squish.zip",
+            sizeBytes = 22266
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.cork-tap",
@@ -211,8 +217,8 @@ object SoundPackUrls {
             summary = "Earthy, dry tap on soft wood or cork.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/cork-tap.zip",
-            sizeBytes = 17767
+            downloadUrl = "$RELEASE_URL/cork-tap.zip",
+            sizeBytes = 22444
         ),
         RemoteSoundPack(
             id = "dev.leantype.sounds.velvet-whisper",
@@ -220,8 +226,8 @@ object SoundPackUrls {
             summary = "Airy, ASMR-style quiet tap with smooth release.",
             author = "LeanType Sound Lab",
             versionName = "1.0.0",
-            downloadUrl = "https://raw.githubusercontent.com/LeanBitLab/LeanType-SoundPacks/main/dist/velvet-whisper.zip",
-            sizeBytes = 17924
+            downloadUrl = "$RELEASE_URL/velvet-whisper.zip",
+            sizeBytes = 22628
         )
     )
 
