@@ -164,7 +164,7 @@ object VoiceModelRegistry {
 
     private val variants = mapOf("nb" to "no", "nn" to "no", "ckb" to "ku")
 
-    /** Plugins from this contract on keep each TinyASR model next to the others, and choose by the language */
+    /** Plugins from this contract on keep each TinyASR model next to the others, choose by the language, and can transcribe live */
     private const val CONTRACT_MODEL_PER_LANGUAGE = 2
 
     /** The name under which the plugin keeps the model: older plugins have only one place for all */
@@ -183,6 +183,17 @@ object VoiceModelRegistry {
     fun canDetectLanguage(prefs: SharedPreferences): Boolean {
         val main = prefs.getString(installedModelKey(VoiceConstants.ENGINE_WHISPER), null)
         return if (main == null) installedPacks(prefs).isEmpty() else !isTinyAsr(main)
+    }
+
+    /**
+     * Whether the plugin can show the words of a dictation in [languageTag] while they are spoken: TinyASR does it, Whisper
+     * needs the whole recording. The plugin takes a model made for the language, else the main one.
+     */
+    fun canTranscribeLive(prefs: SharedPreferences, languageTag: String?, contractVersion: Int?): Boolean {
+        if ((contractVersion ?: 1) < CONTRACT_MODEL_PER_LANGUAGE) return false
+        val code = languageTag.orEmpty().substringBefore('-').lowercase().let { variants[it] ?: it }
+        return isTinyAsr(prefs.getString(installedModelKey(VoiceConstants.ENGINE_WHISPER), null))
+            || installedPacks(prefs).any { code in it.languageCode.split("-") }
     }
 
     fun isTinyAsr(id: String?) = id?.startsWith(TINYASR_ID_PREFIX) == true

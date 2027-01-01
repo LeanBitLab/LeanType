@@ -3463,6 +3463,25 @@ class InputLogicTest {
         assertFalse(composer.isComposingWord())
     }
 
+    @Test fun `only the cancel button removes the live text of a dictation`() {
+        val voice = VoiceInputManager(latinIME, VoicePluginManager(latinIME, checkSignature = false))
+        val recording = VoiceInputManager::class.java.getDeclaredField("isRecording").apply { isAccessible = true }
+            .get(voice) as java.util.concurrent.atomic.AtomicBoolean
+        fun dictate() {
+            reset()
+            chainInput("hello wor")
+            recording.set(true)
+            voice.syncRecognizedText("Good mor", isFinal = false)
+            assertEquals("hello wor Good mor", text)
+        }
+        dictate()
+        voice.discardVoice()
+        assertEquals("hello wor ", text)
+        dictate()
+        voice.cancelVoice() // the keyboard was closed
+        assertEquals("hello wor Good mor", text)
+    }
+
     @Test fun `custom AI key result is appended after a composing word`() {
         reset()
         chainInput("hello wor")
@@ -3583,7 +3602,7 @@ private val composingText get() = if (composingStart == -1 || composingEnd == -1
 private val ic = object : InputConnection {
     // pretty clear (though this may be slow depending on the editor)
     // bad return value here is likely the cause for that weird bug improved/fixed by fixIncorrectLength
-    override fun getTextBeforeCursor(p0: Int, p1: Int): CharSequence = if (editorHidesText) "" else textBeforeCursor.take(p0)
+    override fun getTextBeforeCursor(p0: Int, p1: Int): CharSequence = if (editorHidesText) "" else textBeforeCursor.takeLast(p0)
     // pretty clear (though this may be slow depending on the editor)
     override fun getTextAfterCursor(p0: Int, p1: Int): CharSequence = if (editorHidesText) "" else textAfterCursor.take(p0)
     // pretty clear
