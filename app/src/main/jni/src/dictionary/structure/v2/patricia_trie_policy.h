@@ -187,7 +187,7 @@ class PatriciaTriePolicy : public DictionaryStructureWithBufferPolicy {
     int getWordIdFromTerminalPtNodePos(const int ptNodePos) const;
     int getTerminalPtNodePosFromWordId(const int wordId) const;
     const WordAttributes getWordAttributes(const int probability,
-            const PtNodeParams &ptNodeParams) const;
+            const PtNodeParams &ptNodeParams, const bool hasBigram = false) const;
     bool isValidPos(const int pos) const;
     bool startReadingPtNodeArray(const int ptNodeArrayPos, const int prefixLength);
     int stopReadingCorruptedWords(const int size);

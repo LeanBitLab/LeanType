@@ -6,6 +6,7 @@
 
 package helium314.keyboard.latin.dictionary
 
+import com.android.inputmethod.keyboard.ProximityInfo
 import helium314.keyboard.latin.NgramContext
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.common.ComposedData
@@ -39,7 +40,7 @@ class DictionaryCollection(
     override fun getSuggestions(
         composedData: ComposedData,
         ngramContext: NgramContext,
-        proximityInfoHandle: Long,
+        proximityInfo: ProximityInfo,
         settingsValuesForSuggestion: SettingsValuesForSuggestion,
         sessionId: Int,
         weightForLocale: Float,
@@ -51,14 +52,14 @@ class DictionaryCollection(
         // To avoid creating unnecessary objects, we get the list out of the first
         // dictionary and add the rest to it if not null, hence the get(0)
         var suggestions = dictionaries[0].getSuggestions(
-            composedData, ngramContext, proximityInfoHandle, settingsValuesForSuggestion,
+            composedData, ngramContext, proximityInfo, settingsValuesForSuggestion,
             sessionId, weightForLocale * mWeights[0], inOutWeightOfLangModelVsSpatialModel
         )
         
         val length = dictionaries.size
         for (i in 1 until length) {
             val sugg = dictionaries[i].getSuggestions(
-                composedData, ngramContext, proximityInfoHandle, settingsValuesForSuggestion,
+                composedData, ngramContext, proximityInfo, settingsValuesForSuggestion,
                 sessionId, weightForLocale * mWeights[i], inOutWeightOfLangModelVsSpatialModel
             ) ?: continue
             if (suggestions == null) {

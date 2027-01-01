@@ -136,11 +136,6 @@ namespace latinime {
     return sampledInputXs->size();
 }
 
-/* static */ const int *ProximityInfoStateUtils::getProximityCodePointsAt(
-        const int *const inputProximities, const int index) {
-    return inputProximities + (index * MAX_PROXIMITY_CHARS_SIZE);
-}
-
 /* static */ int ProximityInfoStateUtils::getPrimaryCodePointAt(const int *const inputProximities,
         const int index) {
     return getProximityCodePointsAt(inputProximities, index)[0];

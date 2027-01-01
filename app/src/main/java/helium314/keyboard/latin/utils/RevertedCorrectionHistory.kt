@@ -64,6 +64,15 @@ object RevertedCorrectionHistory {
         return swap != null && swap in rejectedAccentSwaps()
     }
 
+    /** Pass a pending correction only when the exact current composition can be personalized. */
+    fun onManualPick(typed: String, picked: String, pending: String?) {
+        if (typed == picked) {
+            if (pending != null) record(typed, pending, remember = false)
+        } else {
+            remove(typed, picked)
+        }
+    }
+
     /** Allows [candidateWord] again for [typedWord], other rejected corrections stay */
     @Synchronized
     fun remove(typedWord: CharSequence?, candidateWord: CharSequence?) {

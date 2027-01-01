@@ -8,6 +8,7 @@ package helium314.keyboard.latin
 
 import helium314.keyboard.event.CombinerChain
 import helium314.keyboard.event.Event
+import helium314.keyboard.keyboard.SwipeTypingProximity
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.common.ComposedData
@@ -30,6 +31,18 @@ class WordComposer {
     // The list of events that served to compose this string.
     private val mEvents: ArrayList<Event> = ArrayList(20)
     private val mInputPointers = InputPointers(MAX_WORD_LENGTH)
+    // Events own their rows. Index them by composed code point until a lookup needs a flat snapshot.
+    private var directionRows: Array<IntArray?>? = null
+    private var directionLayout = 0
+    @Volatile internal var directionVersion = 0L
+        private set
+
+    internal fun invalidateDirections() {
+        if (directionRows == null) return
+        directionRows = null
+        mAutoCorrection = null
+        directionVersion++
+    }
 
     private var mAutoCorrection: SuggestedWordInfo? = null
     private var mIsResumed = false
@@ -69,8 +82,17 @@ class WordComposer {
         mCodePointArrayCache = null
     }
 
-    fun getComposedDataSnapshot(): ComposedData {
-        return ComposedData(getInputPointers(), isBatchMode(), mTypedWordCache.toString())
+    fun getComposedDataSnapshot(layout: Int = directionLayout): ComposedData {
+        val directions = directionRows?.let { rows ->
+            if (directionLayout != 0 && directionLayout != layout) return@let null
+            val length = size()
+            if (length !in 1..rows.size) return@let null
+            val stride = SwipeTypingProximity.STRIDE
+            val data = IntArray(length * stride)
+            for (i in 0 until length) rows[i]?.copyInto(data, i * stride)
+            data
+        }
+        return ComposedData(getInputPointers(), isBatchMode(), mTypedWordCache.toString(), directions)
     }
 
     /**
@@ -87,6 +109,7 @@ class WordComposer {
             )
             mCombiningSpec = nonNullCombiningSpec
         }
+        invalidateDirections()
         mCombinerChain.onStartInput()
     }
 
@@ -96,6 +119,7 @@ class WordComposer {
     fun reset() {
         mCombinerChain.reset()
         mEvents.clear()
+        invalidateDirections()
         mAutoCorrection = null
         mIsOnlyFirstCharCapitalized = false
         mIsResumed = false
@@ -124,6 +148,8 @@ class WordComposer {
     fun isSingleLetter(): Boolean = size() == 1
 
     fun isComposingWord(): Boolean = size() > 0
+
+    internal fun hasDirectionalInput() = directionRows != null
 
     fun getInputPointers(): InputPointers = mInputPointers
 
@@ -178,6 +204,8 @@ class WordComposer {
             mIsOnlyFirstCharCapitalized = false
         }
 
+        if (directionRows != null || event.directionalAlternatives != null)
+            updateDirectionRows(event, newIndex)
         if (KeyCode.DELETE != event.keyCode) {
             if (newIndex < MAX_WORD_LENGTH) {
                 // In the batch input mode, mInputPointers holds batch input points and shouldn't
@@ -199,6 +227,31 @@ class WordComposer {
         mAutoCorrection = null
     }
 
+    private fun updateDirectionRows(event: Event, previousSize: Int) {
+        directionVersion++
+        val row = event.directionalAlternatives
+        when {
+            mIsBatchMode || mIsResumed || previousSize > MAX_WORD_LENGTH ||
+                size() !in 1..MAX_WORD_LENGTH -> directionRows = null
+            event.keyCode == KeyCode.DELETE && size() == previousSize - 1 -> directionRows?.let { rows ->
+                rows[size()] = null
+                if ((0 until size()).none { rows[it] != null }) directionRows = null
+            }
+            size() != previousSize + 1 -> directionRows = null // unalignable combiner edit
+            row?.size == SwipeTypingProximity.STRIDE -> {
+                if (row[0] and SwipeTypingProximity.CODE_MASK !=
+                    Character.toLowerCase(mCodePointArrayCache!![previousSize])) {
+                    invalidateDirections()
+                    return
+                }
+                if (directionRows != null && directionLayout != row.last()) invalidateDirections()
+                directionLayout = row.last()
+                val rows = directionRows ?: arrayOfNulls<IntArray>(MAX_WORD_LENGTH).also { directionRows = it }
+                rows[previousSize] = row
+            }
+        }
+    }
+
     /** Replaces the last letter of the composing word, as if [newCodePoint] had been typed instead. */
     fun replaceLastCodePoint(newCodePoint: Int) {
         applyProcessedEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DELETE, 0,
@@ -208,6 +261,7 @@ class WordComposer {
     }
 
     fun setCursorPositionWithinWord(posWithinWord: Int) {
+        if (posWithinWord != mCursorPositionWithinWord) invalidateDirections()
         mCursorPositionWithinWord = posWithinWord
         // TODO: compute where that puts us inside the events.
     }
@@ -265,6 +319,7 @@ class WordComposer {
             return false
         }
 
+        if (cursorPos != mCursorPositionWithinWord) invalidateDirections()
         mCursorPositionWithinWord = cursorPos
 
         mCombinerChain.applyProcessedEvent(
@@ -274,6 +329,7 @@ class WordComposer {
     }
 
     fun setBatchInputPointers(batchPointers: InputPointers) {
+        invalidateDirections()
         mInputPointers.set(batchPointers)
         mIsBatchMode = true
     }
@@ -443,6 +499,7 @@ class WordComposer {
             type
         )
 
+        invalidateDirections()
         mInputPointers.reset()
 
         if (type != LastComposedWord.COMMIT_TYPE_DECIDED_WORD &&
@@ -476,6 +533,7 @@ class WordComposer {
         // throw IndexOutOfBoundsException. addAll() preserves the intended behavior.
         events.addAll(lastComposedWord.mEvents)
 
+        invalidateDirections()
         mInputPointers.set(lastComposedWord.mInputPointers)
         mCombinerChain.reset()
         refreshTypedWordCache()

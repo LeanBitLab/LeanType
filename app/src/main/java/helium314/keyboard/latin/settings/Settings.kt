@@ -61,7 +61,7 @@ import java.util.concurrent.locks.ReentrantLock
 class Settings private constructor() : SharedPreferences.OnSharedPreferenceChangeListener {
     private var mContext: Context? = null
     private var mPrefs: SharedPreferences? = null
-    private var mSettingsValues: SettingsValues? = null
+    @Volatile private var mSettingsValues: SettingsValues? = null
     private val mSettingsValuesLock = ReentrantLock()
 
     private fun onCreate(context: Context) {

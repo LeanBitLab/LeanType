@@ -12,7 +12,8 @@ import kotlin.random.Random
 class ComposedData(
     val mInputPointers: InputPointers,
     val mIsBatchMode: Boolean,
-    val mTypedWord: String
+    val mTypedWord: String,
+    internal val directions: IntArray? = null
 ) {
     /**
      * Copy the code points in the typed word to a destination array of ints.

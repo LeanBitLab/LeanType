@@ -48,6 +48,19 @@ class SuggestOptions{
         return static_cast<float>(getIntOption(WEIGHT_FOR_LOCALE_IN_THOUSANDS)) / 1000.0f;
     }
 
+    // Optional tail of the existing JNI options. Never interpret a batch gesture as typing.
+    static constexpr int DIRECTION_STRIDE = 16;
+    static int sizeForInput(const int size) {
+        return ADDITIONAL_FEATURES_OPTIONS
+                + (size > 0 && size <= MAX_WORD_LENGTH ? size * DIRECTION_STRIDE : 0);
+    }
+
+    const int *getDirections(const int size) const {
+        return !isGesture() && size > 0 && size <= MAX_WORD_LENGTH
+                && mLength >= sizeForInput(size)
+                ? mOptions + ADDITIONAL_FEATURES_OPTIONS : nullptr;
+    }
+
     AK_FORCE_INLINE bool getAdditionalFeaturesBoolOption(const int key) const {
         return getBoolOption(key + ADDITIONAL_FEATURES_OPTIONS);
     }

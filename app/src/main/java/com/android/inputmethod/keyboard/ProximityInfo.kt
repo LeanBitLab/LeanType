@@ -7,6 +7,7 @@
 package com.android.inputmethod.keyboard
 
 import android.graphics.Rect
+import com.android.inputmethod.latin.BundledTyping
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.internal.TouchPositionCorrection
 import helium314.keyboard.latin.common.Constants
@@ -75,6 +76,8 @@ class ProximityInfo(
     @Suppress("UNCHECKED_CAST")
     private val mGridNeighbors: Array<List<Key>?> = arrayOfNulls(mGridSize)
     private var mNativeProximityInfo: Long = 0
+    internal var flickProximityInfo = 0L
+        private set
 
     init {
         if (minWidth != 0 && height != 0) {
@@ -98,6 +101,8 @@ class ProximityInfo(
             for (j in 0 until proximityCharsLength) {
                 val neighborKey = neighborKeys[j]
                 if (!needsProximityInfo(neighborKey)) continue
+                // Dense custom grids can have more neighbors than the native cell holds.
+                if (infoIndex == (i + 1) * MAX_PROXIMITY_CHARS_SIZE) break
                 proximityCharsArray[infoIndex] = neighborKey.code
                 infoIndex++
             }
@@ -156,6 +161,15 @@ class ProximityInfo(
             sweetSpotRadii = null
         }
 
+        // Reuse the grid arrays while building the keyboard. Only flick layouts need both.
+        if (JniUtils.hasSeparateFlickDecoder && mSortedKeys.any { it.layoutFlicks != null }) {
+            flickProximityInfo = BundledTyping.setProximityInfoNative(
+                mKeyboardMinWidth, mKeyboardHeight, mGridWidth, mGridHeight,
+                mMostCommonKeyWidth, mMostCommonKeyHeight, proximityCharsArray, keyCount,
+                keyXCoordinates, keyYCoordinates, keyWidths, keyHeights, keyCharCodes,
+                sweetSpotCenterXs, sweetSpotCenterYs, sweetSpotRadii
+            )
+        }
         return setProximityInfoNative(
             mKeyboardMinWidth, mKeyboardHeight, mGridWidth, mGridHeight,
             mMostCommonKeyWidth, mMostCommonKeyHeight, proximityCharsArray, keyCount,
@@ -168,6 +182,10 @@ class ProximityInfo(
 
     @Throws(Throwable::class)
     protected fun finalize() {
+        if (flickProximityInfo != 0L) {
+            BundledTyping.releaseProximityInfoNative(flickProximityInfo)
+            flickProximityInfo = 0L
+        }
         if (mNativeProximityInfo != 0L) {
             releaseProximityInfoNative(mNativeProximityInfo)
             mNativeProximityInfo = 0L

@@ -56,6 +56,10 @@ TEST(CharUtilsTest, TestToLowerCase) {
             CharUtils::toLowerCase(0x0410 /* CYRILLIC CAPITAL LETTER A */));
     EXPECT_EQ(0x0430 /* CYRILLIC SMALL LETTER A */,
             CharUtils::toLowerCase(0x0430 /* CYRILLIC SMALL LETTER A */));
+    // Cyrillic letters on either side of the direct lookup boundary.
+    EXPECT_EQ(0x04FF, CharUtils::toLowerCase(0x04FE));
+    EXPECT_EQ(0x04FF, CharUtils::toLowerCase(0x04FF));
+    EXPECT_EQ(0x0501, CharUtils::toLowerCase(0x0500));
     EXPECT_EQ(0x3042 /* HIRAGANA LETTER A */,
             CharUtils::toLowerCase(0x3042 /* HIRAGANA LETTER A */));
     EXPECT_EQ(0x1F36A /* COOKIE */, CharUtils::toLowerCase(0x1F36A /* COOKIE */));

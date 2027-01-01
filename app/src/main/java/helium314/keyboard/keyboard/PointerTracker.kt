@@ -209,6 +209,14 @@ class PointerTracker private constructor(
         }
         if (key.isEnabled || altersCode) {
             sTypingTimeRecorder?.onCodeInput(code, eventTime)
+            if (!isKeyRepeat && key.layoutFlicks != null && mKeyboard?.mId?.isAlphabetKeyboard == true &&
+                (SwipeTypingProximity.isWordOutput(code) ||
+                    swipe != null && SwipeTypingProximity.isClosingDelimiter(code))) {
+                val evidence = stroke.evidence(key, code, layoutFlickDistance, mKeyboard,
+                    mKeyDetector.getTouchX(x), mKeyDetector.getTouchY(y))
+                sListener.onDirectionalInput(code, x, y, evidence)
+                return
+            }
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 sListener.onTextInput(swipe?.outputText ?: key.outputText)
             } else if (code != KeyCode.NOT_SPECIFIED) {
@@ -749,6 +757,16 @@ class PointerTracker private constructor(
                 sDrawingProxy?.showSlidingKeyInputPreview(this)
             }
             return
+        }
+        if (mKeySwipeAllowed && mCurrentKey?.layoutFlicks != null && stroke.direction == null &&
+            !sTouchpadModeActive && !sPersistentTouchpadModeActive) {
+            // A short out-and-back can fit inside a single batched MOVE. Do not
+            // replay these as live moves, which could fire commands or previews.
+            val size = me.historySize
+            for (h in maxOf(0, size - 8) until size) {
+                stroke.observe(me.getHistoricalX(pointerIndex, h).toInt() - mStartX,
+                    me.getHistoricalY(pointerIndex, h).toInt() - mStartY)
+            }
         }
         onMoveEventInternal(x, y, eventTime)
     }

@@ -134,6 +134,27 @@ open class Keyboard {
         mProximityCharsCorrectionEnabled = keyboard.mProximityCharsCorrectionEnabled
     }
 
+    // Computed once on first directional use. Ordinary boards never build a slot map.
+    // Fold case so a one-shot shift does not invalidate the whole word.
+    private var layoutStamp = 0
+    internal val directionalLayout: Int
+        get() {
+            if (layoutStamp != 0) return layoutStamp
+            var stamp = mId.mSubtype.hashCode()
+            for (key in sortedKeys) {
+                val slots = key.layoutFlicks ?: continue
+                stamp = 31 * stamp + key.x
+                stamp = 31 * stamp + key.y
+                stamp = 31 * stamp + key.width
+                stamp = 31 * stamp + key.height
+                stamp = 31 * stamp + Character.toLowerCase(key.code)
+                for (i in slots.indices)
+                    stamp = 31 * stamp + Character.toLowerCase(slots[i]?.code ?: 0)
+            }
+            layoutStamp = if (stamp == 0) 1 else stamp
+            return layoutStamp
+        }
+
     fun hasProximityCharsCorrection(code: Int): Boolean {
         if (!mProximityCharsCorrectionEnabled) {
             return false

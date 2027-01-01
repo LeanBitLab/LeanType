@@ -24,39 +24,16 @@
 #include "com_android_inputmethod_latin_DicTraverseSession.h"
 #include "defines.h"
 
-/*
- * Returns the JNI version on success, -1 on failure.
- */
-extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
-    JNIEnv *env = 0;
-
-    if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        AKLOGE("ERROR: GetEnv failed");
-        return -1;
-    }
-    ASSERT(env);
-    if (!env) {
-        AKLOGE("ERROR: JNIEnv is invalid");
-        return -1;
-    }
-    if (!latinime::register_BinaryDictionary(env)) {
-        AKLOGE("ERROR: BinaryDictionary native registration failed");
-        return -1;
-    }
-    if (!latinime::register_BinaryDictionaryUtils(env)) {
-        AKLOGE("ERROR: BinaryDictionaryUtils native registration failed");
-        return -1;
-    }
-    if (!latinime::register_DicTraverseSession(env)) {
-        AKLOGE("ERROR: DicTraverseSession native registration failed");
-        return -1;
-    }
-    if (!latinime::register_ProximityInfo(env)) {
-        AKLOGE("ERROR: ProximityInfo native registration failed");
-        return -1;
-    }
-    /* success -- return valid version number */
-    return JNI_VERSION_1_6;
+// Register explicitly after loading. Never replace an imported library's
+// methods or let it receive a native handle from this library.
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_android_inputmethod_latin_BundledTyping_registerNatives(
+        JNIEnv *env, jclass clazz, jboolean flickOnly) {
+    jclass flickClass = flickOnly ? clazz : nullptr;
+    return latinime::register_BinaryDictionary(env, flickClass)
+            && latinime::register_DicTraverseSession(env, flickClass)
+            && latinime::register_ProximityInfo(env, flickClass)
+            && (flickOnly || latinime::register_BinaryDictionaryUtils(env));
 }
 
 namespace latinime {

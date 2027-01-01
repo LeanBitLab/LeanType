@@ -41,6 +41,10 @@ interface KeyboardActionListener {
      */
     fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean)
 
+    /** Directional keys supply alternatives for this event only. Other listeners can ignore them. */
+    fun onDirectionalInput(code: Int, x: Int, y: Int, alternatives: IntArray?) =
+        onCodeInput(code, x, y, false)
+
     /**
      * Sends a string of characters to the listener.
      */

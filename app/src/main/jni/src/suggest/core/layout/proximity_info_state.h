@@ -17,11 +17,13 @@
 #ifndef LATINIME_PROXIMITY_INFO_STATE_H
 #define LATINIME_PROXIMITY_INFO_STATE_H
 
+#include <cstdint>
 #include <cstring> // for memset()
 #include <unordered_map>
 #include <vector>
 
 #include "defines.h"
+#include "suggest/core/suggest_options.h"
 #include "suggest/core/layout/proximity_info_params.h"
 #include "suggest/core/layout/proximity_info_state_utils.h"
 
@@ -38,7 +40,7 @@ class ProximityInfoState {
             const ProximityInfo *proximityInfo, const int *const inputCodes,
             const int inputSize, const int *xCoordinates, const int *yCoordinates,
             const int *const times, const int *const pointerIds, const bool isGeometric,
-            const std::vector<int> *locale);
+            const std::vector<int> *locale, const int *directions);
 
     /////////////////////////////////////////
     // Defined here                        //
@@ -86,7 +88,7 @@ class ProximityInfoState {
     AK_FORCE_INLINE bool existsCodePointInProximityAt(const int index, const int c) const {
         const int *codePoints = getProximityCodePointsAt(index);
         int i = 0;
-        while (codePoints[i] > 0 && i < MAX_PROXIMITY_CHARS_SIZE) {
+        while (i < MAX_PROXIMITY_CHARS_SIZE && codePoints[i] > 0) {
             if (codePoints[i++] == c) {
                 return true;
             }
@@ -205,6 +207,30 @@ class ProximityInfoState {
     int mGridWidth;
     bool mIsContinuousSuggestionPossible;
     bool mHasBeenUpdatedByGeometricInput;
+
+    static constexpr int STRIDE = SuggestOptions::DIRECTION_STRIDE;
+    static constexpr int CODE_MASK = 0x1fffff;
+    static constexpr int FLICK = 1 << 30;
+    static constexpr int CENTERED = 1 << 21;  // Confidence hint for the Kotlin ranker.
+    // Keep the original row for prefix checks, including weak evidence and the layout stamp.
+    // The trie can then use validated, accent-folded alternatives on every branch.
+    struct DirectionRow {
+        int raw[STRIDE];
+        int primary;
+        int end;
+        uint64_t mask;
+        int folded[STRIDE];
+
+        void prepare(const int *source, int typed);
+        int costOf(int code) const;
+    };
+    std::vector<DirectionRow> mDirectionRows;
+
+    const DirectionRow *directionAt(const int index) const {
+        if (index < 0 || index >= static_cast<int>(mDirectionRows.size())) return nullptr;
+        const auto &row = mDirectionRows[index];
+        return row.primary ? &row : nullptr;
+    }
 
     std::vector<int> mSampledInputXs;
     std::vector<int> mSampledInputYs;

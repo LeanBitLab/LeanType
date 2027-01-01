@@ -8,6 +8,7 @@ package com.android.inputmethod.latin
 
 import android.text.TextUtils
 import android.util.SparseArray
+import com.android.inputmethod.keyboard.ProximityInfo
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import com.android.inputmethod.latin.utils.WordInputEventForPersonalization
 import helium314.keyboard.latin.NgramContext
@@ -125,6 +126,7 @@ class BinaryDictionary : Dictionary {
     class GetNextWordAndFrequencyResult(val mWordAndFrequency: WordAndFrequency, val mNextToken: Int)
 
     private var mNativeDict: Long = 0
+    private var flickDictionary = 0L
     private val mDictSize: Long
     private val mDictFilePath: String
     private val mUseFullEditDistance: Boolean
@@ -181,6 +183,12 @@ class BinaryDictionary : Dictionary {
     private fun loadDictionary(path: String, startOffset: Long, length: Long, isUpdatable: Boolean) {
         mHasUpdated = false
         mNativeDict = openNative(path, startOffset, length, isUpdatable)
+        // Map the same read-only range on the dictionary loader thread.
+        // History and personal entries must have a single writable owner.
+        if (mNativeDict != 0L && !isUpdatable && JniUtils.hasSeparateFlickDecoder &&
+            (mDictType == TYPE_MAIN || mDictType == TYPE_NGRAM)) {
+            flickDictionary = BundledTyping.openNative(path, startOffset, length, false)
+        }
     }
 
     val isCorrupted: Boolean
@@ -213,7 +221,7 @@ class BinaryDictionary : Dictionary {
         }
 
     override fun getSuggestions(
-        composedData: ComposedData, ngramContext: NgramContext, proximityInfoHandle: Long,
+        composedData: ComposedData, ngramContext: NgramContext, proximityInfo: ProximityInfo,
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int,
         weightForLocale: Float, inOutWeightOfLangModelVsSpatialModel: FloatArray?
     ): ArrayList<SuggestedWordInfo>? {
@@ -240,16 +248,31 @@ class BinaryDictionary : Dictionary {
             session.mInputOutputWeightOfLangModelVsSpatialModel[0] = inOutWeightOfLangModelVsSpatialModel?.get(0) 
                 ?: Dictionary.NOT_A_WEIGHT_OF_LANG_MODEL_VS_SPATIAL_MODEL
 
-            getSuggestionsNative(
-                mNativeDict, proximityInfoHandle, session.getSession(),
-                inputPointers.xCoordinates, inputPointers.yCoordinates, inputPointers.times,
-                inputPointers.pointerIds, session.mInputCodePoints, inputSize,
-                session.mNativeSuggestOptions.options, session.mPrevWordCodePointArrays,
-                session.mIsBeginningOfSentenceArray, ngramContext.prevWordCount,
-                session.mOutputSuggestionCount, session.mOutputCodePoints, session.mOutputScores,
-                session.mSpaceIndices, session.mOutputTypes, session.mOutputAutoCommitFirstWordConfidence,
-                session.mInputOutputWeightOfLangModelVsSpatialModel
-            )
+            val directions = if (isGesture) null else composedData.directions
+            if (directions != null && flickDictionary != 0L && proximityInfo.flickProximityInfo != 0L) {
+                BundledTyping.getSuggestionsNative(
+                    flickDictionary, proximityInfo.flickProximityInfo,
+                    session.getFlickSession(mLocale, flickDictionary, mDictSize),
+                    inputPointers.xCoordinates, inputPointers.yCoordinates, inputPointers.times,
+                    inputPointers.pointerIds, session.mInputCodePoints, inputSize,
+                    session.mNativeSuggestOptions.forTyping(directions, inputSize),
+                    session.mPrevWordCodePointArrays, session.mIsBeginningOfSentenceArray, ngramContext.prevWordCount,
+                    session.mOutputSuggestionCount, session.mOutputCodePoints, session.mOutputScores,
+                    session.mSpaceIndices, session.mOutputTypes, session.mOutputAutoCommitFirstWordConfidence,
+                    session.mInputOutputWeightOfLangModelVsSpatialModel
+                )
+            } else {
+                getSuggestionsNative(
+                    mNativeDict, proximityInfo.nativeProximityInfo, session.getSession(),
+                    inputPointers.xCoordinates, inputPointers.yCoordinates, inputPointers.times,
+                    inputPointers.pointerIds, session.mInputCodePoints, inputSize,
+                    session.mNativeSuggestOptions.forTyping(if (JniUtils.sHaveNativeGestureLib) null else directions, inputSize),
+                    session.mPrevWordCodePointArrays, session.mIsBeginningOfSentenceArray, ngramContext.prevWordCount,
+                    session.mOutputSuggestionCount, session.mOutputCodePoints, session.mOutputScores,
+                    session.mSpaceIndices, session.mOutputTypes, session.mOutputAutoCommitFirstWordConfidence,
+                    session.mInputOutputWeightOfLangModelVsSpatialModel
+                )
+            }
 
             inOutWeightOfLangModelVsSpatialModel?.let { it[0] = session.mInputOutputWeightOfLangModelVsSpatialModel[0] }
 
@@ -519,6 +542,10 @@ class BinaryDictionary : Dictionary {
     }
 
     private fun closeInternalLocked() {
+        if (flickDictionary != 0L) {
+            BundledTyping.closeNative(flickDictionary)
+            flickDictionary = 0L
+        }
         if (mNativeDict != 0L) {
             closeNative(mNativeDict)
             mNativeDict = 0L

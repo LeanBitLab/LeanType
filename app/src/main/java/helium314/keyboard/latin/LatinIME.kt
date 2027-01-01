@@ -963,7 +963,9 @@ class LatinIME : InputMethodService(),
         floatingKeyboardManager?.forgetDocking() // a landscape floating keyboard is shown again below
         updateFullscreenMode()
         
-        if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(resources.configuration)) {
+        // A restarted field can change its learning policy without changing its input type.
+        if (isDifferentTextField || editorInfo.imeOptions != lastImeOptions ||
+            editorInfo.privateImeOptions != lastPrivateImeOptions || !currentSettingsValues.hasSameOrientation(resources.configuration)) {
             loadSettings()
             currentSettingsValues = settings.current
             suggestionStripView?.updateVoiceKey()

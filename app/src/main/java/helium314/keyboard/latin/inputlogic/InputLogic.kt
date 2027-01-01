@@ -29,8 +29,10 @@ import helium314.keyboard.keyboard.KeyboardActionListenerImpl
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.SwipeTypingProximity
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.DictionaryFacilitator
+import helium314.keyboard.latin.DirectionalRanker
 import helium314.keyboard.latin.LastComposedWord
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
@@ -376,8 +378,12 @@ class InputLogic(
             settingsValues,
             event, SystemClock.uptimeMillis(), mSpaceState, keyboardShiftState
         )
-        // picking a rejected correction by hand allows it again; picking the typed word must not
-        RevertedCorrectionHistory.remove(mWordComposer.getTypedWord(), rawSuggestion)
+        val typed = mWordComposer.getTypedWord()
+        val pending = if (mWordComposer.hasDirectionalInput() && suggestedWords.mWillAutoCorrect &&
+            suggestedWords.mTypedWordInfo?.mWord == typed && canLearnSwipeCorrections(settingsValues) &&
+            settingsValues.mInputAttributes.mIsGeneralTextInput
+        ) mWordComposer.getAutoCorrectionOrNull()?.mWord else null
+        RevertedCorrectionHistory.onManualPick(typed, rawSuggestion, pending)
         if (DebugFlags.DEBUG_ENABLED) {
             Log.i("SuggestTrace", "pickSuggestion: composingBefore=" + mWordComposer.isComposingWord())
         }
@@ -657,6 +663,9 @@ class InputLogic(
     }
 
     fun setSuggestedWords(suggestedWords: SuggestedWords) {
+        if (suggestedWords.directionVersion >= 0 &&
+            (suggestedWords.directionVersion != mWordComposer.directionVersion ||
+                !mWordComposer.hasDirectionalInput())) return
         if (!suggestedWords.isEmpty) {
             val suggestedWordInfo = if (suggestedWords.mWillAutoCorrect) {
                 suggestedWords.getInfo(SuggestedWords.INDEX_OF_AUTO_CORRECTION)
@@ -1290,7 +1299,9 @@ class InputLogic(
             isComposingWord = mWordComposer.isComposingWord()
         }
 
-        if (SpaceState.PHANTOM == inputTransaction.spaceState
+        if (!isComposingWord && resumeAfterFlickedDelimiter(event, settingsValues)) {
+            isComposingWord = true
+        } else if (SpaceState.PHANTOM == inputTransaction.spaceState
             && !settingsValues.isWordConnector(codePoint)
             && !settingsValues.isUsuallyFollowedBySpace(codePoint)
         ) {
@@ -1429,6 +1440,52 @@ class InputLogic(
         return codePointBeforeCursor == Constants.NOT_A_CODE
             || settingsValues.mSpacingAndPunctuations.isWordSeparator(codePointBeforeCursor)
     }
+
+    // Keep normal separator behavior until another letter follows immediately.
+    // A pending automatic space has no text yet. A real space, an edit, a paired
+    // delimiter or a different layout must leave the earlier commit alone.
+    private fun resumeAfterFlickedDelimiter(event: Event, settings: SettingsValues): Boolean {
+        val next = event.directionalAlternatives ?: return false
+        val last = mLastComposedWord
+        val separator = last.mSeparatorString.singleOrNull() ?: return false
+        if (!SwipeTypingProximity.isClosingDelimiter(separator.code) || !settings.mAutoCorrectEnabled ||
+            !event.codePoint.isBmpLetter() || settings.isDirectCommitApp || mConnection.hasSelection() ||
+            !DirectionalRanker.supports(settings.mLocale.language)) return false
+        val prefix = last.mTypedWord
+        if (prefix.length !in 1..DirectionalRanker.LIMIT - 2 || !prefix.contentEquals(last.mCommittedWord) ||
+            !prefix.all { it.isLetter() }) return false
+        val flick = last.mEvents.lastOrNull() ?: return false
+        val row = flick.directionalAlternatives ?: return false
+        if (row.size != SwipeTypingProximity.STRIDE || row.last() != next.lastOrNull() ||
+            flick.codePoint != separator.code) return false
+        val letter = SwipeTypingProximity.delimiterAlternative(row, 0, separator.code)
+        if (!letter.isBmpLetter()) return false
+        val before = mConnection.getTextBeforeCursor(Constants.EDITOR_CONTENTS_CACHE_SIZE, 0) ?: return false
+        val start = before.length - prefix.length - 1
+        if (!before.endsWith(prefix + separator) || start > 0 && !before[start - 1].isWhitespace()) return false
+        // A closer following the last word in a parenthesized phrase is intentional.
+        var depth = 0
+        for (i in start - 1 downTo 0) {
+            if (before[i] == '\n') break
+            if (before[i] == separator) depth++
+            if (settings.mSpacingAndPunctuations.getSecondInSymbolPair(before[i].code) == separator.code) {
+                if (depth == 0) return false
+                depth--
+            }
+        }
+        val word = (prefix + letter.toChar() + event.codePoint.toChar()).lowercase(settings.mLocale)
+        if (!mDictionaryFacilitator.isValidSpellingWord(word) || mDictionaryFacilitator.isBlacklisted(word)) return false
+        val end = mConnection.expectedSelectionStart
+        if (!mConnection.setComposingRegion(end - prefix.length - 1, end)) return false
+        mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD
+        val codes = StringUtils.toCodePointArray(prefix)
+        mWordComposer.setComposingWord(codes, mLatinIME.getCoordinatesForCurrentKeyboard(codes), isResumed = false)
+        mWordComposer.setCapitalizedModeAtStartComposingTime(last.mCapitalizedMode)
+        mWordComposer.applyProcessedEvent(mWordComposer.processEvent(flick))
+        return true
+    }
+
+    private fun Int.isBmpLetter() = Character.isBmpCodePoint(this) && Character.isLetter(this)
 
     // A digit can't start a word, but may be a number row slip for the first letter ("5he" for "the"):
     // once a letter follows a single digit, take the digit into the word so it can be auto-corrected

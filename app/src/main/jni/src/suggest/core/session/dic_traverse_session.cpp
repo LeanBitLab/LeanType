@@ -21,6 +21,7 @@
 #include "dictionary/interface/dictionary_structure_with_buffer_policy.h"
 #include "dictionary/property/ngram_context.h"
 #include "suggest/core/dictionary/dictionary.h"
+#include "suggest/core/suggest_options.h"
 
 namespace latinime {
 
@@ -74,7 +75,8 @@ void DicTraverseSession::initializeProximityInfoStates(const int *const inputCod
                 // a gesture and whatever is below is type. This is hacky and incorrect, we
                 // should pass the correct information instead.
                 maxPointerCount == MAX_POINTER_COUNT_G,
-                getDictionaryStructurePolicy()->getHeaderStructurePolicy()->getLocale());
+                getDictionaryStructurePolicy()->getHeaderStructurePolicy()->getLocale(),
+                mSuggestOptions ? mSuggestOptions->getDirections(inputSize) : nullptr);
         mInputSize += mProximityInfoStates[i].size();
     }
 }

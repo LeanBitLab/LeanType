@@ -3,6 +3,9 @@ package helium314.keyboard
 
 import kotlin.test.assertNotEquals
 import org.robolectric.annotation.GraphicsMode
+import helium314.keyboard.keyboard.FlickStroke
+import helium314.keyboard.keyboard.SwipeTypingProximity
+import helium314.keyboard.keyboard.evidence
 import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.KeyboardTheme
 import android.view.ContextThemeWrapper
@@ -844,6 +847,182 @@ f""", // no newline at the end
                 LayoutParser.parseJsonString(content)
             else LayoutParser.parseSimpleString(content)
         }
+    }
+
+    @Test fun twoHandsTrackerKeepsTheArmedVectorAndClearsItForATap() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, true).first
+        val detector = KeyDetector(0f, 0f).apply { setKeyboard(board, 0f, 0f) }
+        val attrs = latinIME.obtainStyledAttributes(null, R.styleable.MainKeyboardView, 0, R.style.MainKeyboardView)
+        PointerTracker.init(attrs, null, mock(DrawingProxy::class.java))
+        attrs.recycle()
+        val sent = mutableListOf<Pair<Int, IntArray>>()
+        PointerTracker.setKeyboardActionListener(object : KeyboardActionListener.Adapter() {
+            override fun onDirectionalInput(code: Int, x: Int, y: Int, alternatives: IntArray?) {
+                sent.add(code to checkNotNull(alternatives))
+            }
+        })
+        val tracker = PointerTracker.getPointerTracker(0)
+        var start = 1000L
+        for (key in board.sortedKeys.filter { it.code == 'h'.code }) {
+            val x = key.x + key.width / 2
+            val y = key.y + key.height / 2
+            fun send(action: Int, time: Long, dx: Int = 0, dy: Int = 0) {
+                val event = MotionEvent.obtain(start, start + time, action, (x + dx).toFloat(), (y + dy).toFloat(), 0)
+                tracker.processMotionEvent(event, detector)
+                event.recycle()
+            }
+            send(MotionEvent.ACTION_DOWN, 0)
+            send(MotionEvent.ACTION_MOVE, 30, 60, 24)
+            send(MotionEvent.ACTION_MOVE, 45, 1, 0)
+            send(MotionEvent.ACTION_UP, 60)
+            val (code, row) = sent.single()
+            assertEquals('p'.code, code)
+            assertTrue(SwipeTypingProximity.cost(row, 0, 'y'.code) < SwipeTypingProximity.cost(row, 0, 'b'.code))
+            sent.clear()
+            start += 300
+            send(MotionEvent.ACTION_DOWN, 0)
+            send(MotionEvent.ACTION_UP, 60)
+            assertEquals('h'.code, sent.single().first)
+            val tap = sent.single().second
+            assertEquals(board.directionalLayout, tap.last())
+            assertTrue(tap.sliceArray(1 until tap.lastIndex).all { it == 0 })
+            sent.clear()
+            start += 300
+
+            fun batch(reach: Int) {
+                send(MotionEvent.ACTION_DOWN, 0)
+                val move = MotionEvent.obtain(start, start + 10, MotionEvent.ACTION_MOVE,
+                    (x + reach).toFloat(), y.toFloat(), 0)
+                move.addBatch(start + 20, x.toFloat(), y.toFloat(), 1f, 1f, 0)
+                assertEquals(1, move.historySize)
+                tracker.processMotionEvent(move, detector)
+                move.recycle()
+            }
+            val step = PointerTracker.sPointerStep
+            batch(step - 1)
+            send(MotionEvent.ACTION_UP, 30)
+            assertEquals('h'.code, sent.single().first)
+            assertTrue(SwipeTypingProximity.cost(sent.single().second, 0, 'p'.code).isFinite())
+            sent.clear()
+            start += 300
+            // A historical point alone must never arm the flick or a command.
+            batch(step + 5)
+            send(MotionEvent.ACTION_UP, 30)
+            assertEquals('h'.code, sent.single().first)
+            assertTrue(tap.contentEquals(sent.single().second))
+            sent.clear()
+            start += 300
+            batch(step - 1)
+            send(MotionEvent.ACTION_CANCEL, 30)
+            assertTrue(sent.isEmpty())
+            start += 300
+            send(MotionEvent.ACTION_DOWN, 0)
+            send(MotionEvent.ACTION_UP, 30)
+            assertTrue(tap.contentEquals(sent.single().second))
+            sent.clear()
+            start += 300
+        }
+    }
+
+    @Test fun aReturnCanRecoverAnUndershootButCannotOverrideLateSteering() {
+        val board = mixedFlickKeyboard()
+        val key = board.sortedKeys.first { it.layoutFlicks?.get(FlickDirection.E.ordinal)?.code == 'p'.code }
+        val slots = checkNotNull(key.layoutFlicks)
+        val flick = FlickStroke()
+        fun evidence(code: Int = key.code) = checkNotNull(flick.evidence(key, code, 24, null, 0, 0))
+        fun move(x: Int, y: Int = 0) = flick.update(slots, x, y, 24)
+        move(0)
+        val tap = evidence()
+        move(11)
+        move(0)
+        assertTrue(tap.contentEquals(evidence()))
+        for ((x, y) in listOf(-18 to 0, 0 to -18)) {
+            flick.reset()
+            move(x, y)
+            move(0)
+            // Explicit blank and multi-character slots cannot become a spelling hint.
+            assertTrue(tap.contentEquals(evidence()))
+        }
+        flick.reset()
+        move(18)
+        val outward = evidence()
+        assertTrue(SwipeTypingProximity.cost(outward, 0, 'p'.code).isFinite())
+        move(0, 2)
+        assertEquals(null, flick.direction)
+        assertTrue(outward.contentEquals(evidence()))
+        flick.reset()
+        assertTrue(tap.contentEquals(evidence()))
+        move(0, -70)
+        move(26)
+        move(0)
+        assertEquals(FlickDirection.E, flick.direction)
+        assertTrue(evidence('p'.code).contentEquals(
+            SwipeTypingProximity.alternatives(key, 'p'.code, FlickDirection.E, 26, 0, 24)))
+        flick.reset()
+        flick.observe(Int.MIN_VALUE, Int.MIN_VALUE)
+        move(0)
+        assertTrue(tap.contentEquals(evidence()))
+    }
+
+    @Test fun aShortStraightStrokeCanReachItsSlotWithoutChangingTheTap() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, true).first
+        for (key in board.sortedKeys.filter { it.code == 'h'.code }) {
+            val x = key.x + key.width / 2
+            val y = key.y + key.height / 2
+            fun stroke(dx: Int, dy: Int = 0, downX: Int = x): IntArray {
+                val flick = FlickStroke().apply { update(key.layoutFlicks!!, dx, dy, 24) }
+                val output = flick.direction?.let { key.layoutFlicks!![it.ordinal]!!.code } ?: key.code
+                return SwipeTypingProximity.alternatives(key, output, flick.direction, dx, dy, 24, board, downX, y)!!
+            }
+            val short = stroke(12)
+            assertEquals(key.code, short[0] and SwipeTypingProximity.CODE_MASK)
+            val east = SwipeTypingProximity.cost(short, 0, 'p'.code)
+            assertTrue(east <= 185 / 255f)
+            assertTrue(SwipeTypingProximity.cost(stroke(0, 12), 0, 'p'.code) > east)
+            assertTrue(SwipeTypingProximity.cost(stroke(1), 0, 'p'.code).isInfinite())
+            fun centered(row: IntArray) = row[0] and SwipeTypingProximity.CENTERED != 0
+            assertTrue(centered(stroke(0)) && centered(stroke(48)))
+            assertTrue(!centered(stroke(22)) && !centered(stroke(26)))
+            assertTrue(!centered(stroke(48, 17)) && !centered(stroke(48, downX = key.x + 1)))
+        }
+    }
+
+    @Test fun twoHandsDictionariesSeeAdjacentSwipeDirections() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        for (split in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split).first
+            val copies = keyboard.sortedKeys.filter { it.code == 'h'.code }
+            assertEquals(2, copies.size)
+            for (key in copies) {
+                fun cost(dy: Int, target: Char): Float {
+                    val data = SwipeTypingProximity.alternatives(key, 'p'.code, FlickDirection.E, 30, dy, 20)!!
+                    return SwipeTypingProximity.cost(data, 0, target.code)
+                }
+                assertTrue(cost(12, 'Y') < cost(0, 'y'))
+                assertTrue(cost(0, 'y') < cost(-12, 'y'))
+                assertTrue(cost(-12, 'b') < cost(12, 'b'))
+                assertTrue(cost(0, 'k').isInfinite())
+                val longFlick = SwipeTypingProximity.alternatives(key, 'p'.code, FlickDirection.E, 60, 0, 20)!!
+                assertTrue(cost(0, 'h').isFinite())
+                assertTrue(SwipeTypingProximity.cost(longFlick, 0, 'h'.code).isInfinite())
+            }
+            for (key in keyboard.sortedKeys.filter { it.code == 'i'.code }) {
+                val data = SwipeTypingProximity.alternatives(key, 'f'.code, FlickDirection.N, 12, -30, 20)!!
+                assertTrue(SwipeTypingProximity.cost(data, 0, 39) < SwipeTypingProximity.cost(data, 0, 'z'.code))
+                assertTrue(SwipeTypingProximity.cost(data, 0, 'y'.code).isInfinite())
+            }
+        }
+        val stock = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val key = buildKeyboard(EditorInfo(), stock, KeyboardId.ELEMENT_ALPHABET).first.getKey('f'.code)!!
+        assertEquals(null, SwipeTypingProximity.alternatives(key, key.code, null, 0, 0, 20))
     }
 
     @Test fun simpleWithLabelPopupHasCode() {

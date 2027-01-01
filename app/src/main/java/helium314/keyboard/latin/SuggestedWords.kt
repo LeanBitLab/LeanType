@@ -28,6 +28,8 @@ open class SuggestedWords(
     val mSequenceNumber: Int
 ) {
 
+    internal var directionVersion: Long = -1
+
     open val isEmpty: Boolean
         get() = mSuggestedWordInfoList.isEmpty()
 

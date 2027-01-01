@@ -22,6 +22,7 @@ import helium314.keyboard.compat.AppQuirk
 import helium314.keyboard.compat.AppQuirksManager
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.SwipeTypingProximity
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
@@ -769,11 +770,18 @@ class InputLogicTest {
             imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
         }
         try {
-            for ((editorInfo, incognito) in listOf(normal to false, private to true, normal to false)) {
-                editorInfoOverride = editorInfo
-                latinIME.onStartInputInternal(editorInfo, false)
-                latinIME.onStartInputViewInternal(editorInfo, false)
-                assertEquals(incognito, settingsValues.mIncognitoModeEnabled)
+            val noLearning = EditorInfo().apply {
+                inputType = currentInputType
+                packageName = normal.packageName
+                privateImeOptions = "${normal.packageName}.noLearning"
+            }
+            for (restarting in listOf(false, true)) {
+                for (editorInfo in listOf(normal, private, normal, noLearning, normal)) {
+                    editorInfoOverride = editorInfo
+                    latinIME.onStartInputInternal(editorInfo, restarting)
+                    latinIME.onStartInputViewInternal(editorInfo, restarting)
+                    assertEquals(editorInfo !== normal, settingsValues.mIncognitoModeEnabled)
+                }
             }
         } finally {
             editorInfoOverride = null
@@ -1903,6 +1911,110 @@ class InputLogicTest {
         chainInput("hullo")
         pickSuggestion("hello")
         kotlin.test.assertFalse(history.isRecentlyReverted("hullo", "hello"))
+    }
+
+    @Test fun flickedDelimiterCanRejoinTheCurrentWordBeforeAnAutomaticSpace() {
+        fun flick(c: Char, alternative: Char? = null, layout: Int = 1) {
+            val row = IntArray(SwipeTypingProximity.STRIDE)
+            row[0] = c.code or SwipeTypingProximity.FLICK
+            if (alternative != null) row[1] = alternative.code or (64 shl 21)
+            row[row.lastIndex] = layout
+            latinIME.keyboardActionListener.onDirectionalInput(c.code, 10, 10, row)
+            handleMessages()
+        }
+        fun start(automaticSpace: Boolean = true, enabled: Boolean = true) {
+            reset()
+            latinIME.prefs().edit {
+                putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, automaticSpace)
+                putBoolean(Settings.PREF_AUTO_CORRECTION, enabled)
+            }
+            setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        }
+        fun prefix() {
+            flick('b')
+            flick('}', 'u')
+            assertEquals("b}", text)
+        }
+        val valid = ShadowFacilitator2.validWords
+        valid.add("but")
+        try {
+            for (spaces in listOf(true, false)) {
+                start(spaces)
+                prefix()
+                flick('t')
+                assertEquals("b}t", composer.typedWord)
+                val row = checkNotNull(composer.getComposedDataSnapshot().directions)
+                assertEquals(64, SwipeTypingProximity.costByte(row, 1, 'u'.code))
+                val typed = SuggestedWordInfo("b}t", "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
+                val word = SuggestedWordInfo("but", "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
+                val result = SuggestedWords(arrayListOf(typed, word), null, typed, false, true, false, 0, 0)
+                result.directionVersion = composer.directionVersion
+                inputLogic.setSuggestedWords(result)
+                input(' ')
+                assertEquals("but ", text)
+                functionalKeyPress(KeyCode.DELETE)
+                assertEquals("b}t", text)
+                helium314.keyboard.latin.utils.RevertedCorrectionHistory.clear()
+            }
+            start()
+            prefix()
+            input(' ')
+            flick('t')
+            assertEquals("b} t", text)
+
+            start()
+            prefix()
+            flick('t', layout = 2)
+            assertEquals("b} t", text)
+
+            start()
+            prefix()
+            flick('x')
+            assertEquals("b} x", text)
+
+            start(enabled = false)
+            prefix()
+            flick('t')
+            assertEquals("b} t", text)
+
+            start()
+            input('{')
+            flick('b')
+            flick('}', 'u')
+            flick('t')
+            assertEquals("{b} t", text)
+        } finally {
+            valid.remove("but")
+            helium314.keyboard.latin.utils.RevertedCorrectionHistory.clear()
+        }
+    }
+
+    @Test fun delayedFlickResultCannotCorrectARecreatedComposition() {
+        reset()
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        fun flick(c: Char) {
+            val row = IntArray(SwipeTypingProximity.STRIDE)
+            row[0] = c.code
+            row[1] = 'e'.code
+            latinIME.keyboardActionListener.onDirectionalInput(c.code, 10, 10, row)
+            handleMessages()
+        }
+        "hullo".forEach(::flick)
+        assertEquals("hullo", text)
+        assertTrue(composer.hasDirectionalInput())
+        fun info(word: String) = SuggestedWordInfo(word, "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
+        val typed = info("hullo")
+        val result = SuggestedWords(arrayListOf(typed, info("hello")), null, typed, false, true, false, 0, 0)
+        result.directionVersion = composer.directionVersion
+        inputLogic.setSuggestedWords(result)
+        assertEquals("hello", composer.getAutoCorrectionOrNull()?.mWord)
+        functionalKeyPress(KeyCode.DELETE)
+        flick('o')
+        assertEquals("hullo", text)
+        inputLogic.setSuggestedWords(result)
+        assertEquals(null, composer.getAutoCorrectionOrNull())
+        input(' ')
+        assertEquals("hullo ", text)
     }
 
     @Test fun `revert autocorrect on delete`() {

@@ -1,0 +1,17 @@
+// Opt in only. Keep the test and the host JNI library out of ordinary test runs.
+gradle.beforeProject { p ->
+    if (p.path != ':app') return
+    p.plugins.withId('com.android.application') {
+        def suite = new File(System.getenv('TYPING_SUITE'))
+        p.android.sourceSets.test.java.srcDir(new File(suite, 'src'))
+        p.tasks.withType(Test).configureEach {
+            def bundled = new File(p.rootDir, 'build/host-typing').absolutePath
+            def legacy = System.getenv('TYPING_LEGACY_DIR')
+            systemProperty 'java.library.path', legacy ? bundled + File.pathSeparator + legacy : bundled
+            systemProperty 'typing.legacy', legacy != null
+            systemProperty 'typing.report', System.getenv('TYPING_REPORT')
+            systemProperty 'typing.split', System.getenv('TYPING_SPLIT') ?: 'dev'
+            outputs.upToDateWhen { false }
+        }
+    }
+}
