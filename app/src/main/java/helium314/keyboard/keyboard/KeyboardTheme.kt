@@ -20,6 +20,7 @@ import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.common.DefaultColors
 import helium314.keyboard.latin.common.DynamicColors
+import helium314.keyboard.latin.common.FlickLabelColors
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ResourceUtils
@@ -201,14 +202,19 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             val backgroundImage = if (loadBackgroundImage) Settings.readUserBackgroundImage(context, isNight) else null
             // a user theme saved under one of the newer built-in names keeps its own colors
             val builtInName = if (themeName in NEWER_THEMES && themeName in getExistingThemeNames(prefs)) null else themeName
+            fun flick(letters: String, symbols: String, pressed: FlickLabelColors? = null) =
+                FlickLabelColors(letters.toColorInt(), symbols.toColorInt(), pressed)
             fun simple(
                 accent: String, background: String, key: String, functionalKey: String, text: String, hint: String,
                 autoCorrect: String, typedWord: String, suggestion: String? = null,
+                flickLabels: FlickLabelColors? = null,
             ) = DefaultColors(
                 themeStyle, hasBorders, accent.toColorInt(), background.toColorInt(), key.toColorInt(),
                 functionalKey.toColorInt(), key.toColorInt(), text.toColorInt(), hint.toColorInt(),
                 keyboardBackground = backgroundImage, autoCorrectOverride = autoCorrect.toColorInt(),
-                typedWordOverride = typedWord.toColorInt(), suggestionOverride = suggestion?.toColorInt()
+                typedWordOverride = typedWord.toColorInt(), suggestionOverride = suggestion?.toColorInt(),
+                flickLabels = flickLabels,
+                highContrast = themeName == THEME_HIGH_CONTRAST_DARK || themeName == THEME_HIGH_CONTRAST_LIGHT
             )
             return when (builtInName) {
                 THEME_DYNAMIC, THEME_DYNAMIC_VIVID, THEME_DYNAMIC_SUBTLE -> {
@@ -231,7 +237,10 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                 THEME_OCEAN -> simple("#0277BD", "#D7ECF5", "#FFFFFF", "#A9D3E6", "#0B2E40", "#4A6B7C", "#01659F", "#B0184F")
                 THEME_CLEAN_LIGHT -> simple("#3E7BFA", "#EEF0F3", "#FFFFFF", "#D8DCE2", "#1B1B1F", "#6B6F76", "#1F5FD6", "#B8205E")
                 THEME_CLEAN_DARK -> simple("#5A9BFF", "#17181A", "#2A2B2E", "#3A3C40", "#F2F2F4", "#A0A3A8", "#5A9BFF", "#FF6FA5")
-                THEME_GRAPHITE -> simple("#1CB8ED", "#000000", "#575757", "#212121", "#FFFFFF", "#3CC3F2", "#FFFFFF", "#FF4FA0", "#1CB8ED")
+                THEME_GRAPHITE -> simple(
+                    "#1CB8ED", "#000000", "#575757", "#212121", "#FFFFFF", "#3CC3F2", "#FFFFFF", "#FF4FA0", "#1CB8ED",
+                    flickLabels = if (themeStyle == STYLE_HOLO) null else flick("#64F4FF", "#C7C7C7"),
+                )
                 THEME_PURE_BLACK -> simple("#8AB4F8", "#000000", "#141414", "#222222", "#D6D6D6", "#8A8A8A", "#8AB4F8", "#F28AB8")
                 THEME_DEEP_SEA -> simple("#4FC3F7", "#0A1A26", "#12283A", "#1A3549", "#E1F2FB", "#8BA9BC", "#4FC3F7", "#FF8A80")
                 THEME_PASTEL -> simple("#9E63CC", "#F3ECF7", "#FFFFFF", "#E3D3EE", "#3A2A45", "#7D6A8A", "#7B3BB0", "#C2185B")
@@ -295,7 +304,9 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                     "#282828".toColorInt(),
                     Color.WHITE,
                     "#80FFFFFF".toColorInt(),
-                    keyboardBackground = backgroundImage
+                    keyboardBackground = backgroundImage,
+                    // The Holo drawable adds a light gradient over the dark keyboard.
+                    flickLabels = flick("#FFFFFF", "#C4C4C4")
                 )
                 THEME_DARKER -> DefaultColors(
                     themeStyle,
@@ -331,7 +342,9 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                     Color.WHITE,
                     Color.BLACK,
                     Color.BLACK,
-                    keyboardBackground = backgroundImage
+                    keyboardBackground = backgroundImage,
+                    flickLabels = flick("#004A78", "#656B6E",
+                        pressed = if (themeStyle == STYLE_HOLO) flick("#96E7FF", "#BFC3C6") else null),
                 )
                 THEME_BROWN -> DefaultColors(
                     themeStyle,
@@ -343,7 +356,9 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                     Color.WHITE,
                     Color.BLACK,
                     Color.BLACK,
-                    keyboardBackground = backgroundImage
+                    keyboardBackground = backgroundImage,
+                    flickLabels = flick("#7C2E0C", "#706764",
+                        pressed = if (themeStyle == STYLE_HOLO) flick("#FFD5AA", "#C6C3C0") else null),
                 )
                 THEME_CHOCOLATE -> DefaultColors(
                     themeStyle,
@@ -355,7 +370,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                     Color.rgb(193, 163, 146),
                     Color.WHITE,
                     Color.WHITE,
-                    keyboardBackground = backgroundImage
+                    keyboardBackground = backgroundImage,
+                    flickLabels = flick("#CEDEFF", "#E7D9CF"),
                 )
                 THEME_CLOUDY -> DefaultColors(
                     themeStyle,
@@ -367,7 +383,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                     Color.rgb(117, 128, 142),
                     Color.WHITE,
                     Color.WHITE,
-                    keyboardBackground = backgroundImage
+                    keyboardBackground = backgroundImage,
+                    flickLabels = flick("#FFDBDE", "#C3CCD5"),
                 )
                 THEME_FOREST -> DefaultColors(
                     themeStyle,
@@ -441,7 +458,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                     Color.rgb(150, 150, 216),
                     Color.WHITE,
                     Color.WHITE,
-                    keyboardBackground = backgroundImage
+                    keyboardBackground = backgroundImage,
+                    flickLabels = flick("#FFD5FF", "#D4D4E6"),
                 )
                 else -> { // user-defined theme
                     val colorSettings = readUserColors(prefs, themeName)
@@ -472,6 +490,7 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                 backgroundImage,
                 stripBackgroundOverride = colorSettings.firstOrNull { it.name == COLOR_STRIP_BACKGROUND && it.auto != true }?.color,
                 toolbarKeyOverride = colorSettings.firstOrNull { it.name == COLOR_TOOLBAR_KEY && it.auto != true }?.color,
+                userTheme = true,
             )
         }
 

@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 
 @RunWith(RobolectricTestRunner::class)
 class KeyboardThemeTest {
@@ -20,6 +21,40 @@ class KeyboardThemeTest {
     private fun background() = KeyboardTheme.getThemeColors(
         KeyboardTheme.THEME_OCEAN, KeyboardTheme.STYLE_MATERIAL, context, context.prefs(), false
     ).get(ColorType.MAIN_BACKGROUND)
+
+    @Test fun builtInFlickHintsKeepTheirPaletteWhenBordersChange() {
+        val prefs = context.prefs()
+        for (style in KeyboardTheme.STYLES) {
+            prefs.edit().putString(Settings.PREF_THEME_STYLE, style).commit()
+            for (night in listOf(false, true)) for (name in KeyboardTheme.getAvailableDefaultColors(prefs, night)) {
+                fun hints(borders: Boolean): List<Int?> {
+                    prefs.edit().putBoolean(Settings.PREF_THEME_KEY_BORDERS, borders).commit()
+                    val colors = KeyboardTheme.getThemeColors(name, style, context, prefs, night)
+                    val letters = colors.flickLabelColor("ä")
+                    val symbols = colors.flickLabelColor("?")
+                    assertNotEquals(letters, symbols, name)
+                    assertEquals(letters, colors.flickLabelColor("7"), name)
+                    assertEquals(letters, colors.flickLabelColor("𐐀"), name)
+                    assertNull(colors.flickLabelColor(""), name)
+                    assertEquals(letters, colors.get(ColorType.SWIPE_KEY_LETTERS_AND_DIGITS), name)
+                    assertEquals(symbols, colors.get(ColorType.SWIPE_KEY_SYMBOLS), name)
+                    return listOf(letters, symbols, colors.flickLabelColor("ä", true), colors.flickLabelColor("?", true))
+                }
+                assertEquals(hints(true), hints(false), "$name, $style, night=$night")
+            }
+        }
+    }
+
+    @Test fun stockFlickAccentsStayOutOfUserThemesWithTheSameName() {
+        val prefs = context.prefs()
+        fun graphite() = KeyboardTheme.getThemeColors(KeyboardTheme.THEME_GRAPHITE,
+            KeyboardTheme.STYLE_ROUNDED, context, prefs, false)
+        assertEquals(0xff64f4ff.toInt(), graphite().flickLabelColor("a"))
+        assertEquals(0xffc7c7c7.toInt(), graphite().flickLabelColor("!"))
+        KeyboardTheme.writeUserMoreColors(prefs, KeyboardTheme.THEME_GRAPHITE, 0)
+        assertNull(graphite().flickLabelColor("a"))
+        assertNull(graphite().flickLabelColor("!"))
+    }
 
     @Test fun userThemeKeepsItsColorsUnderANewBuiltInName() {
         val builtIn = background()

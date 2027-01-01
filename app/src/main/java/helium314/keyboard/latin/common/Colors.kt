@@ -168,6 +168,9 @@ class DynamicColors(
     private val spaceBarText = getSpaceBarText(freshContext)
     private val variantAutoCorrect = getVariantAutoCorrect(freshContext)
     private val variantTypedWord = getVariantTypedWord(freshContext)
+    override val flickLabels: FlickLabelColors? by lazy {
+        defaultFlickLabels(accent, keyText, background, keyBackground, themeStyle == STYLE_HOLO)
+    }
 
     private fun isNight(context: Context) =
         context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -531,8 +534,16 @@ class DefaultColors (
     private val autoCorrectOverride: Int? = null,
     private val typedWordOverride: Int? = null,
     private val suggestionOverride: Int? = null,
+    flickLabels: FlickLabelColors? = null,
+    highContrast: Boolean = false,
+    userTheme: Boolean = false,
 ) : Colors {
     override val stripShowsImage = keyboardBackground != null && Color.alpha(stripBackgroundOverride ?: Color.TRANSPARENT) < 255
+    // Theme list previews and glide-only keyboards do not need a contrast search.
+    override val flickLabels: FlickLabelColors? by lazy {
+        if (userTheme) null else flickLabels ?:
+            defaultFlickLabels(accent, keyText, background, keyBackground, themeStyle == STYLE_HOLO, highContrast)
+    }
     private val navBar: Int
     /** brightened or darkened variant of [background], to be used if exact background color would be
      *  bad contrast, e.g. popup keys popup or no border space bar */

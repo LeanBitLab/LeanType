@@ -1108,6 +1108,17 @@ f""", // no newline at the end
         assertEquals(listOf(5, 5, 5, 5), rows.map { it.size }) // no spacers either
     }
 
+    @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun stockFlickColorsFollowThePressedKeyAndKeepTheActiveLabelHighlighted() {
+        latinIME.prefs().edit {
+            putString(Settings.PREF_THEME_COLORS, KeyboardTheme.THEME_BLUE_GRAY)
+            putString(Settings.PREF_THEME_COLORS_NIGHT, KeyboardTheme.THEME_BLUE_GRAY)
+            putString(Settings.PREF_THEME_STYLE, KeyboardTheme.STYLE_HOLO)
+            putBoolean(Settings.PREF_SHOW_HINTS, true)
+        }
+        checkDrawnFlickColors(0xff004a78.toInt(), 0xff656b6e.toInt(), 0xff96e7ff.toInt(), 0xffbfc3c6.toInt())
+    }
+
     @Test fun copyOfJapanese12KeyIsStillAKanaGrid() {
         val content = latinIME.assets.open("layouts/main/${LayoutUtils.JAPANESE_12KEY}.json").reader().use { it.readText() }
         assertTrue(LayoutUtilsCustom.checkLayout(content, latinIME))
