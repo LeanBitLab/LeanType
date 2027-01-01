@@ -38,6 +38,7 @@ import helium314.keyboard.settings.dialogs.dayColorsTitle
 import helium314.keyboard.settings.dialogs.CustomizeIconsDialog
 import helium314.keyboard.settings.dialogs.InfoDialog
 import helium314.keyboard.settings.initPreview
+import helium314.keyboard.settings.preferences.AppearancePresetsPreference
 import helium314.keyboard.settings.preferences.BackgroundImagePref
 import helium314.keyboard.settings.preferences.CustomFontPreference
 import helium314.keyboard.settings.preferences.ReorderSwitchPreference
@@ -143,6 +144,9 @@ fun createAppearanceSettings(context: Context) = listOf(
 )
 
 fun createThemeSettings(context: Context) = listOf(
+    Setting(context, SettingsWithoutKey.APPEARANCE_PRESETS, R.string.appearance_presets, R.string.appearance_presets_summary) {
+        AppearancePresetsPreference(it)
+    },
     Setting(context, Settings.PREF_THEME_STYLE, R.string.theme_style) { setting ->
         val ctx = LocalContext.current
         val prefs = ctx.prefs()

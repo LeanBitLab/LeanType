@@ -1310,9 +1310,9 @@ graph LR
 - Theme, Size, layout & fonts, Emoji, Foldable & large display, Key appearance & hints, Key popups and previews
 
 </details>
-<details><summary><b>Settings → Appearance → Theme</b> (16)</summary>
+<details><summary><b>Settings → Appearance → Theme</b> (17)</summary>
 
-- Auto day/night mode, Colors, Colors (night), Color navigation bar, Set background image, Set background image (landscape), Use system wallpaper, Background blur, Style, Key borders, Key corner radius, Functional key corner radius, Action key corner radius, Icon style, Customize icons, Clear clipboard icon
+- Appearance presets, Auto day/night mode, Colors, Colors (night), Color navigation bar, Set background image, Set background image (landscape), Use system wallpaper, Background blur, Style, Key borders, Key corner radius, Functional key corner radius, Action key corner radius, Icon style, Customize icons, Clear clipboard icon
 
 </details>
 <details><summary><b>Settings → Appearance → Size, layout & fonts</b> (12)</summary>

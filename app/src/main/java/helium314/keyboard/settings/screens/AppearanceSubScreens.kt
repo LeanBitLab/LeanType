@@ -31,6 +31,7 @@ fun ThemeScreen(onClickBack: () -> Unit) {
     val borders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
     val items = listOf(
         R.string.theme_colors,
+        SettingsWithoutKey.APPEARANCE_PRESETS,
         // above the colors, as it decides whether there is a second set for the night
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Settings.PREF_THEME_DAY_NIGHT else null,
         Settings.PREF_THEME_COLORS,
