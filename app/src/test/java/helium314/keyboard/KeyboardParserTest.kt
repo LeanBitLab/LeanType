@@ -42,6 +42,7 @@ import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.PhysicalKeyChoices
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.RichInputMethodSubtype
+import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.settings.Settings
@@ -1507,6 +1508,38 @@ f""", // no newline at the end
         assertFalse(buildKeyboard(EditorInfo(), japanese, KeyboardId.ELEMENT_SYMBOLS).first.mId.isKanaGrid)
         val qwerty = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
         assertFalse(buildKeyboard(EditorInfo(), qwerty, KeyboardId.ELEMENT_ALPHABET).first.mId.isKanaGrid)
+    }
+
+    @Test fun trainingFlashUsesTheCurrentThemeAccent() {
+        val view = trainingView()
+        val board = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET).first
+        view.setKeyboard(board)
+        val session = checkNotNull(view.training)
+        val key = board.sortedKeys.first { it.code == 'h'.code }
+        var previous: Int? = null
+        for (theme in listOf(KeyboardTheme.THEME_WARM_NIGHT, KeyboardTheme.THEME_FOREST)) {
+            latinIME.prefs().edit {
+                putBoolean(Settings.PREF_THEME_DAY_NIGHT, false)
+                putString(Settings.PREF_THEME_COLORS, theme)
+            }
+            Settings.getInstance().loadSettings(latinIME)
+            session.dispatch(key, key.code) {
+                session.onInput(accepted(Event.createSoftwareKeypressEvent(key.code, 0, key.x, key.y, false)))
+            }
+            assertFalse(session.accepts(key))
+            val paint = android.graphics.Paint()
+            session.drawFeedback(key, object : Canvas() {
+                override fun drawRect(left: Float, top: Float, right: Float, bottom: Float, p: android.graphics.Paint) {
+                    paint.color = p.color
+                }
+            })
+            val accent = Settings.getValues().mColors.get(ColorType.ACTION_KEY_BACKGROUND)
+            assertEquals(androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x99), paint.color)
+            assertNotEquals(previous, paint.color)
+            previous = paint.color
+            session.reset()
+        }
+        view.closing()
     }
 
     @Test fun japanese12KeyKeepsNormalSymbolsKeyboard() {
