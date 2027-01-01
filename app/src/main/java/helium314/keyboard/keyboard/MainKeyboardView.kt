@@ -204,12 +204,12 @@ class MainKeyboardView @JvmOverloads constructor(
         if (mLanguageOnSpacebarFadeoutAnimator?.isStarted != true) mLanguageOnSpacebarAnimAlpha = mLanguageOnSpacebarFinalAlpha
         mLanguageOnSpacebarTextSize = (keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap) * mLanguageOnSpacebarTextRatio
         val sv = Settings.getValues()
-        val isAlpha = keyboard.mId.isAlphabetKeyboard
+        val glide = keyboard.mId.supportsGlide && sv.mGestureInputEnabled
         // the switch to this keyboard can change it, without a new input
-        PointerTracker.setGestureHandlingEnabledByUser(sv.mGestureInputEnabled)
+        PointerTracker.setGestureHandlingEnabledByUser(glide)
         setGesturePreviewMode(
-            isAlpha && sv.mGestureInputEnabled && sv.mGestureTrailEnabled,
-            isAlpha && sv.mGestureInputEnabled && sv.mGestureFloatingPreviewTextEnabled
+            glide && sv.mGestureTrailEnabled,
+            glide && sv.mGestureFloatingPreviewTextEnabled
         )
 
         if (AccessibilityUtils.instance.isAccessibilityEnabled) {
@@ -260,8 +260,8 @@ class MainKeyboardView @JvmOverloads constructor(
     override fun showFlick(key: Key, flick: KeyFlick?) {
         key.activeFlick = flick
         if (key.flicks != null) invalidateKey(key)
-        if (key.iconName != null) return // no character preview to change
-        val icon = if (flick?.label == null) newFlickIcon(flick?.icon) else null
+        if (key.iconName != null && key.layoutFlicks == null) return
+        val icon = if (key.layoutFlicks == null && flick?.label == null) newFlickIcon(flick?.icon) else null
         icon?.setTint(keyDrawParams.mPreviewTextColor)
         mKeyPreviewChoreographer.showFlick(key, flick, icon)
     }
@@ -309,9 +309,9 @@ class MainKeyboardView @JvmOverloads constructor(
     fun setMainDictionaryAvailability(mainDictionaryAvailable: Boolean) { PointerTracker.setMainDictionaryAvailability(mainDictionaryAvailable) }
 
     fun setGestureHandlingEnabledByUser(isGestureHandlingEnabledByUser: Boolean, isGestureTrailEnabled: Boolean, isGestureFloatingPreviewTextEnabled: Boolean) {
-        PointerTracker.setGestureHandlingEnabledByUser(isGestureHandlingEnabledByUser)
-        val isAlpha = keyboard?.mId?.isAlphabetKeyboard ?: true
-        setGesturePreviewMode(isAlpha && isGestureHandlingEnabledByUser && isGestureTrailEnabled, isAlpha && isGestureHandlingEnabledByUser && isGestureFloatingPreviewTextEnabled)
+        val glide = isGestureHandlingEnabledByUser && keyboard?.mId?.supportsGlide == true
+        PointerTracker.setGestureHandlingEnabledByUser(glide)
+        setGesturePreviewMode(glide && isGestureTrailEnabled, glide && isGestureFloatingPreviewTextEnabled)
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); installPreviewPlacerView() }

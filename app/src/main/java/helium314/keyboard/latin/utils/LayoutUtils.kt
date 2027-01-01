@@ -14,6 +14,8 @@ import java.util.Locale
 object LayoutUtils {
     /** Japanese 12-key kana grid, see [helium314.keyboard.keyboard.internal.keyboard_parser.KeyboardParser] */
     const val JAPANESE_12KEY = "japanese_12key"
+    internal const val TWO_HANDS_PREFIX = "thumbkey_twohands_"
+    internal const val TWO_HANDS = TWO_HANDS_PREFIX + "english"
 
     fun getAvailableLayouts(layoutType: LayoutType, context: Context, locale: Locale? = null): Collection<String> {
         if (layoutType != LayoutType.MAIN) {
@@ -47,10 +49,10 @@ object LayoutUtils {
             return getContent(LayoutType.SYMBOLS, "symbols", context)
         }
         val layouts = context.assets.list(layoutType.folder) ?: emptyArray()
-        layouts.firstOrNull { it.startsWith("$layoutName.") }
-            ?.let { return context.assets.open(layoutType.folder + File.separator + it).reader().readText() }
-        val fallback = layouts.first { it.startsWith(layoutType.default) } // must exist!
-        return context.assets.open(layoutType.folder + File.separator + fallback).reader().readText()
+        val prefix = "$layoutName."
+        val file = layouts.firstOrNull { it.startsWith(prefix) }
+            ?: layouts.first { it.startsWith(layoutType.default) }
+        return context.assets.open(layoutType.folder + File.separator + file).reader().use { it.readText() }
     }
 
     fun getContentWithPlus(mainLayoutName: String, locale: Locale, context: Context): String {

@@ -69,6 +69,24 @@ class KeyboardStateShiftTest {
     }
 
     @Test
+    fun numpadShiftReturnsToLettersAndSurvivesTheInputShiftUpdate() {
+        for (autoCaps in listOf(Constants.TextUtils.CAP_MODE_OFF, TextUtils.CAP_MODE_SENTENCES)) {
+            keyboardState.onLoadKeyboard(autoCaps, null, false)
+            keyboardState.onPressKey(KeyCode.NUMPAD, true, autoCaps, null)
+            keyboardState.toggleNumpad(false, autoCaps, null, forceReturnToAlpha = false, rememberState = true)
+            keyboardState.onReleaseKey(KeyCode.NUMPAD, false, autoCaps, null)
+            keyboardState.onPressKey(KeyCode.SHIFT, true, autoCaps, null)
+            keyboardState.onUpdateShiftState(autoCaps, null)
+            keyboardState.onReleaseKey(KeyCode.SHIFT, false, autoCaps, null)
+            assertTrue(displayedAlphabetShifted)
+            assertFalse(keyboardState.isAlphabetShiftLocked)
+            keyboardState.onPressKey(KeyCode.SHIFT, true, autoCaps, null)
+            keyboardState.onReleaseKey(KeyCode.SHIFT, false, autoCaps, null)
+            assertTrue(keyboardState.isAlphabetShiftLocked)
+        }
+    }
+
+    @Test
     fun testSingleTapShiftClearedOnInputRestart() {
         // Single tap Shift key
         keyboardState.onPressKey(KeyCode.SHIFT, true, Constants.TextUtils.CAP_MODE_OFF, null)
