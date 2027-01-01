@@ -922,6 +922,8 @@
     <string name="letter_font_weight">Letter and digit font weight</string>
     <string name="symbol_font_weight">Symbol font weight</string>
     <string name="clipboard_font_scale">Clipboard history font scale</string>
+    <string name="flick_font_weight">Flick label font weight</string>
+    <string name="flick_font_weight_summary">Set the weight of the small labels around a key. Default follows the letter and symbol weights.</string>
     <!-- Title of the setting for adjusting font size in emoji view -->
     <string name="prefs_emoji_font_scale">Emoji view font scale</string>
     <!-- Title of the setting for adjusting emoji key size to fit emoji size in emoji view -->

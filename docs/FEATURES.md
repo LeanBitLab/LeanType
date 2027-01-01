@@ -1335,6 +1335,9 @@ graph LR
 - Letter and digit font weight, Symbol font weight, Show key hints, Select hint source, Select popup key order, Show functional hints, Show TLD popup keys
 
 </details>
+
+- **Settings → Appearance → Key appearance & hints · Flick labels** · Flick label font weight
+
 <details><summary><b>Settings → Appearance → Key popups and previews</b> (6)</summary>
 
 - Popup on keypress, Key popup width, Key popup height, Key popup corner radius, Long-press popup position, Animation scale

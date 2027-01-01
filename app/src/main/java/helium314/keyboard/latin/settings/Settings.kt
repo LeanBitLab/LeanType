@@ -403,6 +403,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_SYMBOL_FONT_WEIGHT = "symbol_font_weight"
         const val PREF_FONT_SCALE = "font_scale"
         const val PREF_SECONDARY_FONT_SCALE = "secondary_font_scale"
+        const val PREF_FLICK_FONT_WEIGHT = "flick_font_weight"
         const val PREF_EMOJI_FONT_SCALE = "emoji_font_scale"
         const val PREF_USE_SYSTEM_EMOJI = "use_system_emoji"
         const val PREF_EMOJI_KEY_FIT = "emoji_key_fit"

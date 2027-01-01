@@ -81,6 +81,14 @@ class KeyFlickTest {
         assertNull(down(key('.'.code, null)))
     }
 
+    @Test fun flickWeightIsSearchableAndBackedUpWithAppearance() {
+        val container = helium314.keyboard.settings.SettingsContainer(org.robolectric.RuntimeEnvironment.getApplication())
+        val key = helium314.keyboard.latin.settings.Settings.PREF_FLICK_FONT_WEIGHT
+        assertEquals(helium314.keyboard.settings.SettingsDestination.AppearanceKeys, container.screenOf(key))
+        assertEquals(helium314.keyboard.settings.preferences.BackupCategory.THEME_APPEARANCE,
+            helium314.keyboard.settings.preferences.getCategoryForPrefKey(key))
+    }
+
     @Test fun `up and down can be swapped, except those of the layout`() {
         val key = key('a'.code, "@", "@")
         val swapped = KeyFlick.letterFlicks(key, Locale.ENGLISH, true)

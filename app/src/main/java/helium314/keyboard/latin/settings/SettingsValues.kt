@@ -549,6 +549,8 @@ open class SettingsValues(
         mKeyLabelWeights = if (letters == 0 && symbols == 0) null else KeyLabelWeights(letters, symbols)
         mFontSizeMultiplier = prefs.getFloat(Settings.PREF_FONT_SCALE, Defaults.PREF_FONT_SCALE)
         mSecondaryFontScale = prefs.getFloat(Settings.PREF_SECONDARY_FONT_SCALE, Defaults.PREF_SECONDARY_FONT_SCALE)
+        val weight = prefs.getInt(Settings.PREF_FLICK_FONT_WEIGHT, Defaults.PREF_KEY_FONT_WEIGHT)
+        if (weight in 100..900) mFlickLabelWeights = KeyLabelWeights(weight, weight)
         mFontSizeMultiplierEmoji = prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, Defaults.PREF_EMOJI_FONT_SCALE)
         mClipboardFontScale = prefs.getFloat(Settings.PREF_CLIPBOARD_FONT_SCALE, Defaults.PREF_CLIPBOARD_FONT_SCALE)
         mEmojiKeyFit = prefs.getBoolean(Settings.PREF_EMOJI_KEY_FIT, Defaults.PREF_EMOJI_KEY_FIT)

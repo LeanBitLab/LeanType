@@ -550,6 +550,7 @@ fun createKeyAppearanceSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_SHOW_HINTS, R.string.show_hints, R.string.show_hints_summary) {
         SwitchPreference(it, Defaults.PREF_SHOW_HINTS) { KeyboardSwitcher.getInstance().reloadKeyboard() }
     },
+    Setting(context, Settings.PREF_FLICK_FONT_WEIGHT, R.string.flick_font_weight, R.string.flick_font_weight_summary) { KeyFontWeight(it) },
     Setting(context, Settings.PREF_POPUP_KEYS_LABELS_ORDER, R.string.hint_source) {
         ReorderSwitchPreference(it, Defaults.PREF_POPUP_KEYS_LABELS_ORDER, addMissing = ::withMoreSymbols)
     },

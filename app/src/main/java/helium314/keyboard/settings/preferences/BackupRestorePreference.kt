@@ -752,6 +752,7 @@ internal fun getCategoryForPrefKey(key: String): BackupCategory {
         || key.startsWith("keyboard_height_scale")
         || key.startsWith("bottom_padding_scale")
         || key.startsWith("side_padding_scale")
+        || key == Settings.PREF_FLICK_FONT_WEIGHT
         || key.startsWith("split_spacer_scale")
     ) {
         return BackupCategory.THEME_APPEARANCE

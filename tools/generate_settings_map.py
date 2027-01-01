@@ -47,6 +47,10 @@ TITLE_OVERRIDES = {
 # screens not worth listing (dialogs/editors reached from lists, duplicates)
 SKIP = {"Settings", "CustomAIKeyConfig", "PersonalDictionary", "ColorsNight", "Subtype", "LanguagesList"}
 
+# Give related controls their own expandable group on the same screen. Keys are
+# title resource prefixes, so the labels and their order still come from the app.
+MAP_SECTIONS = {"spacebar_font": "Spacebar font", "flick_font": "Flick labels"}
+
 
 def load_strings():
     text = STRINGS.read_text(encoding="utf-8")
@@ -99,10 +103,15 @@ def build():
     combined_re = re.compile(r'Setting\(\s*(Settings\.\w+),[^\n]*\n\s*"\$\{context\.getString\(R\.string\.(\w+)\)\}: '
                              r'\$\{context\.getString\(R\.string\.(\w+)\)\}"')
     key_title = {}
+    key_section = {}
     for t in kt.values():
         for k, s in defre.findall(t):
             if s in S:
-                key_title.setdefault(k.split(".")[-1], S[s])
+                key = k.split(".")[-1]
+                key_title.setdefault(key, S[s])
+                for prefix, heading in MAP_SECTIONS.items():
+                    if s == prefix or s.startswith(prefix + "_"):
+                        key_section[key] = heading
         # titles combined from two existing strings: Setting(KEY, "${...R.string.a)}: ${...R.string.b)}")
         for k, a, b in combined_re.findall(t):
             if a in S and b in S:
@@ -148,10 +157,10 @@ def build():
         return dest
 
     def items(dest):
-        """Ordered (category, [settings]) of a screen: its `items`/`settings` list, then other named rows."""
+        """Return the screen's ordered categories and any separately listed groups."""
         f = file_of(dest)
         if not f:
-            return []
+            return [], {}
         t = kt[f]
         # the screen composable plus the private composables of its file (e.g. flavor variants)
         bodies = []
@@ -161,7 +170,7 @@ def build():
                 nxt = t.find("\nprivate fun ", m.end())
                 end = min(e for e in (end, nxt, len(t)) if e > 0)
                 bodies.append(t[m.start():end])
-        groups, seen = [], set()
+        groups, sections, seen = [], {}, set()
         for body in bodies:
             for m in re.finditer(r"\b(?:val items|settings)\s*=\s*", body):
                 blk = expression_after(body, m.end())
@@ -174,7 +183,10 @@ def build():
                         cur = [S.get(cat, cat), []]
                     elif key in key_title and key_title[key] not in seen:
                         seen.add(key_title[key])
-                        cur[1].append(key_title[key])
+                        if key in key_section:
+                            sections.setdefault(key_section[key], []).append(key_title[key])
+                        else:
+                            cur[1].append(key_title[key])
                 if cur[1]:
                     groups.append(cur)
             # rows and cards drawn directly (not Setting objects)
@@ -203,7 +215,7 @@ def build():
                         extra.append(S[sid])
             if extra:
                 groups.append(["", extra])
-        return groups
+        return groups, sections
 
     # main screen: groups and their entries, in the order of MainSettingsScreen
     main = kt[fun_file["MainSettingsScreen"]]
@@ -249,19 +261,28 @@ def render(model):
             out.append(f'  {g} --> {nid(d)}["{title(d)}"]')
             walk(d, [])
     out += ["```", ""]
-    for d, path in order:
-        groups = items(d)
+
+    def details(label, groups):
         count = sum(len(s) for _, s in groups)
-        label = "Settings → " + " → ".join(path)
-        if not groups:
-            out.append(f"- **{label}**")
-            continue
         out.append(f"<details><summary><b>{label}</b> ({count})</summary>")
         out.append("")
         for cat, sets in groups:
             out.append(f"- {'**' + cat + '**: ' if cat else ''}{', '.join(sets)}")
         out.append("")
         out.append("</details>")
+
+    for d, path in order:
+        groups, sections = items(d)
+        label = "Settings → " + " → ".join(path)
+        if not groups and not sections:
+            out.append(f"- **{label}**")
+        if groups:
+            details(label, groups)
+        for heading, settings in sections.items():
+            if len(settings) == 1:
+                out.extend(["", f"- **{label} · {heading}** · {settings[0]}", ""])
+            else:
+                details(f"{label} · {heading}", [("", settings)])
     out += ["", END]
     return "\n".join(out)
 
@@ -272,8 +293,11 @@ def known_labels(model):
     allowed = {}
     for d in edges:
         labels = {title(c).lower() for c in edges.get(d, [])}
-        for cat, sets in items(d):
+        groups, sections = items(d)
+        for cat, sets in groups:
             labels |= {cat.lower()} | {s.lower() for s in sets}
+        for settings in sections.values():
+            labels.update(s.lower() for s in settings)
         allowed.setdefault(title(d).lower(), set()).update(labels)
     top = {title(d).lower() for _, ds in model["groups"] for d in ds}
     return top, allowed

@@ -145,6 +145,7 @@ fun KeyAppearanceScreen(onClickBack: () -> Unit) {
         Settings.PREF_LETTER_FONT_WEIGHT,
         Settings.PREF_SYMBOL_FONT_WEIGHT,
         Settings.PREF_SHOW_HINTS,
+        Settings.PREF_FLICK_FONT_WEIGHT,
         if (showHints) Settings.PREF_POPUP_KEYS_LABELS_ORDER else null,
         Settings.PREF_POPUP_KEYS_ORDER,
         Settings.PREF_SHOW_POPUP_HINTS,
