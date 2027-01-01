@@ -344,10 +344,16 @@ class VoiceInputManager(
     }
 
     private fun initiateSessionHandshake(sessionId: String) {
-        // transcribe the recording in pieces while still speaking
+        var config = buildSessionConfig(sessionId, userVoicePrompt())
         if (ims.prefs().getBoolean(VoiceConstants.PREF_VOICE_TRANSCRIBE_WHILE_SPEAKING, false)) {
-            startPiecewiseRecording()
-            return
+            if (!VoiceModelRegistry.canTranscribeLive(ims.prefs(), config.languageTag, pluginManager.getInfo()?.contractVersion)) {
+                // transcribe the recording in pieces while still speaking
+                startPiecewiseRecording()
+                return
+            }
+            // the plugin sends the words as they are spoken and corrects them itself
+            config = config.copy(mode = VoiceConstants.MODE_FAST)
+            isLiveSession = true
         }
         // also when the plugin was already connected (state IDLE): the microphone starts below, and only in
         // STARTING_SESSION the handshake timeout fires and stopVoice() works if the plugin does not answer yet
@@ -363,8 +369,6 @@ class VoiceInputManager(
             failHandshake("Failed to create audio pipe")
             return
         }
-
-        val config = buildSessionConfig(sessionId, userVoicePrompt())
 
         val callback = object : IVoiceCallback.Stub() {
             override fun onSessionStarted() {
@@ -408,7 +412,7 @@ class VoiceInputManager(
                 Log.e(TAG, "Received onError: code=$code, message='$message'")
                 mainHandler.post {
                     if (activeSessionId == sessionId) {
-                        clearComposingText()
+                        sessionEmittedText = "" // keep what was already transcribed while speaking
                         notifyError(message ?: "Voice error ($code)")
                         cleanupSession()
                         updateState(VoiceState.ERROR)
@@ -573,7 +577,7 @@ class VoiceInputManager(
         val silenceTimeoutMs = if (silenceTimeoutSec > 0) silenceTimeoutSec * 1000L else 0L
         val initialTimeoutMs = if (silenceTimeoutSec > 0) maxOf(silenceTimeoutSec * 2000L, 6000L) else 0L
 
-        val maxDurationSec = resolveMaxDurationSec(ims.prefs().getString(VoiceConstants.PREF_VOICE_MAX_DURATION_SECONDS, null), piecewise)
+        val maxDurationSec = resolveMaxDurationSec(ims.prefs().getString(VoiceConstants.PREF_VOICE_MAX_DURATION_SECONDS, null), piecewise || isLiveSession)
         val maxDurationMs = maxDurationSec * 1000L
 
         val sensitivity = ims.prefs().getString(VoiceConstants.PREF_VOICE_MIC_SENSITIVITY, "normal")
@@ -937,13 +941,22 @@ class VoiceInputManager(
     }
 
     @JvmOverloads
+    /** The cancel button: also removes what this dictation wrote so far. Any other end keeps it, e.g. closing the keyboard. */
+    fun discardVoice() {
+        val ic = ims.currentInputConnection
+        if (ic != null && sessionEmittedText.isNotEmpty() && mayDictateInto(sessionEditor, ims.currentInputEditorInfo) && isOwnTextAtCursor(ic)) {
+            finishTypedWord(ic) // composing text would not be deleted
+            ic.deleteSurroundingText(sessionEmittedText.length, 0)
+        }
+        cancelVoice()
+    }
+
     fun cancelVoice(notifyIdle: Boolean = true) {
         Log.i(TAG, "cancelVoice() called, state=$state, isOnline=$isCurrentSessionOnline")
         if (state != VoiceState.IDLE || isRecording.get() || audioThread != null || audioRecord != null) {
             val wasOffline = !isCurrentSessionOnline
             cleanupSession()
             pluginManager.cancelSession()
-            clearComposingText()
             updateState(VoiceState.IDLE)
             if (notifyIdle && wasOffline) {
                 onOfflineSessionIdle?.invoke()
@@ -1000,6 +1013,8 @@ class VoiceInputManager(
     // recording goes on, one piece at a time. After stopping, only the last piece is left to transcribe.
 
     private var piecewiseActive = false
+    /** the plugin transcribes while the audio still comes in */
+    private var isLiveSession = false
     /** audio of the online request in flight: kept for the retry action if it fails */
     private var inFlightPcm: ByteArray? = null
     /**
@@ -1409,17 +1424,6 @@ class VoiceInputManager(
         return emitted.isEmpty() || endsWithDictated(ic.getTextBeforeCursor(emitted.length, 0), emitted)
     }
 
-    private fun clearComposingText() {
-        if (sessionEmittedText.isNotEmpty()) {
-            val ic = ims.currentInputConnection
-            if (ic != null && mayDictateInto(sessionEditor, ims.currentInputEditorInfo) && isOwnTextAtCursor(ic)) {
-                ic.deleteSurroundingText(sessionEmittedText.length, 0)
-            }
-            sessionEmittedText = ""
-        }
-        lastPartialText = null
-    }
-
     private fun cleanupSession() {
         cancelConnectingTimeout()
         cancelHandshakeTimeout()
@@ -1427,6 +1431,7 @@ class VoiceInputManager(
         cancelPieceTimeout()
         piecewiseGeneration++
         piecewiseActive = false
+        isLiveSession = false
         pendingPieces.clear()
         pieceInFlight = null
         inFlightPcm = null
@@ -1508,7 +1513,7 @@ class VoiceInputManager(
 
         /**
          * Resolves configured recording duration (< 0 or invalid -> default 30s). Unlimited (0) stays 0 only when
-         * transcribing in pieces: otherwise the whole recording is held in memory, so it stops after 30 minutes.
+         * transcribing while speaking: otherwise the whole recording is held in memory, so it stops after 30 minutes.
          */
         internal fun resolveMaxDurationSec(rawValue: String?, piecewise: Boolean = false): Int {
             val parsed = rawValue?.toIntOrNull() ?: return DEFAULT_MAX_DURATION_SEC
