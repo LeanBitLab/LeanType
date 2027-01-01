@@ -121,7 +121,7 @@ fun ColorsScreen(
         cs.displayName = stringResource(resId)
         cs
     }
-    val otherColors = ColorType.entries.filter { ct -> mainColorTypes.none { it.second == ct } }.map { ct ->
+    val otherColors = additionalColorTypes.map { ct ->
         ColorSetting(ct.name, null, themeColors.get(ct)).apply { displayName = ct.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() } }
     }
     fun ColorSetting.displayColor() = if (auto == true) KeyboardTheme.determineUserColor(userColors, ctx, name, isNight)
@@ -332,6 +332,10 @@ private val mainColorTypes = listOf(
     KeyboardTheme.COLOR_GESTURE to ColorType.GESTURE_TRAIL,
 )
 
+internal val additionalColorTypes = ColorType.entries.filter { type ->
+    mainColorTypes.none { it.second == type }
+}
+
 /** The sections of the list, as the title of each (strings that already name these parts of the keyboard) */
 internal val colorSections = listOf(
     R.string.settings_group_keyboard, R.string.layout_functional_keys, R.string.settings_screen_suggestions,
@@ -343,12 +347,13 @@ internal fun mainColorSection(name: String): Int =
         ?: if (name == KeyboardTheme.COLOR_SUGGESTION_TEXT) R.string.settings_screen_suggestions else R.string.settings_group_keyboard // suggestion text, accent
 
 internal fun ColorType.section(): Int = when (this) {
+    ColorType.PRESSED_KEY_BACKGROUND, ColorType.SWIPE_KEY_LETTERS_AND_DIGITS, ColorType.SWIPE_KEY_SYMBOLS,
     ColorType.MAIN_BACKGROUND, ColorType.NAVIGATION_BAR, ColorType.KEY_BACKGROUND, ColorType.KEY_TEXT, ColorType.KEY_HINT_TEXT,
     ColorType.KEY_ICON, ColorType.KEY_PREVIEW_BACKGROUND, ColorType.KEY_PREVIEW_TEXT, ColorType.SPACE_BAR_BACKGROUND,
     ColorType.SPACE_BAR_TEXT, ColorType.SHIFT_KEY_ICON, ColorType.POPUP_KEYS_BACKGROUND, ColorType.POPUP_KEY_TEXT,
     ColorType.POPUP_KEY_ICON, ColorType.ONE_HANDED_MODE_BUTTON -> R.string.settings_group_keyboard
     ColorType.FUNCTIONAL_KEY_BACKGROUND, ColorType.FUNCTIONAL_KEY_TEXT, ColorType.ACTION_KEY_ICON, ColorType.ACTION_KEY_BACKGROUND,
-    ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND -> R.string.layout_functional_keys
+    ColorType.PRESSED_FUNCTIONAL_KEY_BACKGROUND, ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND -> R.string.layout_functional_keys
     ColorType.SUGGESTED_WORD, ColorType.SUGGESTION_AUTO_CORRECT, ColorType.SUGGESTION_TYPED_WORD, ColorType.SUGGESTION_VALID_WORD,
     ColorType.MORE_SUGGESTIONS_HINT, ColorType.MORE_SUGGESTIONS_BACKGROUND, ColorType.MORE_SUGGESTIONS_WORD_BACKGROUND,
     ColorType.REMOVE_SUGGESTION_ICON, ColorType.AUTOFILL_BACKGROUND_CHIP, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND -> R.string.settings_screen_suggestions

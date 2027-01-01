@@ -521,6 +521,9 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             if (fallback != null && colorMap.size < ColorType.entries.size) {
                 ColorType.entries.forEach {
                     if (it in colorMap) return@forEach
+                    // Resolve these against the final key colors, including imported overrides.
+                    if (it == ColorType.PRESSED_KEY_BACKGROUND || it == ColorType.PRESSED_FUNCTIONAL_KEY_BACKGROUND ||
+                        it == ColorType.SWIPE_KEY_LETTERS_AND_DIGITS || it == ColorType.SWIPE_KEY_SYMBOLS) return@forEach
                     colorMap[it] = fallback.get(it)
                 }
             }
