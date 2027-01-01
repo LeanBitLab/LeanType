@@ -217,6 +217,9 @@ class KeyboardWrapperView @JvmOverloads constructor(
         val baseHeight = when {
             isOcrCameraVisible -> ResourceUtils.getOcrCameraHeight(context.resources, settingsValues)
             isTouchpadFullscreen -> ResourceUtils.getKeyboardHeight(context.resources, settingsValues) + ResourceUtils.getSuggestionsStripHeight(context.resources)
+            settingsValues.mBottomRowHeightScale != 1f ->
+                KeyboardSwitcher.getInstance().mainKeyboardView?.keyboard?.mOccupiedHeight
+                    ?: ResourceUtils.getKeyboardHeight(context.resources, settingsValues)
             else -> ResourceUtils.getKeyboardHeight(context.resources, settingsValues)
         }
         val keyboardView = findViewById<View>(R.id.keyboard_view)

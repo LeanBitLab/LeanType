@@ -70,6 +70,7 @@ fun SizeLayoutScreen(onClickBack: () -> Unit) {
         || Settings.readSplitKeyboardEnabled(prefs, true, splitProfile)
     val items = listOf(
         Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
+        Settings.PREF_BOTTOM_ROW_HEIGHT_PREFIX,
         Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX,
         Settings.PREF_SIDE_PADDING_SCALE_PREFIX,
         Settings.PREF_NARROW_KEY_GAPS,
@@ -123,6 +124,7 @@ fun FoldableScreen(onClickBack: () -> Unit) {
         Settings.PREF_UNFOLDED_KEYBOARD_HEIGHT_SCALE_PREFIX,
         if (!isTablet) Settings.PREF_ENABLE_SPLIT_KEYBOARD_UNFOLDED else null,
         if (!isTablet) Settings.PREF_UNFOLDED_SPLIT_SPACER_SCALE_PREFIX else null,
+        Settings.PREF_UNFOLDED_BOTTOM_ROW_HEIGHT_PREFIX,
         Settings.PREF_UNFOLDED_BOTTOM_PADDING_SCALE_PREFIX,
         Settings.PREF_UNFOLDED_SIDE_PADDING_SCALE_PREFIX,
     )

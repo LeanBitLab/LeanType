@@ -61,6 +61,7 @@ import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 import kotlin.test.assertFalse
 import helium314.keyboard.latin.utils.POPUP_KEYS_ORDER_DEFAULT
 import helium314.keyboard.latin.common.Constants.Separators
@@ -1026,6 +1027,43 @@ f""", // no newline at the end
                 remove(Settings.PREF_FLICK_TYPING)
                 remove(Settings.PREF_FULL_KEYBOARD_SWIPE)
             }
+        }
+    }
+
+    @Test fun bottomRowHeightOnlyChangesTheLastRowAndItsTouchArea() {
+        val prefs = latinIME.prefs()
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val key = Settings.PREF_BOTTOM_ROW_HEIGHT_PREFIX + "_false"
+        fun layout(scale: Float, split: Boolean, mode: Int): Keyboard {
+            prefs.edit { putFloat(key, scale) }
+            Settings.getInstance().loadSettings(latinIME)
+            return buildKeyboard(EditorInfo(), subtype, mode, split).first
+        }
+        try {
+            for (mode in listOf(KeyboardId.ELEMENT_ALPHABET, KeyboardId.ELEMENT_SYMBOLS, KeyboardId.ELEMENT_NUMPAD))
+                for (split in listOf(false, true)) {
+                    val normal = layout(1f, split, mode)
+                    val last = KeyboardBottomRowGeometry.findBottomRowKey(normal.sortedKeys)!!
+                    assertSame(normal.sortedKeys.filterNot { it.isSpacer }.maxByOrNull { it.y }, last)
+                    for (scale in listOf(0.5f, 1.5f)) {
+                        val changed = layout(scale, split, mode)
+                        val extra = Math.round(last.height * scale) - last.height
+                        assertTrue(extra != 0)
+                        assertEquals(normal.mOccupiedHeight + extra, changed.mOccupiedHeight)
+                        assertEquals(normal.sortedKeys.size, changed.sortedKeys.size)
+                        normal.sortedKeys.zip(changed.sortedKeys).forEach { (a, b) ->
+                            val delta = if (a.y == last.y) extra else 0
+                            assertEquals(a.x, b.x)
+                            assertEquals(a.y, b.y)
+                            assertEquals(a.width, b.width)
+                            assertEquals(a.height + delta, b.height)
+                            assertEquals(a.hitBox.bottom + delta, b.hitBox.bottom)
+                        }
+                    }
+                }
+        } finally {
+            prefs.edit { remove(key) }
+            Settings.getInstance().loadSettings(latinIME)
         }
     }
 

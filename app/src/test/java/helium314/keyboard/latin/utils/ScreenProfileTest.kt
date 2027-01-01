@@ -232,6 +232,19 @@ class ScreenProfileTest {
     }
 
     @Test
+    fun bottomRowUsesTheSelectedOrientationAndDisplay() {
+        val prefs = context.prefs()
+        prefs.edit().putFloat("bottom_row_height_false", 1.2f)
+            .putFloat("bottom_row_height_large_false", 0.8f)
+            .putFloat("bottom_row_height_true", 0.7f).apply()
+
+        assertEquals(1.2f, Settings.readBottomRowHeight(prefs, false, ScreenProfile.COMPACT), 0.001f)
+        assertEquals(0.8f, Settings.readBottomRowHeight(prefs, false, ScreenProfile.LARGE), 0.001f)
+        assertEquals(0.7f, Settings.readBottomRowHeight(prefs, true, ScreenProfile.COMPACT), 0.001f)
+        assertEquals(0.7f, Settings.readBottomRowHeight(prefs, true, ScreenProfile.LARGE), 0.001f)
+    }
+
+    @Test
     fun testUnfoldedBottomPaddingScale() {
         val prefs = context.prefs()
         prefs.edit().putFloat("bottom_padding_scale_false", 1.2f).apply()

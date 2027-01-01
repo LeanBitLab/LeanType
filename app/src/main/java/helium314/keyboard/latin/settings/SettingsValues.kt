@@ -176,6 +176,7 @@ open class SettingsValues(
     val mCustomNavBarColor: Boolean
     val mKeyboardHeightScale: Float
     val mUrlDetectionEnabled: Boolean
+    val mBottomRowHeightScale: Float
     val mBottomPaddingScale: Float
     val mSidePaddingScale: Float
     val mToolbarMode: ToolbarMode
@@ -514,6 +515,7 @@ open class SettingsValues(
         mKeyBorderRadiusAction = prefs.getFloat(Settings.PREF_KEY_BORDER_RADIUS_ACTION, Defaults.PREF_KEY_BORDER_RADIUS_ACTION)
         mSettingsValuesForSuggestion = SettingsValuesForSuggestion(mBlockPotentiallyOffensive, prefs.getBoolean(Settings.PREF_GESTURE_SPACE_AWARE, Defaults.PREF_GESTURE_SPACE_AWARE), mGestureMethod)
         mSpacingAndPunctuations = SpacingAndPunctuations(res, mUrlDetectionEnabled, isSymbolComposingApp)
+        mBottomRowHeightScale = Settings.readBottomRowHeight(prefs, isLandscape, mScreenProfile)
         mBottomPaddingScale = Settings.readBottomPaddingScale(prefs, isLandscape, mScreenProfile)
         mSidePaddingScale = Settings.readSidePaddingScale(prefs, isLandscape, mIsSplitKeyboardEnabled, mScreenProfile)
         mLongPressSymbolsForNumpad = prefs.getBoolean(Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD, Defaults.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD)

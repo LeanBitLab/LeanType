@@ -395,6 +395,8 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_UNFOLDED_SPLIT_SPACER_SCALE_PREFIX = "split_spacer_scale_large"
         const val PREF_KEYBOARD_HEIGHT_SCALE_PREFIX = "keyboard_height_scale"
         const val PREF_UNFOLDED_KEYBOARD_HEIGHT_SCALE_PREFIX = "keyboard_height_scale_large"
+        const val PREF_BOTTOM_ROW_HEIGHT_PREFIX = "bottom_row_height"
+        const val PREF_UNFOLDED_BOTTOM_ROW_HEIGHT_PREFIX = "bottom_row_height_large"
         const val PREF_BOTTOM_PADDING_SCALE_PREFIX = "bottom_padding_scale"
         const val PREF_UNFOLDED_BOTTOM_PADDING_SCALE_PREFIX = "bottom_padding_scale_large"
         const val PREF_SIDE_PADDING_SCALE_PREFIX = "side_padding_scale"
@@ -837,6 +839,14 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
             val defaultValue = defaults[index]
             val basePref = createPrefKeyForBooleanSettings(PREF_SPLIT_SPACER_SCALE_PREFIX, index, 1)
             return getProfileAwareFloat(prefs, basePref, profile, defaultValue)
+        }
+
+        fun readBottomRowHeight(prefs: SharedPreferences, landscape: Boolean, profile: helium314.keyboard.latin.utils.ScreenProfile): Float {
+            val index = findIndexOfDefaultSetting(landscape)
+            val key = createPrefKeyForBooleanSettings(PREF_BOTTOM_ROW_HEIGHT_PREFIX, index, 1)
+            val default = Defaults.PREF_BOTTOM_ROW_HEIGHT[index]
+            val scale = getProfileAwareFloat(prefs, key, profile, default)
+            return if (scale.isFinite()) scale.coerceIn(0.5f, 1.5f) else default
         }
 
         fun readBottomPaddingScale(prefs: SharedPreferences, landscape: Boolean): Float {
