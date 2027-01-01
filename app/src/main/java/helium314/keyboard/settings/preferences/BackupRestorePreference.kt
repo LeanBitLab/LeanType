@@ -363,6 +363,7 @@ internal fun deleteReplacedFiles(replaced: Set<BackupCategory>, filesDir: File, 
     if (BackupCategory.TYPING_HISTORY in replaced) deleteStartingWith("UserHistoryDictionary") // directories
     if (BackupCategory.THEME_APPEARANCE in replaced) {
         delete("custom_font")
+        delete("custom_spacebar_font")
         delete("custom_emoji_font")
         deleteStartingWith("custom_background_image")
     }
@@ -708,7 +709,7 @@ private val dictsRegex = "dicts${File.separator}.*${File.separator}.*\\.dict(\\.
 private val historyDictRegex = "UserHistoryDictionary.*${File.separator}UserHistoryDictionary.*\\.(body|header)".toRegex()
 // files only: a sub-folder there would sit where the picture itself has to be written
 private val bgImgRegex = "custom_background_image[^${File.separator}]*".toRegex()
-private val fontRegex = "custom_font".toRegex()
+private val fontRegex = "custom_(spacebar_)?font".toRegex()
 private val emojiFontRegex = "custom_emoji_font".toRegex()
 
 internal val backupFilePatterns by lazy { listOf(
@@ -742,7 +743,8 @@ internal fun getCategoryForPrefKey(key: String): BackupCategory {
         "theme_style", "icon_style", "theme_colors", "theme_colors_night",
         "theme_key_borders", "theme_auto_day_night", "custom_icon_names",
         "navbar_color", "font_scale", "secondary_font_scale", "emoji_font_scale", "narrow_key_gaps",
-        "narrow_key_gaps_level", "emoji_key_fit", "emoji_skin_tone", "space_bar_text"
+        "narrow_key_gaps_level", "emoji_key_fit", "emoji_skin_tone", "space_bar_text",
+        "spacebar_font_scale", "spacebar_font_weight"
     )
     if (themeKeys.contains(key) 
         || key.startsWith("user_colors_") 
@@ -807,7 +809,7 @@ internal fun getCategoryForFilePath(path: String): BackupCategory? {
     if (path.startsWith("layouts${File.separator}") || path.contains("layouts/")) {
         return BackupCategory.LAYOUTS
     }
-    if (path.startsWith("custom_background_image") || path == "custom_font" || path == "custom_emoji_font" || path == FLOATING_KEYBOARD_PREFS_FILE_NAME) {
+    if (path.startsWith("custom_background_image") || fontRegex.matches(path) || path == "custom_emoji_font" || path == FLOATING_KEYBOARD_PREFS_FILE_NAME) {
         return BackupCategory.THEME_APPEARANCE
     }
     if (path.startsWith("dicts${File.separator}") || path.startsWith("dicts/")
