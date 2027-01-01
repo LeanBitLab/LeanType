@@ -1330,9 +1330,9 @@ graph LR
 - Unfolded keyboard height, Split keyboard when unfolded, Unfolded split spacer scale, Unfolded bottom padding, Unfolded side padding
 
 </details>
-<details><summary><b>Settings → Appearance → Key appearance & hints</b> (5)</summary>
+<details><summary><b>Settings → Appearance → Key appearance & hints</b> (7)</summary>
 
-- Show key hints, Select hint source, Select popup key order, Show functional hints, Show TLD popup keys
+- Letter and digit font weight, Symbol font weight, Show key hints, Select hint source, Select popup key order, Show functional hints, Show TLD popup keys
 
 </details>
 <details><summary><b>Settings → Appearance → Key popups and previews</b> (6)</summary>
