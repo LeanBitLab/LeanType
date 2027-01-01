@@ -658,6 +658,17 @@ class SuggestTest {
         }
     }
 
+    @Test fun `Romanian rules add the hyphen but leave real words alone`() { // #1389
+        val rules = java.io.File("src/main/assets/correction_rules/ro.tsv").readLines()
+            .map { it.split('\t') }.associate { it[0] to it[1] }
+        fun correct(typed: String) = CorrectionRules.correct(typed, rules, Locale("ro"))
+        assertEquals("m-am", correct("mam"))
+        assertEquals("L-am", correct("Lam"))
+        assertEquals("dă-mi", correct("da-mi"))
+        assertEquals("v-ați", correct("vati"))
+        for (word in listOf("neam", "sami", "sam", "sa", "ia", "la", "mai")) assertEquals(null, correct(word))
+    }
+
     private fun shouldBeAutoCorrected(word: String, // typed word
                               suggestions: List<SuggestedWordInfo>, // suggestions ordered by score, including suggestion for typed word if in dictionary
                               firstSuggestionForEmpty: SuggestedWordInfo?, // first suggestion if typed word would be empty (null if none)
