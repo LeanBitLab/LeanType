@@ -1,9 +1,4 @@
-- Added: flick typing in the normal app, no separate APK
-- Added: TinyASR voice models, needs Voice plugin 1.1.0
-- Added: flick distance and direction settings
-- Changed: Japanese 12-key has its flicks in every version
-- Fixed: unwanted capitals in search and sign-in fields
-- Fixed: cleared text came back in Japanese and Chinese
-- Fixed: hidden voice plugin was called not installed
-- Fixed: day and night color labels in setup
-- Fixed: screen readers offer only a key's real actions
+- Added: TinyASR voice text shows up and is corrected while you speak (Voice plugin 1.1.1)
+- Added: keep several TinyASR models installed, one per language (Voice plugin 1.1.1)
+- Changed: cancel in voice input now also removes the text of that dictation
+- Fixed: no forced capitals in web fields that ask for none, such as the Google search box

@@ -64,15 +64,10 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: flick typing in the normal app, no separate APK",
-    "• Added: TinyASR voice models, needs Voice plugin 1.1.0",
-    "• Added: flick distance and direction settings",
-    "• Changed: Japanese 12-key has its flicks in every version",
-    "• Fixed: unwanted capitals in search and sign-in fields",
-    "• Fixed: cleared text came back in Japanese and Chinese",
-    "• Fixed: hidden voice plugin was called not installed",
-    "• Fixed: day and night color labels in setup",
-    "• Fixed: screen readers offer only a key's real actions"
+    "• Added: voice text shows up while you speak (plugin 1.1.1)",
+    "• Added: several TinyASR models, one per language",
+    "• Changed: cancel removes the dictated text",
+    "• Fixed: forced capitals in web search boxes"
 )
 
 @Composable
