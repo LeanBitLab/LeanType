@@ -215,7 +215,7 @@ LeanType offers a flexible translation architecture supporting all app flavors:
 LeanType integrates high-accuracy, private speech-to-text powered by OpenAI's Whisper architecture via `whisper.cpp` and the [LeanType Voice Plugin](https://github.com/LeanBitLab/LeanType-Voice-Plugin).
 
 ### TinyASR Models (Default)
-From LeanType v4.4.7-beta4 with voice plugin v1.1.0, the first list holds the [TinyASR](https://github.com/dkaraush/tinyasr) packs, those for your enabled keyboard languages on top and visible without opening the list: 30 to 40 MB, fast, and accurate for the one to six languages they contain (38 packs, more than 70 languages). They don't detect the language: **Auto-detect** uses the keyboard language. The plugin holds one model at a time.
+From LeanType v4.4.7 with Voice Plugin v1.1.2, the first list holds the [TinyASR](https://github.com/dkaraush/tinyasr) packs, those for your enabled keyboard languages on top and visible without opening the list: 30 to 40 MB, fast, and accurate for the one to six languages they contain (38 packs, more than 70 languages). They don't detect the language: **Auto-detect** uses the keyboard language. You can keep one TinyASR model per language, and LeanType uses the one that matches your keyboard.
 
 ### Available Whisper Models
 The built-in downloads are the official LeanType models (quantized Q5_1, from [leantype-whisper-models](https://github.com/LeanBitLab/leantype-whisper-models)):
@@ -235,7 +235,7 @@ The multilingual models support 99 languages. English-only models are a little m
    - **Voice Recognition Language**: Choose **Follow keyboard language (Default)**, **Auto-detect spoken language (`auto`)**, or pick a language that your model supports.
    - **Silence Timeout**: How long a pause ends the recording automatically (default 3 seconds).
    - **Max Recording Duration**: The 12 and 30 minute options need Voice Plugin v1.0.6. **Unlimited** stops after 30 minutes, because the whole recording is held in memory, unless **Transcribe while speaking** is on.
-   - **Transcribe while speaking** (off by default): Transcribes each part of a long dictation at every pause in speech, so less is left to process when you stop. Also works with the online providers (Groq, OpenAI, Gemini): the pieces are sent while you talk, queued pieces are merged and a failed piece is retried once. With a TinyASR model, Voice Plugin v1.1.1 and LeanType v4.4.7-beta5 or newer, the words appear while you speak and are corrected as the sentence goes on; ✕ removes the text of that dictation.
+   - **Transcribe while speaking** (off by default): Transcribes each part of a long dictation at every pause in speech, so less is left to process when you stop. Also works with the online providers (Groq, OpenAI, Gemini): the pieces are sent while you talk, queued pieces are merged and a failed piece is retried once. With a TinyASR model, Voice Plugin v1.1.2 and LeanType v4.4.7 or newer, the words appear while you speak and are corrected as the sentence goes on; ✕ removes the text of that dictation.
    - **Keep screen on**: Prevents the screen timeout while voice typing is active.
    - **Keep Model in Memory**: Prevents model reload latency during consecutive voice typing sessions.
 6. Tap the **Microphone** icon on the toolbar to start voice typing. Tapping it again stops the recording; while the text is being processed, tapping it does not cancel it (use the cancel button on the strip for that). A waveform appears on the keyboard during voice typing.
@@ -666,7 +666,7 @@ Perform calculations instantly while typing in any app without switching to an e
 LeanType includes a zero-latency native keypress audio feedback engine that delivers rich auditory tactile response:
 
 ### 🎵 Sound Packs
-Apart from the system default sound, packs are downloaded from the online catalog or imported. The catalog includes packs such as Deep Thock, Crisp Click, Tactile Pop, Mechanical Click, Typewriter, Creamy Linear, 8-Bit Chiptune, Bubble Pop, Woodblock and Velvet Whisper.
+Apart from the system default sound, packs are downloaded from the online catalog or imported. The catalog includes packs such as Deep Thock, Crisp Click, Tactile Pop, Mechanical Click, Typewriter, Creamy Linear, 8-Bit Chiptune, Bubble Pop, Woodblock and Velvet Whisper. **All** shows the packs from other projects too: in the same list in the standard version, in your browser in the offline version.
 
 ### 🌐 Remote Sound Pack Repository & Custom Imports
 - **Remote Catalog**: Download additional physical modeling and synthesized instrument packs on demand from the official GitHub sound pack repository (`LeanBitLab/LeanType-SoundPacks`).
