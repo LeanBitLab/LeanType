@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.res.TypedArray
+import helium314.keyboard.keyboard.Key
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.PorterDuff
@@ -52,6 +53,8 @@ interface Colors {
 
     /** get the colorInt */
     @ColorInt fun get(color: ColorType): Int
+
+    @ColorInt fun trainingFeedbackColor(key: Key): Int = 0x99FF3B30.toInt()
 
     /** get the pressed state colorInt */
     @ColorInt fun getPressedColor(color: ColorType): Int

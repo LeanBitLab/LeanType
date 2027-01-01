@@ -204,10 +204,16 @@ class PointerTracker private constructor(
                 output, if (ignoreModifierKey) " ignoreModifier" else "",
                 if (altersCode) " altersCode" else "", if (key.isEnabled) "" else " disabled"))
         }
-        if (ignoreModifierKey) {
-            return
+        if (ignoreModifierKey || (!key.isEnabled && !altersCode)) return
+        dispatchWithTraining(key, code) {
+            deliverInput(key, code, x, y, eventTime, isKeyRepeat, swipe)
         }
-        if (key.isEnabled || altersCode) {
+    }
+
+    private fun deliverInput(
+        key: Key, code: Int, x: Int, y: Int, eventTime: Long, isKeyRepeat: Boolean, swipe: KeyFlick?
+    ) {
+        if (code != KeyCode.NOT_SPECIFIED) {
             sTypingTimeRecorder?.onCodeInput(code, eventTime)
             if (code == KeyCode.MULTIPLE_CODE_POINTS) {
                 sListener.onTextInput(swipe?.outputText ?: key.outputText)
@@ -219,6 +225,20 @@ class PointerTracker private constructor(
                 }
             }
         }
+    }
+
+    private val training get() = (sDrawingProxy as? MainKeyboardView)?.training
+
+    private fun canPress(key: Key): Boolean {
+        val session = training ?: return true
+        // Space and Delete can already move the cursor on MOVE. Letters can wait for an older thumb.
+        if (key.code == KeyCode.DELETE || key.code == Constants.CODE_SPACE) return session.accepts(key)
+        return sPointerTrackerQueue.hasNonModifierKeyOlderThan(this) || session.accepts(key)
+    }
+
+    private inline fun dispatchWithTraining(key: Key, code: Int, dispatch: () -> Unit) {
+        val session = training
+        if (session == null) dispatch() else session.dispatch(key, code, dispatch)
     }
 
     // Note that we need primaryCode argument because the keyboard may be in shifted state and the
@@ -413,7 +433,8 @@ class PointerTracker private constructor(
         mLastY = y
     }
 
-    private fun onMoveKey(x: Int, y: Int): Key? = onMoveKeyInternal(x, y)
+    private fun onMoveKey(x: Int, y: Int): Key? =
+        onMoveKeyInternal(x, y)?.takeIf { isShowingPopupKeysPanel() || canPress(it) }
 
     private fun onMoveToNewKey(newKey: Key?, x: Int, y: Int): Key? {
         mCurrentKey = newKey
@@ -546,6 +567,7 @@ class PointerTracker private constructor(
         }
 
         val key = getKeyOn(x, y)
+        if (key != null && !canPress(key)) return cancelTrackingForAction()
         mBogusMoveEventDetector.onActualDownEvent(x, y)
         val hit = if (key != null && key.isModifier()) {
             if (sInGesture) return
@@ -1226,8 +1248,10 @@ class PointerTracker private constructor(
         mCurrentRepeatingKeyCode = Constants.NOT_A_CODE
         setReleasedKeyGraphics(currentKey, true)
 
-        if (mInHorizontalSwipe && currentKey?.code == KeyCode.DELETE) {
-            sListener.onUpWithDeletePointerActive()
+        if (mInHorizontalSwipe && currentKey?.code == KeyCode.DELETE && !mIsTrackingForActionDisabled) {
+            val session = training
+            if (session == null) sListener.onUpWithDeletePointerActive()
+            else session.observe(currentKey, KeyCode.DELETE) { sListener.onUpWithDeletePointerActive() }
         }
 
         if (isShowingPopupKeysPanel()) {
@@ -1280,6 +1304,8 @@ class PointerTracker private constructor(
             return
         }
 
+        if (deferred && direction == null && currentKey != null && !mIsTrackingForActionDisabled &&
+            training?.accepts(currentKey) == false) return
         if (mIsTrackingForActionDisabled) {
             return
         }
@@ -1314,6 +1340,8 @@ class PointerTracker private constructor(
     val isInOperation: Boolean get() = !mIsTrackingForActionDisabled
 
     fun onLongPressed() {
+        if (!mIsTrackingForActionDisabled && !isShowingPopupKeysPanel() && mFlickDirection == null &&
+            key?.let { training?.accepts(it) } == false) return cancelKeyTracking()
         getTimerProxy().cancelLongPressTimersOf(this)
         if (isShowingPopupKeysPanel() || mIsTrackingForActionDisabled || mFlickDirection != null) return
         val key = key ?: return
@@ -1327,9 +1355,11 @@ class PointerTracker private constructor(
         if (popupKey != null) {
             cancelKeyTracking()
             val popupKeyCode = popupKey.mCode
-            sListener.onPressKey(popupKeyCode, 0, true, HapticEvent.NO_HAPTICS)
-            sListener.onCodeInput(popupKeyCode, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
-            sListener.onReleaseKey(popupKeyCode, false)
+            dispatchWithTraining(key, popupKeyCode) {
+                sListener.onPressKey(popupKeyCode, 0, true, HapticEvent.NO_HAPTICS)
+                sListener.onCodeInput(popupKeyCode, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+                sListener.onReleaseKey(popupKeyCode, false)
+            }
             return
         }
         val code = key.code
@@ -1507,6 +1537,10 @@ class PointerTracker private constructor(
         mCurrentRepeatingKeyCode = code
         mKeySwipeAllowed = false
         mIsDetectingGesture = false
+        if (training?.accepts(key) == false) {
+            cancelKeyTracking()
+            return
+        }
         val nextRepeatCount = repeatCount + 1
         startKeyRepeatTimer(nextRepeatCount)
         callListenerOnPressAndCheckKeyboardLayoutChange(key, repeatCount)

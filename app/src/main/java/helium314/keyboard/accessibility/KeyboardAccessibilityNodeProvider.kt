@@ -17,6 +17,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeProviderCompat
 import helium314.keyboard.keyboard.FlickDirection
 import helium314.keyboard.keyboard.Key
+import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardView
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -67,6 +68,9 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
         }
         mKeyboard = keyboard
     }
+
+    private fun disabledForTraining(key: Key) =
+        (mKeyboardView as? MainKeyboardView)?.training?.isDisabled(key) == true
 
     private fun getKeyOf(virtualViewId: Int): Key? {
         val keyboard = mKeyboard ?: return null
@@ -202,7 +206,7 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
         info.setBoundsInScreen(boundsInScreen)
         info.setParent(mKeyboardView)
         info.setSource(mKeyboardView, virtualViewId)
-        info.isEnabled = key.isEnabled
+        info.isEnabled = key.isEnabled && !disabledForTraining(key)
         info.isVisibleToUser = true
         // Disabled keys can still receive accessibility focus.
         if (virtualViewId != mHoveringNodeId && info.isEnabled) {
@@ -242,6 +246,8 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
      * @return The result of performing the action, or false if the action is not supported.
      */
     fun performActionForKey(key: Key, action: Int): Boolean {
+        if (action != AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS &&
+            action != AccessibilityNodeInfoCompat.ACTION_CLEAR_ACCESSIBILITY_FOCUS && disabledForTraining(key)) return false
         return when (action) {
             AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS -> {
                 mAccessibilityFocusedView = getVirtualViewIdOf(key)

@@ -44,6 +44,8 @@ class MainKeyboardView @JvmOverloads constructor(
 ) : KeyboardView(context, attrs, defStyle), DrawingProxy, PopupKeysPanel.Controller {
 
     private var mKeyboardActionListener: KeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER
+    internal var training: ThumbTraining? = null
+        private set
     private var mSpaceKey: Key? = null
     private val mLanguageOnSpacebarFinalAlpha: Int
     private val mLanguageOnSpacebarFadeoutAnimator: ObjectAnimator?
@@ -191,6 +193,7 @@ class MainKeyboardView @JvmOverloads constructor(
     }
 
     override fun setKeyboard(keyboard: Keyboard) {
+        val previousId = this.keyboard?.mId
         dismissAllKeyPreviews()
         mTimerHandler.cancelLongPressTimers()
         super.setKeyboard(keyboard)
@@ -212,12 +215,27 @@ class MainKeyboardView @JvmOverloads constructor(
             glide && sv.mGestureFloatingPreviewTextEnabled
         )
 
+        updateTraining(keyboard, previousId, sv.mThumbkeyTrainingMode)
         if (AccessibilityUtils.instance.isAccessibilityEnabled) {
             if (mAccessibilityDelegate == null) mAccessibilityDelegate = MainKeyboardAccessibilityDelegate(this, mKeyDetector)
             mAccessibilityDelegate?.keyboard = keyboard
         } else {
             mAccessibilityDelegate = null
         }
+    }
+
+    private fun updateTraining(keyboard: Keyboard, previous: KeyboardId?, enabled: Boolean) {
+        val current = keyboard.mId
+        if (!enabled || id != R.id.keyboard_view ||
+            current.isCompactLayout || !current.isTwoHands || !(current.isAlphabetKeyboard || current.isNumberLayout)) {
+            training?.reset()
+            training = null
+            return
+        }
+        val session = training ?: ThumbTraining(this)
+        if (previous != null && (previous.mWidth != current.mWidth || previous.mSubtype != current.mSubtype))
+            session.reset()
+        training = session.takeIf { it.setKeyboard(keyboard) }
     }
 
     fun setKeyPreviewPopupEnabled(previewEnabled: Boolean) { mKeyPreviewDrawParams.setPopupEnabled(previewEnabled) }
@@ -315,7 +333,11 @@ class MainKeyboardView @JvmOverloads constructor(
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); installPreviewPlacerView() }
-    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); mDrawingPreviewPlacerView.removeAllViews() }
+    override fun onDetachedFromWindow() {
+        training?.reset()
+        super.onDetachedFromWindow()
+        mDrawingPreviewPlacerView.removeAllViews()
+    }
 
     override fun showPopupKeysKeyboard(key: Key, tracker: PointerTracker): PopupKeysPanel? {
         val popupKeys = key.popupKeys ?: return null
@@ -338,7 +360,8 @@ class MainKeyboardView @JvmOverloads constructor(
         val keyPreviewEnabled = mKeyPreviewDrawParams.isPopupEnabled() && key.hasPreview()
         val pointX = if (mConfigShowPopupKeysKeyboardAtTouchedPoint && !keyPreviewEnabled) CoordinateUtils.x(lastCoords) else key.x + key.width / 2
         val pointY = key.y
-        popupKeysKeyboardView.showPopupKeysPanel(this, this, pointX, pointY, mKeyboardActionListener)
+        val listener = training?.popupListener(key, mKeyboardActionListener) ?: mKeyboardActionListener
+        popupKeysKeyboardView.showPopupKeysPanel(this, this, pointX, pointY, listener)
         return popupKeysKeyboardView
     }
 
@@ -420,7 +443,11 @@ class MainKeyboardView @JvmOverloads constructor(
         PointerTracker.releaseAllPointers()
     }
 
-    fun closing() { cancelAllOngoingEvents(); mPopupKeysKeyboardCache.clear() }
+    fun closing() {
+        training?.reset()
+        cancelAllOngoingEvents()
+        mPopupKeysKeyboardCache.clear()
+    }
 
     fun onHideWindow() {
         onDismissPopupKeysPanel()
@@ -475,6 +502,7 @@ class MainKeyboardView @JvmOverloads constructor(
         } else if (key.code == KeyCode.LANGUAGE_SWITCH) {
             drawKeyPopupHint(key, canvas, paint, params)
         }
+        training?.drawFeedback(key, canvas)
     }
 
     private fun fitsTextIntoWidth(width: Int, text: String, paint: Paint): Boolean {

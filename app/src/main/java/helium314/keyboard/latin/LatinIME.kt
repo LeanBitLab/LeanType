@@ -1193,6 +1193,7 @@ class LatinIME : InputMethodService(),
     }
 
     private fun cleanupInternalStateForFinishInput() {
+        keyboardSwitcher.mainKeyboardView?.training?.reset()
         handler.cancelUpdateSuggestionStrip()
         inputLogic.finishInput()
         keyboardActionListener.resetMetaState()
@@ -2230,6 +2231,7 @@ class LatinIME : InputMethodService(),
         }
         
         if (inputTransaction.didAffectContents()) {
+            keyboardSwitcher.mainKeyboardView?.training?.onInput(inputTransaction)
             subtypeState.setCurrentSubtypeHasBeenUsed()
         }
     }

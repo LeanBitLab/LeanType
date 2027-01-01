@@ -2928,6 +2928,7 @@ class InputLogic(
             mConnection.finishComposingText()
             StatsUtils.onWordCommitUserTyped(typedWord, mWordComposer.isBatchMode())
         }
+        mLatinIME.mKeyboardSwitcher.mainKeyboardView?.training?.reset()
         mConnection.performEditorAction(actionId)
     }
 

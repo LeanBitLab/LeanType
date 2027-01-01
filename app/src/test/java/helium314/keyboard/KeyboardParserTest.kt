@@ -8,6 +8,13 @@ import helium314.keyboard.keyboard.KeyboardTheme
 import android.view.ContextThemeWrapper
 import android.graphics.Canvas
 import android.graphics.Bitmap
+import android.os.Vibrator
+import helium314.keyboard.accessibility.MainKeyboardAccessibilityDelegate
+import android.view.inputmethod.CompletionInfo
+import helium314.keyboard.event.Event
+import helium314.keyboard.event.InputTransaction
+import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
+import helium314.keyboard.latin.inputlogic.SpaceState
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
 import androidx.core.content.edit
@@ -1069,6 +1076,250 @@ f""", // no newline at the end
         val (kb, keys) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_CUSTOM1)
         assertEquals(KeyboardId.ELEMENT_CUSTOM1, kb.mId.mElementId)
         assertTrue(keys.isNotEmpty())
+    }
+
+    private fun trainingView(): MainKeyboardView {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_THUMBKEY_TRAINING_MODE, true) }
+        Settings.getInstance().loadSettings(latinIME)
+        val context = ContextThemeWrapper(latinIME, KeyboardTheme.getKeyboardTheme(latinIME).mStyleId)
+        return MainKeyboardView(context).apply { id = R.id.keyboard_view }
+    }
+
+    private fun accepted(event: Event, space: Int = SpaceState.NONE) =
+        InputTransaction(Settings.getValues(), event, 0, space, 0).apply { setDidAffectContents() }
+
+    @Test fun trainingAlternatesAndIgnoresOutputFromPreviousEditor() {
+        val view = trainingView()
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, LayoutUtils.TWO_HANDS, true)
+        for (split in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split).first
+            view.setKeyboard(keyboard)
+            val session = checkNotNull(view.training)
+            val (left, right) = keyboard.sortedKeys.filter { it.code == 'h'.code }.sortedBy { it.x }
+            val tap = accepted(Event.createSoftwareKeypressEvent(left.code, 0, left.x, left.y, false))
+            session.dispatch(left, left.code) { } // no editor output
+            assertFalse(session.isDisabled(left))
+            session.dispatch(left, left.code) { session.onInput(tap) }
+            assertTrue(session.isDisabled(left))
+            assertFalse(session.isDisabled(right))
+            val pick = Event.createSuggestionPickedEvent(SuggestedWordInfo(CompletionInfo(1, 0, "hello")))
+            session.onInput(accepted(pick))
+            assertTrue(session.isDisabled(right))
+            session.dispatch(left, left.code) {
+                session.reset()
+                session.onInput(tap)
+            }
+            assertFalse(session.isDisabled(left))
+            assertFalse(session.isDisabled(right))
+        }
+    }
+
+    @Test fun repeatedKeysOnTheSameHalfDoNotActivateTraining() {
+        val view = trainingView()
+        val full = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET).first
+        view.setKeyboard(full)
+        assertTrue(view.training != null)
+        // Preserve every duplicate and its actions, but put all the keys left of center.
+        val oneSide = object : Keyboard(full) { init { mOccupiedWidth *= 2 } }
+        view.setKeyboard(oneSide)
+        assertEquals(null, view.training)
+    }
+
+    @Test fun trainingWithdrawsFlickActionsOnTheDimmedSide() {
+        val view = trainingView()
+        val board = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET).first
+        view.setKeyboard(board)
+        val provider = MainKeyboardAccessibilityDelegate(view, KeyDetector()).getAccessibilityNodeProvider(view)
+        val (left, right) = board.sortedKeys.filter { it.code == 'h'.code }.sortedBy { it.x }
+        fun node(key: Key) = checkNotNull(provider.createAccessibilityNodeInfo(board.sortedKeys.indexOf(key)))
+        val action = node(left).actionList.first { it.id in 0x01000000..0x01000007 }.id
+        val session = checkNotNull(view.training)
+        val tap = accepted(Event.createSoftwareKeypressEvent(left.code, 0, left.x, left.y, false))
+        session.dispatch(left, left.code) { session.onInput(tap) }
+        assertFalse(node(left).isEnabled)
+        assertFalse(node(left).actionList.any { it.id == action })
+        assertFalse(provider.performActionForKey(left, action))
+        assertTrue(node(right).isEnabled)
+        session.reset()
+        assertTrue(node(left).actionList.any { it.id == action })
+    }
+
+    @Test fun trainingRechecksOverlappingTouchesAndAttributesPopupToParent() {
+        val view = trainingView()
+        val subtype = twoHandsSubtype()
+        val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split = true).first
+        view.setKeyboard(board)
+        val session = checkNotNull(view.training)
+        val (left, right) = board.sortedKeys.filter { it.code == 'h'.code }.sortedBy { it.x }
+        val otherLeft = board.sortedKeys.filter { it.code == 'i'.code }.minBy { it.x }
+        assertTrue(session.accepts(left))
+        assertTrue(session.accepts(otherLeft))
+        val popup = session.popupListener(left, object : KeyboardActionListener.Adapter() {
+            override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+                session.onInput(accepted(Event.createSoftwareKeypressEvent(primaryCode, 0, x, y, isKeyRepeat)))
+            }
+        })
+        popup.onCodeInput('p'.code, right.x, right.y, false)
+        assertTrue(session.isDisabled(left))
+        session.dispatch(otherLeft, otherLeft.code) { error("same-side touch reached the editor") }
+        assertFalse(session.accepts(right))
+        session.reset()
+        assertTrue(session.accepts(right))
+        val delete = board.sortedKeys.filter { it.code == KeyCode.DELETE }.minBy { it.x }
+        val deleted = accepted(Event.createSoftwareKeypressEvent(KeyCode.DELETE, 0, delete.x, delete.y, true))
+        repeat(3) { session.dispatch(delete, KeyCode.DELETE) { session.onInput(deleted) } }
+        assertTrue(session.isDisabled(left))
+        assertTrue(session.accepts(delete))
+        val enter = board.sortedKeys.first { it.code == Constants.CODE_ENTER && it.x > board.mOccupiedWidth / 2 }
+        repeat(2) {
+            session.dispatch(enter, Constants.CODE_ENTER) {
+                session.onInput(accepted(Event.createSoftwareKeypressEvent(Constants.CODE_ENTER, 0, enter.x, enter.y, false)))
+            }
+        }
+        assertTrue(session.accepts(enter))
+    }
+
+    @Test fun trainingWaitsForCutAndPasteButCountsShiftImmediately() {
+        val view = trainingView()
+        val board = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET, split = true).first
+        view.setKeyboard(board)
+        val session = checkNotNull(view.training)
+        val shift = board.sortedKeys.filter { it.code == KeyCode.SHIFT }.minBy { it.x }
+        for (code in listOf(KeyCode.CLIPBOARD_CUT, KeyCode.CLIPBOARD_PASTE)) {
+            session.dispatch(shift, code) {}
+            assertFalse(session.isDisabled(shift))
+            session.dispatch(shift, code) {
+                session.onInput(accepted(Event.createSoftwareKeypressEvent(code, 0, shift.x, shift.y, false)))
+            }
+            assertTrue(session.isDisabled(shift))
+            session.reset()
+        }
+        session.dispatch(shift, KeyCode.SHIFT) {}
+        assertTrue(session.isDisabled(shift))
+        view.closing()
+    }
+
+    @Test fun trainingCountsSharedSpaceOnceAndFlagsRedundantSpace() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
+        val view = trainingView()
+        val board = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET).first
+        view.setKeyboard(board)
+        val session = checkNotNull(view.training)
+        val (left, right) = board.sortedKeys.filter { it.code == 'h'.code }.sortedBy { it.x }
+        val space = board.sortedKeys.single { it.code == Constants.CODE_SPACE }
+        val spaceEvent = Event.createSoftwareKeypressEvent(space.code, 0, space.x, space.y, false)
+        session.dispatch(left, left.code) {
+            session.onInput(accepted(Event.createSoftwareKeypressEvent(left.code, 0, left.x, left.y, false)))
+        }
+        assertTrue(session.isDisabled(left))
+        repeat(2) {
+            session.dispatch(space, space.code) { session.onInput(accepted(spaceEvent)) }
+            assertTrue(session.isDisabled(right))
+        }
+        val vibrator = shadowOf(checkNotNull(latinIME.getSystemService(Vibrator::class.java)))
+        assertFalse(vibrator.isVibrating)
+        session.dispatch(space, space.code) { session.onInput(accepted(spaceEvent, SpaceState.PHANTOM)) }
+        assertEquals(40L, vibrator.milliseconds)
+        assertTrue(session.isDisabled(right))
+        assertFalse(session.accepts(left))
+        view.closing()
+    }
+
+    @Test fun trainingCountsOnlyDeleteSwipesThatDeleteText() {
+        val view = trainingView()
+        val board = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET, split = true).first
+        view.setKeyboard(board)
+        val session = checkNotNull(view.training)
+        val delete = board.sortedKeys.filter { it.code == KeyCode.DELETE }.minBy { it.x }
+        val left = board.sortedKeys.filter { it.code == 'h'.code }.minBy { it.x }
+        var releases = 0
+        view.setKeyboardActionListener(object : KeyboardActionListener.Adapter() {
+            override fun onUpWithDeletePointerActive() {
+                releases++
+                if (releases == 2) {
+                    val event = Event.createSoftwareKeypressEvent(KeyCode.DELETE, 0, delete.x, delete.y, false)
+                    session.onInput(accepted(event))
+                }
+            }
+        })
+        fun swipe(time: Long) {
+            fun send(action: Int, dt: Long, dx: Float) {
+                val event = MotionEvent.obtain(time, time + dt, action,
+                    delete.x + delete.width / 2f + dx, delete.y + delete.height / 2f, 0)
+                view.processMotionEvent(event)
+                event.recycle()
+            }
+            send(MotionEvent.ACTION_DOWN, 0, 0f)
+            send(MotionEvent.ACTION_MOVE, 30, -100f)
+            send(MotionEvent.ACTION_UP, 60, -100f)
+        }
+        swipe(1000)
+        assertFalse(session.isDisabled(left))
+        swipe(1300)
+        assertEquals(2, releases)
+        assertTrue(session.isDisabled(left))
+        assertTrue(session.accepts(delete))
+        view.closing()
+    }
+
+    @Test fun trainingAcceptsOverlappingAlternatingThumbsAndRejectsTheNextSameSideTap() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_VIBRATE_ON, false) }
+        val vibrator = shadowOf(checkNotNull(latinIME.getSystemService(Vibrator::class.java)))
+        val view = trainingView()
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, LayoutUtils.TWO_HANDS, true)
+        val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+        view.setKeyboard(board)
+        view.setKeyPreviewPopupEnabled(false)
+        val sent = mutableListOf<Int>()
+        view.setKeyboardActionListener(object : KeyboardActionListener.Adapter() {
+            override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+                sent.add(primaryCode)
+                val event = Event.createSoftwareKeypressEvent(primaryCode, 0, x, y, isKeyRepeat)
+                view.training?.onInput(accepted(event))
+            }
+        })
+        val (left, right) = board.sortedKeys.filter { it.code == 'h'.code }.sortedBy { it.x }
+        fun send(key: Key, action: Int, time: Long, dx: Float = 0f) {
+            val tracker = PointerTracker.getPointerTracker(if (key === left) 0 else 1)
+            val x = key.x + key.width / 2f
+            val y = key.y + key.height / 2f
+            val event = MotionEvent.obtain(1000L, time, action, x + dx, y, 0)
+            tracker.processMotionEvent(event, view.keyDetector)
+            event.recycle()
+        }
+        send(left, MotionEvent.ACTION_DOWN, 1000)
+        send(left, MotionEvent.ACTION_MOVE, 1040, 60f)
+        send(left, MotionEvent.ACTION_UP, 1070, 60f)
+        send(right, MotionEvent.ACTION_DOWN, 1200)
+        send(left, MotionEvent.ACTION_POINTER_DOWN, 1210)
+        send(right, MotionEvent.ACTION_POINTER_UP, 1240)
+        send(left, MotionEvent.ACTION_UP, 1270)
+        assertFalse(vibrator.isVibrating)
+        send(left, MotionEvent.ACTION_DOWN, 1400)
+        send(left, MotionEvent.ACTION_UP, 1450)
+        assertEquals(40L, vibrator.milliseconds)
+        assertEquals(listOf('p'.code, 'h'.code, 'h'.code), sent)
+        view.closing()
+    }
+
+    @Test fun twoHandsTrainingPausesInBothCompactModes() {
+        val view = trainingView()
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, LayoutUtils.TWO_HANDS, true)
+        val full = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+        for (floating in listOf(false, true)) {
+            view.setKeyboard(full)
+            val session = checkNotNull(view.training)
+            view.setKeyboard(buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET_MANUAL_SHIFTED).first)
+            assertTrue(view.training === session)
+            view.setKeyboard(buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET,
+                oneHanded = !floating, floating = floating).first)
+            assertEquals(null, view.training)
+            view.setKeyboard(full)
+            assertTrue(view.training != null && view.training !== session)
+        }
+        view.setKeyboard(buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_NUMPAD).first)
+        assertEquals(null, view.training) // the ordinary numpad has no matching keys on the opposite side
+        assertTrue(latinIME.prefs().getBoolean(Settings.PREF_THUMBKEY_TRAINING_MODE, false))
     }
 
     @Test fun japanese12KeyGrid() {

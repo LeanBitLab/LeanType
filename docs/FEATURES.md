@@ -1205,6 +1205,14 @@ Every release also ships English-only **Lite** APKs (`1-LeanType_<version>-stand
 
 ---
 
+### Two-Hands Swipe training
+
+With a Two-Hands Swipe keyboard enabled, turn on **Two-Hands Swipe training** under **Settings → Languages & Layouts**. Start with either thumb. After a tap or flick, use the other side. Pressing a dimmed key triggers visual feedback and a 40 ms vibration even when **Vibrate on keypress** is off. You can still repeat Backspace and Enter.
+
+Training pauses in floating and one-handed modes and on keyboards without matching halves. Returning to the full layout lets you start with either thumb again.
+
+---
+
 ## 48. More Recent Additions
 
 - **Khipro Blinder mode (Bengali)**: In the Khipro layout, type `\` to pass Latin text through untransliterated until the next `;`. Type `;;` for a literal `;`. `?` does not start Blinder mode, since it ends Bengali questions.
@@ -1293,9 +1301,9 @@ graph LR
   g3 --> n_About["About"]
 ```
 
-<details><summary><b>Settings → Languages & Layouts</b> (8)</summary>
+<details><summary><b>Settings → Languages & Layouts</b> (9)</summary>
 
-- Remember language per app, App Language
+- Remember language per app, App Language, Two-Hands Swipe training
 - App translation, Active Keyboards, Add language, Configuration, Secondary layouts, Dictionaries
 
 </details>
