@@ -1044,7 +1044,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         fun getCustomEmojiFontFile(context: Context): File = File(DeviceProtectedUtils.getFilesDir(context), "custom_emoji_font")
 
         fun readDefaultLayoutName(type: LayoutType, prefs: SharedPreferences): String =
-            prefs.getString(PREF_LAYOUT_PREFIX + type.name, type.default) ?: type.default
+            LayoutUtils.selectableLayout(type, prefs.getString(PREF_LAYOUT_PREFIX + type.name, null)) ?: type.default
 
         fun writeDefaultLayoutName(name: String?, type: LayoutType, prefs: SharedPreferences) {
             if (name == null)

@@ -34,7 +34,9 @@ data class SettingsSubtype(val locale: Locale, val extraValues: String) {
 
     fun mainLayoutName() = LayoutType.getMainLayoutFromExtraValue(extraValues)
 
-    fun layoutName(type: LayoutType) = LayoutType.getLayoutMap(getExtraValueOf(KEYBOARD_LAYOUT_SET) ?: "")[type]
+    internal fun layoutMap() = LayoutType.getLayoutMap(getExtraValueOf(KEYBOARD_LAYOUT_SET))
+
+    fun layoutName(type: LayoutType) = layoutMap()[type]
 
     fun with(extraValueKey: String, extraValue: String? = null): SettingsSubtype {
         val newList = extraValues.split(",")
@@ -56,13 +58,13 @@ data class SettingsSubtype(val locale: Locale, val extraValues: String) {
     fun hasExtraValueOf(extraValueKey: String): Boolean = extraValues.hasExtraValueOf(extraValueKey)
 
     fun withLayout(type: LayoutType, name: String): SettingsSubtype {
-        val map = LayoutType.getLayoutMap(getExtraValueOf(KEYBOARD_LAYOUT_SET) ?: "")
+        val map = layoutMap()
         map[type] = name
         return with(KEYBOARD_LAYOUT_SET, map.toExtraValue())
     }
 
     fun withoutLayout(type: LayoutType): SettingsSubtype {
-        val map = LayoutType.getLayoutMap(getExtraValueOf(KEYBOARD_LAYOUT_SET) ?: "")
+        val map = layoutMap()
         map.remove(type)
         return if (map.isEmpty()) without(KEYBOARD_LAYOUT_SET)
         else with(KEYBOARD_LAYOUT_SET, map.toExtraValue())

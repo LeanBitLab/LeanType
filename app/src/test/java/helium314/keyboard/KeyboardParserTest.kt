@@ -38,6 +38,7 @@ import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.SettingsSubtype
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutType.Companion.toExtraValue
 import helium314.keyboard.latin.utils.LayoutUtils
@@ -1162,6 +1163,44 @@ f""", // no newline at the end
         // the emoji and clipboard bottom rows line up with the symbols / enter row, not with the space bar above it
         assertEquals(kb.sortedKeys.first { it.code == KeyCode.SYMBOL_ALPHA }.y, bottom.y)
         assertTrue(kb.sortedKeys.first { it.code == Constants.CODE_SPACE }.y < bottom.y)
+    }
+
+    @Test fun functionalChoicesKeepTheMirroredRowOutOfSharedDefaults() {
+        val type = LayoutType.FUNCTIONAL
+        val rows = LayoutUtils.getAvailableLayouts(type, latinIME)
+        assertTrue(rows.containsAll(listOf("functional_keys", "functional_keys_tablet", "functional_keys_khipro")))
+        assertFalse("thumbkey_twohands_functional" in rows)
+        val prefs = latinIME.prefs()
+        val previous = prefs.getString(Settings.PREF_LAYOUT_PREFIX + type.name, null)
+        try {
+            Settings.writeDefaultLayoutName(null, type, prefs)
+            val default = Settings.readDefaultLayoutName(type, prefs)
+            Settings.writeDefaultLayoutName("thumbkey_twohands_functional", type, prefs)
+            assertEquals(default, Settings.readDefaultLayoutName(type, prefs))
+            Settings.writeDefaultLayoutName("functional_keys_tablet", type, prefs)
+            assertEquals("functional_keys_tablet", Settings.readDefaultLayoutName(type, prefs))
+        } finally {
+            Settings.writeDefaultLayoutName(previous, type, prefs)
+        }
+    }
+
+    @Test fun twoHandsPairsItsRowEvenAfterRestoringAnIncompatibleOverride() {
+        val type = LayoutType.FUNCTIONAL
+        val paired = "thumbkey_twohands_functional"
+        val ordinary = SettingsSubtype(Locale.ENGLISH, "").withLayout(LayoutType.MAIN, "qwerty")
+        fun row(st: SettingsSubtype) = RichInputMethodSubtype.get(st.toAdditionalSubtype()).layouts[type]
+        assertEquals(null, row(ordinary.withLayout(type, paired)))
+        for (name in listOf(null, "functional_keys", "functional_keys_tablet", "functional_keys_khipro", "custom_row")) {
+            val saved = if (name == null) ordinary else ordinary.withLayout(type, name)
+            val mirrored = saved.withLayout(LayoutType.MAIN, LayoutUtils.TWO_HANDS)
+            assertEquals(paired, row(mirrored))
+            assertEquals(name, row(mirrored.withLayout(LayoutType.MAIN, "qwerty")))
+            for (split in listOf(false, true)) {
+                val board = buildKeyboard(EditorInfo(), mirrored.toAdditionalSubtype(), KeyboardId.ELEMENT_ALPHABET, split).first
+                assertEquals(if (split) 2 else 1, board.sortedKeys.count { it.code == KeyCode.SHIFT })
+                assertEquals(2, board.sortedKeys.count { it.code == Constants.CODE_ENTER })
+            }
+        }
     }
 
     @Test fun qwertyBottomRowIsTheSpaceRow() {

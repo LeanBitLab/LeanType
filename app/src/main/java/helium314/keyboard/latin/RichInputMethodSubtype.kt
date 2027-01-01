@@ -11,6 +11,7 @@ import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.utils.LayoutType
+import helium314.keyboard.latin.utils.LayoutUtils
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ScriptUtils
@@ -39,7 +40,13 @@ class RichInputMethodSubtype private constructor(val rawSubtype: InputMethodSubt
     val mainLayoutName: String get() = layouts[LayoutType.MAIN] ?: "qwerty"
 
     /** layout names for this subtype by LayoutType */
-    val layouts = LayoutType.getLayoutMap(getExtraValueOf(KEYBOARD_LAYOUT_SET) ?: "")
+    val layouts = LayoutType.getLayoutMap(getExtraValueOf(KEYBOARD_LAYOUT_SET)).apply {
+        // Resolve old and restored overrides without rewriting the user's saved subtype.
+        val type = LayoutType.FUNCTIONAL
+        val row = LayoutUtils.fixedFunctionalLayout(get(LayoutType.MAIN))
+            ?: LayoutUtils.selectableLayout(type, get(type))
+        if (row == null) remove(type) else put(type, row)
+    }
 
     val isCustom: Boolean get() = LayoutUtilsCustom.isCustomLayout(mainLayoutName)
 

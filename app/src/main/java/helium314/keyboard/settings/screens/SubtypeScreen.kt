@@ -108,7 +108,8 @@ fun SubtypeScreen(
     if ((b?.value ?: 0) < 0)
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
     var currentSubtypeString by rememberSaveable { mutableStateOf(initialSubtype.toPref()) }
-    val currentSubtype = currentSubtypeString.toSettingsSubtype()
+    val currentSubtype = remember(currentSubtypeString) { currentSubtypeString.toSettingsSubtype() }
+    val layouts = remember(currentSubtype) { currentSubtype.layoutMap() }
     fun setCurrentSubtype(subtype: SettingsSubtype) {
         SubtypeUtilsAdditional.changeAdditionalSubtype(currentSubtype, subtype, ctx)
         currentSubtypeString = subtype.toPref()
@@ -116,7 +117,7 @@ fun SubtypeScreen(
     LaunchedEffect(currentSubtypeString) {
         if (ScriptUtils.scriptSupportsUppercase(currentSubtype.locale)) return@LaunchedEffect
         // update the noShiftKey extra value
-        val mainLayout = currentSubtype.mainLayoutName()
+        val mainLayout = layouts[LayoutType.MAIN]
         val noShiftKey = if (mainLayout != null && LayoutUtilsCustom.isCustomLayout(mainLayout)) {
             // determine from layout
             val content = LayoutUtilsCustom.getLayoutFile(mainLayout, LayoutType.MAIN, ctx).readText()
@@ -339,10 +340,17 @@ fun SubtypeScreen(
                             if (type == LayoutType.MAIN) return@forEach
                             if (type.name.startsWith("CUSTOM")) {
                                 val index = type.name.removePrefix("CUSTOM").toIntOrNull() ?: 0
-                                if (index > customCount && currentSubtype.layoutName(type) == null) return@forEach
+                                if (index > customCount && layouts[type] == null) return@forEach
                             }
                             WithSmallTitle(stringResource(type.displayNameId)) {
-                                val explicitLayout = currentSubtype.layoutName(type)
+                                if (type == LayoutType.FUNCTIONAL) {
+                                    val fixed = LayoutUtils.fixedFunctionalLayout(layouts[LayoutType.MAIN])
+                                    if (fixed != null) {
+                                        Text(fixed.getStringResourceOrName("layout_", ctx))
+                                        return@WithSmallTitle
+                                    }
+                                }
+                                val explicitLayout = LayoutUtils.selectableLayout(type, layouts[type])
                                 val isArabicSymbols = type == LayoutType.SYMBOLS && (currentSubtype.locale.script() == ScriptUtils.SCRIPT_ARABIC || explicitLayout == "symbols_arabic")
                                 val isCjkSymbols = type == LayoutType.SYMBOLS && (currentSubtype.locale.language == "zh" || explicitLayout == "symbols_cjk")
                                 val defaultLayout = if (isArabicSymbols) {
