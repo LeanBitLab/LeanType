@@ -29,6 +29,7 @@ import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.ToolbarMode
+import helium314.keyboard.latin.utils.readToolbarIconColors
 import helium314.keyboard.latin.utils.getHasLocalizedNumberRow
 import helium314.keyboard.latin.utils.getHasLocalizedNumbersInPopups
 import helium314.keyboard.latin.utils.getMoreKeys
@@ -256,6 +257,7 @@ open class SettingsValues(
     val mLongPressSymbolsForNumpad: Boolean
     val mFoldableMode: Boolean
     val mColors: Colors
+    internal val toolbarIconColors = readToolbarIconColors(prefs)
     val mGifProvider: String
     val isSymbolComposingApp: Boolean = AppQuirksManager.isSymbolComposingApp(mInputAttributes.mTargetApplicationPackageName)
 

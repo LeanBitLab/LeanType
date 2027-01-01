@@ -739,7 +739,7 @@ internal fun getCategoryForPrefKey(key: String): BackupCategory {
     if (key.startsWith("layout_")) return BackupCategory.LAYOUTS
     
     val themeKeys = setOf(
-        "theme_style", "icon_style", "theme_colors", "theme_colors_night",
+        "theme_style", "icon_style", "theme_colors", "theme_colors_night", Settings.PREF_TOOLBAR_ICON_COLORS,
         "theme_key_borders", "theme_auto_day_night", "custom_icon_names",
         "navbar_color", "font_scale", "secondary_font_scale", "emoji_font_scale", "narrow_key_gaps",
         "narrow_key_gaps_level", "emoji_key_fit", "emoji_skin_tone", "space_bar_text"

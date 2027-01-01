@@ -323,6 +323,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_USER_MORE_COLORS_PREFIX = "user_more_colors_"
 
         const val PREF_CUSTOM_ICON_NAMES = "custom_icon_names"
+        const val PREF_TOOLBAR_ICON_COLORS = "toolbar_icon_colors"
         const val PREF_TOOLBAR_CUSTOM_KEY_CODES = "toolbar_custom_key_codes"
         const val PREF_LAYOUT_PREFIX = "layout_"
         const val PREF_APP_QUIRKS = "pref_app_quirks"
