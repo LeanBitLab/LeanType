@@ -11,13 +11,11 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withTranslation
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.common.ColorType
-import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.utils.dpToPx
 
 /** Suggestion word with a solid outline around the letters, to stay readable on a background image */
 @SuppressLint("ViewConstructor", "AppCompatCustomView")
-class OutlinedTextView(context: Context, private val outlineColor: Int) : TextView(context, null, R.attr.suggestionWordStyle) {
+class OutlinedTextView(context: Context) : TextView(context, null, R.attr.suggestionWordStyle) {
     private val strokeWidth = strokeWidth(resources)
 
     override fun onDraw(canvas: Canvas) {
@@ -28,7 +26,7 @@ class OutlinedTextView(context: Context, private val outlineColor: Int) : TextVi
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = strokeWidth
             paint.strokeJoin = Paint.Join.ROUND
-            paint.color = outlineColor
+            paint.color = outlineColor(currentTextColor)
             // no scroll offset here: the canvas of onDraw is already scrolled
             canvas.withTranslation(totalPaddingLeft.toFloat(), totalPaddingTop.toFloat()) {
                 textLayout.draw(this)
@@ -41,9 +39,9 @@ class OutlinedTextView(context: Context, private val outlineColor: Int) : TextVi
     }
 
     companion object {
-        /** null if no outline is needed, otherwise a color contrasting with the text color */
-        fun outlineColor(colors: Colors): Int? = if (!colors.hasBackgroundImage) null
-            else if (ColorUtils.calculateLuminance(colors.get(ColorType.KEY_TEXT)) < 0.5) Color.WHITE else Color.BLACK
+        /** black or white, whichever has more contrast with [textColor]: both have the same at a luminance of 0.179 */
+        fun outlineColor(textColor: Int): Int =
+            if (ColorUtils.calculateLuminance(textColor) < 0.179) Color.WHITE else Color.BLACK
 
         // half of the stroke is covered by the letters
         fun strokeWidth(res: Resources) = 3.dpToPx(res).toFloat()
