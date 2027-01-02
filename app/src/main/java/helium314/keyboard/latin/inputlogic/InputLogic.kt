@@ -1224,6 +1224,7 @@ class InputLogic(
             TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis()),
             settingsValues.mBlockPotentiallyOffensive
         )
+        mSuggest.clearNextWordSuggestionsCache()
     }
 
     /** @return whether [typed] is still right before the cursor, as typing it left it, so it can be replaced */
@@ -2519,6 +2520,8 @@ class InputLogic(
             word, wasAutoCapitalized, ngramContext,
             timeStampInSeconds, settingsValues.mBlockPotentiallyOffensive
         )
+        // the cached next words do not know the word just learned
+        mSuggest.clearNextWordSuggestionsCache()
         if (mWordComposer.isBatchMode()) mDictionaryFacilitator.recordGestureAccepted(word)
     }
 
