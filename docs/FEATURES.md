@@ -840,6 +840,7 @@ and correction rules are unchanged.
 | **`-10075`** | `CLEAR_HANDWRITING` | Clears all current drawing strokes from the handwriting canvas. |
 | **`-10077`** | `OCR` | Opens the live camera viewfinder and screenshot OCR scanner. |
 | **`-10076`** | `SWITCH_TO_USER_IME` | Instantly switches to the user's configured target IME keyboard. |
+| **`-221`** | `SYSTEM_INPUT_METHOD_PICKER` | Opens the "Choose input method" list of all enabled keyboards, like a long press on the space bar. Custom layout example, on long press: `{"label": "x", "popup": {"main": {"label": "⌨", "code": -221}}}`. |
 
 ---
 
