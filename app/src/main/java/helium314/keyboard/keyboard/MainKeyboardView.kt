@@ -33,8 +33,8 @@ import helium314.keyboard.latin.handwriting.HandwritingLoader
 import helium314.keyboard.latin.settings.DebugSettings
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.utils.*
-import java.util.Locale
 import java.util.WeakHashMap
 
 class MainKeyboardView @JvmOverloads constructor(
@@ -50,6 +50,8 @@ class MainKeyboardView @JvmOverloads constructor(
     private var mLanguageOnSpacebarFormatType = 0
     private var mHasMultipleEnabledIMEsOrSubtypes = false
     private var mLanguageOnSpacebarAnimAlpha = Constants.Color.ALPHA_OPAQUE
+    private val spacebarTypeface: Typeface
+    private var spacebarLabel: SpacebarLabel? = null
     private val mLanguageOnSpacebarTextRatio: Float
     private var mLanguageOnSpacebarTextSize = 0f
     private val mLanguageOnSpacebarTextColor: Int
@@ -99,7 +101,13 @@ class MainKeyboardView @JvmOverloads constructor(
         val hasDistinctMultitouch = context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT) && !forceNonDistinctMultitouch
         mNonDistinctMultitouchHelper = if (hasDistinctMultitouch) null else NonDistinctMultitouchHelper()
 
-        mLanguageOnSpacebarTextRatio = mainKeyboardViewAttr.getFraction(R.styleable.MainKeyboardView_languageOnSpacebarTextRatio, 1, 1, 1.0f) * Settings.getValues().mFontSizeMultiplier
+        val spacebarScale = prefs.getFloat(Settings.PREF_SPACEBAR_FONT_SCALE, Settings.getValues().mFontSizeMultiplier)
+        mLanguageOnSpacebarTextRatio = mainKeyboardViewAttr.getFraction(
+            R.styleable.MainKeyboardView_languageOnSpacebarTextRatio, 1, 1, 1.0f) * spacebarScale
+        spacebarTypeface = TypefaceUtils.withWeight(
+            Settings.spacebarTypeface(context) ?: mTypeface ?: Typeface.DEFAULT,
+            prefs.getInt(Settings.PREF_SPACEBAR_FONT_WEIGHT, Defaults.PREF_KEY_FONT_WEIGHT)
+        )
         val colors = Settings.getValues().mColors
         mLanguageOnSpacebarTextColor = colors.get(ColorType.SPACE_BAR_TEXT)
         mLanguageOnSpacebarTextShadowRadius = mainKeyboardViewAttr.getFloat(R.styleable.MainKeyboardView_languageOnSpacebarTextShadowRadius, -1.0f)
@@ -198,6 +206,7 @@ class MainKeyboardView @JvmOverloads constructor(
         PointerTracker.setKeyDetector(mKeyDetector)
         mPopupKeysKeyboardCache.clear()
         mSpaceKey = keyboard.getKey(Constants.CODE_SPACE)
+        spacebarLabel = null
         // clipboard and emoji bottom rows are not set up by KeyboardSwitcher (which calls startDisplayLanguageOnSpacebar for the main view)
         mLanguageOnSpacebarFormatType = if (mLanguageOnSpacebarFadeoutAnimator == null) LanguageOnSpacebarUtils.FORMAT_TYPE_NONE
             else LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(keyboard.mId.mSubtype)
@@ -445,6 +454,7 @@ class MainKeyboardView @JvmOverloads constructor(
     fun startDisplayLanguageOnSpacebar(subtypeChanged: Boolean, languageOnSpacebarFormatType: Int, hasMultipleEnabledIMEsOrSubtypes: Boolean) {
         if (subtypeChanged) KeyPreviewView.clearTextCache()
         mLanguageOnSpacebarFormatType = languageOnSpacebarFormatType
+        spacebarLabel = null
         mHasMultipleEnabledIMEsOrSubtypes = hasMultipleEnabledIMEsOrSubtypes
         val animator = mLanguageOnSpacebarFadeoutAnimator
         if (animator == null) {
@@ -465,11 +475,12 @@ class MainKeyboardView @JvmOverloads constructor(
         if (key.altCodeWhileTyping() && key.isEnabled) params.mAnimAlpha = Constants.Color.ALPHA_OPAQUE
         super.onDrawKeyTopVisuals(key, canvas, paint, params)
         if (key.code == Constants.CODE_SPACE) {
-            val isIncognito = (mSettingsValues ?: Settings.getValues()).mIncognitoModeEnabled && mIncognitoIcon != null
+            val settings = mSettingsValues ?: Settings.getValues()
+            val isIncognito = settings.mIncognitoModeEnabled && mIncognitoIcon != null
             val showLanguage = mLanguageOnSpacebarFormatType != LanguageOnSpacebarUtils.FORMAT_TYPE_NONE
             // with language text the incognito icon is placed next to it, so the text gets less room
             val iconReserve = if (isIncognito && showLanguage) incognitoIconSize(key) + incognitoIconGap(key) else 0
-            val textWidth = if (showLanguage) drawLanguageOnSpacebar(key, canvas, paint, iconReserve) else 0f
+            val textWidth = if (showLanguage) drawLanguageOnSpacebar(key, canvas, paint, iconReserve, settings) else 0f
             if (isIncognito) drawIncognitoOnSpacebar(key, canvas, textWidth, iconReserve)
             if (key.isLongPressEnabled && mHasMultipleEnabledIMEsOrSubtypes) drawKeyPopupHint(key, canvas, paint, params)
         } else if (key.code == KeyCode.LANGUAGE_SWITCH) {
@@ -494,8 +505,7 @@ class MainKeyboardView @JvmOverloads constructor(
             if (fitsTextIntoWidth(width, hwName, paint)) return hwName
         }
         val secondaryLocales = Settings.getValues().mSecondaryLocales
-        val secondaryLocalesToUse = withoutDuplicateLanguages(secondaryLocales, subtype.locale.language)
-        if (secondaryLocalesToUse.isNotEmpty()) {
+        if (secondaryLocales.any { it.language != subtype.locale.language }) {
             val sb = StringBuilder(subtype.middleDisplayName)
             val displayLocale = resources.configuration.locale()
             for (locale in secondaryLocales) { sb.append(" - "); sb.append(locale.getDisplayLanguage(displayLocale)) }
@@ -516,44 +526,63 @@ class MainKeyboardView @JvmOverloads constructor(
         return ""
     }
 
-    private fun withoutDuplicateLanguages(locales: List<Locale>, mainLanguage: String): List<Locale> {
-        val languages = ArrayList<String>().apply { add(mainLanguage) }
-        val newLocales = ArrayList<Locale>()
-        for (locale in locales) {
-            var keep = true
-            for (language in languages) if (locale.language == language) keep = false
-            if (!keep) continue
-            languages.add(locale.language)
-            newLocales.add(locale)
+    // The fade changes alpha every frame. Keep just the current spacebar's fitted text.
+    private class SpacebarLabel(
+        val settings: SettingsValues, val width: Int, val height: Int, val debugText: String?,
+        val text: String, val size: Float, val scale: Float, val baseline: Float, val drawnWidth: Float
+    )
+
+    private fun measureSpacebar(
+        paint: Paint, width: Int, height: Int, settings: SettingsValues, subtype: RichInputMethodSubtype,
+        debugText: String?
+    ): SpacebarLabel {
+        paint.textScaleX = 1f
+        paint.textSize = mLanguageOnSpacebarTextSize
+        var descent = paint.descent()
+        var textHeight = descent - paint.ascent()
+        if (textHeight > height) {
+            paint.textSize *= height / textHeight
+            descent = paint.descent()
+            textHeight = descent - paint.ascent()
         }
-        return newLocales
+        val text = settings.mSpaceBarText.ifEmpty {
+            debugText ?: layoutLanguageOnSpacebar(paint, subtype, width)
+        }
+        var drawnWidth = paint.measureText(text)
+        if (drawnWidth >= width && drawnWidth > 0f) {
+            paint.textScaleX = (width - mLanguageOnSpacebarHorizontalMargin * 2).coerceAtLeast(0) / drawnWidth
+            drawnWidth = paint.measureText(text)
+        }
+        return SpacebarLabel(settings, width, height, debugText, text, paint.textSize, paint.textScaleX,
+            height / 2f + textHeight / 2f - descent, drawnWidth)
     }
 
-    /** Draws the language (or custom) text, leaving [iconReserve] px for the incognito icon. Returns the drawn text width, 0 if nothing was drawn. */
-    private fun drawLanguageOnSpacebar(key: Key, canvas: Canvas, paint: Paint, iconReserve: Int): Float {
+    private fun drawLanguageOnSpacebar(
+        key: Key, canvas: Canvas, paint: Paint, iconReserve: Int, settings: SettingsValues
+    ): Float {
         val kb = keyboard ?: return 0f
-        val width = key.width - iconReserve; val height = key.height
+        val width = key.width - iconReserve
         paint.textAlign = Paint.Align.CENTER
-        paint.typeface = mTypeface ?: Typeface.DEFAULT
-        paint.textSize = mLanguageOnSpacebarTextSize
-        val customText = Settings.getValues().mSpaceBarText
-        val spaceText = if (customText.isNotEmpty()) customText else if (DebugFlags.DEBUG_ENABLED) (KeyboardSwitcher.getInstance().localeAndConfidenceInfo ?: layoutLanguageOnSpacebar(paint, kb.mId.mSubtype, width)) else layoutLanguageOnSpacebar(paint, kb.mId.mSubtype, width)
-        
-        val descent = paint.descent()
-        val textHeight = -paint.ascent() + descent
-        val baseline = height / 2f + textHeight / 2
-        if (mLanguageOnSpacebarTextShadowRadius > 0.0f) paint.setShadowLayer(mLanguageOnSpacebarTextShadowRadius, 0f, 0f, mLanguageOnSpacebarTextShadowColor) else paint.clearShadowLayer()
+        paint.typeface = spacebarTypeface
+        // Handwriting names and live debug text can change independently of settings.
+        val automatic = settings.mSpaceBarText.isEmpty()
+        val debugText = if (automatic && DebugFlags.DEBUG_ENABLED) KeyboardSwitcher.getInstance().localeAndConfidenceInfo else null
+        val handwriting = automatic && KeyboardSwitcher.getInstance().isHandwritingShowing
+        val label = spacebarLabel?.takeIf {
+            !handwriting && it.settings === settings && it.width == width && it.height == key.height && it.debugText == debugText
+        } ?: measureSpacebar(paint, width, key.height, settings, kb.mId.mSubtype, debugText).also {
+            spacebarLabel = if (handwriting) null else it
+        }
+        paint.textSize = label.size
+        paint.textScaleX = label.scale
+        if (mLanguageOnSpacebarTextShadowRadius > 0.0f)
+            paint.setShadowLayer(mLanguageOnSpacebarTextShadowRadius, 0f, 0f, mLanguageOnSpacebarTextShadowColor)
         paint.color = mLanguageOnSpacebarTextColor
         paint.alpha = mLanguageOnSpacebarAnimAlpha
-        if (!fitsTextIntoWidth(width, spaceText, paint)) {
-            val textWidth = TypefaceUtils.getStringWidth(spaceText, paint)
-            paint.textScaleX = (width - mLanguageOnSpacebarHorizontalMargin * 2) / textWidth
-        }
-        val drawnWidth = if (spaceText.isEmpty()) 0f else TypefaceUtils.getStringWidth(spaceText, paint)
-        canvas.drawText(spaceText, (key.width + iconReserve) / 2f, baseline - descent, paint)
+        canvas.drawText(label.text, (key.width + iconReserve) / 2f, label.baseline, paint)
         paint.clearShadowLayer()
-        paint.textScaleX = 1.0f
-        return drawnWidth
+        paint.textScaleX = 1f
+        return label.drawnWidth
     }
 
     private fun incognitoIconSize(key: Key) = (key.height * 0.65f).toInt()

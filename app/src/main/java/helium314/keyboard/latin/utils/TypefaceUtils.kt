@@ -9,6 +9,7 @@ package helium314.keyboard.latin.utils
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.os.Build
 import android.util.SparseArray
 
 object TypefaceUtils {
@@ -74,6 +75,13 @@ object TypefaceUtils {
 
     fun getReferenceDigitWidth(paint: Paint): Float {
         return getCharWidth(KEY_NUMERIC_HINT_LABEL_REFERENCE_CHAR, paint)
+    }
+
+    internal fun withWeight(base: Typeface, weight: Int): Typeface = when {
+        weight !in 100..900 -> base
+        Build.VERSION.SDK_INT >= 28 -> Typeface.create(base, weight, base.isItalic)
+        else -> Typeface.create(base, (base.style and Typeface.ITALIC) or
+            (if (weight >= 600) Typeface.BOLD else Typeface.NORMAL))
     }
 
     fun getStringWidth(string: String, paint: Paint): Float {

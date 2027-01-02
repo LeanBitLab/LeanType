@@ -573,6 +573,8 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         const val PREF_ABC_ON_REOPEN = "abc_on_reopen"
         const val PREF_REMOVE_REDUNDANT_POPUPS = "remove_redundant_popups"
         const val PREF_SPACE_BAR_TEXT = "space_bar_text"
+        const val PREF_SPACEBAR_FONT_SCALE = "spacebar_font_scale"
+        const val PREF_SPACEBAR_FONT_WEIGHT = "spacebar_font_weight"
         const val PREF_TIMESTAMP_FORMAT = "timestamp_format"
         const val PREF_CUSTOM_TEXT_STYLES = "custom_text_styles"
         const val PREF_TOOLBAR_MODE = "toolbar_mode"
@@ -601,6 +603,8 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         private val sCachedBackgroundImages = arrayOfNulls<Drawable>(4)
         private var sCachedTypeface: Typeface? = null
         private var sCustomTypefaceLoaded = false
+        private var spacebarFont: Typeface? = null
+        private var spacebarFontLoaded = false
         private var sCachedEmojiTypeface: Typeface? = null
         private var sCustomEmojiTypefaceLoaded = false
 
@@ -1033,6 +1037,17 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
 
         fun getCustomFontFile(context: Context): File = File(DeviceProtectedUtils.getFilesDir(context), "custom_font")
 
+        fun getSpacebarFontFile(context: Context) = File(DeviceProtectedUtils.getFilesDir(context), "custom_spacebar_font")
+
+        internal fun spacebarTypeface(context: Context): Typeface? {
+            if (!spacebarFontLoaded) {
+                val file = getSpacebarFontFile(context)
+                if (file.isFile) spacebarFont = runCatching { Typeface.createFromFile(file) }.getOrNull()
+                spacebarFontLoaded = true
+            }
+            return spacebarFont
+        }
+
         fun getCustomEmojiFontFile(context: Context): File = File(DeviceProtectedUtils.getFilesDir(context), "custom_emoji_font")
 
         fun readDefaultLayoutName(type: LayoutType, prefs: SharedPreferences): String =
@@ -1048,6 +1063,8 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         fun clearCachedTypeface() {
             sCachedTypeface = null
             sCustomTypefaceLoaded = false
+            spacebarFont = null
+            spacebarFontLoaded = false
             sCachedEmojiTypeface = null
             sCustomEmojiTypefaceLoaded = false
         }

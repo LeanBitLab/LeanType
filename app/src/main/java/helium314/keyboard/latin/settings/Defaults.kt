@@ -131,6 +131,7 @@ object Defaults {
     const val PREF_ENABLE_SPLIT_KEYBOARD_UNFOLDED = true
     val PREF_SIDE_PADDING_SCALE = Array(4) { 0.15f }
     val PREF_UNFOLDED_SIDE_PADDING_SCALE = arrayOf(0.5f, 0.5f, 0.15f, 0.15f)
+    const val PREF_KEY_FONT_WEIGHT = 0 // Keep the typeface chosen by the layout or custom font.
     const val PREF_FONT_SCALE = 0.85f
     const val PREF_SECONDARY_FONT_SCALE = 1.0f
     const val PREF_CLIPBOARD_FONT_SCALE = 1.0f

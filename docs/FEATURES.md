@@ -1321,6 +1321,11 @@ graph LR
 - Keyboard height scale, Bottom padding scale, Side padding scale, Narrow key gaps, Narrowness level, Enable split keyboard, Enable split keyboard (landscape), Split distance, Set custom font from file, Keyboard font scale, Secondary character font scale, Custom text on space bar
 
 </details>
+<details><summary><b>Settings → Appearance → Size, layout & fonts · Spacebar font</b> (3)</summary>
+
+- Set spacebar font from file, Spacebar font scale, Spacebar font weight
+
+</details>
 <details><summary><b>Settings → Appearance → Emoji</b> (5)</summary>
 
 - Set custom emoji font from file, Use system emoji font, Emoji view font scale, Scale emoji key size with font size, Show emoji description on long press

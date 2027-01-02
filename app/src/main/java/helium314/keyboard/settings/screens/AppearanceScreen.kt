@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.internal.KeyPreviewView
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
@@ -361,6 +362,18 @@ fun createKeyBorderSettings(context: Context) = listOf(
     },
 )
 
+@Composable
+private fun KeyFontWeight(setting: Setting) {
+    val labels = androidx.compose.ui.res.stringArrayResource(R.array.key_font_weights)
+    val items = labels.mapIndexed { index, label -> label to index * 100 }
+    // Before Android 9 only normal and bold styles are available.
+    val choices = if (android.os.Build.VERSION.SDK_INT >= 28) items else listOf(items[0], items[4], items[7])
+    ListPreference(setting, choices, Defaults.PREF_KEY_FONT_WEIGHT) {
+        KeyPreviewView.clearTextCache()
+        KeyboardSwitcher.getInstance().setThemeNeedsReload()
+    }
+}
+
 fun createSizeLayoutSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, R.string.prefs_keyboard_height_scale) { setting ->
         MultiSliderPreference(
@@ -445,6 +458,19 @@ fun createSizeLayoutSettings(context: Context) = listOf(
             description = { "${(100 * it).roundToInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
+    Setting(context, SettingsWithoutKey.CUSTOM_SPACEBAR_FONT, R.string.spacebar_font) {
+        CustomFontPreference(it, Settings.getSpacebarFontFile(LocalContext.current), R.string.spacebar_font)
+    },
+    Setting(context, Settings.PREF_SPACEBAR_FONT_SCALE, R.string.spacebar_font_scale) { setting ->
+        SliderPreference(
+            name = setting.title,
+            key = setting.key,
+            default = context.prefs().getFloat(Settings.PREF_FONT_SCALE, Defaults.PREF_FONT_SCALE),
+            range = 0.5f..1.5f,
+            description = { "${(100 * it).roundToInt()}%" }
+        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_SPACEBAR_FONT_WEIGHT, R.string.spacebar_font_weight) { KeyFontWeight(it) },
     Setting(context, Settings.PREF_SPACE_BAR_TEXT, R.string.prefs_space_bar_text) {
         TextInputPreference(it, Defaults.PREF_SPACE_BAR_TEXT)
     },

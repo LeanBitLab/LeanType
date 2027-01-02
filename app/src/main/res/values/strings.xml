@@ -904,6 +904,18 @@
     <string name="prefs_bottom_padding_scale">Bottom padding scale</string>
     <!-- Title of the setting for setting side padding -->
     <string name="prefs_side_padding_scale">Side padding scale</string>
+    <string-array name="key_font_weights">
+        <item>@string/button_default</item>
+        <item>100 · Thin</item>
+        <item>200 · Extra light</item>
+        <item>300 · Light</item>
+        <item>400 · Regular</item>
+        <item>500 · Medium</item>
+        <item>600 · Semi-bold</item>
+        <item>700 · Bold</item>
+        <item>800 · Extra bold</item>
+        <item>900 · Black</item>
+    </string-array>
     <!-- Title of the setting for adjusting font size on the keyboard -->
     <string name="prefs_font_scale">Keyboard font scale</string>
     <string name="prefs_secondary_font_scale">Secondary character font scale</string>
@@ -916,6 +928,9 @@
     <string name="prefs_emoji_skin_tone">Default emoji skin tone</string>
     <!-- Name of the neutral / yellow skin tone -->
     <string name="prefs_emoji_skin_tone_neutral">Neutral</string>
+    <string name="spacebar_font">Set spacebar font from file</string>
+    <string name="spacebar_font_scale">Spacebar font scale</string>
+    <string name="spacebar_font_weight">Spacebar font weight</string>
     <!-- Title of the setting for customizing space bar text -->
     <string name="prefs_space_bar_text">Custom text on space bar</string>
     <!-- Title of the setting for adding / removing custom font file -->

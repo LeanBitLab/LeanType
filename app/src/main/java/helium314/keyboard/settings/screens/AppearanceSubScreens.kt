@@ -80,6 +80,9 @@ fun SizeLayoutScreen(onClickBack: () -> Unit) {
         SettingsWithoutKey.CUSTOM_FONT,
         Settings.PREF_FONT_SCALE,
         Settings.PREF_SECONDARY_FONT_SCALE,
+        SettingsWithoutKey.CUSTOM_SPACEBAR_FONT,
+        Settings.PREF_SPACEBAR_FONT_SCALE,
+        Settings.PREF_SPACEBAR_FONT_WEIGHT,
         Settings.PREF_SPACE_BAR_TEXT,
     )
     SearchSettingsScreen(
