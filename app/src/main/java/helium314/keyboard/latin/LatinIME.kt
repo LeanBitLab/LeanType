@@ -1715,6 +1715,10 @@ class LatinIME : InputMethodService(),
             switchToUserIme()
             return
         }
+        if (event.keyCode == KeyCode.SYSTEM_INPUT_METHOD_PICKER) {
+            showInputPickerDialog()
+            return
+        }
         if (event.keyCode == KeyCode.VOICE_INPUT) {
             when (richImm.currentVoiceProvider) {
                 VoiceConstants.VOICE_PROVIDER_OFFLINE, VoiceConstants.VOICE_PROVIDER_ONLINE -> {

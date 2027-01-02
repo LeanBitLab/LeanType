@@ -99,7 +99,7 @@ Optional features come as separate plugins, so the keyboard stays small.
 
 | Plugin | Adds | Settings screen |
 | :--- | :--- | :--- |
-| [Voice](https://github.com/LeanBitLab/Leantype-Voice-Plugin) | On-device Whisper voice typing ([models](https://github.com/LeanBitLab/leantype-whisper-models)) | **Settings → Plugins → Voice Input** |
+| [Voice](https://github.com/LeanBitLab/Leantype-Voice-Plugin) | On-device voice typing with TinyASR (70+ languages) or Whisper ([models](https://github.com/LeanBitLab/leantype-whisper-models)) | **Settings → Plugins → Voice Input** |
 | [Translation](https://github.com/LeanBitLab/LeanType-Translation-Plugin) | Offline translation | **Settings → Plugins → Translation** |
 | [Handwriting](https://github.com/LeanBitLab/Leantype-Handwriting-Plugin) | Handwriting recognition | **Settings → Plugins → Handwriting Input Plugin** |
 | [OCR](https://github.com/LeanBitLab/LeanType-Ocr-Plugin) | Camera and screenshot text | **Settings → Plugins → Text Recognition (OCR)** |

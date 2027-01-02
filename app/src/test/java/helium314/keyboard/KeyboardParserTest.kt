@@ -194,6 +194,12 @@ f""", // no newline at the end
         assertIsExpected("""[[{ "label": "a" }]]""", Expected('a'.code, "a"))
     }
 
+    @Test fun inputMethodPickerCodeWorksOnKeyAndPopup() { // #1388
+        assertIsExpected("""[[{"label":"x","code":-221}]]""", Expected(-221, "x"))
+        assertIsExpected("""[[{"label":"x","popup":{"main":{"label":"p","code":-221}}}]]""",
+            Expected('x'.code, "x", popups = listOf("p" to -221)))
+    }
+
     @Test @Config(sdk = [32, 35])
     fun capsControlsHaveKeywordNumericAndPopupActions() {
         for ((label, code) in listOf("auto_cap" to -10079, "force_auto_caps" to -10080)) {

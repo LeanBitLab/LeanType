@@ -660,6 +660,17 @@ class SuggestTest {
         }
     }
 
+    @Test fun `Romanian rules add the hyphen but leave real words alone`() { // #1389
+        val rules = java.io.File("src/main/assets/correction_rules/ro.tsv").readLines()
+            .map { it.split('\t') }.associate { it[0] to it[1] }
+        fun correct(typed: String) = CorrectionRules.correct(typed, rules, Locale("ro"))
+        assertEquals("m-am", correct("mam"))
+        assertEquals("L-am", correct("Lam"))
+        assertEquals("dă-mi", correct("da-mi"))
+        assertEquals("v-ați", correct("vati"))
+        for (word in listOf("neam", "sami", "sam", "sa", "ia", "la", "mai")) assertEquals(null, correct(word))
+    }
+
     @Test fun `an aligned omission still respects strength, field, dictionary and rejection`() {
         val typed = "dalier"
         val word = suggestion("dallier", 59_000, Locale.US)
