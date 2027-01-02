@@ -454,8 +454,14 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 return
             }
             KeyCode.CLIPBOARD_COPY_ALL -> {
-                inputLogic.onCodeInput(settings.current, Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_SELECT_ALL, 0, 0, 0, false), keyboardSwitcher.keyboardShiftMode, latinIME.mHandler)
-                inputLogic.onCodeInput(settings.current, Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_COPY, 0, 0, 0, false), keyboardSwitcher.keyboardShiftMode, latinIME.mHandler)
+                fun send(code: Int) {
+                    val event = Event.createSoftwareKeypressEvent(code, 0, 0, 0, false)
+                    inputLogic.onCodeInput(settings.current, event, keyboardSwitcher.keyboardShiftMode, latinIME.mHandler)
+                }
+                // Copy already requests Select All at a caret when the preference is on.
+                if (!settings.current.mSelectAllOnCopy || inputLogic.connection.hasSelection())
+                    send(KeyCode.CLIPBOARD_SELECT_ALL)
+                send(KeyCode.CLIPBOARD_COPY)
                 return
             }
         }

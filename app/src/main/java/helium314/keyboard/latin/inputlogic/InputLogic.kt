@@ -880,6 +880,12 @@ class InputLogic(
         switcher.showStyleStrip("") { /* no-op */ }
     }
 
+    private fun selectAllThen(action: Int) {
+        finishInput()
+        mConnection.selectAllThen(action)
+        KeyboardActionListenerImpl.deactivateSelectionMode()
+    }
+
     private fun handleFunctionalEvent(
         event: Event,
         inputTransaction: InputTransaction,
@@ -942,6 +948,8 @@ class InputLogic(
             }
             KeyCode.CLIPBOARD_COPY -> {
                 val hadSelection = mConnection.hasSelection()
+                if (!hadSelection && inputTransaction.settingsValues.mSelectAllOnCopy)
+                    return selectAllThen(android.R.id.copy)
                 val selEnd = maxOf(mConnection.expectedSelectionStart, mConnection.expectedSelectionEnd)
                 mConnection.copyText(true)
                 if (hadSelection && selEnd >= 0) {
@@ -964,6 +972,8 @@ class InputLogic(
                     )
                     handleBackspaceEvent(backspaceEvent, inputTransaction)
                     inputTransaction.setDidAffectContents()
+                } else if (inputTransaction.settingsValues.mSelectAllOnCut) {
+                    return selectAllThen(android.R.id.cut)
                 }
                 KeyboardActionListenerImpl.deactivateSelectionMode()
             }

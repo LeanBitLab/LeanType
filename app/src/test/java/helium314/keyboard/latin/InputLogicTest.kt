@@ -4,6 +4,7 @@ package helium314.keyboard.latin
 import android.inputmethodservice.InputMethodService
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.os.Message
 import android.text.InputType
 import android.text.TextUtils
@@ -2730,6 +2731,8 @@ class InputLogicTest {
         text = ""
         batchEdit = 0
         arrowKeysSent = 0
+        clipboardActions.clear()
+        editorConnection = ic
         delKeysSent = 0
         ignoreSetSelection = false
         currentInputType = InputType.TYPE_CLASS_TEXT
@@ -3400,6 +3403,113 @@ class InputLogicTest {
         assertEquals(0, delayedMessages.size)
     }
 
+    @Test fun copyAndCutOnlyRequestSelectAllWhenEnabledAndAtACaret() {
+        for ((key, pref, action) in listOf(
+            Triple(KeyCode.CLIPBOARD_COPY, Settings.PREF_SELECT_ALL_ON_COPY, android.R.id.copy),
+            Triple(KeyCode.CLIPBOARD_CUT, Settings.PREF_SELECT_ALL_ON_CUT, android.R.id.cut)
+        )) {
+            reset()
+            setText("first second")
+            functionalKeyPress(key)
+            assertTrue(clipboardActions.isEmpty())
+            assertEquals("first second", text)
+
+            latinIME.prefs().edit { putBoolean(pref, true) }
+            setText("first second")
+            setCursorPosition(6, 12)
+            functionalKeyPress(key)
+            assertEquals(listOf(android.R.id.copy), clipboardActions)
+            assertEquals(if (key == KeyCode.CLIPBOARD_COPY) "first second" else "first ", text)
+
+            clipboardActions.clear()
+            setText("first second")
+            latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, key, 0, 0, 0, false))
+            assertEquals(listOf(android.R.id.selectAll), clipboardActions)
+            latinIME.onUpdateSelection(12, 12, 0, 12, -1, -1)
+            latinIME.onUpdateSelection(0, 12, 0, 12, -1, -1)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(listOf(android.R.id.selectAll, action), clipboardActions)
+        }
+    }
+
+    @Test fun cutLeavesAnUnreportedSelectionAlone() {
+        reset()
+        setText("first second")
+        setCursorPosition(6, 12)
+        connection.resetCachesUponCursorMoveAndReturnSuccess(-1, -1, false)
+        connection.selectAllThen(android.R.id.cut)
+        assertTrue(clipboardActions.isEmpty())
+        assertEquals("second", selectedText)
+    }
+
+    @Test fun cutRequiresACompleteSelectionInTheSameEditor() {
+        fun checkCut(end: Int = 12, reversed: Boolean = false, expected: Boolean = false,
+                     before: () -> Unit = {}, after: () -> Unit = {}) {
+            reset()
+            setText(if (end == 0) "" else "first second")
+            connection.selectAllThen(android.R.id.cut)
+            before()
+            connection.setSelection(0, end)
+            if (reversed) connection.onEditorReportedSelection(end, 0)
+            else connection.onEditorReportedSelection(0, end)
+            after()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(if (expected) 1 else 0, clipboardActions.count { it == android.R.id.cut })
+        }
+        checkCut(expected = true)
+        checkCut(reversed = true, expected = true)
+        checkCut(end = 0)
+        checkCut(end = 5)
+        checkCut(before = { connection.onEditorReportedSelection(2, 4) })
+        checkCut { connection.onEditorReportedSelection(2, 2) }
+        checkCut { connection.onStartInput() }
+        checkCut { connection.onFinishInput() }
+        checkCut { connection.onEditorReportedSelection(0, 4) }
+        checkCut(before = { connection.onEditorReportedSelection(12, 12) }, expected = true)
+        checkCut { connection.commitText("x", 1) }
+        checkCut { org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2)) }
+    }
+
+    @Test fun cutDoesNotQueryTheReplacementEditor() {
+        reset()
+        setText("first second")
+        var queried = false
+        val replacement = object : InputConnectionWrapper(ic, false) {
+            override fun getTextAfterCursor(length: Int, flags: Int): CharSequence? {
+                queried = true
+                return super.getTextAfterCursor(length, flags)
+            }
+        }
+        editorConnection = object : InputConnectionWrapper(ic, false) {
+            override fun getTextBeforeCursor(length: Int, flags: Int): CharSequence? {
+                editorConnection = replacement
+                return super.getTextBeforeCursor(length, flags)
+            }
+        }
+        connection.selectAllThen(android.R.id.cut)
+        connection.setSelection(0, text.length)
+        connection.onEditorReportedSelection(0, text.length)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(queried)
+        assertEquals(listOf(android.R.id.selectAll), clipboardActions)
+    }
+
+    @Test fun cutIsAbandonedWhenTheEditorChangesDuringTheSelectionCheck() {
+        reset()
+        setText("first second")
+        editorConnection = object : InputConnectionWrapper(ic, false) {
+            override fun getTextAfterCursor(length: Int, flags: Int): CharSequence? {
+                editorConnection = ic
+                return super.getTextAfterCursor(length, flags)
+            }
+        }
+        connection.selectAllThen(android.R.id.cut)
+        connection.setSelection(0, text.length)
+        connection.onEditorReportedSelection(0, text.length)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(android.R.id.selectAll), clipboardActions)
+    }
+
     @Test
     fun testReplaceEntireText() {
         reset()
@@ -3583,6 +3693,7 @@ private var text = ""
 private var selectionStart = 0
 private var selectionEnd = 0
 private var arrowKeysSent = 0
+private val clipboardActions = mutableListOf<Int>()
 private var delKeysSent = 0
 private var ignoreSetSelection = false
 private var editorHidesText = false
@@ -3756,6 +3867,8 @@ private val ic = object : InputConnection {
     override fun commitCompletion(p0: CompletionInfo?): Boolean = TODO("Not yet implemented")
     override fun performEditorAction(p0: Int): Boolean = true
     override fun performContextMenuAction(p0: Int): Boolean {
+        clipboardActions.add(p0)
+        if (p0 == android.R.id.copy || p0 == android.R.id.cut) return true
         if (p0 == android.R.id.selectAll) {
             selectionStart = 0
             selectionEnd = text.length
@@ -3770,6 +3883,8 @@ private val ic = object : InputConnection {
     override fun closeConnection() = TODO("Not yet implemented")
     override fun commitContent(p0: InputContentInfo, p1: Int, p2: Bundle?): Boolean = TODO("Not yet implemented")
 }
+
+private var editorConnection: InputConnection = ic
 
 // Shadows are handled by Robolectric. @Implementation overrides built-in functionality.
 // This is used for avoiding crashes (LocaleManagerCompat, InputMethodManager, KeyboardSwitcher)
@@ -3786,7 +3901,7 @@ class ShadowInputMethodService {
         // anything else?
     }
     @Implementation
-    fun getCurrentInputConnection() = ic
+    fun getCurrentInputConnection() = editorConnection
     @Implementation
     fun isInputViewShown() = inputViewShown // if false, selection updates do nothing without a physical keyboard
 }

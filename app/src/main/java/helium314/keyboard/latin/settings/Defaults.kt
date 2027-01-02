@@ -93,6 +93,8 @@ object Defaults {
     const val PREF_BACKSPACE_REVERTS_AUTOCORRECT = true
     const val PREF_AUTO_CORRECT_WORDS_WITH_NUMBERS = false
     const val PREF_AUTO_CORRECT_INDICATOR_UNDERLINE = true
+    const val PREF_SELECT_ALL_ON_COPY = false
+    const val PREF_SELECT_ALL_ON_CUT = false
     const val PREF_BACKSPACE_REPEAT_DELETES_WORDS = false
     const val PREF_CENTER_SUGGESTION_TEXT_TO_ENTER = false
     const val PREF_CENTER_TYPED_WORD = false

@@ -18,6 +18,7 @@ import androidx.core.graphics.BlendModeCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.forEach
 import androidx.core.view.ViewCompat
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.BuildConfig
@@ -204,13 +205,14 @@ fun setToolbarButtonsActivatedStateOnPrefChange(buttonsGroup: ViewGroup, key: St
     }
 }
 
-/** Cut looks inactive without a selection, Paste without text on the clipboard. The keys stay tappable. */
+/** Dim unavailable commands without disabling their buttons. */
 fun setClipboardKeyDimmed(button: ImageButton) {
-    val usable = when (button.tag) {
-        CUT -> !Settings.getValues().mFadeUnavailableToolbarKeys || helium314.keyboard.keyboard.KeyboardSwitcher.getInstance().latinIME?.inputLogic?.connection?.hasSelection() ?: false // Copy never fades: without a selection it copies the whole field
-        // the same text Paste inserts: an image-only or empty clip pastes nothing
-        PASTE -> !Settings.getValues().mFadeUnavailableToolbarKeys || helium314.keyboard.keyboard.KeyboardSwitcher.getInstance().latinIME?.clipboardHistoryManager?.retrieveClipboardContent()?.isNotEmpty() ?: true
-        else -> return
+    val action = button.tag
+    if (action != CUT && action != PASTE) return
+    val settings = Settings.getValues()
+    val usable = !settings.mFadeUnavailableToolbarKeys || when (action) {
+        CUT -> settings.mSelectAllOnCut || KeyboardSwitcher.getInstance().latinIME?.inputLogic?.connection?.hasSelection() == true
+        else -> KeyboardSwitcher.getInstance().latinIME?.clipboardHistoryManager?.retrieveClipboardContent()?.isNotEmpty() != false
     }
     button.alpha = if (usable) 1f else 0.4f
 }
