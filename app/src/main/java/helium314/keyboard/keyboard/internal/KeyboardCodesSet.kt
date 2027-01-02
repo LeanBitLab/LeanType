@@ -21,7 +21,10 @@ object KeyboardCodesSet {
         "key_output_text", "key_delete", "key_forward_delete", "key_settings", "key_voice_input",
         "key_action_next", "key_action_previous", "key_shift_enter",
         "key_language_switch", "key_emoji", "key_unspecified", "key_clipboard",
-        "key_toggle_onehanded", "key_start_onehanded", "key_stop_onehanded", "key_switch_onehanded"
+        "key_toggle_onehanded", "key_start_onehanded", "key_stop_onehanded", "key_switch_onehanded",
+        "key_arrow_up", "key_arrow_down", "key_word_left", "key_word_right", "key_clipboard_copy",
+        "key_clipboard_cut", "key_clipboard_paste", "key_clipboard_select_all",
+        "key_undo", "key_redo", "key_move_start_of_line", "key_move_end_of_line"
     )
 
     private val DEFAULT = intArrayOf(
@@ -32,7 +35,10 @@ object KeyboardCodesSet {
         KeyCode.ACTION_PREVIOUS, KeyCode.SHIFT_ENTER, KeyCode.LANGUAGE_SWITCH,
         KeyCode.EMOJI, KeyCode.NOT_SPECIFIED, KeyCode.CLIPBOARD,
         KeyCode.TOGGLE_ONE_HANDED_MODE, KeyCode.TOGGLE_ONE_HANDED_MODE,
-        KeyCode.TOGGLE_ONE_HANDED_MODE, KeyCode.SWITCH_ONE_HANDED_MODE
+        KeyCode.TOGGLE_ONE_HANDED_MODE, KeyCode.SWITCH_ONE_HANDED_MODE,
+        KeyCode.ARROW_UP, KeyCode.ARROW_DOWN, KeyCode.WORD_LEFT, KeyCode.WORD_RIGHT,
+        KeyCode.CLIPBOARD_COPY, KeyCode.CLIPBOARD_CUT, KeyCode.CLIPBOARD_PASTE, KeyCode.CLIPBOARD_SELECT_ALL,
+        KeyCode.UNDO, KeyCode.REDO, KeyCode.MOVE_START_OF_LINE, KeyCode.MOVE_END_OF_LINE
     )
 
     init {
