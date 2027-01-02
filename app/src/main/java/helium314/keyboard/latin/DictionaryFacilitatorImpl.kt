@@ -731,6 +731,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         proximityInfoHandle: Long, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
     ): List<SuggestedWordInfo> {
         val suggestions = ArrayList<SuggestedWordInfo>()
+        val isPrediction = composedData.mTypedWord.isEmpty() && !composedData.mIsBatchMode
         if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT && composedData.mTypedWord.isEmpty()) {
             val prevWords = (0 until ngramContext.prevWordCount).map { i ->
                 val w = ngramContext.getNthPrevWord(i + 1)
@@ -768,6 +769,14 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             // (if the main dict contains shortcuts to non-words, this will break!)
             val checkForGarbage = composedData.mIsBatchMode && (dictType == Dictionary.TYPE_USER_HISTORY || dictType == Dictionary.TYPE_MAIN)
 
+            // A language pack can supply predictions separately from the main word list.
+            // Only consider candidates that survived filtering in this locale.
+            val strongPrediction = dictType == Dictionary.TYPE_USER_HISTORY && composedData.mTypedWord.isEmpty() &&
+                suggestions.any {
+                    it.mScore > 180 && (it.mSourceDict.mDictType == Dictionary.TYPE_MAIN ||
+                        isPrediction && it.mSourceDict.mDictType == Dictionary.TYPE_NGRAM)
+                }
+
             for (info in dictionarySuggestions) {
                 val word = info.word
                 if ((composedData.mIsBatchMode || !Settings.getValues().mSuggestEmojis) && (info.isEmoji || info.mSourceDict?.mDictType == Dictionary.TYPE_EMOJI))
@@ -775,7 +784,6 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 // don't add blacklisted words and unsupported emojis. A blocked main dictionary word is only hidden
                 // from next-word predictions: while typing or gesturing it is still suggested and an auto-correct
                 // target, so removing a common word by accident does not break e.g. "im" -> "I'm" (#861)
-                val isPrediction = composedData.mTypedWord.isEmpty() && !composedData.mIsBatchMode
                 if ((isBlacklisted(word) && (isPrediction || !isMainDictWord(word)))
                     || SupportedEmojis.isUnsupported(word))
                     continue
@@ -808,10 +816,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 // ==========================================
                 var effectiveHistoryWeight = historyWeight
                 if (dictType == Dictionary.TYPE_USER_HISTORY && ngramContext.isValid && composedData.mTypedWord.isEmpty()) {
-                    val maxMainScore = suggestions
-                        .filter { it.mSourceDict?.mDictType == Dictionary.TYPE_MAIN }
-                        .maxOfOrNull { it.mScore } ?: 0
-                    if (maxMainScore > 180) {
+                    if (strongPrediction) {
                         effectiveHistoryWeight *= 0.70f
                     }
                 }
@@ -833,7 +838,10 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                     }
                     val boost = if (settingsValues.mPrioritizePersonalSuggestions) {
                         maxOf(baseBoost, minOf(MAX_PERSONALIZATION_BOOST, settingsValues.mNextWordBoostLevel))
+                    } else if (isPrediction) {
+                        0
                     } else {
+                        // A glide also starts with an empty typed word. Keep its existing scoring.
                         baseBoost
                     }
                     val rawScore = (info.mScore * dictWeight).toInt()
