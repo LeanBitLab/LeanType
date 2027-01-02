@@ -1264,6 +1264,15 @@ New dictionary:
     <!-- Style name for Rounded style -->
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Rounded</string>
     <!-- Option for choosing colors -->
+    <string name="appearance_presets">Appearance presets</string>
+    <string name="appearance_presets_summary">Save or switch colors, fonts, backgrounds, key sizes and other appearance settings on this device.</string>
+    <string name="appearance_preset_name">Name for the current appearance</string>
+    <string name="appearance_preset_apply">Apply %1$s?</string>
+    <string name="appearance_preset_apply_summary">This replaces the current appearance. Save it first if you want to keep it.</string>
+    <string name="appearance_preset_overwrite">Replace %1$s with the current appearance?</string>
+    <string name="appearance_preset_delete">Delete %1$s?</string>
+    <string name="appearance_preset_error">Could not update the appearance preset. Check available storage and try again.</string>
+    <string name="appearance_preset_applied">Applied %1$s</string>
     <string name="theme_colors">Colors</string>
     <!-- Option for choosing colors for night mode -->
     <string name="theme_colors_night">Colors (night)</string>

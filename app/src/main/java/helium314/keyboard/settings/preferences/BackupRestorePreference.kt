@@ -565,7 +565,7 @@ internal fun restoreMainPreferences(
 }
 
 @Suppress("UNCHECKED_CAST") // it is checked... but whatever (except string set, because can't check for that))
-private fun settingsToJsonStream(settings: Map<*, Any?>, out: OutputStream) {
+internal fun settingsToJsonStream(settings: Map<*, Any?>, out: OutputStream) {
     val booleans = settings.filter { it.key is String && it.value is Boolean } as Map<String, Boolean>
     val ints = settings.filter { it.key is String && it.value is Int } as Map<String, Int>
     val longs = settings.filter { it.key is String && it.value is Long } as Map<String, Long>
@@ -641,7 +641,7 @@ private fun readJsonLinesToSettings(
     }
 }
 
-private fun readJsonLinesToMap(list: List<String>): Map<String, Any> {
+internal fun readJsonLinesToMap(list: List<String>): Map<String, Any> {
     val result = mutableMapOf<String, Any>()
     val i = list.iterator()
     while (i.hasNext()) {
@@ -711,6 +711,9 @@ private val bgImgRegex = "custom_background_image[^${File.separator}]*".toRegex(
 private val fontRegex = "custom_font".toRegex()
 private val emojiFontRegex = "custom_emoji_font".toRegex()
 
+internal fun isThemeAsset(name: String) =
+    bgImgRegex.matches(name) || fontRegex.matches(name) || emojiFontRegex.matches(name)
+
 internal val backupFilePatterns by lazy { listOf(
     blacklistsRegex,
     textExpanderImagesRegex,
@@ -735,27 +738,28 @@ enum class BackupCategory {
     GENERAL_SETTINGS
 }
 
-internal fun getCategoryForPrefKey(key: String): BackupCategory {
-    if (key.startsWith("layout_")) return BackupCategory.LAYOUTS
-    
+internal object ThemePreferences {
+    val palettePrefixes = listOf(Settings.PREF_USER_COLORS_PREFIX, Settings.PREF_USER_ALL_COLORS_PREFIX,
+        Settings.PREF_USER_MORE_COLORS_PREFIX)
     val themeKeys = setOf(
         "theme_style", "icon_style", "theme_colors", "theme_colors_night",
         "theme_key_borders", "theme_auto_day_night", "custom_icon_names",
         "navbar_color", "font_scale", "secondary_font_scale", "emoji_font_scale", "narrow_key_gaps",
         "narrow_key_gaps_level", "emoji_key_fit", "emoji_skin_tone", "space_bar_text"
     )
-    if (themeKeys.contains(key) 
-        || key.startsWith("user_colors_") 
-        || key.startsWith("user_all_colors_")
-        || key.startsWith("user_more_colors_")
+
+    fun isSetting(key: String) = key in themeKeys
         || key.startsWith("keyboard_height_scale")
         || key.startsWith("bottom_padding_scale")
         || key.startsWith("side_padding_scale")
         || key.startsWith("split_spacer_scale")
-    ) {
+}
+
+internal fun getCategoryForPrefKey(key: String): BackupCategory {
+    if (key.startsWith("layout_")) return BackupCategory.LAYOUTS
+    if (ThemePreferences.isSetting(key) || ThemePreferences.palettePrefixes.any(key::startsWith))
         return BackupCategory.THEME_APPEARANCE
-    }
-    
+
     val dictKeys = setOf(
         "use_personalized_dicts", "block_potentially_offensive", "next_word_prediction",
         "suggest_emojis", "inline_emoji_search", "show_emoji_descriptions",
