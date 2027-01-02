@@ -55,7 +55,9 @@ class SplitSpaceTest {
         KeyboardLayoutSet.clearKeyboardCache()
     }
 
-    private fun spaceKeys(keepWhole: Boolean): List<Key> {
+    private fun spaceKeys(keepWhole: Boolean) = keys(keepWhole).filter { it.code == Constants.CODE_SPACE }
+
+    private fun keys(keepWhole: Boolean): List<Key> {
         ime.prefs().edit()
             .putBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD, true)
             .putBoolean(Settings.PREF_SPLIT_KEEP_SPACE_WHOLE, keepWhole)
@@ -69,7 +71,7 @@ class SplitSpaceTest {
             .build()
             .getKeyboard(KeyboardId.ELEMENT_ALPHABET)
         assertTrue(keyboard.mId.mIsSplitLayout)
-        return keyboard.sortedKeys.filter { it.code == Constants.CODE_SPACE }
+        return keyboard.sortedKeys
     }
 
     @Test fun splitModeSplitsSpaceByDefault() {
@@ -83,5 +85,11 @@ class SplitSpaceTest {
         assertEquals(1, spaces.size)
         val space = spaces.single()
         assertTrue(space.x < width / 2 && space.x + space.width > width / 2)
+    }
+
+    @Test fun keepSpaceWholeLeavesOtherKeysAlone() {
+        fun others(keepWhole: Boolean) = keys(keepWhole).filter { it.code != Constants.CODE_SPACE && !it.isSpacer }
+            .map { "${it.code}: ${it.x} ${it.width}" }
+        assertEquals(others(false), others(true))
     }
 }
