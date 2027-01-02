@@ -1315,9 +1315,9 @@ graph LR
 - Auto day/night mode, Colors, Colors (night), Color navigation bar, Set background image, Set background image (landscape), Use system wallpaper, Background blur, Style, Key borders, Key corner radius, Functional key corner radius, Action key corner radius, Icon style, Customize icons, Clear clipboard icon
 
 </details>
-<details><summary><b>Settings → Appearance → Size, layout & fonts</b> (12)</summary>
+<details><summary><b>Settings → Appearance → Size, layout & fonts</b> (13)</summary>
 
-- Keyboard height scale, Bottom padding scale, Side padding scale, Narrow key gaps, Narrowness level, Enable split keyboard, Enable split keyboard (landscape), Split distance, Set custom font from file, Keyboard font scale, Secondary character font scale, Custom text on space bar
+- Keyboard height scale, Bottom padding scale, Side padding scale, Narrow key gaps, Narrowness level, Enable split keyboard, Enable split keyboard (landscape), Split distance, Keep space bar whole, Set custom font from file, Keyboard font scale, Secondary character font scale, Custom text on space bar
 
 </details>
 <details><summary><b>Settings → Appearance → Emoji</b> (5)</summary>
@@ -1325,9 +1325,9 @@ graph LR
 - Set custom emoji font from file, Use system emoji font, Emoji view font scale, Scale emoji key size with font size, Show emoji description on long press
 
 </details>
-<details><summary><b>Settings → Appearance → Foldable & large display</b> (5)</summary>
+<details><summary><b>Settings → Appearance → Foldable & large display</b> (6)</summary>
 
-- Unfolded keyboard height, Split keyboard when unfolded, Unfolded split spacer scale, Unfolded bottom padding, Unfolded side padding
+- Unfolded keyboard height, Split keyboard when unfolded, Unfolded split spacer scale, Keep space bar whole, Unfolded bottom padding, Unfolded side padding
 
 </details>
 <details><summary><b>Settings → Appearance → Key appearance & hints</b> (5)</summary>
