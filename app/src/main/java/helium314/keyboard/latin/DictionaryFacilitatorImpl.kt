@@ -661,13 +661,22 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
     }
 
-    // Pick once for the entire request. All dictionary groups and the ranker need the same scale.
     private enum class Weights(val main: Float, val history: Float, val user: Float, val predictionBoost: Int) {
         DICTIONARY(1.10f, 0.75f, 1f, 0),
         CONSERVATIVE(1.05f, 0.85f, 1f, 16),
         BALANCED(1f, 1f, 1f, 32),
         PERSONALIZED(0.95f, 1.15f, 1.20f, 48),
-        HIGHLY_PERSONALIZED(0.90f, 1.30f, 1.40f, 64)
+        HIGHLY_PERSONALIZED(0.90f, 1.30f, 1.40f, 64);
+
+        companion object {
+            fun forBalance(balance: Int) = when (balance) {
+                Settings.SUGGESTION_BALANCE_DICTIONARY_FOCUSED -> Weights.DICTIONARY
+                Settings.SUGGESTION_BALANCE_CONSERVATIVE -> Weights.CONSERVATIVE
+                Settings.SUGGESTION_BALANCE_PERSONALIZED -> Weights.PERSONALIZED
+                Settings.SUGGESTION_BALANCE_HIGHLY_PERSONALIZED -> Weights.HIGHLY_PERSONALIZED
+                else -> Weights.BALANCED
+            }
+        }
     }
 
     override fun getSuggestionResults(
@@ -681,20 +690,13 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         if (dictGroups.isEmpty()) {
             return SuggestionResults(SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext, false)
         }
-        val weights = when (Settings.getValues().mSuggestionBalance) {
-            Settings.SUGGESTION_BALANCE_DICTIONARY_FOCUSED -> Weights.DICTIONARY
-            Settings.SUGGESTION_BALANCE_CONSERVATIVE -> Weights.CONSERVATIVE
-            Settings.SUGGESTION_BALANCE_PERSONALIZED -> Weights.PERSONALIZED
-            Settings.SUGGESTION_BALANCE_HIGHLY_PERSONALIZED -> Weights.HIGHLY_PERSONALIZED
-            else -> Weights.BALANCED
-        }
         val waitForOtherDicts = if (dictGroups.size <= 1) null else CountDownLatch(dictGroups.size - 1)
         val suggestionsArray = Array<List<SuggestedWordInfo>?>(dictGroups.size) { null }
         for (i in 1..dictGroups.lastIndex) {
             scope.launch {
                 try {
                     suggestionsArray[i] = getSuggestions(composedData, ngramContext, settingsValuesForSuggestion, sessionId,
-                        proximityInfo, weightOfLangModelVsSpatialModel, dictGroups[i], weights)
+                        proximityInfo, weightOfLangModelVsSpatialModel, dictGroups[i])
                 } catch (e: Exception) {
                     Log.e(TAG, "Error querying secondary dictionary for locale ${dictGroups[i].locale}", e)
                 } finally {
@@ -704,14 +706,14 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
         try {
             suggestionsArray[0] = getSuggestions(composedData, ngramContext, settingsValuesForSuggestion, sessionId,
-                proximityInfo, weightOfLangModelVsSpatialModel, dictGroups[0], weights)
+                proximityInfo, weightOfLangModelVsSpatialModel, dictGroups[0])
         } catch (e: Exception) {
             Log.e(TAG, "Error querying primary dictionary for locale ${dictGroups[0].locale}", e)
         }
         val suggestionResults = SuggestionResults(
             SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext, false
         )
-        suggestionResults.mainDictionaryWeight = weights.main
+        suggestionResults.mainDictionaryWeight = Weights.forBalance(Settings.getValues().mSuggestionBalance).main
         waitForOtherDicts?.await(120, TimeUnit.MILLISECONDS)
 
         suggestionsArray.forEach {
@@ -758,8 +760,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     private fun getSuggestions(
         composedData: ComposedData, ngramContext: NgramContext,
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int,
-        proximityInfo: ProximityInfo, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup,
-        weights: Weights
+        proximityInfo: ProximityInfo, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
     ): List<SuggestedWordInfo> {
         val suggestions = ArrayList<SuggestedWordInfo>()
         if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT && composedData.mTypedWord.isEmpty()) {
@@ -823,11 +824,21 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 if (word.length == 1 && info.mSourceDict.mDictType == Dictionary.TYPE_EMOJI && !StringUtils.mightBeEmoji(word[0].code))
                     continue
 
+                val settingsValues = Settings.getValues()
+                val balance = settingsValues.mSuggestionBalance
+                val (mainWeight, historyWeight, userWeight) = when (balance) {
+                    Settings.SUGGESTION_BALANCE_DICTIONARY_FOCUSED -> Triple(1.10f, 0.75f, 1.00f)
+                    Settings.SUGGESTION_BALANCE_CONSERVATIVE -> Triple(1.05f, 0.85f, 1.00f)
+                    Settings.SUGGESTION_BALANCE_PERSONALIZED -> Triple(0.95f, 1.15f, 1.20f)
+                    Settings.SUGGESTION_BALANCE_HIGHLY_PERSONALIZED -> Triple(0.90f, 1.30f, 1.40f)
+                    else -> Triple(1.00f, 1.00f, 1.00f)
+                }
+
                 // ==========================================
                 // Contextual Gating (MainDict vs UserHistory)
                 // Dampen history unigrams for next-word predictions if MainDict has a strong contextual bigram.
                 // ==========================================
-                var effectiveHistoryWeight = weights.history
+                var effectiveHistoryWeight = historyWeight
                 if (dictType == Dictionary.TYPE_USER_HISTORY && ngramContext.isValid && composedData.mTypedWord.isEmpty()) {
                     val maxMainScore = suggestions
                         .filter { it.mSourceDict?.mDictType == Dictionary.TYPE_MAIN }
@@ -838,15 +849,20 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 }
 
                 val dictWeight = when (dictType) {
-                    Dictionary.TYPE_MAIN -> weights.main
+                    Dictionary.TYPE_MAIN -> mainWeight
                     Dictionary.TYPE_USER_HISTORY -> effectiveHistoryWeight
-                    Dictionary.TYPE_USER -> weights.user
+                    Dictionary.TYPE_USER -> userWeight
                     else -> 1.00f
                 }
 
                 if (composedData.mTypedWord.isEmpty() && (dictType == Dictionary.TYPE_USER_HISTORY || dictType == Dictionary.TYPE_USER)) {
-                    val settingsValues = Settings.getValues()
-                    val baseBoost = weights.predictionBoost
+                    val baseBoost = when (balance) {
+                        Settings.SUGGESTION_BALANCE_DICTIONARY_FOCUSED -> 0
+                        Settings.SUGGESTION_BALANCE_CONSERVATIVE -> 16
+                        Settings.SUGGESTION_BALANCE_PERSONALIZED -> 48
+                        Settings.SUGGESTION_BALANCE_HIGHLY_PERSONALIZED -> 64
+                        else -> 32
+                    }
                     val boost = if (settingsValues.mPrioritizePersonalSuggestions) {
                         maxOf(baseBoost, minOf(MAX_PERSONALIZATION_BOOST, settingsValues.mNextWordBoostLevel))
                     } else {
