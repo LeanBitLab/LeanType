@@ -275,7 +275,21 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
         mParams.mOccupiedHeight = mParams.mOccupiedHeight.coerceAtLeast(actualHeight)
     }
 
+    // Run after splitting so copied keys and their touch bounds grow by the same amount.
+    private fun resizeBottomRow(): Int {
+        if (mParams.mId.isEmojiKeyboard || mParams.mId.isEmojiClipBottomRow) return 0
+        val scale = Settings.getValues().mBottomRowHeightScale
+        if (scale == 1f) return 0
+        val row = keysInRows.lastOrNull { it.isNotEmpty() } ?: return 0
+        val key = row.firstOrNull { !it.isSpacer } ?: return 0
+        val height = (key.mAbsoluteHeight - mParams.mVerticalGap).toInt()
+        val delta = KeyboardBottomRowGeometry.heightChange(height, scale)
+        for (item in row) item.mAbsoluteHeight += delta
+        return delta
+    }
+
     private fun addKeysToParams() {
+        val extraHeight = resizeBottomRow()
         // need to reset it, we need to sum it up to get the height nicely
         // (though in the end we could just not touch it at all, final used value is the same as the one before resetting)
         mCurrentY = 0
@@ -288,6 +302,8 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
             endRow()
         }
         endKeyboard()
+        // Keep the original height while building the keys so their gaps stay unchanged.
+        mParams.mOccupiedHeight += extraHeight
     }
 
     companion object {

@@ -314,13 +314,12 @@ class EmojiPalettesView @JvmOverloads constructor(
             }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        val res = context.resources
         val isFloating = helium314.keyboard.latin.FloatingKeyboardManager.isFloatingMode(context)
         val padH = if (isFloating) 0 else (paddingLeft + paddingRight)
         val padV = if (isFloating) 0 else (paddingTop + paddingBottom)
         val width = ResourceUtils.getKeyboardWidth(context, Settings.getValues()) + padH
         if (!mInSearchMode) {
-            val height = ResourceUtils.getSecondaryKeyboardHeight(res, Settings.getValues()) + padV
+            val height = mEmojiLayoutParams.emojiKeyboardHeight + mEmojiLayoutParams.bottomRowKeyboardHeight + padV
             setMeasuredDimension(width, height)
         } else {
             setMeasuredDimension(width, measuredHeight)

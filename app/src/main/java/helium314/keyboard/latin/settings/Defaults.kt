@@ -126,6 +126,7 @@ object Defaults {
     val PREF_SPLIT_SPACER_SCALE = arrayOf(DEFAULT_SIZE_SCALE, 2f)
     val PREF_KEYBOARD_HEIGHT_SCALE = arrayOf(0.77f, 0.45f)
     val PREF_UNFOLDED_KEYBOARD_HEIGHT_SCALE = arrayOf(0.65f, 0.40f)
+    val PREF_BOTTOM_ROW_HEIGHT = arrayOf(1f, 1f)
     val PREF_BOTTOM_PADDING_SCALE = arrayOf(1.05f, 0f)
     val PREF_UNFOLDED_BOTTOM_PADDING_SCALE = arrayOf(0.5f, 0f)
     const val PREF_ENABLE_SPLIT_KEYBOARD_UNFOLDED = true

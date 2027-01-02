@@ -372,6 +372,16 @@ fun createSizeLayoutSettings(context: Context) = listOf(
             description = { "${(100 * it).roundToInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
+    Setting(context, Settings.PREF_BOTTOM_ROW_HEIGHT_PREFIX, R.string.prefs_bottom_row_height) { setting ->
+        MultiSliderPreference(
+            name = setting.title,
+            baseKey = setting.key,
+            dimensions = listOf(stringResource(R.string.landscape)),
+            defaults = Defaults.PREF_BOTTOM_ROW_HEIGHT,
+            range = 0.5f..1.5f,
+            description = { "${(100 * it).roundToInt()}%" }
+        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
     Setting(context, Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX, R.string.prefs_bottom_padding_scale) { setting ->
         MultiSliderPreference(
             name = setting.title,
@@ -506,6 +516,21 @@ fun createFoldableSettings(context: Context) = listOf(
             dimensions = listOf(stringResource(R.string.landscape)),
             defaults = Defaults.PREF_SPLIT_SPACER_SCALE,
             range = 0.5f..2f,
+            description = { "${(100 * it).roundToInt()}%" }
+        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_UNFOLDED_BOTTOM_ROW_HEIGHT_PREFIX, R.string.unfolded_bottom_row_height) { setting ->
+        // Removing a large-screen override restores the corresponding compact value.
+        val prefs = context.prefs()
+        MultiSliderPreference(
+            name = setting.title,
+            baseKey = setting.key,
+            dimensions = listOf(stringResource(R.string.landscape)),
+            defaults = arrayOf(
+                Settings.readBottomRowHeight(prefs, false, ScreenProfile.COMPACT),
+                Settings.readBottomRowHeight(prefs, true, ScreenProfile.COMPACT)
+            ),
+            range = 0.5f..1.5f,
             description = { "${(100 * it).roundToInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },

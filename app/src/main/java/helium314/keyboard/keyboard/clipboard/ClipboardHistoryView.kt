@@ -111,13 +111,12 @@ class ClipboardHistoryView @JvmOverloads constructor(
             }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        val res = context.resources
         val isFloating = helium314.keyboard.latin.FloatingKeyboardManager.isFloatingMode(context)
         val padH = if (isFloating) 0 else (paddingLeft + paddingRight)
         val padV = if (isFloating) 0 else (paddingTop + paddingBottom)
         // The main keyboard expands to the entire this {@link KeyboardView}.
         val width = ResourceUtils.getKeyboardWidth(context, Settings.getValues()) + padH
-        val height = ResourceUtils.getSecondaryKeyboardHeight(res, Settings.getValues()) + padV
+        val height = clipboardLayoutParams.listHeight + clipboardLayoutParams.bottomRowKeyboardHeight + padV
         setMeasuredDimension(width, height)
     }
 

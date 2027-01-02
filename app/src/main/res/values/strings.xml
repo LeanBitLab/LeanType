@@ -237,6 +237,7 @@
     <string name="fine_tune_key_previews_title">Key popups and previews</string>
     <string name="fine_tune_foldable_title">Foldable &amp; large display</string>
     <string name="unfolded_keyboard_height_scale">Unfolded keyboard height</string>
+    <string name="unfolded_bottom_row_height">Unfolded bottom row height</string>
     <string name="unfolded_bottom_padding_scale">Unfolded bottom padding</string>
     <string name="unfolded_side_padding_scale">Unfolded side padding</string>
     <string name="unfolded_split_keyboard">Split keyboard when unfolded</string>
@@ -900,6 +901,7 @@
     <string name="prefs_narrow_key_gaps_level">Narrowness level</string>
     <!-- Title of the setting for setting keyboard height -->
     <string name="prefs_keyboard_height_scale">Keyboard height scale</string>
+    <string name="prefs_bottom_row_height">Bottom row height</string>
     <!-- Title of the setting for setting bottom padding height -->
     <string name="prefs_bottom_padding_scale">Bottom padding scale</string>
     <!-- Title of the setting for setting side padding -->

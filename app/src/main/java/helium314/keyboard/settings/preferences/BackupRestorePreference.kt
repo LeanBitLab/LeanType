@@ -749,6 +749,7 @@ internal fun getCategoryForPrefKey(key: String): BackupCategory {
         || key.startsWith("user_all_colors_")
         || key.startsWith("user_more_colors_")
         || key.startsWith("keyboard_height_scale")
+        || key.startsWith("bottom_row_height")
         || key.startsWith("bottom_padding_scale")
         || key.startsWith("side_padding_scale")
         || key.startsWith("split_spacer_scale")

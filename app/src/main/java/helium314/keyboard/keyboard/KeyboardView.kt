@@ -533,6 +533,11 @@ open class KeyboardView @JvmOverloads constructor(
                 mFontSizeMultiplier
             }
             paint.textSize = key.selectTextSize(params) * fontMultiplier
+            // Leave room below the baseline for descenders on a shortened bottom row.
+            if (sv.mBottomRowHeightScale < 1f && kb != null && (this is MainKeyboardView || kb.mId.isEmojiClipBottomRow)
+                && key.y == kb.sortedKeys.lastOrNull()?.y) {
+                paint.textSize = min(paint.textSize, keyHeight * 0.75f)
+            }
             // keep the choices around the letter readable in low rows, e.g. in landscape
             if (key.flicks != null && mShowsHints && label.length == 1) paint.textSize = min(paint.textSize, keyHeight * 0.52f)
             // Floating keyboard only (narrow keys), and only for multi-character labels such as "123".
