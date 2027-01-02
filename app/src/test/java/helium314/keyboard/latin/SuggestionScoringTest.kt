@@ -74,12 +74,13 @@ class SuggestionScoringTest {
             0, SuggestedWords.INPUT_STYLE_TYPING).associate { it.word to it.mScore }
     }
 
-    @Test fun onlyMainPredictionsAboveTheThresholdReduceHistory() {
-        assertEquals(232, scores(Dictionary.TYPE_MAIN, 180)["learned"])
-        val strong = scores(Dictionary.TYPE_MAIN, 181)
-        assertEquals(172, strong["learned"])
-        assertEquals(182, strong["personal"])
-        assertEquals(232, scores("ngram", 220)["learned"])
+    // next words in history are always learned word pairs, so a sure main dictionary must not push them down
+    @Test fun strongMainPredictionsDoNotReduceLearnedWordPairs() {
+        for (mainScore in listOf(180, 181, 230)) {
+            val result = scores(Dictionary.TYPE_MAIN, mainScore)
+            assertEquals(232, result["learned"])
+            assertEquals(182, result["personal"])
+        }
     }
 
     @Test fun priorityCanIncreaseThePresetBonusUpToTheExistingLimit() {
@@ -101,7 +102,7 @@ class SuggestionScoringTest {
         val close = scores(Dictionary.TYPE_MAIN, 180, otherPackScores = others)
         assertEquals(listOf(232, 182, 180, 172), close.values.toList())
         val clearWinner = scores(Dictionary.TYPE_MAIN, 250, otherPackScores = others)
-        assertEquals(listOf(250, 182, 172), clearWinner.values.toList())
+        assertEquals(listOf(250, 232, 182), clearWinner.values.toList())
     }
 
     @Test fun balanceScalesEachSourceBeforeAddingThePersonalBonus() {
