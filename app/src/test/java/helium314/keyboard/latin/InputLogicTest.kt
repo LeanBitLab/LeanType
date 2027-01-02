@@ -1937,25 +1937,46 @@ class InputLogicTest {
         }
         val valid = ShadowFacilitator2.validWords
         valid.add("but")
+        valid.add("just")
+        valid.add("must")
+        valid.add("jump")
         try {
-            for (spaces in listOf(true, false)) {
-                start(spaces)
-                prefix()
-                flick('t')
-                assertEquals("b}t", composer.typedWord)
-                val row = checkNotNull(composer.getComposedDataSnapshot().directions)
-                assertEquals(64, SwipeTypingProximity.costByte(row, 1, 'u'.code))
-                val typed = SuggestedWordInfo("b}t", "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
-                val word = SuggestedWordInfo("but", "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
-                val result = SuggestedWords(arrayListOf(typed, word), null, typed, false, true, false, 0, 0)
-                result.directionVersion = composer.directionVersion
-                inputLogic.setSuggestedWords(result)
-                input(' ')
-                assertEquals("but ", text)
-                functionalKeyPress(KeyCode.DELETE)
-                assertEquals("b}t", text)
-                helium314.keyboard.latin.utils.RevertedCorrectionHistory.clear()
+            for ((sample, replacement) in listOf("b}t" to "but", "j/st" to "just", "m/st" to "must", "j/mp" to "jump")) {
+                for (spaces in listOf(true, false)) {
+                    start(spaces)
+                    sample.forEach { flick(it, if (it == '/' || it == '}') 'u' else null) }
+                    assertEquals(sample, composer.typedWord)
+                    val row = checkNotNull(composer.getComposedDataSnapshot().directions)
+                    assertEquals(64, SwipeTypingProximity.costByte(row, 1, 'u'.code))
+                    val typed = SuggestedWordInfo(sample, "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
+                    val word = SuggestedWordInfo(replacement, "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
+                    val result = SuggestedWords(arrayListOf(typed, word), null, typed, false, true, false, 0, 0)
+                    result.directionVersion = composer.directionVersion
+                    inputLogic.setSuggestedWords(result)
+                    input(' ')
+                    assertEquals("$replacement ", text)
+                    functionalKeyPress(KeyCode.DELETE)
+                    assertEquals(sample, text)
+                    helium314.keyboard.latin.utils.RevertedCorrectionHistory.clear()
+                }
             }
+            for (sample in listOf("w/o", "and/or", "usr/bin", "/j/st", "j//st")) {
+                start()
+                sample.forEach { flick(it, if (it == '/') 'u' else null) }
+                assertEquals(sample, text)
+                assertTrue(sample != composer.typedWord)
+            }
+
+            for (alternative in listOf(null, 'v')) {
+                start()
+                flick('j')
+                flick('/', alternative)
+                flick('s')
+                flick('t')
+                assertEquals("j/st", text)
+                assertEquals("st", composer.typedWord)
+            }
+
             start()
             prefix()
             input(' ')
@@ -1984,7 +2005,7 @@ class InputLogicTest {
             flick('t')
             assertEquals("{b} t", text)
         } finally {
-            valid.remove("but")
+            valid.removeAll(listOf("but", "just", "must", "jump"))
             helium314.keyboard.latin.utils.RevertedCorrectionHistory.clear()
         }
     }

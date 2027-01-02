@@ -443,7 +443,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             // certainly intentional (and careful input)
             || (wordComposer.isMostlyCaps() && !wordComposer.isAllUpperCase() && !capitalSlip) // We never auto-correct when suggestions are resumed because it would be unexpected
             || wordComposer.isResumed() // If we don't have a main dictionary, we never want to auto-correct. The reason
-            || (isDeveloperTokenOrSpecialSyntax(consideredWord) && !capitalSlip)
+            || (isDeveloperTokenOrSpecialSyntax(consideredWord) && !capitalSlip && directionalCorrection != Decision.REPAIR_DELIMITER)
             // a symbol at the end is typed on purpose, as in "%date%", and a correction would drop it
             || (consideredWord.lastOrNull()?.let { it in "%#$~^" } == true
                 && firstSuggestionInContainer?.let { isExactShortcut(it) } != true)

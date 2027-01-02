@@ -211,7 +211,7 @@ class PointerTracker private constructor(
             sTypingTimeRecorder?.onCodeInput(code, eventTime)
             if (!isKeyRepeat && key.layoutFlicks != null && mKeyboard?.mId?.isAlphabetKeyboard == true &&
                 (SwipeTypingProximity.isWordOutput(code) ||
-                    swipe != null && SwipeTypingProximity.isClosingDelimiter(code))) {
+                    swipe != null && SwipeTypingProximity.isFlickDelimiter(code))) {
                 val evidence = stroke.evidence(key, code, layoutFlickDistance, mKeyboard,
                     mKeyDetector.getTouchX(x), mKeyDetector.getTouchY(y))
                 sListener.onDirectionalInput(code, x, y, evidence)

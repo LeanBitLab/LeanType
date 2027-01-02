@@ -151,6 +151,17 @@ class WordComposer {
 
     internal fun hasDirectionalInput() = directionRows != null
 
+    // Save the uncommitted letters before extending the composing region to the left.
+    internal fun directionalLetters(layout: Int): List<Event>? {
+        val rows = directionRows ?: return null
+        if (directionLayout != layout || mInputPointers.pointerSize < size()) return null
+        return List(size()) { i ->
+            val row = rows[i] ?: return null
+            Event.createSoftwareKeypressEvent(mCodePointArrayCache!![i], 0,
+                mInputPointers.xCoordinates[i], mInputPointers.yCoordinates[i], false, row)
+        }
+    }
+
     fun getInputPointers(): InputPointers = mInputPointers
 
     /**

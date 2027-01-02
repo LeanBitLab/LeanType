@@ -1299,7 +1299,7 @@ class InputLogic(
             isComposingWord = mWordComposer.isComposingWord()
         }
 
-        if (!isComposingWord && resumeAfterFlickedDelimiter(event, settingsValues)) {
+        if (resumeAfterFlickedDelimiter(event, settingsValues)) {
             isComposingWord = true
         } else if (SpaceState.PHANTOM == inputTransaction.spaceState
             && !settingsValues.isWordConnector(codePoint)
@@ -1448,12 +1448,20 @@ class InputLogic(
         val next = event.directionalAlternatives ?: return false
         val last = mLastComposedWord
         val separator = last.mSeparatorString.singleOrNull() ?: return false
-        if (!SwipeTypingProximity.isClosingDelimiter(separator.code) || !settings.mAutoCorrectEnabled ||
+        // Ordinary closers need immediate confirmation before an automatic space.
+        // Slashes have no such space. Wait for a suffix so short forms like a/b stay literal.
+        val pathSeparator = SwipeTypingProximity.isPathSeparator(separator.code)
+        if (pathSeparator != mWordComposer.isComposingWord() ||
+            !SwipeTypingProximity.isFlickDelimiter(separator.code) || !settings.mAutoCorrectEnabled ||
             !event.codePoint.isBmpLetter() || settings.isDirectCommitApp || mConnection.hasSelection() ||
             !DirectionalRanker.supports(settings.mLocale.language)) return false
+        if (pathSeparator && (!settings.mInputAttributes.mIsGeneralTextInput || mWordComposer.isResumed() ||
+            mWordComposer.isCursorFrontOrMiddleOfComposingWord() || !mWordComposer.hasDirectionalInput())) return false
+        val suffix = if (pathSeparator) mWordComposer.getTypedWord() else ""
         val prefix = last.mTypedWord
-        if (prefix.length !in 1..DirectionalRanker.LIMIT - 2 || !prefix.contentEquals(last.mCommittedWord) ||
-            !prefix.all { it.isLetter() }) return false
+        if (prefix.isEmpty() || prefix.length + suffix.length + 2 > DirectionalRanker.LIMIT ||
+            !prefix.contentEquals(last.mCommittedWord) || !prefix.all { it.isLetter() } ||
+            !suffix.all { it.isLetter() }) return false
         val flick = last.mEvents.lastOrNull() ?: return false
         val row = flick.directionalAlternatives ?: return false
         if (row.size != SwipeTypingProximity.STRIDE || row.last() != next.lastOrNull() ||
@@ -1461,27 +1469,32 @@ class InputLogic(
         val letter = SwipeTypingProximity.delimiterAlternative(row, 0, separator.code)
         if (!letter.isBmpLetter()) return false
         val before = mConnection.getTextBeforeCursor(Constants.EDITOR_CONTENTS_CACHE_SIZE, 0) ?: return false
-        val start = before.length - prefix.length - 1
-        if (!before.endsWith(prefix + separator) || start > 0 && !before[start - 1].isWhitespace()) return false
-        // A closer following the last word in a parenthesized phrase is intentional.
-        var depth = 0
-        for (i in start - 1 downTo 0) {
-            if (before[i] == '\n') break
-            if (before[i] == separator) depth++
-            if (settings.mSpacingAndPunctuations.getSecondInSymbolPair(before[i].code) == separator.code) {
-                if (depth == 0) return false
-                depth--
+        val length = prefix.length + 1 + suffix.length
+        val start = before.length - length
+        if (!before.endsWith(prefix + separator + suffix) || start > 0 && !before[start - 1].isWhitespace()) return false
+        if (!pathSeparator) {
+            // A closer following the last word in a parenthesized phrase is intentional.
+            var depth = 0
+            for (i in start - 1 downTo 0) {
+                if (before[i] == '\n') break
+                if (before[i] == separator) depth++
+                if (settings.mSpacingAndPunctuations.getSecondInSymbolPair(before[i].code) == separator.code) {
+                    if (depth == 0) return false
+                    depth--
+                }
             }
         }
-        val word = (prefix + letter.toChar() + event.codePoint.toChar()).lowercase(settings.mLocale)
+        val word = (prefix + letter.toChar() + suffix + event.codePoint.toChar()).lowercase(settings.mLocale)
         if (!mDictionaryFacilitator.isValidSpellingWord(word) || mDictionaryFacilitator.isBlacklisted(word)) return false
         val end = mConnection.expectedSelectionStart
-        if (!mConnection.setComposingRegion(end - prefix.length - 1, end)) return false
+        val tail = if (pathSeparator) mWordComposer.directionalLetters(row.last()) ?: return false else emptyList()
+        if (!mConnection.setComposingRegion(end - length, end)) return false
         mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD
         val codes = StringUtils.toCodePointArray(prefix)
         mWordComposer.setComposingWord(codes, mLatinIME.getCoordinatesForCurrentKeyboard(codes), isResumed = false)
         mWordComposer.setCapitalizedModeAtStartComposingTime(last.mCapitalizedMode)
         mWordComposer.applyProcessedEvent(mWordComposer.processEvent(flick))
+        for (key in tail) mWordComposer.applyProcessedEvent(mWordComposer.processEvent(key))
         return true
     }
 

@@ -62,7 +62,7 @@ class DirectionalRankerTest {
         data[SwipeTypingProximity.STRIDE + 2] = 'a'.code or (200 shl 21)
         fun decide(word: String, literal: SuggestedWordInfo? = null) =
             DirectionalRanker.rank("c]t", literal, false, data, mutableListOf(candidate(word, 600000)))
-        assertEquals(Decision.REPLACE, decide("cut"))
+        assertEquals(Decision.REPAIR_DELIMITER, decide("cut"))
         assertEquals(Decision.KEEP, decide("cat"))
         assertEquals(Decision.KEEP, decide("but"))
         assertEquals(Decision.KEEP, decide("cute"))

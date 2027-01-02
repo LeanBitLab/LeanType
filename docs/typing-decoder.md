@@ -20,6 +20,13 @@ that delimiter. The ordinary threshold, rejection and undo controls
 still apply. For example, on Two-Hands English a downward flick and a
 down-left flick on the same key can distinguish `b}t` from `but`.
 
+For a slash, only the same flick direction on a neighboring key can
+supply the replacement letter. The start must be within half a key of
+its touch area. The editor waits for at least two following letters
+on the same layout before checking the full word. This keeps short forms
+such as `w/o` literal. A plain slash without a measured flick cannot
+trigger this repair.
+
 For a tap that approaches the flick boundary and retreats, the last point
 can be near zero. Each pointer keeps its furthest displacement and squared
 radius until release or cancellation. Look at up to the last eight historical

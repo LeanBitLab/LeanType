@@ -26,7 +26,7 @@ internal object DirectionalRanker {
     fun supports(language: String?) = language == "en" || language == "es" || language == "ru"
 
     enum class Decision(val requestsCorrection: Boolean = false) {
-        KEEP, REPLACE(true), RESTORE(true), DEFAULT
+        KEEP, REPLACE(true), RESTORE(true), REPAIR_DELIMITER(true), DEFAULT
     }
 
     // Deduplication keeps the first copy of a spelling. A lower-ranked history or
@@ -313,7 +313,7 @@ internal object DirectionalRanker {
         val symbol = typed.indexOfFirst { !SwipeTypingProximity.isWordOutput(it.code) }
         if (symbol >= 0) {
             val code = typed[symbol].code
-            if (!SwipeTypingProximity.isClosingDelimiter(code)) return Decision.DEFAULT
+            if (!SwipeTypingProximity.isFlickDelimiter(code)) return Decision.DEFAULT
             // Only repair the delimiter itself. Never expand or edit surrounding letters.
             return if (symbol in 1 until typed.lastIndex && literal == null &&
                 first.mSourceDict.mDictType == Dictionary.TYPE_MAIN && first.isAppropriateForAutoCorrection &&
@@ -321,7 +321,7 @@ internal object DirectionalRanker {
                 first.mWord[symbol].lowercaseChar().code == SwipeTypingProximity.delimiterAlternative(data, symbol, code) &&
                 typed.regionMatches(0, first.mWord, 0, symbol, ignoreCase = true) &&
                 typed.regionMatches(symbol + 1, first.mWord, symbol + 1, typed.lastIndex - symbol, ignoreCase = true)
-            ) Decision.REPLACE else Decision.KEEP
+            ) Decision.REPAIR_DELIMITER else Decision.KEEP
         }
         // A title can be a name regardless of who supplied Shift. Check the actual
         // flick before a dictionary shortcut can bypass the normal comparison.

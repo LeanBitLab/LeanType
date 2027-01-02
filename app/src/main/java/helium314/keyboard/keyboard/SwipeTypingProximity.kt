@@ -19,14 +19,16 @@ internal object SwipeTypingProximity {
     fun isWordOutput(code: Int): Boolean = Character.isLetter(code) ||
         code == Constants.CODE_SINGLE_QUOTE || code == '’'.code
 
-    // A closing delimiter can be a neighboring letter flick inside a word.
-    // It remains punctuation unless the editor can confirm a word on the next stroke.
-    fun isClosingDelimiter(code: Int) = Character.getType(code) == Character.END_PUNCTUATION.toInt()
+    fun isPathSeparator(code: Int) = code == '/'.code || code == '\\'.code
+
+    // A delimiter can be a neighboring letter flick inside a word.
+    // It remains punctuation unless the editor can confirm a word on a later stroke.
+    fun isFlickDelimiter(code: Int) = isPathSeparator(code) || Character.getType(code) == Character.END_PUNCTUATION.toInt()
 
     /** Only the closest measured alternative can join a separator back into a word. */
     fun delimiterAlternative(data: IntArray, index: Int, code: Int): Int {
         val offset = index * STRIDE
-        if (!isClosingDelimiter(code) || data[offset] and FLICK == 0 || data[offset] and CODE_MASK != code)
+        if (!isFlickDelimiter(code) || data[offset] and FLICK == 0 || data[offset] and CODE_MASK != code)
             return Constants.NOT_A_CODE
         val letter = data[offset + 1] and CODE_MASK
         return if (Character.isLetter(letter) && costByte(data, index, letter) >= 0) letter
@@ -36,13 +38,17 @@ internal object SwipeTypingProximity {
     fun alternatives(key: Key, code: Int, direction: FlickDirection?, dx: Int, dy: Int, threshold: Int,
                      board: Keyboard? = null, downX: Int = 0, downY: Int = 0): IntArray? {
         if (key.layoutFlicks == null || threshold <= 0) return null
-        if (!isWordOutput(code) && (direction == null || !isClosingDelimiter(code))) return null
-        val distance = sqrt(dx.toFloat() * dx + dy.toFloat() * dy)
-        val travel = distance / threshold
+        if (!isWordOutput(code) && (direction == null || !isFlickDelimiter(code))) return null
         val flick = direction != null
         val result = IntArray(STRIDE)
         result[0] = Character.toLowerCase(code) or if (flick) FLICK else 0
         result[result.lastIndex] = board?.directionalLayout ?: 0
+        if (direction != null && isPathSeparator(code)) {
+            if (board != null) adjacentFlicks(result, key, direction, board, downX, downY)
+            return result
+        }
+        val distance = sqrt(dx.toFloat() * dx + dy.toFloat() * dy)
+        val travel = distance / threshold
         val inverse = if (distance == 0f) 0f else 1f / distance
         val x = dx * inverse
         val y = dy * inverse
@@ -77,6 +83,22 @@ internal object SwipeTypingProximity {
             scoreKey(result, other, location, tap, radial, concentration, x, y)
         }
         return result
+    }
+
+    // A wrong starting key can still give an exact direction. Measure the distance
+    // to the nearest start that would have produced that flick, including key gaps.
+    private fun adjacentFlicks(row: IntArray, key: Key, direction: FlickDirection, board: Keyboard, x: Int, y: Int) {
+        for (other in board.getNearestKeys(x, y)) {
+            if (other === key || !other.isEnabled || other.isSpacer) continue
+            val letter = other.layoutFlicks?.get(direction.ordinal)?.code ?: continue
+            if (!Character.isLetter(letter)) continue
+            val bounds = other.hitBox
+            if (bounds.isEmpty) continue
+            val u = (x - x.coerceIn(bounds.left, bounds.right)).toFloat() / bounds.width()
+            val v = (y - y.coerceIn(bounds.top, bounds.bottom)).toFloat() / bounds.height()
+            val squared = u * u + v * v
+            if (squared <= .25f) offer(row, letter, .045f + .82f * squared) // at most half a key
+        }
     }
 
     private fun squaredOffset(key: Key, x: Int, y: Int): Float {

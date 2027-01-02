@@ -339,7 +339,8 @@ class TypingReplay {
                 history.awaitChanges()
                 for (offset in listOf(-.46, 0.0, .42)) expect(typo, word, offset, previous = previous)
             }
-            for ((typed, word) in listOf("b}t" to "but", "c}t" to "cut", "s}n" to "sun", "but" to "but"))
+            for ((typed, word) in listOf("b}t" to "but", "c}t" to "cut", "s}n" to "sun", "but" to "but",
+                    "j/st" to "just", "m/st" to "must", "j/mp" to "jump"))
                 for (offset in listOf(-.46, 0.0, .42)) expect(typed, word, offset)
             expect("Pou", "You", -.46, autoCaps = true)
             seedHistory("i'm")
