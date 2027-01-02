@@ -151,6 +151,10 @@ open class SuggestedWords(
         val kind: Int
             get() = mKindAndFlags and KIND_MASK_KIND
 
+        // Set by SuggestionResults::addPrediction. Older sources leave these bits clear.
+        val matchedPrevWordCount: Int
+            get() = if (kind == KIND_PREDICTION) (mKindAndFlags ushr 8) and 3 else 0
+
         fun isKindOf(kind: Int): Boolean = this.kind == kind
 
         val isEligibleForAutoCommit: Boolean

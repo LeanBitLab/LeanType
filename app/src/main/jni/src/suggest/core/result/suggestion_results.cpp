@@ -49,12 +49,15 @@ void SuggestionResults::outputSuggestions(JNIEnv *env, jintArray outSuggestionCo
 }
 
 void SuggestionResults::addPrediction(const int *const codePoints, const int codePointCount,
-        const int probability) {
+        const int probability, const int matchedPrevWordCount) {
     if (probability == NOT_A_PROBABILITY) {
         // Invalid word.
         return;
     }
-    addSuggestion(codePoints, codePointCount, probability, Dictionary::KIND_PREDICTION,
+    // Bits 8 and 9 in a prediction carry its context length (see SuggestedWordInfo).
+    static_assert(MAX_PREV_WORD_COUNT_FOR_N_GRAM <= 3, "Prediction context needs more bits");
+    const int type = Dictionary::KIND_PREDICTION | (matchedPrevWordCount << 8);
+    addSuggestion(codePoints, codePointCount, probability, type,
             NOT_AN_INDEX, NOT_A_FIRST_WORD_CONFIDENCE);
 }
 

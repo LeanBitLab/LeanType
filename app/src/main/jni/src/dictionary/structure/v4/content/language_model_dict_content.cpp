@@ -108,7 +108,7 @@ const WordAttributes LanguageModelDictContent::getWordAttributes(const WordIdArr
         // probabilityEntry.
         return WordAttributes(probability, unigramProbabilityEntry.isBlacklisted(),
                 unigramProbabilityEntry.isNotAWord(),
-                unigramProbabilityEntry.isPossiblyOffensive());
+                unigramProbabilityEntry.isPossiblyOffensive(), i /* matchedPrevWordCount */);
     }
     // Cannot find the word.
     return WordAttributes();

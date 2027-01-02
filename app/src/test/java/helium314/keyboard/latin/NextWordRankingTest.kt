@@ -26,14 +26,18 @@ class NextWordRankingTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val keyboard = Mockito.mock(Keyboard::class.java, Mockito.RETURNS_DEEP_STUBS)
 
-    // Use fixed scores so the test is independent of downloaded dictionaries and training data.
-    private fun source(type: String, locale: Locale, word: String, score: Int): ExpandableBinaryDictionary {
+    private val locale = Locale.US
+
+    private fun source(type: String, word: String, score: Int, matched: Int = 0): ExpandableBinaryDictionary {
         val dictionary = Mockito.mock(ExpandableBinaryDictionary::class.java) { call ->
-            if (call.method.name == "isInDictionary") true
-            else if (call.method.name == "getSuggestions") {
-                arrayListOf(SuggestedWordInfo(word, "", score, SuggestedWordInfo.KIND_PREDICTION,
-                    call.mock as Dictionary, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
-            } else Mockito.RETURNS_DEFAULTS.answer(call)
+            when (call.method.name) {
+                "isInDictionary" -> true
+                "getSuggestions" -> arrayListOf(SuggestedWordInfo(
+                    word, "", score, SuggestedWordInfo.KIND_PREDICTION or (matched shl 8), call.mock as Dictionary,
+                    SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE
+                ))
+                else -> Mockito.RETURNS_DEFAULTS.answer(call)
+            }
         }
         Mockito.`when`(dictionary.mDictType).thenReturn(type)
         Mockito.`when`(dictionary.mLocale).thenReturn(locale)
@@ -41,8 +45,11 @@ class NextWordRankingTest {
     }
 
     private fun scores(
-        type: String, score: Int, locale: Locale = Locale.ENGLISH, previous: String = "with",
-        prioritize: Boolean = false, typed: String = "", glide: Boolean = false
+        historyMatch: Int = 1,
+        packMatch: Int = 2,
+        packScore: Int = 233, packType: String = Dictionary.TYPE_NGRAM,
+        prioritize: Boolean = true, typed: String = "", glide: Boolean = false,
+        previous: String = "you", personalScore: Int = 150, historyScore: Int = 242
     ): Map<String, Int> {
         Settings.init(context)
         context.prefs().edit()
@@ -51,57 +58,51 @@ class NextWordRankingTest {
         Settings.getInstance().loadSettings(context, locale, InputAttributes(EditorInfo(), false, context.packageName),
             ScriptUtils.SCRIPT_LATIN)
         val dictionaries = mapOf(
-            Dictionary.TYPE_USER_HISTORY to source(Dictionary.TYPE_USER_HISTORY, locale, "learned", 200),
-            Dictionary.TYPE_USER to source(Dictionary.TYPE_USER, locale, "personal", 150)
+            Dictionary.TYPE_USER_HISTORY to source(Dictionary.TYPE_USER_HISTORY, "learned", historyScore, historyMatch),
+            Dictionary.TYPE_USER to source(Dictionary.TYPE_USER, "personal", personalScore)
         )
         val group = Class.forName("helium314.keyboard.latin.DictionaryGroup").declaredConstructors
             .first { it.parameterCount == 4 }.apply { isAccessible = true }
-            .newInstance(locale, source(type, locale, "pack", score), dictionaries, null)
+            .newInstance(locale, source(packType, "pack", packScore, packMatch), dictionaries, null)
         val facilitator = DictionaryFacilitatorImpl()
         DictionaryFacilitatorImpl::class.java.getDeclaredField("dictionaryGroups")
             .apply { isAccessible = true }.set(facilitator, listOf(group))
+        val words = NgramContext(NgramContext.WordInfo("for"), NgramContext.WordInfo(previous),
+            NgramContext.WordInfo("thank"))
         return facilitator.getSuggestionResults(ComposedData(InputPointers(1), glide, typed),
-            NgramContext(NgramContext.WordInfo(previous)), keyboard, SettingsValuesForSuggestion(false, false, ""),
+            words, keyboard, SettingsValuesForSuggestion(false, false, ""),
             0, SuggestedWords.INPUT_STYLE_TYPING).associate { it.word to it.mScore }
     }
 
-    @Test fun balancedLeavesHistoryAndPersonalScoresAloneUnlessRequested() {
-        val neutral = scores(Dictionary.TYPE_MAIN, 180)
-        assertEquals(200, neutral["learned"])
-        assertEquals(150, neutral["personal"])
-        val prioritized = scores(Dictionary.TYPE_MAIN, 180, prioritize = true)
-        assertEquals(232, prioritized["learned"])
-        assertEquals(182, prioritized["personal"])
-    }
-
-    @Test fun strongContextReducesHistoryOnlyForBothDictionaryFormats() {
-        for (type in listOf(Dictionary.TYPE_MAIN, Dictionary.TYPE_NGRAM)) {
-            val result = scores(type, 181, Locale.FRENCH, "avec")
-            assertEquals("pack", result.keys.first())
-            assertEquals(140, result["learned"])
-            assertEquals(150, result["personal"])
+    @Test fun longerPhraseDiscountsOnlyShorterHistoryBeforeAddingTheBonus() {
+        for (priority in listOf(true, false)) {
+            val result = scores(prioritize = priority)
+            assertEquals(listOf("pack", "learned", "personal"), result.keys.toList())
+            assertEquals(233, result["pack"])
+            assertEquals(201, result["learned"]) // floor(242 * 0.70) + 32
+            assertEquals(182, result["personal"])
         }
+        assertEquals(201, scores(historyMatch = 2, packMatch = 3)["learned"])
     }
 
-    @Test fun packPredictionsStillCountWhenPersonalPriorityIsEnabled() {
-        val result = scores(Dictionary.TYPE_NGRAM, 220, Locale.forLanguageTag("es"), "para", prioritize = true)
-        assertEquals(172, result["learned"])
-        assertEquals("pack", result.keys.first())
+    @Test fun equalAndLongerHistoryMatchesKeepTheirFullBonus() {
+        assertEquals(274, scores(historyMatch = 1, packMatch = 1)["learned"])
+        assertEquals(274, scores(historyMatch = 2, packMatch = 2)["learned"])
+        assertEquals(286, scores(historyMatch = 3, historyScore = 254)["learned"])
+        assertEquals(282, scores(personalScore = 250)["personal"])
     }
 
-    @Test fun glidingWithAnEmptyTypedWordKeepsGestureScores() {
-        val result = scores(Dictionary.TYPE_NGRAM, 220, glide = true)
-        assertEquals(232, result["learned"])
+    @Test fun unknownContextWeakPredictionsAndOtherSourcesDoNotTriggerTheRule() {
+        assertEquals(274, scores(historyMatch = 0)["learned"])
+        assertEquals(274, scores(packMatch = 0)["learned"])
+        assertEquals(274, scores(packScore = 180)["learned"])
+        assertEquals(274, scores(packType = "addon")["learned"])
+        assertEquals(274, scores(previous = "")["learned"])
+        assertEquals(201, scores(packType = Dictionary.TYPE_MAIN)["learned"])
     }
 
-    @Test fun weakContextAndUnrelatedSourcesDoNotSuppressHistory() {
-        assertEquals(200, scores(Dictionary.TYPE_NGRAM, 180)["learned"])
-        assertEquals(200, scores("addon", 240)["learned"])
-    }
-
-    @Test fun typingAWordDoesNotUseNextWordWeights() {
-        val result = scores(Dictionary.TYPE_NGRAM, 233, prioritize = true, typed = "le")
-        assertEquals(200, result["learned"])
-        assertEquals(150, result["personal"])
+    @Test fun typingAndGlidingAreUnaffected() {
+        assertEquals(242, scores(typed = "le")["learned"])
+        assertEquals(274, scores(glide = true)["learned"])
     }
 }
