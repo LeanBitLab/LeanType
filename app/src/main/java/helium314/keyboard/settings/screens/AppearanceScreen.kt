@@ -411,6 +411,9 @@ fun createSizeLayoutSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE, R.string.enable_split_keyboard_landscape) {
         RegularSplitSwitch(it, landscape = true)
     },
+    Setting(context, Settings.PREF_SPLIT_KEEP_SPACE_WHOLE, R.string.split_keep_space_whole, R.string.split_keep_space_whole_summary) {
+        SwitchPreference(it, Defaults.PREF_SPLIT_KEEP_SPACE_WHOLE) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
     Setting(context, Settings.PREF_SPLIT_SPACER_SCALE_PREFIX, R.string.split_spacer_scale) { setting ->
         val ctx = LocalContext.current
         val isTablet = ScreenProfileProvider.isTablet(ctx)

@@ -256,6 +256,7 @@ object Defaults {
     const val PREF_ADD_TO_PERSONAL_DICT_THRESHOLD = 6
     val PREF_NAVBAR_COLOR = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     const val PREF_NARROW_KEY_GAPS = true
+    const val PREF_SPLIT_KEEP_SPACE_WHOLE = false
     const val PREF_NARROW_KEY_GAPS_LEVEL = 1
     const val PREF_ENABLED_SUBTYPES = ""
     const val PREF_SELECTED_SUBTYPE = ""

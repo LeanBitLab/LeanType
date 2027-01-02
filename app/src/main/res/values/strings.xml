@@ -83,6 +83,9 @@
     <string name="enable_split_keyboard_landscape">Enable split keyboard (landscape)</string>
     <!--  Option for setting distance for split keyboard in portrait mode -->
     <string name="split_spacer_scale">Split distance</string>
+    <!-- Option to keep the space bar as one key across the gap of the split keyboard -->
+    <string name="split_keep_space_whole">Keep space bar whole</string>
+    <string name="split_keep_space_whole_summary">Let the space bar span the gap instead of splitting it in two</string>
     <!-- Option name for including other IMEs in the language key switch list -->
     <string name="language_switch_key_switch_input_method">Switch to other input methods</string>
     <!-- Option name for switching language / subtype only -->

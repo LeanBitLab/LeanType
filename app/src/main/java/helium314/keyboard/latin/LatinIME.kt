@@ -718,7 +718,7 @@ class LatinIME : InputMethodService(),
     fun updateNavigationBarFrameVisibility(isFloating: Boolean) {
         val decor = window?.window?.decorView as? ViewGroup ?: return
         for (i in 0 until decor.childCount) {
-            val child = decor.getChildAt(i)
+            val child = decor.getChildAt(i) ?: continue
             if (child.javaClass.name.contains("NavigationBarFrame") || child.id == android.R.id.navigationBarBackground) {
                 child.visibility = if (isFloating) View.GONE else View.VISIBLE
             }
@@ -737,7 +737,8 @@ class LatinIME : InputMethodService(),
     fun findNavigationBarFrame(): View? {
         fun find(group: ViewGroup): View? {
             for (i in 0 until group.childCount) {
-                val child = group.getChildAt(i)
+                // the hierarchy can change while the input view is being inflated, so a child may be gone already
+                val child = group.getChildAt(i) ?: continue
                 if (child.javaClass.name.contains("NavigationBarFrame")) return child
                 if (child is ViewGroup && child !is InputView) find(child)?.let { return it }
             }
