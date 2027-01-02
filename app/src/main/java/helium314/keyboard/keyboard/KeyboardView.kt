@@ -71,7 +71,21 @@ open class KeyboardView @JvmOverloads constructor(
     private val mClipRect = Rect()
     private var mOffscreenBuffer: Bitmap? = null
     private var mShowsHints = false
-    private val mFlickIcons = HashMap<String, Drawable?>()
+    private val mFlickIcons = HashMap<String, FlickIcon?>()
+
+    // The drawable belongs to this view. Reuse its filter until the tint or fade changes.
+    private class FlickIcon(private val drawable: Drawable) {
+        private var tint: Int? = null
+
+        fun tinted(color: Int): Drawable {
+            if (color != tint) {
+                drawable.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
+                tint = color
+            }
+            return drawable
+        }
+    }
+
     private val mKeyOutline = Outline()
     private var mIconScaleFactor = 1f
     private val mOffscreenCanvas = Canvas()
@@ -710,15 +724,23 @@ open class KeyboardView @JvmOverloads constructor(
         val cornerInset = getKeyCornerRadius(key) * 0.3f
         paint.typeface = mTypeface ?: Typeface.DEFAULT_BOLD
         paint.textAlign = Paint.Align.CENTER
-        for (direction in FlickDirection.entries) {
-            val flick = flicks[direction.ordinal] ?: continue
+        val hints = mColors.flickLabels?.forKey(key.isPressed)
+        val hintAlpha = (params.mAnimAlpha * 0.6f).toInt()
+        for (i in flicks.indices) {
+            val flick = flicks[i] ?: continue
+            val direction = FlickDirection.entries[i]
             val isActive = flick == active
             // a capital needs no hint, it is not set by the layout
-            if (!isActive && (!mShowsHints || direction == capitalDirection && key.flicks?.get(direction.ordinal) == null)) continue
+            if (!isActive && (!mShowsHints || direction == capitalDirection && key.flicks?.get(i) == null)) continue
             val size = if (isActive) normalSize * 1.25f else normalSize
-            val alpha = params.mAnimAlpha * (if (isActive) 1f else 0.6f)
-            paint.color = (baseColor and 0x00FFFFFF) or (alpha.toInt() shl 24)
             val label = flick.label
+            val tint = if (isActive) null else hints?.color(label)
+            val alpha = when {
+                isActive -> params.mAnimAlpha
+                tint != null -> Color.alpha(tint) * params.mAnimAlpha / Constants.Color.ALPHA_OPAQUE
+                else -> hintAlpha
+            }
+            paint.color = ColorUtils.setAlphaComponent(tint ?: baseColor, alpha)
             var halfWidth = size / 2f
             if (label != null) {
                 paint.textSize = size
@@ -731,9 +753,10 @@ open class KeyboardView @JvmOverloads constructor(
             if (label != null) {
                 canvas.drawText(label, x, y - (paint.ascent() + paint.descent()) / 2f, paint)
             } else {
-                val icon = mFlickIcons.getOrPut(flick.icon ?: continue) { newFlickIcon(flick.icon) } ?: continue
-                icon.colorFilter = PorterDuffColorFilter(paint.color, PorterDuff.Mode.SRC_IN)
-                drawIcon(canvas, icon, (x - size / 2f).toInt(), (y - size / 2f).toInt(), size.toInt(), size.toInt())
+                val name = flick.icon ?: continue
+                val icon = mFlickIcons.getOrPut(name) { newFlickIcon(name)?.let(::FlickIcon) } ?: continue
+                drawIcon(canvas, icon.tinted(paint.color), (x - size / 2f).toInt(), (y - size / 2f).toInt(),
+                    size.toInt(), size.toInt())
             }
         }
     }

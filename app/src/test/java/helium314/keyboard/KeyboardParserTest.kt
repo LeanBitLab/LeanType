@@ -35,6 +35,7 @@ import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.PhysicalKeyChoices
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.RichInputMethodSubtype
+import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
@@ -1113,6 +1114,17 @@ f""", // no newline at the end
         assertEquals(listOf(5, 5, 5, 5), rows.map { it.size }) // no spacers either
     }
 
+    @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun stockFlickColorsFollowThePressedKeyAndKeepTheActiveLabelHighlighted() {
+        latinIME.prefs().edit {
+            putString(Settings.PREF_THEME_COLORS, KeyboardTheme.THEME_BLUE_GRAY)
+            putString(Settings.PREF_THEME_COLORS_NIGHT, KeyboardTheme.THEME_BLUE_GRAY)
+            putString(Settings.PREF_THEME_STYLE, KeyboardTheme.STYLE_HOLO)
+            putBoolean(Settings.PREF_SHOW_HINTS, true)
+        }
+        checkDrawnFlickColors(0xff004a78.toInt(), 0xff656b6e.toInt(), 0xff96e7ff.toInt(), 0xffbfc3c6.toInt())
+    }
+
     @Test fun copyOfJapanese12KeyIsStillAKanaGrid() {
         val content = latinIME.assets.open("layouts/main/${LayoutUtils.JAPANESE_12KEY}.json").reader().use { it.readText() }
         assertTrue(LayoutUtilsCustom.checkLayout(content, latinIME))
@@ -1144,6 +1156,66 @@ f""", // no newline at the end
         val codes = rows.flatten().map { it.mCode }
         // symbols still get their functional keys, including the way back to the kana grid
         assertTrue(codes.containsAll(listOf(KeyCode.DELETE, KeyCode.SYMBOL_ALPHA, Constants.CODE_SPACE)), "$codes")
+    }
+
+    @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun flickColorsLeaveTheActiveLabelHighlighted() {
+        val prefs = latinIME.prefs()
+        val letters = 0xff123456.toInt()
+        val symbols = 0x70445566
+        KeyboardTheme.writeUserAllColors(prefs, "mine", java.util.EnumMap<ColorType, Int>(ColorType::class.java).apply {
+            put(ColorType.SWIPE_KEY_LETTERS_AND_DIGITS, letters)
+            put(ColorType.SWIPE_KEY_SYMBOLS, symbols)
+        })
+        KeyboardTheme.writeUserMoreColors(prefs, "mine", 2)
+        prefs.edit {
+            putString(Settings.PREF_THEME_COLORS, "mine")
+            putString(Settings.PREF_THEME_COLORS_NIGHT, "mine")
+            putBoolean(Settings.PREF_SHOW_HINTS, true)
+        }
+        checkDrawnFlickColors(letters, symbols, letters, symbols)
+    }
+
+    private fun checkDrawnFlickColors(letters: Int, symbols: Int, heldLetters: Int, heldSymbols: Int) {
+        Settings.getInstance().loadSettings(latinIME)
+        val name = LayoutUtilsCustom.getLayoutName("colors", LayoutType.MAIN, Locale.ENGLISH)
+        val file = LayoutUtilsCustom.getLayoutFile(name, LayoutType.MAIN, latinIME)
+        val board = try {
+            file.writeText("q\nw\ne\n\na\nh !swipe_n!ä !swipe_e!Ω !swipe_s!§\nd\n\nz\nx\nc")
+            LayoutUtilsCustom.onLayoutFileChanged()
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
+            buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, flickTyping = true).first
+        } finally {
+            file.delete()
+            LayoutUtilsCustom.onLayoutFileChanged()
+        }
+        val view = MainKeyboardView(ContextThemeWrapper(latinIME, KeyboardTheme.getKeyboardTheme(latinIME).mStyleId))
+        view.setKeyboard(board)
+        view.layout(0, 0, 500, 300)
+        val drawn = mutableMapOf<String, Int>()
+        val canvas = object : Canvas(Bitmap.createBitmap(500, 300, Bitmap.Config.ARGB_8888)) {
+            private val ready = true
+            override fun isHardwareAccelerated() = ready
+            override fun drawText(text: String, x: Float, y: Float, paint: android.graphics.Paint) {
+                drawn[text] = paint.color
+            }
+        }
+        val key = checkNotNull(board.getKey('h'.code))
+        view.draw(canvas)
+        assertEquals(letters, drawn["ä"])
+        assertEquals(symbols, drawn["§"])
+        drawn.clear()
+        view.onKeyPressed(key, false)
+        key.activeFlick = key.flicks!![FlickDirection.E.ordinal]
+        view.draw(canvas)
+        assertEquals(heldLetters, drawn["ä"])
+        assertEquals(heldSymbols, drawn["§"])
+        assertEquals(Settings.getValues().mColors.get(ColorType.KEY_TEXT), drawn["Ω"])
+        drawn.clear()
+        view.onKeyReleased(key, false)
+        view.draw(canvas)
+        assertEquals(letters, drawn["ä"])
+        assertEquals(symbols, drawn["§"])
     }
 
     /** Follows Kommynct's test in pull request #1188. */
