@@ -718,7 +718,7 @@ class LatinIME : InputMethodService(),
     fun updateNavigationBarFrameVisibility(isFloating: Boolean) {
         val decor = window?.window?.decorView as? ViewGroup ?: return
         for (i in 0 until decor.childCount) {
-            val child = decor.getChildAt(i)
+            val child = decor.getChildAt(i) ?: continue
             if (child.javaClass.name.contains("NavigationBarFrame") || child.id == android.R.id.navigationBarBackground) {
                 child.visibility = if (isFloating) View.GONE else View.VISIBLE
             }
