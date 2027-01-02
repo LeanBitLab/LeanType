@@ -64,16 +64,10 @@ import helium314.keyboard.settings.updates.AppUpdatesManager
 import kotlinx.coroutines.launch
 
 internal val currentChangelogItems = listOf(
-    "• Added: flick typing, a choice next to gesture typing",
-    "• Added: small TinyASR voice models for 70+ languages (plugin 1.1.2)",
-    "• Added: voice text shows up while you speak",
-    "• Added: several TinyASR models, one per language",
-    "• Added: more sound packs",
-    "• Added: delete several personal words at once",
-    "• Changed: cancel removes the dictated text",
-    "• Fixed: forced capitals in search and sign-in fields",
-    "• Fixed: borders around suggestions on a solid strip",
-    "• Fixed: crashes, caps lock and autocorrect bugs"
+    "• Added: option to keep the space bar whole when split",
+    "• Added: custom layout key to open the keyboard picker",
+    "• Added: Romanian hyphen corrections for typed words",
+    "• Fixed: possible crash when folding or unfolding"
 )
 
 @Composable

@@ -1,0 +1,4 @@
+- Added: "Keep space bar whole" option for the split keyboard, in Appearance settings, off by default
+- Added: key code -221 for custom layouts opens the keyboard picker (older versions reject such layouts)
+- Added: Romanian corrections add the missing hyphen to typed words, like nam to n-am and nau to n-au (not for swipes)
+- Fixed: possible crash when folding or unfolding the phone, or when the screen changes while the keyboard hides the navigation bar

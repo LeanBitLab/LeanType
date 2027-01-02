@@ -77,6 +77,7 @@ fun SizeLayoutScreen(onClickBack: () -> Unit) {
         Settings.PREF_ENABLE_SPLIT_KEYBOARD,
         Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE,
         if (split) Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
+        if (split) Settings.PREF_SPLIT_KEEP_SPACE_WHOLE else null,
         SettingsWithoutKey.CUSTOM_FONT,
         Settings.PREF_FONT_SCALE,
         Settings.PREF_SECONDARY_FONT_SCALE,
@@ -123,6 +124,7 @@ fun FoldableScreen(onClickBack: () -> Unit) {
         Settings.PREF_UNFOLDED_KEYBOARD_HEIGHT_SCALE_PREFIX,
         if (!isTablet) Settings.PREF_ENABLE_SPLIT_KEYBOARD_UNFOLDED else null,
         if (!isTablet) Settings.PREF_UNFOLDED_SPLIT_SPACER_SCALE_PREFIX else null,
+        if (!isTablet) Settings.PREF_SPLIT_KEEP_SPACE_WHOLE else null,
         Settings.PREF_UNFOLDED_BOTTOM_PADDING_SCALE_PREFIX,
         Settings.PREF_UNFOLDED_SIDE_PADDING_SCALE_PREFIX,
     )
