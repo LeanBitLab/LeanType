@@ -750,7 +750,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 val button = container.findViewWithTag<ImageButton>(key) ?: continue
                 val icon = loadingKeyIcons.firstOrNull { it.first === button } ?: continue
                 button.setImageDrawable(icon.second)
-                Settings.getValues().mColors.setColor(button, ColorType.TOOL_BAR_KEY)
+                setToolbarButtonActivatedState(button)
             }
         }
         loadingKeyIcons.clear()

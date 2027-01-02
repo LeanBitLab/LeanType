@@ -34,6 +34,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import java.util.Collections
 import java.util.EnumMap
 import java.util.Locale
 import android.graphics.Canvas
@@ -215,23 +217,48 @@ fun setClipboardKeyDimmed(button: ImageButton) {
     button.alpha = if (usable) 1f else 0.4f
 }
 
-fun setToolbarButtonActivatedState(button: ImageButton) {
-    val isLiveStyle = button.tag == FONT_STYLE && helium314.keyboard.latin.style.UnicodeStyleEngine.isLiveStyleActive()
-    val activated = when (button.tag) {
-        INCOGNITO -> button.context.prefs().getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE)
-        ONE_HANDED -> Settings.getValues().mOneHandedModeEnabled
-        SPLIT -> Settings.getValues().mIsSplitKeyboardEnabled
-        AUTOCORRECT -> Settings.getValues().mAutoCorrectionEnabledPerUserSettings
-        AUTO_CAP -> Settings.getValues().mAutoCap
-        FORCE_AUTO_CAPS -> Settings.getValues().mAutoCap && Settings.getValues().mForceAutoCaps
-        SELECT_MODE -> helium314.keyboard.keyboard.KeyboardActionListenerImpl.sPersistentSelectionModeActive
-        FONT_STYLE -> true // Keep toolbar icon visible as keyText when not in live style mode
-        else -> true
+// Reloading unrelated preferences rebuilds SettingsValues. Share only the last decoded
+// value, keyed by the actual JSON so a backup restore or preset switch needs no listener.
+@Volatile private var lastToolbarColors: Pair<String, Map<String, Int>>? = null
+
+internal fun readToolbarIconColors(prefs: SharedPreferences): Map<String, Int> {
+    val raw = prefs.getString(Settings.PREF_TOOLBAR_ICON_COLORS, null) ?: return emptyMap()
+    lastToolbarColors?.let { if (it.first == raw) return it.second }
+    val colors = try {
+        Collections.unmodifiableMap(Json.decodeFromString<Map<String, Int>>(raw))
+    } catch (_: IllegalArgumentException) {
+        emptyMap<String, Int>()
     }
+    lastToolbarColors = raw to colors
+    return colors
+}
+
+internal fun writeToolbarIconColors(prefs: SharedPreferences, colors: Map<String, Int>) {
+    prefs.edit {
+        if (colors.isEmpty()) remove(Settings.PREF_TOOLBAR_ICON_COLORS)
+        else putString(Settings.PREF_TOOLBAR_ICON_COLORS, Json.encodeToString(colors))
+    }
+}
+
+fun setToolbarButtonActivatedState(button: ImageButton) {
+    val key = button.tag as? ToolbarKey
+    val settings = Settings.getValues()
+    // Only toggle buttons use their activation state to highlight the background.
+    val toggle = when (key) {
+        INCOGNITO -> button.context.prefs().getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE)
+        ONE_HANDED -> settings.mOneHandedModeEnabled
+        SPLIT -> settings.mIsSplitKeyboardEnabled
+        AUTOCORRECT -> settings.mAutoCorrectionEnabledPerUserSettings
+        AUTO_CAP -> settings.mAutoCap
+        FORCE_AUTO_CAPS -> settings.mAutoCap && settings.mForceAutoCaps
+        SELECT_MODE -> helium314.keyboard.keyboard.KeyboardActionListenerImpl.sPersistentSelectionModeActive
+        else -> null
+    }
+    val activated = toggle ?: true
     button.isActivated = activated
-    if (button.tag == AUTO_CAP || button.tag == FORCE_AUTO_CAPS) {
+    if (key == AUTO_CAP || key == FORCE_AUTO_CAPS) {
         val prefs = button.context.prefs()
-        val saved = if (button.tag == AUTO_CAP) prefs.getBoolean(Settings.PREF_AUTO_CAP, Defaults.PREF_AUTO_CAP)
+        val saved = if (key == AUTO_CAP) prefs.getBoolean(Settings.PREF_AUTO_CAP, Defaults.PREF_AUTO_CAP)
             else prefs.getBoolean(Settings.PREF_FORCE_AUTO_CAPS, Defaults.PREF_FORCE_AUTO_CAPS)
         val state = when {
             !saved -> R.string.caps_control_off
@@ -241,37 +268,36 @@ fun setToolbarButtonActivatedState(button: ImageButton) {
         }
         ViewCompat.setStateDescription(button, button.context.getString(state))
     }
-    val colors = Settings.getValues().mColors
-    val hasActiveBackground = isLiveStyle || (activated && button.tag in listOf(INCOGNITO, ONE_HANDED, SPLIT, AUTOCORRECT, AUTO_CAP, FORCE_AUTO_CAPS, SELECT_MODE))
-    if (hasActiveBackground) {
-        val enabledBgColor = colors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND)
-        button.background?.let { DrawableCompat.setTint(it, enabledBgColor) }
-        colors.setColor(button.background, ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND)
-        if (button.drawable != null) {
-            button.clearColorFilter()
-            button.drawable.clearColorFilter()
-            button.drawable.colorFilter = null
-            DrawableCompat.setTintList(button.drawable, null)
-            val opaqueBg = if (Color.alpha(enabledBgColor) < 255) ColorUtils.compositeColors(enabledBgColor, Color.BLACK) else enabledBgColor
-            val isLightBg = isBrightColor(enabledBgColor) ||
-                ColorUtils.calculateContrast(Color.DKGRAY, opaqueBg) > ColorUtils.calculateContrast(Color.WHITE, opaqueBg)
-            val iconColor = if (isLightBg) Color.DKGRAY else colors.get(ColorType.ACTION_KEY_ICON)
-            button.drawable.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(iconColor, BlendModeCompat.SRC_IN)
-        }
-    } else {
-        button.background?.let {
+    val colors = settings.mColors
+    val active = toggle == true ||
+        (key == FONT_STYLE && helium314.keyboard.latin.style.UnicodeStyleEngine.isLiveStyleActive())
+    val background = if (active) ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND else ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND
+    button.background?.let {
+        if (active) DrawableCompat.setTint(it, colors.get(background))
+        else {
             DrawableCompat.setTintList(it, null)
             it.clearColorFilter()
         }
-        colors.setColor(button.background, ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
-        if (button.drawable != null) {
-            button.clearColorFilter()
-            button.drawable.clearColorFilter()
-            button.drawable.colorFilter = null
-            DrawableCompat.setTintList(button.drawable, null)
-            colors.setColor(button, ColorType.TOOL_BAR_KEY)
-        }
+        colors.setColor(it, background)
     }
+
+    val icon = button.drawable ?: return
+    button.clearColorFilter()
+    icon.clearColorFilter()
+    DrawableCompat.setTintList(icon, null)
+    val custom = key?.let { settings.toolbarIconColors[it.name] }
+    if (custom == null && !active) {
+        colors.setColor(button, ColorType.TOOL_BAR_KEY)
+        return
+    }
+    val tint = custom ?: run {
+        val bg = colors.get(background)
+        val opaque = if (Color.alpha(bg) < 255) ColorUtils.compositeColors(bg, Color.BLACK) else bg
+        val light = isBrightColor(bg) ||
+            ColorUtils.calculateContrast(Color.DKGRAY, opaque) > ColorUtils.calculateContrast(Color.WHITE, opaque)
+        if (light) Color.DKGRAY else colors.get(ColorType.ACTION_KEY_ICON)
+    }
+    icon.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(tint, BlendModeCompat.SRC_IN)
 }
 
 fun getCodeForToolbarKey(key: ToolbarKey) = Settings.getInstance().getCustomToolbarKeyCode(key) ?: when (key) {
@@ -367,7 +393,7 @@ enum class ToolbarMode {
 
 val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java)) { it.toString().lowercase(Locale.US) }
 
-private val flavorExcludedKeys by lazy {
+internal val flavorExcludedKeys by lazy {
     val customAiKeys = if (BuildConfig.FLAVOR != "standard" && BuildConfig.FLAVOR != "standardfull" && BuildConfig.FLAVOR != "offline")
         ToolbarKey.entries.filter { it.name.startsWith("CUSTOM_AI_") }
     else emptyList()

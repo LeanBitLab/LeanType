@@ -41,6 +41,13 @@ import helium314.keyboard.settings.previewDark
 import helium314.keyboard.settings.screens.GetIcon
 import androidx.core.content.edit
 
+internal fun toolbarKeyLabel(key: ToolbarKey, context: android.content.Context): String {
+    val name = key.name.lowercase().getStringResourceOrName("", context)
+    val index = key.name.removePrefix("CUSTOM_AI_").toIntOrNull() ?: return name
+    val tag = context.prefs().getString("pref_custom_ai_tag_$index", null)
+    return if (tag.isNullOrBlank()) name else "$tag ($name)"
+}
+
 @Composable
 fun ToolbarKeysCustomizer(
     key: String,
@@ -68,16 +75,7 @@ fun ToolbarKeysCustomizer(
                         modifier = Modifier.clickable { showKeyCustomizer = keyItem }.fillParentMaxWidth()
                     ) {
                         KeyboardIconsSet.instance.GetIcon(keyItem.name)
-                        val customTag = if (keyItem.name.startsWith("CUSTOM_AI_")) {
-                            val index = keyItem.name.removePrefix("CUSTOM_AI_").toIntOrNull()
-                            if (index != null) prefs.getString("pref_custom_ai_tag_$index", "") ?: "" else ""
-                        } else ""
-                        val actualText = if (customTag.isNotBlank()) {
-                            "$customTag (${keyItem.name.lowercase().getStringResourceOrName("", ctx)})"
-                        } else {
-                            keyItem.name.lowercase().getStringResourceOrName("", ctx)
-                        }
-                        Text(actualText)
+                        Text(toolbarKeyLabel(keyItem, ctx))
                     }
                 }
             }

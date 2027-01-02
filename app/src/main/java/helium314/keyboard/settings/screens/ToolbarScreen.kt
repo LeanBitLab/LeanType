@@ -52,6 +52,7 @@ import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.dialogs.ToolbarKeysCustomizer
+import helium314.keyboard.settings.dialogs.ToolbarIconColors
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.Preference
@@ -87,6 +88,7 @@ fun ToolbarScreen(
             Settings.PREF_CUSTOM_TEXT_STYLES,
             if (BuildConfig.FLAVOR == "standard" || BuildConfig.FLAVOR == "standardfull")
                 Settings.PREF_SHOW_DOWNLOAD_BUTTON_IN_TOOLBAR else null,
+            Settings.PREF_TOOLBAR_ICON_COLORS,
             Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES,
             R.string.keyboard_layout_set,
             Settings.PREF_AUTO_SPAN_TOOLBAR_KEYS,
@@ -205,6 +207,11 @@ fun createToolbarSettings(context: Context): List<Setting> {
             ) {
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()
             }
+        },
+        Setting(context, Settings.PREF_TOOLBAR_ICON_COLORS, R.string.toolbar_icon_colors) {
+            var show by rememberSaveable { mutableStateOf(false) }
+            Preference(name = it.title, onClick = { show = true })
+            if (show) ToolbarIconColors(filter) { show = false }
         },
         Setting(context, Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES, R.string.customize_toolbar_key_codes) {
             var showDialog by rememberSaveable { mutableStateOf(false) }
