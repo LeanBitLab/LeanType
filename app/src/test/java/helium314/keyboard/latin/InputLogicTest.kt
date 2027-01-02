@@ -49,6 +49,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.SuggestionResults
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.createToolbarKey
 import helium314.keyboard.latin.utils.getEnabledToolbarKeys
@@ -1518,6 +1519,22 @@ class InputLogicTest {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
         chainInput("http://example.com")
         assertEquals("example.com", composingText)
+    }
+
+    @Test fun `learning a word drops the cached next words`() {
+        fun cachedNextWordsSurviveTyping(incognito: Boolean): Boolean {
+            reset()
+            latinIME.prefs().edit { putBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, incognito) }
+            chainInput("a ") // settings are loaded, which clears the cache too
+            val field = Suggest::class.java.getDeclaredField("nextWordSuggestionsCache").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST") val cache = field.get(inputLogic.suggest) as android.util.LruCache<NgramContext, SuggestionResults>
+            val context = NgramContext(NgramContext.WordInfo("new"))
+            cache.put(context, SuggestionResults(5, false, false))
+            chainInput("kettle ")
+            return cache.get(context) != null
+        }
+        assertEquals(false, cachedNextWordsSurviveTyping(incognito = false))
+        assertEquals(true, cachedNextWordsSurviveTyping(incognito = true)) // nothing learned
     }
 
     @Test fun `don't add partial URL to history`() {
