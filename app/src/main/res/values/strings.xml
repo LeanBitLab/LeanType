@@ -1014,6 +1014,8 @@ language, hence "No language". -->
     <string name="edit_layout">Tap to edit raw layout</string>
     <!-- Settings screen title for secondary layouts (functional keys, symbols, numpad, ...) -->
     <string name="settings_screen_secondary_layouts">Secondary layouts</string>
+    <string name="thumbkey_training_mode">Two-Hands Swipe training</string>
+    <string name="thumbkey_training_mode_summary">Practice thumb alternation by switching sides after each tap or flick. Mistakes flash and vibrate even when keypress vibration is off. Training pauses in floating and one-handed modes.</string>
     <string name="layout_custom1">Custom layout 1</string>
     <string name="layout_custom2">Custom layout 2</string>
     <string name="layout_custom3">Custom layout 3</string>
@@ -1030,6 +1032,12 @@ language, hence "No language". -->
     <string name="layout_functional_keys_tablet" tools:keep="@string/layout_functional_keys_tablet">Functional keys (large screen)</string>
     <!-- Name for special functional keys layout for Khipro -->
     <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Functional keys (Khipro)</string>
+    <!-- Matching secondary layouts for Two-Hands Swipe -->
+    <string name="layout_thumbkey_twohands_functional" tools:keep="@string/layout_thumbkey_twohands_functional">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_number" tools:keep="@string/layout_thumbkey_twohands_number">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_numpad" tools:keep="@string/layout_thumbkey_twohands_numpad">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_numpad_landscape" tools:keep="@string/layout_thumbkey_twohands_numpad_landscape">Two-Hands Swipe</string>
+    <string name="layout_thumbkey_twohands_phone" tools:keep="@string/layout_thumbkey_twohands_phone">Two-Hands Swipe</string>
     <!-- Name for functional keys layout when showing symbols layout -->
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Functional keys (Symbols)</string>
     <!-- Name for functional keys layout when showing more symbols layout -->
@@ -1364,6 +1372,7 @@ New dictionary:
     <string name="select_color_accent">Accent</string>
     <!-- Selection: gesture color. -->
     <string name="select_color_gesture">Gesture input</string>
+    <string name="select_color_training_feedback">Training feedback</string>
     <!-- Selection: toolbar background color. -->
     <string name="select_color_strip_background">Toolbar background</string>
     <!-- Selection: toolbar keys / icons color. -->

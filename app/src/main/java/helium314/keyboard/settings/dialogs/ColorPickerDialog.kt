@@ -58,9 +58,11 @@ fun ColorPickerDialog(
 ) {
     val controller = rememberColorPickerController()
     val barHeight = 28.dp
-    val initialString = initialColor.toUInt().toString(16)
-    var textValue by remember { mutableStateOf(TextFieldValue(initialString, TextRange(initialString.length))) }
-    var currentColor by remember { mutableStateOf(Color(initialColor)) }
+    var textValue by remember(initialColor) {
+        val hex = initialColor.toUInt().toString(16).padStart(8, '0')
+        mutableStateOf(TextFieldValue(hex, TextRange(hex.length)))
+    }
+    var currentColor by remember(initialColor) { mutableStateOf(Color(initialColor)) }
     val useWideLayout = isWideScreen()
     val barModifier = Modifier
         .fillMaxWidth()

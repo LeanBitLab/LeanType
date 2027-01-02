@@ -44,6 +44,8 @@ class MainKeyboardView @JvmOverloads constructor(
 ) : KeyboardView(context, attrs, defStyle), DrawingProxy, PopupKeysPanel.Controller {
 
     private var mKeyboardActionListener: KeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER
+    internal var training: ThumbTraining? = null
+        private set
     private var mSpaceKey: Key? = null
     private val mLanguageOnSpacebarFinalAlpha: Int
     private val mLanguageOnSpacebarFadeoutAnimator: ObjectAnimator?
@@ -191,6 +193,7 @@ class MainKeyboardView @JvmOverloads constructor(
     }
 
     override fun setKeyboard(keyboard: Keyboard) {
+        val previousId = this.keyboard?.mId
         dismissAllKeyPreviews()
         mTimerHandler.cancelLongPressTimers()
         super.setKeyboard(keyboard)
@@ -204,20 +207,35 @@ class MainKeyboardView @JvmOverloads constructor(
         if (mLanguageOnSpacebarFadeoutAnimator?.isStarted != true) mLanguageOnSpacebarAnimAlpha = mLanguageOnSpacebarFinalAlpha
         mLanguageOnSpacebarTextSize = (keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap) * mLanguageOnSpacebarTextRatio
         val sv = Settings.getValues()
-        val isAlpha = keyboard.mId.isAlphabetKeyboard
+        val glide = keyboard.mId.supportsGlide && sv.mGestureInputEnabled
         // the switch to this keyboard can change it, without a new input
-        PointerTracker.setGestureHandlingEnabledByUser(sv.mGestureInputEnabled)
+        PointerTracker.setGestureHandlingEnabledByUser(glide)
         setGesturePreviewMode(
-            isAlpha && sv.mGestureInputEnabled && sv.mGestureTrailEnabled,
-            isAlpha && sv.mGestureInputEnabled && sv.mGestureFloatingPreviewTextEnabled
+            glide && sv.mGestureTrailEnabled,
+            glide && sv.mGestureFloatingPreviewTextEnabled
         )
 
+        updateTraining(keyboard, previousId, sv.mThumbkeyTrainingMode)
         if (AccessibilityUtils.instance.isAccessibilityEnabled) {
             if (mAccessibilityDelegate == null) mAccessibilityDelegate = MainKeyboardAccessibilityDelegate(this, mKeyDetector)
             mAccessibilityDelegate?.keyboard = keyboard
         } else {
             mAccessibilityDelegate = null
         }
+    }
+
+    private fun updateTraining(keyboard: Keyboard, previous: KeyboardId?, enabled: Boolean) {
+        val current = keyboard.mId
+        if (!enabled || id != R.id.keyboard_view ||
+            current.isCompactLayout || !current.isTwoHands || !(current.isAlphabetKeyboard || current.isNumberLayout)) {
+            training?.reset()
+            training = null
+            return
+        }
+        val session = training ?: ThumbTraining(this)
+        if (previous != null && (previous.mWidth != current.mWidth || previous.mSubtype != current.mSubtype))
+            session.reset()
+        training = session.takeIf { it.setKeyboard(keyboard) }
     }
 
     fun setKeyPreviewPopupEnabled(previewEnabled: Boolean) { mKeyPreviewDrawParams.setPopupEnabled(previewEnabled) }
@@ -260,8 +278,8 @@ class MainKeyboardView @JvmOverloads constructor(
     override fun showFlick(key: Key, flick: KeyFlick?) {
         key.activeFlick = flick
         if (key.flicks != null) invalidateKey(key)
-        if (key.iconName != null) return // no character preview to change
-        val icon = if (flick?.label == null) newFlickIcon(flick?.icon) else null
+        if (key.iconName != null && key.layoutFlicks == null) return
+        val icon = if (key.layoutFlicks == null && flick?.label == null) newFlickIcon(flick?.icon) else null
         icon?.setTint(keyDrawParams.mPreviewTextColor)
         mKeyPreviewChoreographer.showFlick(key, flick, icon)
     }
@@ -309,13 +327,17 @@ class MainKeyboardView @JvmOverloads constructor(
     fun setMainDictionaryAvailability(mainDictionaryAvailable: Boolean) { PointerTracker.setMainDictionaryAvailability(mainDictionaryAvailable) }
 
     fun setGestureHandlingEnabledByUser(isGestureHandlingEnabledByUser: Boolean, isGestureTrailEnabled: Boolean, isGestureFloatingPreviewTextEnabled: Boolean) {
-        PointerTracker.setGestureHandlingEnabledByUser(isGestureHandlingEnabledByUser)
-        val isAlpha = keyboard?.mId?.isAlphabetKeyboard ?: true
-        setGesturePreviewMode(isAlpha && isGestureHandlingEnabledByUser && isGestureTrailEnabled, isAlpha && isGestureHandlingEnabledByUser && isGestureFloatingPreviewTextEnabled)
+        val glide = isGestureHandlingEnabledByUser && keyboard?.mId?.supportsGlide == true
+        PointerTracker.setGestureHandlingEnabledByUser(glide)
+        setGesturePreviewMode(glide && isGestureTrailEnabled, glide && isGestureFloatingPreviewTextEnabled)
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); installPreviewPlacerView() }
-    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); mDrawingPreviewPlacerView.removeAllViews() }
+    override fun onDetachedFromWindow() {
+        training?.reset()
+        super.onDetachedFromWindow()
+        mDrawingPreviewPlacerView.removeAllViews()
+    }
 
     override fun showPopupKeysKeyboard(key: Key, tracker: PointerTracker): PopupKeysPanel? {
         val popupKeys = key.popupKeys ?: return null
@@ -338,7 +360,8 @@ class MainKeyboardView @JvmOverloads constructor(
         val keyPreviewEnabled = mKeyPreviewDrawParams.isPopupEnabled() && key.hasPreview()
         val pointX = if (mConfigShowPopupKeysKeyboardAtTouchedPoint && !keyPreviewEnabled) CoordinateUtils.x(lastCoords) else key.x + key.width / 2
         val pointY = key.y
-        popupKeysKeyboardView.showPopupKeysPanel(this, this, pointX, pointY, mKeyboardActionListener)
+        val listener = training?.popupListener(key, mKeyboardActionListener) ?: mKeyboardActionListener
+        popupKeysKeyboardView.showPopupKeysPanel(this, this, pointX, pointY, listener)
         return popupKeysKeyboardView
     }
 
@@ -420,7 +443,11 @@ class MainKeyboardView @JvmOverloads constructor(
         PointerTracker.releaseAllPointers()
     }
 
-    fun closing() { cancelAllOngoingEvents(); mPopupKeysKeyboardCache.clear() }
+    fun closing() {
+        training?.reset()
+        cancelAllOngoingEvents()
+        mPopupKeysKeyboardCache.clear()
+    }
 
     fun onHideWindow() {
         onDismissPopupKeysPanel()
@@ -475,6 +502,7 @@ class MainKeyboardView @JvmOverloads constructor(
         } else if (key.code == KeyCode.LANGUAGE_SWITCH) {
             drawKeyPopupHint(key, canvas, paint, params)
         }
+        training?.drawFeedback(key, canvas)
     }
 
     private fun fitsTextIntoWidth(width: Int, text: String, paint: Paint): Boolean {

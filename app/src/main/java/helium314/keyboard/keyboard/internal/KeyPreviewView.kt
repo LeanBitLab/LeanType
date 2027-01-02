@@ -44,18 +44,24 @@ open class KeyPreviewView @JvmOverloads constructor(
         if (key.iconName != null) {
             setCompoundDrawables(key.getPreviewIcon(iconsSet), null, null, null)
             text = null
-            return
+            if (key.layoutFlicks == null) return
+        } else {
+            setCompoundDrawables(null, null, null, null)
         }
-
-        setCompoundDrawables(null, null, null, null)
         setTextColor(drawParams.mPreviewTextColor)
         val baseSize = key.selectPreviewTextSize(drawParams) * Settings.getValues().mFontSizeMultiplier
         val maxSize = if (bubbleHeight > 0) (bubbleHeight - 8.dpToPx(resources)).toFloat() else Float.MAX_VALUE
         val targetSize = if (maxSize > 0f) minOf(baseSize, maxSize) else baseSize
         setTextSize(TypedValue.COMPLEX_UNIT_PX, targetSize)
         typeface = mTypeface ?: key.selectPreviewTypeface(drawParams)
+        if (key.iconName != null) return
         val contentWidth = if (previewWidth > 0) previewWidth - 8.dpToPx(resources) else -1
         setTextAndScaleX(key.previewLabel, contentWidth)
+    }
+
+    fun setSwipeLabel(label: String?) {
+        setCompoundDrawables(null, null, null, null)
+        setTextAndScaleX(label, width - paddingLeft - paddingRight)
     }
 
     private fun setTextAndScaleX(text: String?, contentWidth: Int = -1) {

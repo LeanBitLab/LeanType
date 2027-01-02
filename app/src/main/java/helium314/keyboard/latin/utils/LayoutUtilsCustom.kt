@@ -131,6 +131,7 @@ object LayoutUtilsCustom {
     }
 
     fun onLayoutFileChanged() {
+        LayoutParser.clearCache()
         customLayoutMap.clear()
     }
 

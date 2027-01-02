@@ -300,7 +300,7 @@ private fun getColorString(prefs: SharedPreferences, themeName: String): String 
 @Serializable
 data class SaveThoseColors(val name: String? = null, val moreColors: Int, val colors: Map<String, Pair<Int?, Boolean>>, val allColors: Map<String, Int> = emptyMap())
 
-val colorPrefsAndResIds = listOf(
+val colorPrefsAndResIds = listOfNotNull(
     KeyboardTheme.COLOR_BACKGROUND to R.string.select_color_background,
     KeyboardTheme.COLOR_STRIP_BACKGROUND to R.string.select_color_strip_background,
     KeyboardTheme.COLOR_KEYS to R.string.select_color_key_background,
@@ -313,6 +313,7 @@ val colorPrefsAndResIds = listOf(
     KeyboardTheme.COLOR_SPACEBAR_TEXT to R.string.select_color_spacebar_text,
     KeyboardTheme.COLOR_ACCENT to R.string.select_color_accent,
     KeyboardTheme.COLOR_GESTURE to R.string.select_color_gesture,
+    KeyboardTheme.COLOR_TRAINING_FEEDBACK to R.string.select_color_training_feedback,
 )
 
 /** A row of the list: the title of a section ([color] is null) or a color; first and last row of a card */
