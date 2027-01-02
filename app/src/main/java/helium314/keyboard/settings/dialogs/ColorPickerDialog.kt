@@ -58,7 +58,7 @@ fun ColorPickerDialog(
 ) {
     val controller = rememberColorPickerController()
     val barHeight = 28.dp
-    val initialString = initialColor.toUInt().toString(16)
+    val initialString = initialColor.toUInt().toString(16).padStart(8, '0') // keep the leading zeros of nearly transparent colors
     var textValue by remember { mutableStateOf(TextFieldValue(initialString, TextRange(initialString.length))) }
     var currentColor by remember { mutableStateOf(Color(initialColor)) }
     val useWideLayout = isWideScreen()
