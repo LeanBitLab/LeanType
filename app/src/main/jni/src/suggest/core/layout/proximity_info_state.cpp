@@ -32,6 +32,46 @@
 
 namespace latinime {
 
+namespace {
+bool isValidScalar(const int code) {
+    return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff);
+}
+} // namespace
+
+void ProximityInfoState::DirectionRow::prepare(const int *source, const int typed) {
+    memcpy(raw, source, sizeof(raw));
+    primary = 0;
+    const int code = raw[0] & CODE_MASK;
+    if (code != typed || !isValidScalar(code) || (raw[0] & ~(CODE_MASK | FLICK | CENTERED))) {
+        return;
+    }
+    primary = CharUtils::toBaseLowerCase(code);
+    mask = 0;
+    // Leave the last slot for the layout stamp. Weak evidence is for ranking only.
+    for (end = 1; end < STRIDE - 1 && raw[end]; ++end) {
+        folded[end] = -1;
+        const int candidate = raw[end] & CODE_MASK;
+        const unsigned cost = static_cast<unsigned>(raw[end]) >> 21;
+        if (cost > 185 || !isValidScalar(candidate)) continue;
+        const int base = candidate < 128 ? candidate : CharUtils::toBaseLowerCase(candidate);
+        mask |= (1ULL << (candidate & 63)) | (1ULL << (base & 63));
+        folded[end] = base;
+    }
+}
+
+int ProximityInfoState::DirectionRow::costOf(const int code) const {
+    // A clear bit rules out a match. Always compare full codes on a hit.
+    if (!(mask & (1ULL << (code & 63)))) return -1;
+    // Different accents can fold to the same letter. Keep the cheapest matching slot.
+    int best = 256;
+    for (int i = 1; i < end; ++i) {
+        if (folded[i] >= 0 && (folded[i] == code || (raw[i] & CODE_MASK) == code)) {
+            best = std::min(best, raw[i] >> 21);
+        }
+    }
+    return best == 256 ? -1 : best;
+}
+
 int ProximityInfoState::getPrimaryOriginalCodePointAt(const int index) const {
     const int primaryCodePoint = getPrimaryCodePointAt(index);
     const int keyIndex = mProximityInfo->getKeyIndexOf(primaryCodePoint);
@@ -42,7 +82,8 @@ int ProximityInfoState::getPrimaryOriginalCodePointAt(const int index) const {
 void ProximityInfoState::initInputParams(const int pointerId, const float maxPointToKeyLength,
         const ProximityInfo *proximityInfo, const int *const inputCodes, const int inputSize,
         const int *const xCoordinates, const int *const yCoordinates, const int *const times,
-        const int *const pointerIds, const bool isGeometric, const std::vector<int> *locale) {
+        const int *const pointerIds, const bool isGeometric, const std::vector<int> *locale,
+        const int *directions) {
     ASSERT(isGeometric || (inputSize < MAX_WORD_LENGTH));
     mIsContinuousSuggestionPossible = (mHasBeenUpdatedByGeometricInput != isGeometric) ?
             false : ProximityInfoStateUtils::checkAndReturnIsContinuousSuggestionPossible(
@@ -53,6 +94,18 @@ void ProximityInfoState::initInputParams(const int pointerId, const float maxPoi
                 (mIsContinuousSuggestionPossible ? "true" : "false"));
     }
 
+    // Identical down coordinates on the same key can now produce different prefixes.
+    const int count = !isGeometric && directions && inputSize > 0 && inputSize <= MAX_WORD_LENGTH
+            ? inputSize : 0;
+    const int previous = static_cast<int>(mDirectionRows.size());
+    if (mIsContinuousSuggestionPossible && (count || previous)) {
+        mIsContinuousSuggestionPossible = proximityInfo == mProximityInfo && previous > 0
+                && count >= previous && !memcmp(mPrimaryInputWord, inputCodes, previous * sizeof(int));
+        for (int i = 0; mIsContinuousSuggestionPossible && i < previous; ++i) {
+            mIsContinuousSuggestionPossible = !memcmp(mDirectionRows[i].raw,
+                    directions + i * STRIDE, STRIDE * sizeof(int));
+        }
+    }
     mProximityInfo = proximityInfo;
     mHasTouchPositionCorrectionData = proximityInfo->hasTouchPositionCorrectionData();
     mMostCommonKeyWidthSquare = proximityInfo->getMostCommonKeyWidthSquare();
@@ -67,6 +120,12 @@ void ProximityInfoState::initInputParams(const int pointerId, const float maxPoi
     if (!isGeometric && pointerId == 0) {
         mProximityInfo->initializeProximities(inputCodes, xCoordinates, yCoordinates,
                 inputSize, mInputProximities, locale);
+    }
+
+    mDirectionRows.resize(count);
+    // A continuous prefix already matched both its primary codes and the full raw rows.
+    for (int i = mIsContinuousSuggestionPossible ? previous : 0; i < count; ++i) {
+        mDirectionRows[i].prepare(directions + i * STRIDE, getPrimaryCodePointAt(i));
     }
 
     ///////////////////////
@@ -168,6 +227,11 @@ void ProximityInfoState::initInputParams(const int pointerId, const float maxPoi
 // wrong to compare with mMaxPointToKeyLength.
 float ProximityInfoState::getPointToKeyLength(
         const int inputIndex, const int codePoint) const {
+    if (const auto *row = directionAt(inputIndex)) {
+        if (row->primary == codePoint) return 0.0f;
+        const int cost = row->costOf(codePoint);
+        if (cost >= 0) return cost / 255.0f;
+    }
     const int keyId = mProximityInfo->getKeyIndexOf(codePoint);
     if (keyId != NOT_AN_INDEX) {
         const int index = inputIndex * mProximityInfo->getKeyCount() + keyId;
@@ -210,10 +274,13 @@ ProximityType ProximityInfoState::getProximityType(const int index, const int co
     }
 
     if (!checkProximityChars) return SUBSTITUTION_CHAR;
-
-    // If the non-accented, lowercased version of that first character matches c, then we have a
-    // non-accented version of the accented character the user typed. Treat it as a close char.
-    if (CharUtils::toBaseLowerCase(firstCodePoint) == baseLowerC) {
+    if (const auto *row = directionAt(index)) {
+        if (row->primary == baseLowerC || row->costOf(baseLowerC) >= 0) {
+            return PROXIMITY_CHAR;
+        }
+        // A flick is not a tap on one of the keys next to its source.
+        if (row->raw[0] & FLICK) return SUBSTITUTION_CHAR;
+    } else if (CharUtils::toBaseLowerCase(firstCodePoint) == baseLowerC) {
         return PROXIMITY_CHAR;
     }
 

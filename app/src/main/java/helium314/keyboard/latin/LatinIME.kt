@@ -847,6 +847,8 @@ class LatinIME : InputMethodService(),
         subtypeState.onSubtypeChanged(isAutomatic)
         StatsUtils.onSubtypeChanged(oldSubtype, subtype)
         richImm.onSubtypeChanged(subtype)
+        // The autocorrect default can change even when the locale and script stay the same.
+        sSettingsDirty = true
         inputLogic.onSubtypeChanged(SubtypeLocaleUtils.getCombiningRulesExtraValue(subtype), settings.current)
         loadKeyboard()
         // for another language this happens when its dictionaries are loaded
@@ -962,7 +964,9 @@ class LatinIME : InputMethodService(),
         floatingKeyboardManager?.forgetDocking() // a landscape floating keyboard is shown again below
         updateFullscreenMode()
         
-        if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(resources.configuration)) {
+        // A restarted field can change its learning policy without changing its input type.
+        if (isDifferentTextField || editorInfo.imeOptions != lastImeOptions ||
+            editorInfo.privateImeOptions != lastPrivateImeOptions || !currentSettingsValues.hasSameOrientation(resources.configuration)) {
             loadSettings()
             currentSettingsValues = settings.current
             suggestionStripView?.updateVoiceKey()

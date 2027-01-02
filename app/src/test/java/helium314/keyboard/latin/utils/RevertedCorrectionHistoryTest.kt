@@ -96,4 +96,17 @@ class RevertedCorrectionHistoryTest {
         RevertedCorrectionHistory.forgetAccentSwaps(context) // clearing learned words
         assertFalse(RevertedCorrectionHistory.isRecentlyReverted("e", "è"))
     }
+
+    @Test fun choosingLiteralSuppressesOnlyThatCandidateWhenLearningIsAllowed() {
+        RevertedCorrectionHistory.onManualPick("pou", "pou", null)
+        assertFalse(RevertedCorrectionHistory.isRecentlyReverted("pou", "you"))
+        RevertedCorrectionHistory.onManualPick("pou", "pou", "you")
+        assertTrue(RevertedCorrectionHistory.isRecentlyReverted("Pou", "You"))
+        assertFalse(RevertedCorrectionHistory.isRecentlyReverted("pou", "pop"))
+        RevertedCorrectionHistory.onManualPick("pou", "you", null)
+        assertFalse(RevertedCorrectionHistory.isRecentlyReverted("pou", "you"))
+        RevertedCorrectionHistory.onManualPick("pou", "pou", "you")
+        RevertedCorrectionHistory.clear()
+        assertFalse(RevertedCorrectionHistory.isRecentlyReverted("pou", "you"))
+    }
 }

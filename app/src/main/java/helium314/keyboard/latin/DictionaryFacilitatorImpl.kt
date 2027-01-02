@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.provider.UserDictionary
 import android.util.LruCache
+import com.android.inputmethod.keyboard.ProximityInfo
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.BuildConfig
@@ -38,6 +39,7 @@ import helium314.keyboard.latin.personalization.PersonalizationHelper
 import helium314.keyboard.latin.personalization.UserHistoryDictionary
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
+import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.SuggestionResults
@@ -73,7 +75,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     private var mContext: Context? = null
     private var mEnabledDictionariesState: Map<String, Boolean> = emptyMap()
     private var mLoadedDownloadPrefs: Map<String, Any?> = emptyMap()
-    private var dictionaryGroups = listOf(DictionaryGroup())
+    @Volatile private var dictionaryGroups = listOf(DictionaryGroup())
 
     private val initializedMainDictionary = java.util.concurrent.atomic.AtomicBoolean(false)
     private val pendingMainDictionaryLoad = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -128,10 +130,15 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         return locale != null && locale == dictionaryGroups[0].locale
     }
 
+    // Two fields in the same app may share the very same SettingsValues.
+    @Volatile private var inputSession = 0
+
     override fun onStartInput() {
+        inputSession++
     }
 
     override fun onFinishInput() {
+        inputSession++
         for (dictGroup in dictionaryGroups) {
             DictionaryFacilitator.ALL_DICTIONARY_TYPES.forEach { dictGroup.getDict(it)?.onFinishInput() }
         }
@@ -399,7 +406,16 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         suggestion: String, wasAutoCapitalized: Boolean, ngramContext: NgramContext,
         timeStampInSeconds: Long, blockPotentiallyOffensive: Boolean
     ) {
-        if (isBlacklisted(suggestion)) return
+        val settings = Settings.getValues()
+        val field = settings.mInputAttributes
+        // Forcing suggestions on does not grant permission to retain the text.
+        if (settings.mIncognitoModeEnabled || !field.mShouldShowSuggestions ||
+            InputTypeUtils.isUriOrEmailType(field.mInputType) || isBlacklisted(suggestion)) return
+        val words = suggestion.splitOnWhitespace().dropLastWhile { it.isEmpty() }
+        if (words.any { isMalformedWord(it) }) return
+
+        // Automatic personal entries have their own opt-in, separate from personalized suggestions.
+        val autoAdd = settings.mAddToPersonalDictionary && words.size == 1 && field.mIsGeneralTextInput
         val preferredGroup = currentlyPreferredDictionaryGroup
         val lowerCasedSuggestion = suggestion.lowercase(preferredGroup.locale)
         val isMainDictWord = preferredGroup.getDict(Dictionary.TYPE_MAIN)?.isValidWord(lowerCasedSuggestion) == true
@@ -407,11 +423,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
         // Record in session boost for personalized ranking across restarts
         // the auto-add to the personal dictionary counts words here too, and is a separate opt-in
-        if (usesPersonalizedDicts || Settings.getValues().mAddToPersonalDictionary)
+        if (settings.mUsePersonalizedDicts || autoAdd)
             sessionWordBoost?.recordWord(suggestion, recordAsAutoCap)
-
-        val words = suggestion.splitOnWhitespace().dropLastWhile { it.isEmpty() }
-        if (words.any { isMalformedWord(it) }) return
 
         // increase / decrease confidence
         if (words.size == 1) // ignore if more than a single word, which only happens with (badly working) spaceAwareGesture
@@ -429,7 +442,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
         var ngramContextForCurrentWord = ngramContext
         for (i in words.indices) {
-            if (isNewUnknownWord) break
+            if (isNewUnknownWord || !settings.mUsePersonalizedDicts) break
             val currentWord = words[i]
             val wasCurrentWordAutoCapitalized = (i == 0) && wasAutoCapitalized
             val targetGroup = groupForLearning(currentWord)
@@ -442,11 +455,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
 
         // Add word to user dictionary if it is in no other dictionary except user history dictionary (i.e. typed again).
-        val sv = Settings.getValues()
-        if (sv.mAddToPersonalDictionary // require the opt-in
-            && dictionaryGroups[0].hasDict(Dictionary.TYPE_USER)
-            && words.size == 1 // only single words
-        ) {
+        if (autoAdd && dictionaryGroups[0].hasDict(Dictionary.TYPE_USER)) {
             addToPersonalDictionaryIfInvalidButInHistory(suggestion, wasAutoCapitalized)
         }
     }
@@ -531,19 +540,24 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         if (userDict.isInDictionary(wordToUse))
             return // already in personal dict
 
-        val threshold = Settings.getValues().mAddToPersonalDictThreshold
+        val settings = Settings.getValues()
+        val threshold = settings.mAddToPersonalDictThreshold
         val count = sessionWordBoost?.getCount(wordToUse) ?: 1
         val canAdd = count >= threshold
 
         if (canAdd) {
+            val session = inputSession
+            val groups = dictionaryGroups
             scope.launch {
                 runCatching {
+                    if (session != inputSession || groups !== dictionaryGroups ||
+                        settings !== Settings.getValues() || isBlacklisted(wordToUse)) return@launch
                     val localeToUse = if (dictionaryGroup.locale.language.isNullOrEmpty()) null else dictionaryGroup.locale
                     UserDictionary.Words.addWord(userDict.mContext, wordToUse, 250, null, localeToUse)
                     userDict.addUnigramEntry(wordToUse, 250, null, 0, false, false, (System.currentTimeMillis() / 1000).toInt())
                     Log.i(TAG, "Added a word to the personal dictionary for locale $localeToUse (typed $count times, threshold $threshold)")
                 }.onFailure {
-                    Log.w(TAG, "Failed to add a word to the personal dictionary", it)
+                    Log.w(TAG, "Failed to add a word to the personal dictionary")
                 }
             }
         }
@@ -647,12 +661,29 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
     }
 
-    // TODO: Revise the way to fusion suggestion results.
+    private enum class Weights(val main: Float, val history: Float, val user: Float, val predictionBoost: Int) {
+        DICTIONARY(1.10f, 0.75f, 1f, 0),
+        CONSERVATIVE(1.05f, 0.85f, 1f, 16),
+        BALANCED(1f, 1f, 1f, 32),
+        PERSONALIZED(0.95f, 1.15f, 1.20f, 48),
+        HIGHLY_PERSONALIZED(0.90f, 1.30f, 1.40f, 64);
+
+        companion object {
+            fun forBalance(balance: Int) = when (balance) {
+                Settings.SUGGESTION_BALANCE_DICTIONARY_FOCUSED -> Weights.DICTIONARY
+                Settings.SUGGESTION_BALANCE_CONSERVATIVE -> Weights.CONSERVATIVE
+                Settings.SUGGESTION_BALANCE_PERSONALIZED -> Weights.PERSONALIZED
+                Settings.SUGGESTION_BALANCE_HIGHLY_PERSONALIZED -> Weights.HIGHLY_PERSONALIZED
+                else -> Weights.BALANCED
+            }
+        }
+    }
+
     override fun getSuggestionResults(
         composedData: ComposedData, ngramContext: NgramContext, keyboard: Keyboard,
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int, inputStyle: Int
     ): SuggestionResults {
-        val proximityInfoHandle = keyboard.proximityInfo.nativeProximityInfo
+        val proximityInfo = keyboard.proximityInfo
         val weightOfLangModelVsSpatialModel = floatArrayOf(Dictionary.NOT_A_WEIGHT_OF_LANG_MODEL_VS_SPATIAL_MODEL)
 
         val dictGroups = dictionaryGroups
@@ -665,7 +696,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             scope.launch {
                 try {
                     suggestionsArray[i] = getSuggestions(composedData, ngramContext, settingsValuesForSuggestion, sessionId,
-                        proximityInfoHandle, weightOfLangModelVsSpatialModel, dictGroups[i])
+                        proximityInfo, weightOfLangModelVsSpatialModel, dictGroups[i])
                 } catch (e: Exception) {
                     Log.e(TAG, "Error querying secondary dictionary for locale ${dictGroups[i].locale}", e)
                 } finally {
@@ -675,13 +706,14 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
         try {
             suggestionsArray[0] = getSuggestions(composedData, ngramContext, settingsValuesForSuggestion, sessionId,
-                proximityInfoHandle, weightOfLangModelVsSpatialModel, dictGroups[0])
+                proximityInfo, weightOfLangModelVsSpatialModel, dictGroups[0])
         } catch (e: Exception) {
             Log.e(TAG, "Error querying primary dictionary for locale ${dictGroups[0].locale}", e)
         }
         val suggestionResults = SuggestionResults(
             SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext, false
         )
+        suggestionResults.mainDictionaryWeight = Weights.forBalance(Settings.getValues().mSuggestionBalance).main
         waitForOtherDicts?.await(120, TimeUnit.MILLISECONDS)
 
         suggestionsArray.forEach {
@@ -728,7 +760,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     private fun getSuggestions(
         composedData: ComposedData, ngramContext: NgramContext,
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int,
-        proximityInfoHandle: Long, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
+        proximityInfo: ProximityInfo, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
     ): List<SuggestedWordInfo> {
         val suggestions = ArrayList<SuggestedWordInfo>()
         if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT && composedData.mTypedWord.isEmpty()) {
@@ -742,14 +774,14 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         val weightForLocale = dictGroup.getWeightForLocale(dictionaryGroups, composedData.mIsBatchMode)
         for (dictType in DictionaryFacilitator.ALL_DICTIONARY_TYPES) {
             val dictionary = dictGroup.getDict(dictType) ?: continue
-            var dictionarySuggestions = dictionary.getSuggestions(composedData, ngramContext, proximityInfoHandle,
+            var dictionarySuggestions = dictionary.getSuggestions(composedData, ngramContext, proximityInfo,
                 settingsValuesForSuggestion, sessionId, weightForLocale, weightOfLangModelVsSpatialModel
             )
             // If next-word suggestions with multi-word ngram context yielded no results (e.g. main/history dict has no 3-gram/4-gram match),
             // back off to single preceding word (bigram) context.
             if (composedData.mTypedWord.isEmpty() && (dictionarySuggestions == null || dictionarySuggestions.isEmpty()) && ngramContext.prevWordCount > 1) {
                 val backoffContext = ngramContext.singlePrevWordContext
-                val backoffSuggestions = dictionary.getSuggestions(composedData, backoffContext, proximityInfoHandle,
+                val backoffSuggestions = dictionary.getSuggestions(composedData, backoffContext, proximityInfo,
                     settingsValuesForSuggestion, sessionId, weightForLocale, weightOfLangModelVsSpatialModel
                 )
                 if (!backoffSuggestions.isNullOrEmpty()) {
@@ -1027,7 +1059,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
     override fun isLowercaseFormMainDictWord(word: String): Boolean = dictionaryGroups.any { it.isLowercaseFormMainDictWord(word) }
 
-    // this is unused, so leave it for now (redirecting to isValidWord seems to defeat the purpose...)
+    // Query the dictionaries directly. Spelling caches can also contain learned entries.
     override fun isValidSuggestionWord(word: String): Boolean {
         return isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, dictionaryGroups[0])
     }

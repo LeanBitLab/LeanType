@@ -2,6 +2,7 @@
 
 package helium314.keyboard.latin.dictionary
 
+import com.android.inputmethod.keyboard.ProximityInfo
 import helium314.keyboard.event.HangulCombiner
 import helium314.keyboard.latin.NgramContext
 import helium314.keyboard.latin.SuggestedWords
@@ -35,7 +36,7 @@ class KoreanDictionary(
     override fun getSuggestions(
         composedData: ComposedData,
         ngramContext: NgramContext,
-        proximityInfoHandle: Long,
+        proximityInfo: ProximityInfo,
         settingsValuesForSuggestion: SettingsValuesForSuggestion,
         sessionId: Int,
         weightForLocale: Float,
@@ -49,7 +50,7 @@ class KoreanDictionary(
         val suggestions = mDictionary.getSuggestions(
             processedData,
             ngramContext,
-            proximityInfoHandle,
+            proximityInfo,
             settingsValuesForSuggestion,
             sessionId,
             weightForLocale,

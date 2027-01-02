@@ -9,7 +9,9 @@ import android.text.TextUtils
 import android.util.LruCache
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import helium314.keyboard.keyboard.Keyboard
+import helium314.keyboard.keyboard.SwipeTypingProximity
 import helium314.keyboard.latin.BuildConfig
+import helium314.keyboard.latin.DirectionalRanker.Decision
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.calculator.MathEvaluator
 import helium314.keyboard.latin.common.ComposedData
@@ -21,6 +23,7 @@ import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_AUTO_CORR
 import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_REMOVE_PREVIOUSLY_REJECTED_SUGGESTION
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.gesture.SwipeDecoder
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.suggestions.SuggestionStripView
@@ -96,9 +99,15 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                       isCorrectionEnabled: Boolean, sequenceNumber: Int): SuggestedWords {
         val typedWordString = wordComposer.typedWord
         val resultsArePredictions = !wordComposer.isComposingWord()
-        val suggestionResults = if (typedWordString.isEmpty())
+        val version = if (wordComposer.hasDirectionalInput()) wordComposer.directionVersion else -1L
+        val composed = when {
+            typedWordString.isEmpty() -> null
+            version < 0 -> wordComposer.getComposedDataSnapshot()
+            else -> wordComposer.getComposedDataSnapshot(keyboard.directionalLayout)
+        }
+        val suggestionResults = if (composed == null)
                 getNextWordSuggestions(ngramContext, keyboard, inputStyleIfNotPrediction, settingsValuesForSuggestion)
-            else mDictionaryFacilitator.getSuggestionResults(wordComposer.getComposedDataSnapshot(), ngramContext, keyboard,
+            else mDictionaryFacilitator.getSuggestionResults(composed, ngramContext, keyboard,
                 settingsValuesForSuggestion, SESSION_ID_TYPING, inputStyleIfNotPrediction)
         // filter out blacklisted words
         suggestionResults.removeAll { mDictionaryFacilitator.isBlacklisted(it.mWord) }
@@ -116,23 +125,43 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val capitalizedTypedWord = capitalize(typedWordString, keyboardShiftMode == WordComposer.CAPS_MODE_MANUAL_SHIFT_LOCKED,
             keyboardShiftMode == WordComposer.CAPS_MODE_MANUAL_SHIFTED, mDictionaryFacilitator.mainLocale)
 
-        // store the original SuggestedWordInfo for typed word, as it will be removed
-        // we may want to re-add it in case auto-correction happens, so that the original word can at least be selected
+        val directions = composed?.directions?.takeIf {
+            DirectionalRanker.supports(mDictionaryFacilitator.currentLocale.language)
+        }
+        val confirmed = if (directions != null) DirectionalRanker.preferMainCorrections(suggestionsContainer) else null
+        // Keep the original dictionary entry so the user can still choose it.
         val typedWordFirstOccurrenceWordInfo = suggestionsContainer.firstOrNull { it.mWord == capitalizedTypedWord }
+        // Look before deduplication. History can mask a dictionary match or its capitalization.
+        val recovered = if (directions != null && trailingSingleQuotesCount == 0 && capitalizedTypedWord == typedWordString)
+            correctionMaskedByHistory(typedWordString, typedWordFirstOccurrenceWordInfo, wordComposer.wasAutoCapitalized(),
+                directions, suggestionsContainer, suggestionResults.mainDictionaryWeight)
+        else null
         val firstOccurrenceOfTypedWordInSuggestions = SuggestedWordInfo.removeDupsAndTypedWord(capitalizedTypedWord, suggestionsContainer)
         if (capitalizedTypedWord == typedWordString && !wordComposer.wasShiftedNoLock()
             && !wordComposer.wasAutoCapitalized() && !wordComposer.isAllUpperCase()) {
             removeTitleCaseVariants(typedWordFirstOccurrenceWordInfo, suggestionsContainer, mDictionaryFacilitator.currentLocale)
         }
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
-        promoteMissingApostropheContraction(typedWordString.dropLast(trailingSingleQuotesCount),
-            typedWordFirstOccurrenceWordInfo, suggestionsContainer)
-        promoteLikelySlip(typedWordString.dropLast(trailingSingleQuotesCount),
-            typedWordFirstOccurrenceWordInfo, suggestionsContainer)
-        promoteSwappedLetters(typedWordString.dropLast(trailingSingleQuotesCount),
-            typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+        val spelling = typedWordString.dropLast(trailingSingleQuotesCount)
+        promoteMissingApostropheContraction(spelling, typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+        val decision = when {
+            directions == null -> {
+                promoteLikelySlip(spelling, typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+                promoteSwappedLetters(spelling, typedWordFirstOccurrenceWordInfo, suggestionsContainer)
+                Decision.DEFAULT
+            }
+            trailingSingleQuotesCount > 0 || spelling.lowercase(Locale.ROOT) in COMMON_CONTRACTIONS -> Decision.DEFAULT
+            recovered != null -> {
+                suggestionsContainer.removeAll { it.mWord == recovered.mWord }
+                suggestionsContainer.add(0, recovered)
+                Decision.REPLACE
+            }
+            else -> DirectionalRanker.rank(spelling, typedWordFirstOccurrenceWordInfo,
+                wordComposer.wasAutoCapitalized(), directions, suggestionsContainer,
+                mainWeight = suggestionResults.mainDictionaryWeight, confirmed = confirmed)
+        }
         promoteExactShortcut(suggestionsContainer)
-        applyCapitalSlipCasing(typedWordString.dropLast(trailingSingleQuotesCount),
+        applyCapitalSlipCasing(spelling,
             typedWordFirstOccurrenceWordInfo, suggestionsContainer)
         val ruleApplies = trailingSingleQuotesCount == 0
                 && promoteRuleCorrection(typedWordString, typedWordFirstOccurrenceWordInfo, suggestionsContainer)
@@ -140,10 +169,20 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val sureCorrection = ruleApplies || typedWordFirstOccurrenceWordInfo == null && trailingSingleQuotesCount == 0
                 && promoteNumberSlip(typedWordString, keyboard, suggestionsContainer)
 
+        // Use the same snapshot as the dictionary, even outside the fitted languages.
+        val strokes = composed?.directions
+        val leading = suggestionsContainer.firstOrNull()
+        val shortcutSupported = if (strokes == null || sureCorrection || !isCorrectionEnabled) null
+        else (leading ?: suggestionResults.firstOrNull())?.let { candidate ->
+            DictionaryShortcut.allows(capitalizedTypedWord, candidate) { index, from, to ->
+                DirectionalRanker.supportsStroke(strokes, index, from, to)
+            }
+        }
+
         val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
             trailingSingleQuotesCount,
             capitalizedTypedWord,
-            suggestionsContainer.firstOrNull(),
+            leading,
             {
                 val first = suggestionsContainer.firstOrNull() ?: suggestionResults.first()
                 val suggestions = getNextWordSuggestions(ngramContext, keyboard, inputStyleIfNotPrediction, settingsValuesForSuggestion)
@@ -156,9 +195,11 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,
             typedWordFirstOccurrenceWordInfo,
-            sureCorrection
+            decision,
+            sureCorrection,
+            shortcutSupported
         ) { first, second -> ShortWordGuard.areNeighborKeys(keyboard, first, second) }
-         val typedWordInfo = SuggestedWordInfo(capitalizedTypedWord, "", SuggestedWordInfo.MAX_SCORE,
+        val typedWordInfo = SuggestedWordInfo(capitalizedTypedWord, "", SuggestedWordInfo.MAX_SCORE,
             SuggestedWordInfo.KIND_TYPED, typedWordFirstOccurrenceWordInfo?.mSourceDict ?: Dictionary.DICTIONARY_USER_TYPED,
             SuggestedWordInfo.NOT_AN_INDEX , SuggestedWordInfo.NOT_A_CONFIDENCE)
         if (!TextUtils.isEmpty(capitalizedTypedWord)) {
@@ -233,7 +274,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val indexOfTypedWord = if (hasAutoCorrection) 2 else 1
         val centerTypedWord = Settings.getValues().mCenterSuggestionTextToEnter || Settings.getValues().mCenterTypedWord
         if ((hasAutoCorrection || (centerTypedWord && !wordComposer.isResumed())
-                || capitalizedTypedWord != wordComposer.typedWord)
+                || capitalizedTypedWord != typedWordString)
             && suggestionsList.size >= indexOfTypedWord && !TextUtils.isEmpty(capitalizedTypedWord)) {
             if (typedWordFirstOccurrenceWordInfo != null) {
                 addDebugInfo(typedWordFirstOccurrenceWordInfo, capitalizedTypedWord)
@@ -247,7 +288,40 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         }
         val isTypedWordValid = firstOccurrenceOfTypedWordInSuggestions > -1 || (!resultsArePredictions && !allowsToBeAutoCorrected)
         return SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions,
-            typedWordInfo, isTypedWordValid, hasAutoCorrection, false, inputStyle, sequenceNumber)
+            typedWordInfo, isTypedWordValid, hasAutoCorrection, false, inputStyle, sequenceNumber).also {
+                it.directionVersion = version
+            }
+    }
+
+    // History is learned from committed text, including earlier misses. It can also supply
+    // a lowercase variant of a contraction even when the literal itself has never been learned.
+    private fun correctionMaskedByHistory(typed: String, literal: SuggestedWordInfo?, autoCaps: Boolean,
+                                          data: IntArray, candidates: List<SuggestedWordInfo>,
+                                          mainWeight: Float): SuggestedWordInfo? {
+        if (literal != null && literal.mSourceDict.mDictType != Dictionary.TYPE_USER_HISTORY) return null
+        val locale = mDictionaryFacilitator.currentLocale
+        if (locale.language != "en" || typed.length < 3 || !autoCaps && typed.any { it.isUpperCase() }) return null
+        val learned = literal ?: candidates.firstOrNull { entry ->
+            entry.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY &&
+                entry.mWord.length == typed.length && entry.mWord[0].isLowerCase() &&
+                candidates.any { main -> main.mSourceDict.mDictType == Dictionary.TYPE_MAIN &&
+                    main.mWord.firstOrNull()?.isUpperCase() == true && main.mWord.equals(entry.mWord, ignoreCase = true) }
+        } ?: return null
+        // Consult the dictionaries directly. The spelling cache can include learned words.
+        if (learned.mSourceDict.mLocale != locale || mDictionaryFacilitator.localesAndConfidences() != null ||
+            candidates.any { isExactShortcut(it) || it.isKindOf(SuggestedWordInfo.KIND_WHITELIST) ||
+                it.mWord == learned.mWord && it.mSourceDict.mDictType != Dictionary.TYPE_USER_HISTORY } ||
+            mDictionaryFacilitator.isValidSuggestionWord(learned.mWord.lowercase(locale))) return null
+
+        val main = candidates.filterTo(ArrayList()) {
+            it.mSourceDict.mDictType == Dictionary.TYPE_MAIN && it.mSourceDict.mLocale == locale
+        }
+        SuggestedWordInfo.removeDupsAndTypedWord(typed, main)
+        val decision = DirectionalRanker.rank(typed, null, autoCaps, data, main, learned = true, mainWeight = mainWeight)
+        if (!decision.requestsCorrection) return null
+        val chosen = main.first()
+        if (literal == null && !chosen.mWord.equals(learned.mWord, ignoreCase = true)) return null
+        return chosen
     }
 
     /** Puts the fixed correction of the typed word first, see [CorrectionRules]. */
@@ -290,8 +364,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
     }
 
     // returns [allowsToBeAutoCorrected, hasAutoCorrection]
-    // public for testing
-    fun shouldBeAutoCorrected(
+    internal fun shouldBeAutoCorrected(
         trailingSingleQuotesCount: Int,
         typedWordString: String,
         firstSuggestionInContainer: SuggestedWordInfo?,
@@ -301,11 +374,14 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         suggestionResults: SuggestionResults,
         firstOccurrenceOfTypedWordInSuggestions: Int,
         typedWordInfo: SuggestedWordInfo?,
+        directionalCorrection: Decision = Decision.DEFAULT,
         sureCorrection: Boolean = false,
         shortcutSupported: Boolean? = null,
         areNeighborKeys: (Char, Char) -> Boolean = { _, _ -> false }
     ): Pair<Boolean, Boolean> {
         val consideredWord = typedWordString.dropLast(trailingSingleQuotesCount)
+        if (directionalCorrection == Decision.KEEP && !sureCorrection &&
+            firstSuggestionInContainer?.let(::isExactShortcut) != true) return (typedWordInfo == null) to false
         val firstAndTypedEmptyInfos by lazy { getEmptyWordSuggestions() }
 
         // Use cached scoreLimit to avoid repeated Settings lookups in hot path.
@@ -322,7 +398,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         // We allow auto-correction if whitelisting is not required or the word is whitelisted,
         // or if the word had more than one char and was not suggested.
         val allowsToBeAutoCorrected: Boolean
-        if (SHOULD_AUTO_CORRECT_USING_NON_WHITE_LISTED_SUGGESTION
+        if (directionalCorrection.requestsCorrection || SHOULD_AUTO_CORRECT_USING_NON_WHITE_LISTED_SUGGESTION
                 || firstSuggestionInContainer?.isKindOf(SuggestedWordInfo.KIND_WHITELIST) == true
                 || (firstSuggestionInContainer != null && isExactShortcut(firstSuggestionInContainer))
                 || (consideredWord.length > 1
@@ -368,7 +444,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             // certainly intentional (and careful input)
             || (wordComposer.isMostlyCaps() && !wordComposer.isAllUpperCase() && !capitalSlip) // We never auto-correct when suggestions are resumed because it would be unexpected
             || wordComposer.isResumed() // If we don't have a main dictionary, we never want to auto-correct. The reason
-            || (isDeveloperTokenOrSpecialSyntax(consideredWord) && !capitalSlip)
+            || (isDeveloperTokenOrSpecialSyntax(consideredWord) && !capitalSlip && directionalCorrection != Decision.REPAIR_DELIMITER)
             // a symbol at the end is typed on purpose, as in "%date%", and a correction would drop it
             || (consideredWord.lastOrNull()?.let { it in "%#$~^" } == true
                 && firstSuggestionInContainer?.let { isExactShortcut(it) } != true)
@@ -397,6 +473,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 return true to true
             }
 
+            if (RevertedCorrectionHistory.isRecentlyReverted(consideredWord, firstSuggestion.mWord)) {
+                return true to false
+            }
             val lowerConsidered = consideredWord.lowercase(Locale.ROOT)
             val expectedContraction = COMMON_CONTRACTIONS[lowerConsidered]
             if (expectedContraction != null && typedWordInfo == null) {
@@ -407,9 +486,15 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 }
             }
 
+            // Preserve a valid command or path component even if replacing its separator
+            // would also produce a dictionary word.
+            if (directionalCorrection == Decision.REPAIR_DELIMITER &&
+                SwipeTypingProximity.isPathSeparator(consideredWord.first().code) &&
+                mDictionaryFacilitator.isValidSpellingWord(consideredWord.substring(1))) return true to false
+
             // Short words not in the dictionary (e.g. Ab, yt, tg, idk) are often slang or abbreviations: only
             // correct them if there is other evidence than a similar common word, see ShortWordGuard
-            if (typedWordInfo == null && consideredWord.length <= ShortWordGuard.LENGTH) {
+            if (!directionalCorrection.requestsCorrection && typedWordInfo == null && consideredWord.length <= ShortWordGuard.LENGTH) {
                 val isExactOrCaseMatch = firstSuggestion.mWord.equals(consideredWord, ignoreCase = true)
                 val isUserHistory = firstSuggestion.mSourceDict?.mDictType == Dictionary.TYPE_USER_HISTORY
                 val isWhitelist = firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
@@ -446,11 +531,6 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 return true to false
             }
 
-            // Suppress repeating auto-corrections recently reverted by the user (Issue #415)
-            if (RevertedCorrectionHistory.isRecentlyReverted(consideredWord, firstSuggestion.mWord)) {
-                return true to false
-            }
-
             // The user mapped exactly this typed word to a word in the personal dictionary ("fir" -> "for"),
             // so correct it even when the typed word is valid or short
             if (isExactShortcut(firstSuggestion)) {
@@ -464,7 +544,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 return true to false
             }
 
-            if (!AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord, mAutoCorrectionThreshold)) {
+            // Only relax the default strength for a clear, aligned repair.
+            // The stricter setting, explicit vetoes and dictionary checks still apply.
+            val threshold = if (directionalCorrection == Decision.RESTORE && typedWordInfo == null &&
+                mAutoCorrectionThreshold == Defaults.PREF_AUTO_CORRECT_THRESHOLD)
+                mAutoCorrectionThreshold * .5f else mAutoCorrectionThreshold
+            if (!AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord, threshold)) {
                 // Score is too low for autocorrect — but for long words, the normalized score
                 // formula penalizes proportionally (weight = 1 - editDist/len), so a single typo
                 // in a 12-char word gets unfairly suppressed. Use a relaxed threshold for long words.
@@ -489,7 +574,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             // form to allow auto-correcting to it in this language. For details of how this
             // is determined, see #isAllowedByAutoCorrectionWithSpaceFilter.
             val allowed = isAllowedByAutoCorrectionWithSpaceFilter(firstSuggestion)
-            if (allowed && typedWordInfo != null && typedWordInfo.mScore > scoreLimit) {
+            if (allowed && !directionalCorrection.requestsCorrection && typedWordInfo != null && typedWordInfo.mScore > scoreLimit) {
                 val isExactOrCaseMatch = firstSuggestion.mWord.equals(typedWordString, ignoreCase = true)
                 val isWhitelist = firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
                 val isDiacriticMatch = isSameIgnoringAccents(firstSuggestion.mWord, typedWordString)
@@ -558,9 +643,10 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         settingsValuesForSuggestion: SettingsValuesForSuggestion,
         inputStyle: Int, sequenceNumber: Int
     ): SuggestedWords {
-        val pointers = wordComposer.getComposedDataSnapshot().mInputPointers
+        val composed = wordComposer.getComposedDataSnapshot()
+        val pointers = composed.mInputPointers
         val suggestionResults = if (SwipeDecoder.libraryDecides()) mDictionaryFacilitator.getSuggestionResults(
-            wordComposer.getComposedDataSnapshot(), ngramContext, keyboard,
+            composed, ngramContext, keyboard,
             settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle
         ) else builtInSwipeResults(pointers, ngramContext, keyboard)
         // filter out blacklisted words
@@ -786,22 +872,26 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
 
         // public for testing
         fun removeTitleCaseVariants(typedWordInfo: SuggestedWordInfo?, candidates: MutableList<SuggestedWordInfo>, currentLocale: Locale) {
-            val lowercaseEntries = candidates.filter { it.mWord.none { c -> c.isUpperCase() } }
-                .let { if (typedWordInfo != null) it + typedWordInfo else it }
+            if (candidates.none { it.mWord.isNotEmpty() && it.mWord[0].isUpperCase() }) return
+            val lowercaseEntries = candidates.filterTo(ArrayList(candidates.size + 1)) {
+                it.mWord.none { c -> c.isUpperCase() }
+            }
+            if (typedWordInfo != null) lowercaseEntries.add(typedWordInfo)
             if (lowercaseEntries.isEmpty()) return
             candidates.removeAll { info ->
                 val word = info.mWord
                 if (word.isEmpty() || !word[0].isUpperCase()) return@removeAll false
                 // a correction the dictionary asks for, like "i" to "I" (#961)
                 if (info.isKindOf(SuggestedWordInfo.KIND_WHITELIST)) return@removeAll false
-                val hasMoreCapitals = word.drop(1).any { it.isUpperCase() }
+                val hasMoreCapitals = hasCapitalAfterFirst(word)
                 // all caps ("NOW") is only dropped below when its lowercase form is at least as likely, so "OK" stays
                 val isAllCaps = hasMoreCapitals && word.none { it.isLowerCase() }
                 if (hasMoreCapitals && !isAllCaps) return@removeAll false
                 val locale = info.mSourceDict.mLocale
                 // lowercase with ROOT too, as e.g. Turkish lowercases "I" to dotless "ı"
-                val lowercaseForms = setOf(word.lowercase(Locale.ROOT), word.lowercase(locale ?: Locale.ROOT))
-                lowercaseEntries.any { it.mWord in lowercaseForms
+                val root = word.lowercase(Locale.ROOT)
+                val local = if (locale == null || locale == Locale.ROOT) root else word.lowercase(locale)
+                lowercaseEntries.any { (it.mWord == root || it.mWord == local)
                         && (it.mSourceDict.mLocale == locale || locale != currentLocale)
                         && (!isAllCaps || it.mScore >= info.mScore) }
             }
@@ -897,13 +987,15 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 first.mSourceDict, first.mIndexOfTouchPointOfSecondWord, first.mAutoCommitFirstWordConfidence))
         }
 
-        /** Letters with exactly one capital after the first one: "chanGs", "ChanGs", "THe" */
+        private fun hasCapitalAfterFirst(word: String) = (1 until word.length).any { word[it].isUpperCase() }
+
+        /** Words such as "chanGs", "ChanGs" and "THe" have exactly one capital after the first letter. */
         private fun isCapitalSlip(word: String) = word.length >= 3 && word.all { it.isLetter() || it == '\'' }
-                && word.drop(1).count { it.isUpperCase() } == 1
+                && (1 until word.length).count { word[it].isUpperCase() } == 1
 
         /** No capitals besides a first one the typed word has too, so no name like "iPhone" or "McDonald" */
         private fun isOrdinaryWordFor(typed: String, word: String) =
-            word.isNotEmpty() && word.drop(1).none { it.isUpperCase() } && (typed[0].isUpperCase() || !word[0].isUpperCase())
+            word.isNotEmpty() && !hasCapitalAfterFirst(word) && (typed[0].isUpperCase() || !word[0].isUpperCase())
 
         /** Suggestions for "THe" or "ChanGs" come in lowercase, keep the first capital the user typed */
         private fun applyCapitalSlipCasing(typed: String, typedWordInfo: SuggestedWordInfo?,
@@ -985,19 +1077,16 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 || keyboardShiftMode == WordComposer.CAPS_MODE_MANUAL_SHIFT_LOCKED
             val shouldMakeSuggestionsOnlyFirstCharCapitalized = wordComposer.isOrWillBeOnlyFirstCharCapitalized()
                 || keyboardShiftMode == WordComposer.CAPS_MODE_MANUAL_SHIFTED
-            val suggestionsContainer = ArrayList(results)
-            val suggestionsCount = suggestionsContainer.size
-            if (shouldMakeSuggestionsOnlyFirstCharCapitalized || shouldMakeSuggestionsAllUpperCase || 0 != trailingSingleQuotesCount) {
-                for (i in 0 until suggestionsCount) {
-                    val wordInfo = suggestionsContainer[i]
-                    val wordLocale = wordInfo.mSourceDict.mLocale
-                    val transformedWordInfo = getTransformedSuggestedWordInfo(
-                        wordInfo, wordLocale ?: defaultLocale,
-                        shouldMakeSuggestionsAllUpperCase, shouldMakeSuggestionsOnlyFirstCharCapitalized,
-                        trailingSingleQuotesCount
-                    )
-                    suggestionsContainer[i] = transformedWordInfo
-                }
+            // Leave room for the typed word and the copy shown alongside a correction.
+            val suggestionsContainer = ArrayList<SuggestedWordInfo>(results.size + 2)
+            val transform = shouldMakeSuggestionsOnlyFirstCharCapitalized || shouldMakeSuggestionsAllUpperCase ||
+                trailingSingleQuotesCount != 0
+            for (info in results) {
+                suggestionsContainer.add(if (transform) getTransformedSuggestedWordInfo(
+                    info, info.mSourceDict.mLocale ?: defaultLocale,
+                    shouldMakeSuggestionsAllUpperCase, shouldMakeSuggestionsOnlyFirstCharCapitalized,
+                    trailingSingleQuotesCount
+                ) else info)
             }
             return suggestionsContainer
         }

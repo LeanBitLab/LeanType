@@ -2,6 +2,9 @@
 
 package helium314.keyboard.latin.common
 
+import helium314.keyboard.keyboard.SwipeTypingProximity
+import helium314.keyboard.latin.define.DecoderSpecificConstants.DICTIONARY_MAX_WORD_LENGTH
+
 class NativeSuggestOptions {
     companion object {
         // Need to update suggest_options.h when you add, remove or reorder options.
@@ -14,6 +17,19 @@ class NativeSuggestOptions {
     }
 
     private val mOptions = IntArray(OPTIONS_SIZE)
+    private var extended: IntArray? = null
+
+    // Reuse per dictionary session, under BinaryDictionary's session lock. No extra JNI call.
+    internal fun forTyping(directions: IntArray?, inputSize: Int): IntArray {
+        if (directions == null || inputSize !in 1..DICTIONARY_MAX_WORD_LENGTH) return mOptions
+        val length = inputSize * SwipeTypingProximity.STRIDE
+        if (directions.size < length) return mOptions
+        val buffer = extended ?: IntArray(OPTIONS_SIZE + DICTIONARY_MAX_WORD_LENGTH * SwipeTypingProximity.STRIDE)
+            .also { extended = it }
+        mOptions.copyInto(buffer)
+        directions.copyInto(buffer, OPTIONS_SIZE, endIndex = length)
+        return buffer
+    }
 
     fun setIsGesture(value: Boolean) {
         setBooleanOption(IS_GESTURE, value)
@@ -36,9 +52,6 @@ class NativeSuggestOptions {
         // native code by SuggestOptions#weightForLocale().
         setIntegerOption(WEIGHT_FOR_LOCALE_IN_THOUSANDS, (value * 1000).toInt())
     }
-
-    val options: IntArray
-        get() = mOptions
 
     private fun setBooleanOption(key: Int, value: Boolean) {
         mOptions[key] = if (value) 1 else 0

@@ -3,6 +3,9 @@ package helium314.keyboard
 
 import kotlin.test.assertNotEquals
 import org.robolectric.annotation.GraphicsMode
+import helium314.keyboard.keyboard.FlickStroke
+import helium314.keyboard.keyboard.SwipeTypingProximity
+import helium314.keyboard.keyboard.evidence
 import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.KeyboardTheme
 import android.view.ContextThemeWrapper
@@ -36,6 +39,7 @@ import helium314.keyboard.latin.PhysicalKeyChoices
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutType.Companion.toExtraValue
@@ -66,6 +70,13 @@ import helium314.keyboard.latin.utils.POPUP_KEYS_ORDER_DEFAULT
 import helium314.keyboard.latin.common.Constants.Separators
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import android.view.MotionEvent
+import helium314.keyboard.keyboard.KeyDetector
+import helium314.keyboard.keyboard.KeyboardActionListener
+import helium314.keyboard.keyboard.PointerTracker
+import helium314.keyboard.keyboard.internal.DrawingProxy
+import helium314.keyboard.latin.R
+import org.mockito.Mockito.mock
 
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [
@@ -574,6 +585,98 @@ f""", // no newline at the end
         }
     }
 
+    private fun mixedFlickKeyboard(): Keyboard {
+        val name = LayoutUtilsCustom.getLayoutName("mixed", LayoutType.MAIN, Locale.ENGLISH)
+        val file = LayoutUtilsCustom.getLayoutFile(name, LayoutType.MAIN, latinIME)
+        try {
+            file.writeText("q\nw\ne\n\na\nh !swipe_n!abc !swipe_e!p !swipe_w!\nd\n\nz\nx\nc")
+            LayoutUtilsCustom.onLayoutFileChanged()
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
+            return buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, flickTyping = true).first
+        } finally {
+            file.delete()
+            LayoutUtilsCustom.onLayoutFileChanged()
+        }
+    }
+
+    @Test fun flicksUseTheReleasePositionAndCancelWithoutOutput() {
+        val board = mixedFlickKeyboard()
+        val key = board.sortedKeys.first { it.code == 'h'.code }
+        val detector = object : KeyDetector(0f, 0f) {
+            var hits = 0
+            override fun detectHitKey(x: Int, y: Int): Key? {
+                hits++
+                return super.detectHitKey(x, y)
+            }
+        }.apply { setKeyboard(board, 0f, 0f) }
+        val attrs = latinIME.obtainStyledAttributes(null, R.styleable.MainKeyboardView, 0, R.style.MainKeyboardView)
+        PointerTracker.init(attrs, null, mock(DrawingProxy::class.java))
+        attrs.recycle()
+        val output = mutableListOf<String?>()
+        PointerTracker.setKeyboardActionListener(object : KeyboardActionListener.Adapter() {
+            override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+                output.add(Character.toChars(primaryCode).concatToString())
+            }
+            override fun onTextInput(text: String?) { output.add(text) }
+        })
+        val tracker = PointerTracker.getPointerTracker(0)
+        var start = 1000L
+        fun send(action: Int, dx: Int = 0, dy: Int = 0) {
+            if (action == MotionEvent.ACTION_DOWN) start += 300
+            val event = MotionEvent.obtain(start, start + if (action == MotionEvent.ACTION_DOWN) 0 else 30,
+                action, key.x + key.width / 2f + dx, key.y + key.height / 2f + dy, 0)
+            tracker.processMotionEvent(event, detector)
+            event.recycle()
+        }
+        send(MotionEvent.ACTION_DOWN)
+        assertEquals(1, detector.hits)
+        send(MotionEvent.ACTION_UP, 80)
+        send(MotionEvent.ACTION_DOWN)
+        send(MotionEvent.ACTION_MOVE, 80)
+        send(MotionEvent.ACTION_UP, 0, -80)
+        send(MotionEvent.ACTION_DOWN)
+        send(MotionEvent.ACTION_UP, -80)
+        send(MotionEvent.ACTION_DOWN)
+        send(MotionEvent.ACTION_MOVE, 80)
+        send(MotionEvent.ACTION_CANCEL)
+        send(MotionEvent.ACTION_DOWN)
+        send(MotionEvent.ACTION_UP)
+        assertEquals(listOf<String?>("p", "abc", "h"), output)
+    }
+
+    @Test fun fixedFlickShortcutsKeepTheirActionAndRespectExplicitLabels() {
+        val prefs = latinIME.prefs()
+        val original = prefs.getString(Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES, null)
+        try {
+            prefs.edit { putString(Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES, "COPY,${KeyCode.CLIPBOARD_CUT},null") }
+            clearCustomToolbarKeyCodes()
+            val labels = listOf("!swipe_n!_|!code/key_clipboard_copy", "!swipe_e!copy",
+                "!swipe_s!_", "!swipe_w!←|!code/key_word_left", "!swipe_ne!")
+            val flicks = checkNotNull(KeyFlick.parse(labels, params, false, Locale.ENGLISH))
+            val fixed = checkNotNull(flicks[FlickDirection.N.ordinal])
+            assertEquals(KeyCode.CLIPBOARD_COPY, fixed.code)
+            assertEquals("copy", fixed.icon)
+            assertEquals(latinIME.getString(R.string.copy), fixed.description(latinIME))
+            assertEquals(KeyCode.CLIPBOARD_CUT, flicks[FlickDirection.E.ordinal]?.code)
+            assertEquals("_", flicks[FlickDirection.S.ordinal]?.label)
+            assertEquals("←", flicks[FlickDirection.W.ordinal]?.label)
+            assertEquals(KeyCode.WORD_LEFT, flicks[FlickDirection.W.ordinal]?.code)
+            assertEquals(KeyCode.NOT_SPECIFIED, flicks[FlickDirection.NE.ordinal]?.code)
+        } finally {
+            prefs.edit { putString(Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES, original) }
+            clearCustomToolbarKeyCodes()
+        }
+    }
+
+    @Test fun generatedFlicksAreSharedByPreviewAndTouch() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, flickTyping = true).first
+        val key = checkNotNull(board.getKey('q'.code))
+        val actions = checkNotNull(KeyFlick.allOf(key, board))
+        assertEquals('Q'.code, actions[FlickDirection.S.ordinal]?.code)
+        assertTrue(actions === KeyFlick.allOf(key, board))
+    }
+
     @Test fun `flicks in a layout are parsed, and never become popups or hints`() {
         val labels = listOf("!swipe_n!\u00e4", "x", "!swipe_NE!undo", "!swipe_w!", "!swipe_q!z", "!swipe_s!a|!code/-10017")
         val flicks = KeyFlick.parse(labels, params, true, Locale.GERMAN)!!
@@ -752,6 +855,182 @@ f""", // no newline at the end
         }
     }
 
+    @Test fun twoHandsTrackerKeepsTheArmedVectorAndClearsItForATap() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, true).first
+        val detector = KeyDetector(0f, 0f).apply { setKeyboard(board, 0f, 0f) }
+        val attrs = latinIME.obtainStyledAttributes(null, R.styleable.MainKeyboardView, 0, R.style.MainKeyboardView)
+        PointerTracker.init(attrs, null, mock(DrawingProxy::class.java))
+        attrs.recycle()
+        val sent = mutableListOf<Pair<Int, IntArray>>()
+        PointerTracker.setKeyboardActionListener(object : KeyboardActionListener.Adapter() {
+            override fun onDirectionalInput(code: Int, x: Int, y: Int, alternatives: IntArray?) {
+                sent.add(code to checkNotNull(alternatives))
+            }
+        })
+        val tracker = PointerTracker.getPointerTracker(0)
+        var start = 1000L
+        for (key in board.sortedKeys.filter { it.code == 'h'.code }) {
+            val x = key.x + key.width / 2
+            val y = key.y + key.height / 2
+            fun send(action: Int, time: Long, dx: Int = 0, dy: Int = 0) {
+                val event = MotionEvent.obtain(start, start + time, action, (x + dx).toFloat(), (y + dy).toFloat(), 0)
+                tracker.processMotionEvent(event, detector)
+                event.recycle()
+            }
+            send(MotionEvent.ACTION_DOWN, 0)
+            send(MotionEvent.ACTION_MOVE, 30, 60, 24)
+            send(MotionEvent.ACTION_MOVE, 45, 1, 0)
+            send(MotionEvent.ACTION_UP, 60)
+            val (code, row) = sent.single()
+            assertEquals('p'.code, code)
+            assertTrue(SwipeTypingProximity.cost(row, 0, 'y'.code) < SwipeTypingProximity.cost(row, 0, 'b'.code))
+            sent.clear()
+            start += 300
+            send(MotionEvent.ACTION_DOWN, 0)
+            send(MotionEvent.ACTION_UP, 60)
+            assertEquals('h'.code, sent.single().first)
+            val tap = sent.single().second
+            assertEquals(board.directionalLayout, tap.last())
+            assertTrue(tap.sliceArray(1 until tap.lastIndex).all { it == 0 })
+            sent.clear()
+            start += 300
+
+            fun batch(reach: Int) {
+                send(MotionEvent.ACTION_DOWN, 0)
+                val move = MotionEvent.obtain(start, start + 10, MotionEvent.ACTION_MOVE,
+                    (x + reach).toFloat(), y.toFloat(), 0)
+                move.addBatch(start + 20, x.toFloat(), y.toFloat(), 1f, 1f, 0)
+                assertEquals(1, move.historySize)
+                tracker.processMotionEvent(move, detector)
+                move.recycle()
+            }
+            val step = PointerTracker.sPointerStep
+            batch(step - 1)
+            send(MotionEvent.ACTION_UP, 30)
+            assertEquals('h'.code, sent.single().first)
+            assertTrue(SwipeTypingProximity.cost(sent.single().second, 0, 'p'.code).isFinite())
+            sent.clear()
+            start += 300
+            // A historical point alone must never arm the flick or a command.
+            batch(step + 5)
+            send(MotionEvent.ACTION_UP, 30)
+            assertEquals('h'.code, sent.single().first)
+            assertTrue(tap.contentEquals(sent.single().second))
+            sent.clear()
+            start += 300
+            batch(step - 1)
+            send(MotionEvent.ACTION_CANCEL, 30)
+            assertTrue(sent.isEmpty())
+            start += 300
+            send(MotionEvent.ACTION_DOWN, 0)
+            send(MotionEvent.ACTION_UP, 30)
+            assertTrue(tap.contentEquals(sent.single().second))
+            sent.clear()
+            start += 300
+        }
+    }
+
+    @Test fun aReturnCanRecoverAnUndershootButCannotOverrideLateSteering() {
+        val board = mixedFlickKeyboard()
+        val key = board.sortedKeys.first { it.layoutFlicks?.get(FlickDirection.E.ordinal)?.code == 'p'.code }
+        val slots = checkNotNull(key.layoutFlicks)
+        val flick = FlickStroke()
+        fun evidence(code: Int = key.code) = checkNotNull(flick.evidence(key, code, 24, null, 0, 0))
+        fun move(x: Int, y: Int = 0) = flick.update(slots, x, y, 24)
+        move(0)
+        val tap = evidence()
+        move(11)
+        move(0)
+        assertTrue(tap.contentEquals(evidence()))
+        for ((x, y) in listOf(-18 to 0, 0 to -18)) {
+            flick.reset()
+            move(x, y)
+            move(0)
+            // Explicit blank and multi-character slots cannot become a spelling hint.
+            assertTrue(tap.contentEquals(evidence()))
+        }
+        flick.reset()
+        move(18)
+        val outward = evidence()
+        assertTrue(SwipeTypingProximity.cost(outward, 0, 'p'.code).isFinite())
+        move(0, 2)
+        assertEquals(null, flick.direction)
+        assertTrue(outward.contentEquals(evidence()))
+        flick.reset()
+        assertTrue(tap.contentEquals(evidence()))
+        move(0, -70)
+        move(26)
+        move(0)
+        assertEquals(FlickDirection.E, flick.direction)
+        assertTrue(evidence('p'.code).contentEquals(
+            SwipeTypingProximity.alternatives(key, 'p'.code, FlickDirection.E, 26, 0, 24)))
+        flick.reset()
+        flick.observe(Int.MIN_VALUE, Int.MIN_VALUE)
+        move(0)
+        assertTrue(tap.contentEquals(evidence()))
+    }
+
+    @Test fun aShortStraightStrokeCanReachItsSlotWithoutChangingTheTap() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, true).first
+        for (key in board.sortedKeys.filter { it.code == 'h'.code }) {
+            val x = key.x + key.width / 2
+            val y = key.y + key.height / 2
+            fun stroke(dx: Int, dy: Int = 0, downX: Int = x): IntArray {
+                val flick = FlickStroke().apply { update(key.layoutFlicks!!, dx, dy, 24) }
+                val output = flick.direction?.let { key.layoutFlicks!![it.ordinal]!!.code } ?: key.code
+                return SwipeTypingProximity.alternatives(key, output, flick.direction, dx, dy, 24, board, downX, y)!!
+            }
+            val short = stroke(12)
+            assertEquals(key.code, short[0] and SwipeTypingProximity.CODE_MASK)
+            val east = SwipeTypingProximity.cost(short, 0, 'p'.code)
+            assertTrue(east <= 185 / 255f)
+            assertTrue(SwipeTypingProximity.cost(stroke(0, 12), 0, 'p'.code) > east)
+            assertTrue(SwipeTypingProximity.cost(stroke(1), 0, 'p'.code).isInfinite())
+            fun centered(row: IntArray) = row[0] and SwipeTypingProximity.CENTERED != 0
+            assertTrue(centered(stroke(0)) && centered(stroke(48)))
+            assertTrue(!centered(stroke(22)) && !centered(stroke(26)))
+            assertTrue(!centered(stroke(48, 17)) && !centered(stroke(48, downX = key.x + 1)))
+        }
+    }
+
+    @Test fun twoHandsDictionariesSeeAdjacentSwipeDirections() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_english", true
+        )
+        for (split in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split).first
+            val copies = keyboard.sortedKeys.filter { it.code == 'h'.code }
+            assertEquals(2, copies.size)
+            for (key in copies) {
+                fun cost(dy: Int, target: Char): Float {
+                    val data = SwipeTypingProximity.alternatives(key, 'p'.code, FlickDirection.E, 30, dy, 20)!!
+                    return SwipeTypingProximity.cost(data, 0, target.code)
+                }
+                assertTrue(cost(12, 'Y') < cost(0, 'y'))
+                assertTrue(cost(0, 'y') < cost(-12, 'y'))
+                assertTrue(cost(-12, 'b') < cost(12, 'b'))
+                assertTrue(cost(0, 'k').isInfinite())
+                val longFlick = SwipeTypingProximity.alternatives(key, 'p'.code, FlickDirection.E, 60, 0, 20)!!
+                assertTrue(cost(0, 'h').isFinite())
+                assertTrue(SwipeTypingProximity.cost(longFlick, 0, 'h'.code).isInfinite())
+            }
+            for (key in keyboard.sortedKeys.filter { it.code == 'i'.code }) {
+                val data = SwipeTypingProximity.alternatives(key, 'f'.code, FlickDirection.N, 12, -30, 20)!!
+                assertTrue(SwipeTypingProximity.cost(data, 0, 39) < SwipeTypingProximity.cost(data, 0, 'z'.code))
+                assertTrue(SwipeTypingProximity.cost(data, 0, 'y'.code).isInfinite())
+            }
+        }
+        val stock = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val key = buildKeyboard(EditorInfo(), stock, KeyboardId.ELEMENT_ALPHABET).first.getKey('f'.code)!!
+        assertEquals(null, SwipeTypingProximity.alternatives(key, key.code, null, 0, 0, 20))
+    }
+
     @Test fun simpleWithLabelPopupHasCode() {
         val keys = LayoutParser.parseSimpleString("""
             a symbol
@@ -803,6 +1082,32 @@ f""", // no newline at the end
             expected[index].text?.let { assertEquals(it, keyParams.outputText) }
             expected[index].background?.let { assertEquals(it, keyParams.mBackgroundType) }
             assertTrue(LayoutUtilsCustom.checkKeys(listOf(listOf(keyParams))))
+        }
+    }
+
+    @Test fun editingCustomLayoutRefreshesGeometryAndProximity() {
+        val name = LayoutUtilsCustom.getLayoutName("geometry", LayoutType.MAIN, Locale.ENGLISH)
+        val file = LayoutUtilsCustom.getLayoutFile(name, LayoutType.MAIN, latinIME)
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, name, true)
+        fun load(layout: String): Keyboard {
+            file.writeText(LayoutUtils.getContent(LayoutType.MAIN, layout, latinIME))
+            LayoutUtilsCustom.onLayoutFileChanged()
+            KeyboardLayoutSet.clearKeyboardCache()
+            return buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+        }
+
+        try {
+            val hex = load("hex_typewise")
+            assertTrue(hex.isHexagonal)
+            assertFalse(hex.hasProximityCharsCorrection('e'.code))
+            val rectangular = load("qwerty")
+            assertFalse(rectangular.isHexagonal)
+            assertTrue(rectangular.hasProximityCharsCorrection('e'.code))
+            assertTrue(hex.isHexagonal) // A new layout cannot change the geometry of existing keys.
+        } finally {
+            file.delete()
+            LayoutUtilsCustom.onLayoutFileChanged()
+            KeyboardLayoutSet.clearKeyboardCache()
         }
     }
 
@@ -1175,22 +1480,255 @@ f""", // no newline at the end
         }
     }
 
-    private fun buildKeyboard(editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int, split: Boolean = false,
-                              flickTyping: Boolean = false, fullSwipe: Boolean = false): Pair<Keyboard, List<List<KeyParams>>> {
+    @Test fun glideAndFlickNeverHandleTheSameStroke() {
+        val qwerty = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val glide = buildKeyboard(EditorInfo(), qwerty, KeyboardId.ELEMENT_ALPHABET).first
+        val flick = buildKeyboard(EditorInfo(), twoHandsSubtype(), KeyboardId.ELEMENT_ALPHABET).first
+        val attrs = latinIME.obtainStyledAttributes(null, R.styleable.MainKeyboardView, 0, R.style.MainKeyboardView)
+        PointerTracker.init(attrs, null, mock(DrawingProxy::class.java))
+        attrs.recycle()
+        val events = mutableListOf<String>()
+        PointerTracker.setKeyboardActionListener(object : KeyboardActionListener.Adapter() {
+            override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+                events.add(primaryCode.toChar().toString())
+            }
+            override fun onStartBatchInput() { events.add("start") }
+            override fun onEndBatchInput(batchPointers: InputPointers) {
+                assertTrue(batchPointers.pointerSize > 1)
+                events.add("end")
+            }
+        })
+        val tracker = PointerTracker.getPointerTracker(0)
+        val detector = KeyDetector(0f, 0f)
+        var start = 5_000L
+        fun stroke(board: Keyboard, initial: Char, dx: Int, dy: Int) {
+            detector.setKeyboard(board, 0f, 0f)
+            PointerTracker.setKeyDetector(detector)
+            val key = checkNotNull(board.getKey(initial.code))
+            for (step in 0..10) {
+                val action = when (step) {
+                    0 -> MotionEvent.ACTION_DOWN
+                    10 -> MotionEvent.ACTION_UP
+                    else -> MotionEvent.ACTION_MOVE
+                }
+                val event = MotionEvent.obtain(start, start + step * 20, action,
+                    key.x + key.width / 2f + step * dx / 10f, key.y + key.height / 2f + step * dy / 10f, 0)
+                tracker.processMotionEvent(event, detector)
+                event.recycle()
+            }
+            start += 2_000
+        }
+        PointerTracker.setMainDictionaryAvailability(true)
+        PointerTracker.setGestureHandlingEnabledByUser(true)
+        try {
+            stroke(glide, 'q', 400, 0)
+            stroke(flick, 'h', 60, 24)
+            stroke(glide, 'q', 400, 0)
+            assertEquals(listOf("start", "end", "p", "start", "end"), events)
+        } finally {
+            PointerTracker.setGestureHandlingEnabledByUser(false)
+            PointerTracker.setMainDictionaryAvailability(false)
+        }
+    }
+
+    private fun twoHandsSubtype(): InputMethodSubtype {
+        val layouts = LayoutType.getLayoutMap(null).apply {
+            put(LayoutType.MAIN, LayoutUtils.TWO_HANDS)
+            put(LayoutType.FUNCTIONAL, "thumbkey_twohands_functional")
+            put(LayoutType.NUMBER, "thumbkey_twohands_number")
+            put(LayoutType.PHONE, "thumbkey_twohands_phone")
+            put(LayoutType.NUMPAD, "thumbkey_twohands_numpad")
+            put(LayoutType.NUMPAD_LANDSCAPE, "thumbkey_twohands_numpad_landscape")
+        }
+        return SubtypeUtilsAdditional.createAdditionalSubtype(
+            Locale.ENGLISH, "${Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET}=${layouts.toExtraValue()}", true, true
+        )
+    }
+
+    @Test fun flickGridKeepsItsLettersWhenSwitchingFromAGlideKeyboard() {
+        val latin = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
+        val grid = twoHandsSubtype()
+        for (subtype in listOf(latin, grid, latin)) {
+            val board = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+            assertEquals(subtype == grid, board.mId.isFlick)
+            assertEquals(subtype == latin, board.mId.supportsGlide)
+            assertEquals(subtype == grid, board.sortedKeys.any { it.layoutFlicks != null })
+        }
+        val fullSwipe = buildKeyboard(EditorInfo(), grid, KeyboardId.ELEMENT_ALPHABET, fullSwipe = true).first
+        assertFalse(fullSwipe.mId.isFlick)
+        assertFalse(fullSwipe.mId.supportsGlide)
+    }
+
+    @Test fun twoHandsCenterShiftSwipesAndSplitCopies() {
+        val subtype = twoHandsSubtype()
+        for (split in listOf(false, true)) {
+            val (keyboard, rows) = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET, split)
+            assertEquals(4, rows.size)
+            val letters = keyboard.sortedKeys.filter { it.layoutFlicks != null && it.code in 'a'.code..'z'.code }
+            assertEquals(18, letters.size)
+            for (key in letters) {
+                assertEquals(null, key.popupKeys, key.label.orEmpty())
+                assertFalse(key.isLongPressEnabled, key.label.orEmpty())
+            }
+            val centerKeys = keyboard.sortedKeys.filter { it.code == KeyCode.SHIFT }
+            assertEquals(if (split) 2 else 1, centerKeys.size)
+            if (split) {
+                val middle = keyboard.mOccupiedWidth / 2
+                assertTrue(centerKeys.any { it.x + it.width <= middle })
+                assertTrue(centerKeys.any { it.x >= middle })
+            }
+            val pad = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_NUMPAD, split).first
+            val padShifts = pad.sortedKeys.filter { it.isShift() }
+            assertEquals(centerKeys.size, padShifts.size)
+            for ((key, padShift) in centerKeys.zip(padShifts)) {
+                assertEquals(key.backgroundType, padShift.backgroundType)
+                assertEquals(key.iconName, padShift.iconName)
+                val directions = checkNotNull(key.layoutFlicks)
+                val padDirections = checkNotNull(padShift.layoutFlicks)
+                directions.forEachIndexed { slot, action ->
+                    if (action?.icon != null) assertEquals(action, padDirections[slot], FlickDirection.entries[slot].name)
+                }
+                for (blank in listOf(FlickDirection.E, FlickDirection.W)) {
+                    assertEquals(blank, directions.resolve(blank))
+                    assertEquals(KeyCode.NOT_SPECIFIED, directions[blank.ordinal]?.code)
+                    assertEquals(null, directions[blank.ordinal]?.label)
+                    assertEquals(null, directions[blank.ordinal]?.icon)
+                }
+                assertEquals(KeyCode.CLIPBOARD_COPY, directions[FlickDirection.N.ordinal]?.code)
+                assertEquals(KeyCode.UNDO, directions[FlickDirection.SW.ordinal]?.code)
+                assertEquals(KeyCode.REDO, directions[FlickDirection.SE.ordinal]?.code)
+                assertEquals(KeyCode.CLIPBOARD_PASTE, directions[FlickDirection.S.ordinal]?.code)
+                assertEquals(listOf(KeyCode.CAPS_LOCK), key.popupKeys?.map { it.mCode })
+            }
+            val numpad = keyboard.sortedKeys.filter { it.code == KeyCode.NUMPAD }
+            assertEquals(if (split) 2 else 1, numpad.size)
+            assertTrue(numpad.all { it.popupKeys?.singleOrNull()?.mCode == KeyCode.EMOJI })
+            for (key in centerKeys + numpad) {
+                for (flick in key.layoutFlicks.orEmpty().filterNotNull()) {
+                    if (flick.code == KeyCode.NOT_SPECIFIED) continue
+                    assertTrue(keyboard.mIconsSet.getIconDrawable(flick.icon) != null, "$flick")
+                }
+            }
+        }
+    }
+
+    @Test fun twoHandsCompactModesKeepOneCopyAndAllNumberFlicks() {
+        val subtype = twoHandsSubtype()
+        val regular = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET).first
+        for (floating in listOf(false, true)) {
+            val keyboard = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_ALPHABET,
+                split = true, oneHanded = !floating, floating = floating).first
+            assertTrue(keyboard.mId.isCompactLayout)
+            assertFalse(keyboard.mId == regular.mId)
+            val letters = keyboard.sortedKeys.filter { it.layoutFlicks != null && it.code in 'a'.code..'z'.code }
+            assertEquals(9, letters.size)
+            val digits = letters.flatMap { key ->
+                FlickDirection.entries.mapNotNull { key.layoutFlicks?.get(it.ordinal)?.code?.toChar() }
+            }.filter { it in '0'..'9' }
+            assertEquals(('0'..'9').toSet(), digits.toSet())
+            for (code in listOf(KeyCode.SHIFT, KeyCode.NUMPAD, Constants.CODE_SPACE)) {
+                assertEquals(1, keyboard.sortedKeys.count { it.code == code }, "$code")
+            }
+        }
+    }
+
+    @Test fun twoHandsCompactRowsPreserveEveryFlickAndLeaveCachedRowsIntact() {
+        val subtype = twoHandsSubtype()
+        for (element in listOf(KeyboardId.ELEMENT_ALPHABET, KeyboardId.ELEMENT_ALPHABET_MANUAL_SHIFTED,
+                KeyboardId.ELEMENT_NUMBER, KeyboardId.ELEMENT_NUMPAD, KeyboardId.ELEMENT_PHONE)) {
+            fun board(compact: Boolean) = buildKeyboard(EditorInfo(), subtype, element, floating = compact).first
+            val full = board(false).sortedKeys
+            val compact = board(true).sortedKeys
+            for (source in full.filter { it.layoutFlicks != null }) {
+                val target = compact.single { it.code == source.code }
+                for (direction in FlickDirection.entries) {
+                    val action = source.layoutFlicks?.get(direction.ordinal) ?: continue
+                    assertEquals(action, target.layoutFlicks?.get(direction.ordinal), "${source.label} $direction")
+                }
+            }
+            assertEquals(full.map { it.code }, board(false).sortedKeys.map { it.code })
+        }
+    }
+
+    @Test fun twoHandsMissingLayoutKeepsFallbackKeyWidths() {
+        val missing = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(
+            Locale.ENGLISH, "thumbkey_twohands_missing", true
+        )
+        val keyboard = buildKeyboard(EditorInfo(), missing, KeyboardId.ELEMENT_ALPHABET, floating = true).first
+        for (letter in 'a'..'z') assertTrue(keyboard.getKey(letter.code)!!.width > 0)
+    }
+
+    private fun assertNumpadShift(keyboard: Keyboard, copies: Int) {
+        val shifts = keyboard.sortedKeys.filter { it.isShift() }
+        assertEquals(copies, shifts.size)
+        for (shift in shifts) {
+            assertTrue(shift.hasFunctionalBackground())
+            assertEquals(6, shift.layoutFlicks.orEmpty().count { it?.icon != null })
+        }
+    }
+
+    @Test fun twoHandsNumberLayoutsHaveMirroredDigitsAndSplitOnlyAtMarkedKeys() {
+        val subtype = twoHandsSubtype()
+        for (element in listOf(KeyboardId.ELEMENT_NUMBER, KeyboardId.ELEMENT_NUMPAD, KeyboardId.ELEMENT_PHONE)) {
+            val full = buildKeyboard(EditorInfo(), subtype, element, split = true).first
+            val compact = buildKeyboard(EditorInfo(), subtype, element, split = true, oneHanded = true).first
+            for (digit in '0'..'9') {
+                assertEquals(2, full.sortedKeys.count { it.code == digit.code })
+                assertEquals(1, compact.sortedKeys.count { it.code == digit.code })
+            }
+            val split = element != KeyboardId.ELEMENT_NUMBER
+            assertEquals(if (split) 2 else 1, full.sortedKeys.count { it.code == KeyCode.DELETE })
+            assertEquals(1, compact.sortedKeys.count { it.code == KeyCode.DELETE })
+            assertTrue(compact.sortedKeys.none { it.isSpacer })
+            if (element == KeyboardId.ELEMENT_NUMPAD) {
+                assertNumpadShift(full, copies = 2)
+                assertNumpadShift(compact, copies = 1)
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "land")
+    fun twoHandsLandscapeNumpadRetainsTheShiftKeyAndAllDigits() {
+        val subtype = twoHandsSubtype()
+        val compact = buildKeyboard(EditorInfo(), subtype, KeyboardId.ELEMENT_NUMPAD, floating = true).first
+        assertNumpadShift(compact, copies = 1)
+        for (digit in '0'..'9') assertEquals(1, compact.sortedKeys.count { it.code == digit.code })
+    }
+
+    @Test fun twoHandsAutocorrectDefaultRespectsExplicitChoice() {
+        val prefs = latinIME.prefs()
+        fun select(layout: String) {
+            val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, layout, true)
+            helium314.keyboard.latin.utils.SubtypeSettings.setSelectedSubtype(prefs, subtype)
+        }
+        prefs.edit { remove(Settings.PREF_AUTO_CORRECTION) }
+        select("qwerty")
+        assertFalse(Settings.readAutoCorrection(prefs))
+        select("thumbkey_twohands_english")
+        assertTrue(Settings.readAutoCorrection(prefs))
+        prefs.edit { putBoolean(Settings.PREF_AUTO_CORRECTION, false) }
+        assertFalse(Settings.readAutoCorrection(prefs))
+        select("qwerty")
+        prefs.edit { putBoolean(Settings.PREF_AUTO_CORRECTION, true) }
+        assertTrue(Settings.readAutoCorrection(prefs))
+    }
+
+    private fun buildKeyboard(
+        editorInfo: EditorInfo, subtype: InputMethodSubtype, elementId: Int,
+        split: Boolean = false, flickTyping: Boolean = false, fullSwipe: Boolean = false,
+        oneHanded: Boolean = false, floating: Boolean = false,
+    ): Pair<Keyboard, List<List<KeyParams>>> {
         val layoutParams = KeyboardLayoutSet.Params()
         layoutParams.mIsSplitLayoutEnabled = split
         layoutParams.mFlickTyping = flickTyping
         layoutParams.mFullKeyboardSwipe = fullSwipe
-        val editorInfoField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mEditorInfo").apply { isAccessible = true }
-        editorInfoField.set(layoutParams, editorInfo)
-        val modeField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mMode").apply { isAccessible = true }
-        modeField.setInt(layoutParams, KeyboardLayoutSet.Builder.getKeyboardMode(editorInfo))
-        val subtypeField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mSubtype").apply { isAccessible = true }
-        subtypeField.set(layoutParams, RichInputMethodSubtype.get(subtype))
-        val widthField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mKeyboardWidth").apply { isAccessible = true }
-        widthField.setInt(layoutParams, 500)
-        val heightField = KeyboardLayoutSet.Params::class.java.getDeclaredField("mKeyboardHeight").apply { isAccessible = true }
-        heightField.setInt(layoutParams, 300)
+        layoutParams.mOneHandedModeEnabled = oneHanded
+        layoutParams.mFloatingModeEnabled = floating
+        layoutParams.mEditorInfo = editorInfo
+        layoutParams.mMode = KeyboardLayoutSet.Builder.getKeyboardMode(editorInfo)
+        layoutParams.mSubtype = RichInputMethodSubtype.get(subtype)
+        layoutParams.mKeyboardWidth = 500
+        layoutParams.mKeyboardHeight = 300
 
         val keysInRowsField = KeyboardBuilder::class.java.getDeclaredField("keysInRows").apply { isAccessible = true }
 

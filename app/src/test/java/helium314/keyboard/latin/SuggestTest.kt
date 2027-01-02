@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import com.android.inputmethod.keyboard.ProximityInfo
 import androidx.core.content.edit
 import helium314.keyboard.ShadowBinaryDictionaryUtils
 import helium314.keyboard.ShadowInputMethodManager2
@@ -14,6 +15,7 @@ import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
+import helium314.keyboard.latin.utils.RevertedCorrectionHistory
 import helium314.keyboard.latin.utils.SuggestionResults
 import helium314.keyboard.latin.utils.prefs
 import org.junit.runner.RunWith
@@ -669,6 +671,33 @@ class SuggestTest {
         for (word in listOf("neam", "sami", "sam", "sa", "ia", "la", "mai")) assertEquals(null, correct(word))
     }
 
+    @Test fun `an aligned omission still respects strength, field, dictionary and rejection`() {
+        val typed = "dalier"
+        val word = suggestion("dallier", 59_000, Locale.US)
+        val options = SuggestionResults(1, false, false).apply { add(word) }
+        val decoder = suggest
+        fun accepts(threshold: Float, decision: DirectionalRanker.Decision = DirectionalRanker.Decision.RESTORE,
+                    enabled: Boolean = true, literal: SuggestedWordInfo? = null): Boolean {
+            decoder.setAutoCorrectionThreshold(threshold)
+            return decoder.shouldBeAutoCorrected(0, typed, word, { null to null }, enabled,
+                WordComposer.getComposerForTest(false), options, if (literal == null) -1 else 0,
+                literal, directionalCorrection = decision).second
+        }
+        RevertedCorrectionHistory.clear()
+        try {
+            assertTrue(accepts(thresholdAggressive))
+            assertFalse(accepts(thresholdAggressive, DirectionalRanker.Decision.REPLACE))
+            assertFalse(accepts(thresholdModest))
+            assertFalse(accepts(thresholdAggressive, enabled = false))
+            assertFalse(accepts(thresholdAggressive, literal = suggestion(typed, 900_000, Locale.US)))
+            RevertedCorrectionHistory.record(typed, word.mWord, remember = false)
+            assertFalse(accepts(thresholdAggressive))
+            assertFalse(accepts(thresholdVeryAggressive))
+        } finally {
+            RevertedCorrectionHistory.clear()
+        }
+    }
+
     private fun shouldBeAutoCorrected(word: String, // typed word
                               suggestions: List<SuggestedWordInfo>, // suggestions ordered by score, including suggestion for typed word if in dictionary
                               firstSuggestionForEmpty: SuggestedWordInfo?, // first suggestion if typed word would be empty (null if none)
@@ -751,7 +780,7 @@ private class TestDict(locale: Locale, dictType: String = "testDict") : Dictiona
     override fun getSuggestions(
         composedData: ComposedData,
         ngramContext: NgramContext,
-        proximityInfoHandle: Long,
+        proximityInfo: ProximityInfo,
         settingsValuesForSuggestion: SettingsValuesForSuggestion,
         sessionId: Int,
         weightForLocale: Float,

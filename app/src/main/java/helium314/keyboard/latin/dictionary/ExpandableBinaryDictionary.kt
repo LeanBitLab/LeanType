@@ -8,6 +8,7 @@ package helium314.keyboard.latin.dictionary
 
 import android.content.Context
 import android.os.SystemClock
+import com.android.inputmethod.keyboard.ProximityInfo
 import com.android.inputmethod.latin.BinaryDictionary
 import helium314.keyboard.latin.NgramContext
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
@@ -225,7 +226,7 @@ abstract class ExpandableBinaryDictionary(
     override fun getSuggestions(
         composedData: ComposedData,
         ngramContext: NgramContext,
-        proximityInfoHandle: Long,
+        proximityInfo: ProximityInfo,
         settingsValuesForSuggestion: SettingsValuesForSuggestion,
         sessionId: Int,
         weightForLocale: Float,
@@ -240,7 +241,7 @@ abstract class ExpandableBinaryDictionary(
             if (lockAcquired) {
                 val dict = mBinaryDictionary ?: return null
                 val suggestions = dict.getSuggestions(
-                    composedData, ngramContext, proximityInfoHandle,
+                    composedData, ngramContext, proximityInfo,
                     settingsValuesForSuggestion, sessionId, weightForLocale,
                     inOutWeightOfLangModelVsSpatialModel
                 )

@@ -54,6 +54,11 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
             try {
                 setupParams()
                 keysInRows = KeyboardParser(mParams, mContext).parseLayout()
+                // Parsing also identifies hex layouts. Asking earlier would open the main layout twice.
+                mParams.mProximityCharsCorrectionEnabled = !mParams.isHexagonal && (
+                    id.mElementId == KeyboardId.ELEMENT_ALPHABET
+                        || (id.isAlphabetKeyboard && !id.mSubtype.hasExtraValue(Constants.Subtype.ExtraValue.NO_SHIFT_PROXIMITY_CORRECTION))
+                )
                 if (keysInRows.size != 4) // that was effectively the default for OpenBoard
                     mParams.mTouchPositionCorrection.load(mContext.resources.getStringArray(R.array.touch_position_correction_data_default))
                 determineAbsoluteValues()
@@ -68,11 +73,6 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
     private fun setupParams() {
         val sv = Settings.getValues()
         mParams.mAllowRedundantPopupKeys = !sv.mRemoveRedundantPopups
-        mParams.mProximityCharsCorrectionEnabled = !mParams.isHexagonal && (
-            mParams.mId.mElementId == KeyboardId.ELEMENT_ALPHABET
-                || (mParams.mId.isAlphabetKeyboard && !mParams.mId.mSubtype.hasExtraValue(Constants.Subtype.ExtraValue.NO_SHIFT_PROXIMITY_CORRECTION))
-        )
-
         addLocaleKeyTextsToParams(mContext, mParams, sv.mShowMorePopupKeys)
         mParams.mPopupKeyTypes.addAll(sv.mPopupKeyTypes)
         // add label source only if popup key type enabled
@@ -104,8 +104,13 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
     }
 
     open fun build(): Keyboard {
-        if (mParams.mId.isSplit) {
-            addSplit()
+        val id = mParams.mId
+        val split = id.isSplit
+        if (split || (id.mIsSplitLayout && id.isNumberLayout)) {
+            val hasCenterKeys = keysInRows.any { row -> row.any { it.duplicateOnSplit } }
+            // A mirrored number pad can split too. A single compact half must stay together.
+            val shouldSplit = if (hasCenterKeys) !id.isCompactLayout else split
+            if (shouldSplit) addSplit(hasCenterKeys)
         }
         addKeysToParams()
         return Keyboard(mParams)
@@ -149,29 +154,29 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
         }
     }
 
-    private fun addSplit() {
+    private fun addSplit(hasCenterKeys: Boolean) {
         val spacerRelativeWidth = Settings.getValues().mSplitKeyboardSpacerRelativeWidth
         // adjust gaps for the whole keyboard, so it's the same for all rows
         mParams.mRelativeHorizontalGap *= 1f / (1f + spacerRelativeWidth)
         mParams.mHorizontalGap = (mParams.mRelativeHorizontalGap * mParams.mId.mWidth).toInt()
         var maxWidthBeforeSpacer = 0f
         var maxWidthAfterSpacer = 0f
+        var splitColumnWidth = 0f
         for (row in keysInRows) {
-            val y = row.first().yPos // all have the same y, so this is fine
+            val y = row.firstOrNull()?.yPos ?: continue
             val relativeWidthSum = row.sumOf { it.mWidth } // sum up relative widths
             val spacer = KeyParams.newSpacer(mParams, spacerRelativeWidth)
-            // insert spacer before first key that starts right of the center (also consider gap)
-            var insertIndex = row.indexOfFirst { it.xPos + it.mAbsoluteWidth / 3 > mParams.mOccupiedWidth / 2 }
-                .takeIf { it > -1 } ?: (row.size / 2) // fallback should never be needed, but better than having an error
-            val indexOfProperSpace = row.indexOfFirst { key ->
-                // should work reasonably with customizable layouts, where space key might be completely different:
-                // "normal" width space keys are ignored, and the possibility of space being first in row is considered
-                key.mCode == Constants.CODE_SPACE && key.mWidth > row.first { !it.isSpacer && it.mCode != Constants.CODE_SPACE }.mWidth * 1.5f
-            }
+            val center = if (hasCenterKeys) row.indexOfFirst { it.duplicateOnSplit && !it.isSpacer } else -1
+            val indexOfProperSpace = if (center < 0) findWideSpace(row, hasCenterKeys) else -1
             if (indexOfProperSpace >= 0) {
                 val spaceLeft = row[indexOfProperSpace]
                 reduceSymbolAndActionKeyWidth(row)
-                insertIndex = row.indexOf(spaceLeft) + 1
+                val insertIndex = indexOfProperSpace + 1
+                if (splitColumnWidth > 0f) {
+                    for (i in row.indices) {
+                        if (i != indexOfProperSpace) row[i].mWidth = splitColumnWidth
+                    }
+                }
                 val widthBeforeSpace = row.subList(0, insertIndex - 1).sumOf { it.mWidth }
                 val widthAfterSpace = row.subList(insertIndex, row.size).sumOf { it.mWidth }
                 val spaceLeftWidth = (maxWidthBeforeSpacer - widthBeforeSpace).coerceAtLeast(mParams.mDefaultKeyWidth)
@@ -192,10 +197,22 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
                     spaceLeft.mWidth += if (keepSpaceWhole) spacerRelativeWidth else spacerWidth
                 }
             } else {
-                val widthBeforeSpacer = row.subList(0, insertIndex).sumOf { it.mWidth }
-                val widthAfterSpacer = row.subList(insertIndex, row.size).sumOf { it.mWidth }
-                maxWidthBeforeSpacer = maxWidthBeforeSpacer.coerceAtLeast(widthBeforeSpacer)
-                maxWidthAfterSpacer = maxWidthAfterSpacer.coerceAtLeast(widthAfterSpacer)
+                val insertIndex = if (center >= 0) {
+                    row.add(center + 1, KeyParams(row[center]))
+                    center + 1
+                } else {
+                    // Insert before the first key to the right of centre, allowing for the gap.
+                    row.indexOfFirst { it.xPos + it.mAbsoluteWidth / 3 > mParams.mOccupiedWidth / 2 }
+                        .takeIf { it >= 0 } ?: (row.size / 2)
+                }
+                // Measure both halves at the same scale as the bottom row's split space bar.
+                val scale = if (center < 0) 1f else
+                    relativeWidthSum * (1f + spacerRelativeWidth) / (relativeWidthSum + row[center].mWidth + spacer.mWidth)
+                val left = row.subList(0, insertIndex).sumOf { it.mWidth } * scale
+                val right = row.subList(insertIndex, row.size).sumOf { it.mWidth } * scale
+                maxWidthBeforeSpacer = maxOf(maxWidthBeforeSpacer, left)
+                maxWidthAfterSpacer = maxOf(maxWidthAfterSpacer, right)
+                if (center >= 0) splitColumnWidth = maxOf(splitColumnWidth, row[center].mWidth * scale)
                 row.add(insertIndex, spacer)
             }
             // re-calculate relative widths
@@ -209,6 +226,18 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
                 currentX += it.mAbsoluteWidth
             }
         }
+    }
+
+    private fun findWideSpace(row: List<KeyParams>, hasCenterKeys: Boolean): Int {
+        val normal = row.firstOrNull { !it.isSpacer && it.mCode != Constants.CODE_SPACE } ?: return -1
+        var space = -1
+        for (i in row.indices) {
+            if (row[i].mCode != Constants.CODE_SPACE || row[i].mWidth <= normal.mWidth * 1.5f) continue
+            if (!hasCenterKeys) return i
+            if (space >= 0) return -1 // Each half already has a space bar.
+            space = i
+        }
+        return space
     }
 
     // reduce width of symbol and action key if in the row, and add this width to space to keep other key size constant

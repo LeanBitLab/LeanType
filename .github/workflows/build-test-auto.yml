@@ -85,6 +85,10 @@ jobs:
           ./gradlew testStandardRunTestsUnitTest
           --tests helium314.keyboard.latin.InputLogicTest
           --tests helium314.keyboard.latin.SuggestTest
+          --tests helium314.keyboard.latin.DirectionalRankerTest
+          --tests helium314.keyboard.latin.WordComposerTest
+          --tests helium314.keyboard.ParserTest
+          --tests helium314.keyboard.keyboard.LayoutFlicksTest
           --tests helium314.keyboard.latin.ShortWordGuardTest
           --tests helium314.keyboard.latin.ImportSafetyTest
           --tests helium314.keyboard.settings.BackupContentsTest

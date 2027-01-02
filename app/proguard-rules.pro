@@ -9,6 +9,7 @@
 
 # 2. Dynamic native registration via RegisterNatives
 -keep class com.android.inputmethod.latin.BinaryDictionary { *; }
+-keep class com.android.inputmethod.latin.BundledTyping { *; }
 -keep class com.android.inputmethod.latin.BinaryDictionary$Companion { *; }
 -keep class com.android.inputmethod.latin.utils.BinaryDictionaryUtils { *; }
 -keep class com.android.inputmethod.latin.utils.BinaryDictionaryUtils$Companion { *; }

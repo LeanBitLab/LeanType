@@ -16,6 +16,8 @@
 
 #include "suggest/core/suggest.h"
 
+#include <algorithm>
+
 #include "dictionary/interface/dictionary_structure_with_buffer_policy.h"
 #include "dictionary/property/word_attributes.h"
 #include "suggest/core/dicnode/dic_node.h"
@@ -89,8 +91,12 @@ void Suggest::initializeSearch(DicTraverseSession *traverseSession) const {
         traverseSession->getDicTraverseCache()->continueSearch();
     } else {
         // Restart recognition at the root.
-        traverseSession->resetCache(TRAVERSAL->getMaxCacheSize(traverseSession->getInputSize(),
-                traverseSession->getSuggestOptions()->weightForLocale()),
+        const int size = traverseSession->getInputSize();
+        const int normal = TRAVERSAL->getMaxCacheSize(size,
+                traverseSession->getSuggestOptions()->weightForLocale());
+        // Bound the extra branches from neighboring keys without raising smaller locale limits.
+        const bool directional = size > 1 && traverseSession->getSuggestOptions()->getDirections(size);
+        traverseSession->resetCache(directional ? std::min(normal, 144) : normal,
                 TRAVERSAL->getTerminalCacheSize());
         // Create a new dic node here
         DicNode rootNode;

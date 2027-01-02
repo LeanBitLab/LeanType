@@ -256,7 +256,13 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         return leavesText(code, before, after, RichInputMethodManager.getInstance().currentSubtype.isRtlSubtype)
     }
 
-    override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+    override fun onDirectionalInput(code: Int, x: Int, y: Int, alternatives: IntArray?) =
+        handleCodeInput(code, x, y, false, alternatives)
+
+    override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) =
+        handleCodeInput(primaryCode, x, y, isKeyRepeat, null)
+
+    private fun handleCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean, alternatives: IntArray?) {
         val isArrow = primaryCode == KeyCode.ARROW_LEFT || primaryCode == KeyCode.ARROW_RIGHT || primaryCode == KeyCode.ARROW_UP || primaryCode == KeyCode.ARROW_DOWN
         if (isArrow) {
             if (isArrowLeavingText(primaryCode)) return
@@ -477,7 +483,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         val event = if (primaryCode in combiningRange) { // todo: should this be done later, maybe in inputLogic?
             Event.createSoftwareDeadEvent(primaryCode, 0, eventMetaState, keyX, keyY, null)
         } else {
-            Event.createSoftwareKeypressEvent(primaryCode, eventMetaState, keyX, keyY, isKeyRepeat)
+            Event.createSoftwareKeypressEvent(primaryCode, eventMetaState, keyX, keyY, isKeyRepeat, alternatives)
         }
         latinIME.onEvent(event)
         metaAfterCodeInput(primaryCode)

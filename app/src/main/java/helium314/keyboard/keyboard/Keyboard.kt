@@ -15,6 +15,8 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.CoordinateUtils
 import java.util.Collections
+import helium314.keyboard.latin.settings.Settings
+import java.util.IdentityHashMap
 
 /**
  * Loads an XML description of a keyboard and stores the attributes of the keys. A keyboard
@@ -22,6 +24,7 @@ import java.util.Collections
  */
 open class Keyboard {
     val mId: KeyboardId
+    val isHexagonal: Boolean
     val mThemeId: Int
 
     /** Total height of the keyboard, including the padding and keys */
@@ -57,6 +60,20 @@ open class Keyboard {
     val mAltCodeKeysWhileTyping: List<Key>
     val mIconsSet: KeyboardIconsSet
 
+    // Preview and touch handling must share the same generated actions for each key.
+    private val letterFlicks by lazy(LazyThreadSafetyMode.NONE) { IdentityHashMap<Key, List<KeyFlick?>>() }
+
+    private var downSymbols = false
+
+    internal fun letterFlicksFor(key: Key): List<KeyFlick?> {
+        val swap = Settings.getValues().mFlickDownSymbols
+        if (downSymbols != swap) {
+            letterFlicks.clear()
+            downSymbols = swap
+        }
+        return letterFlicks.getOrPut(key) { KeyFlick.letterFlicks(key, mId.locale, swap) }
+    }
+
     private val mKeyCache = SparseArray<Key?>()
 
     private val mProximityInfo: ProximityInfo
@@ -65,6 +82,7 @@ open class Keyboard {
 
     constructor(params: KeyboardParams) {
         mId = params.mId
+        isHexagonal = params.isHexagonal
         mThemeId = params.mThemeId
         mOccupiedHeight = params.mOccupiedHeight
         mOccupiedWidth = params.mOccupiedWidth
@@ -93,6 +111,7 @@ open class Keyboard {
 
     protected constructor(keyboard: Keyboard) {
         mId = keyboard.mId
+        isHexagonal = keyboard.isHexagonal
         mThemeId = keyboard.mThemeId
         mOccupiedHeight = keyboard.mOccupiedHeight
         mOccupiedWidth = keyboard.mOccupiedWidth
@@ -115,6 +134,27 @@ open class Keyboard {
         mProximityCharsCorrectionEnabled = keyboard.mProximityCharsCorrectionEnabled
     }
 
+    // Computed once on first directional use. Ordinary boards never build a slot map.
+    // Fold case so a one-shot shift does not invalidate the whole word.
+    private var layoutStamp = 0
+    internal val directionalLayout: Int
+        get() {
+            if (layoutStamp != 0) return layoutStamp
+            var stamp = mId.mSubtype.hashCode()
+            for (key in sortedKeys) {
+                val slots = key.layoutFlicks ?: continue
+                stamp = 31 * stamp + key.x
+                stamp = 31 * stamp + key.y
+                stamp = 31 * stamp + key.width
+                stamp = 31 * stamp + key.height
+                stamp = 31 * stamp + Character.toLowerCase(key.code)
+                for (i in slots.indices)
+                    stamp = 31 * stamp + Character.toLowerCase(slots[i]?.code ?: 0)
+            }
+            layoutStamp = if (stamp == 0) 1 else stamp
+            return layoutStamp
+        }
+
     fun hasProximityCharsCorrection(code: Int): Boolean {
         if (!mProximityCharsCorrectionEnabled) {
             return false
@@ -125,9 +165,6 @@ open class Keyboard {
         )
         return canAssumeNativeHasProximityCharsInfoOfAllKeys || Character.isLetter(code)
     }
-
-    val isHexagonal: Boolean
-        get() = mId.isHexagonal
 
     val proximityInfo: ProximityInfo
         get() = mProximityInfo

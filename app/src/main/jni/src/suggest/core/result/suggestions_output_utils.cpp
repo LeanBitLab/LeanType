@@ -177,9 +177,23 @@ const int SuggestionsOutputUtils::MIN_LEN_FOR_MULTI_WORD_AUTOCORRECT = 16;
                 terminalDicNode->getSecondWordFirstInputIndex(
                         traverseSession->getProximityInfoState(0)) :
                 NOT_AN_INDEX;
+        // The native language cost blends unigram and bigram probabilities. Give an explicit
+        // bigram a bounded tie-break over unigram backoff for ambiguous directional spellings.
+        const auto *options = traverseSession->getSuggestOptions();
+        const bool directional = !terminalDicNode->hasMultipleWords()
+                && options->getDirections(traverseSession->getInputSize());
+        const bool linked = directional && wordAttributes.hasBigram()
+                && options->weightForLocale() >= 1.0f;
+        const int contextBonus = linked ? static_cast<int>(0.08f * SUGGEST_INTERFACE_OUTPUT_SCALE) : 0;
+        // A separate language feature for whole-word scoring. Preserve the native score for
+        // bounded retrieval, ordinary confidence settings and dictionary merging. The low
+        // byte is the suggestion kind, bits 28..31 are flags. Zero denotes no language data.
+        const int probability = wordAttributes.getProbability();
+        const int language = directional && probability >= 0 && probability <= 255
+                ? ((probability + 1) << 8) | (linked ? 1 << 17 : 0) : 0;
         outSuggestionResults->addSuggestion(codePoints,
                 terminalDicNode->getTotalNodeCodePointCount(),
-                finalScore, Dictionary::KIND_CORRECTION | outputTypeFlags,
+                finalScore + contextBonus, Dictionary::KIND_CORRECTION | outputTypeFlags | language,
                 indexToPartialCommit, computeFirstWordConfidence(terminalDicNode));
     }
 

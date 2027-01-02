@@ -320,7 +320,7 @@ const WordAttributes PatriciaTriePolicy::getWordAttributesInContext(
     if (!prevWordIds.empty()) {
         const int bigramProbability = getProbabilityOfWord(prevWordIds, wordId);
         if (bigramProbability != NOT_A_PROBABILITY) {
-            return getWordAttributes(bigramProbability, ptNodeParams);
+            return getWordAttributes(bigramProbability, ptNodeParams, true /* hasBigram */);
         }
     }
     return getWordAttributes(getProbability(ptNodeParams.getProbability(), NOT_A_PROBABILITY),
@@ -328,9 +328,9 @@ const WordAttributes PatriciaTriePolicy::getWordAttributesInContext(
 }
 
 const WordAttributes PatriciaTriePolicy::getWordAttributes(const int probability,
-        const PtNodeParams &ptNodeParams) const {
+        const PtNodeParams &ptNodeParams, const bool hasBigram) const {
     return WordAttributes(probability, false /* isBlacklisted */, ptNodeParams.isNotAWord(),
-            ptNodeParams.isPossiblyOffensive());
+            ptNodeParams.isPossiblyOffensive(), hasBigram);
 }
 
 int PatriciaTriePolicy::getProbability(const int unigramProbability,

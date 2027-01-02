@@ -73,8 +73,11 @@ static const JNINativeMethod sMethods[] = {
     }
 };
 
-int register_DicTraverseSession(JNIEnv *env) {
+int register_DicTraverseSession(JNIEnv *env, jclass flickClass) {
     const char *const kClassPathName = "com/android/inputmethod/latin/DicTraverseSession";
+    if (flickClass) {
+        return env->RegisterNatives(flickClass, sMethods, NELEMS(sMethods)) == JNI_OK;
+    }
     return registerNativeMethods(env, kClassPathName, sMethods, NELEMS(sMethods));
 }
 } // namespace latinime

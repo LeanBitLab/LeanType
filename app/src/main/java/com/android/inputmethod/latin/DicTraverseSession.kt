@@ -40,6 +40,7 @@ class DicTraverseSession(locale: Locale?, dictionary: Long, dictSize: Long) {
     val mInputOutputWeightOfLangModelVsSpatialModel = FloatArray(1)
     val mNativeSuggestOptions = NativeSuggestOptions()
 
+    private var flickSession = 0L
     private var mNativeDicTraverseSession: Long = setDicTraverseSessionNative(locale?.toString() ?: "", dictSize)
 
     init {
@@ -47,6 +48,15 @@ class DicTraverseSession(locale: Locale?, dictionary: Long, dictSize: Long) {
     }
 
     fun getSession(): Long = mNativeDicTraverseSession
+
+    // Called under the same lock as getSession(). JNI output arrays can be shared.
+    internal fun getFlickSession(locale: Locale?, dictionary: Long, size: Long): Long {
+        if (flickSession == 0L) {
+            flickSession = BundledTyping.setDicTraverseSessionNative(locale?.toString().orEmpty(), size)
+            BundledTyping.initDicTraverseSessionNative(flickSession, dictionary, null, 0)
+        }
+        return flickSession
+    }
 
     fun initSession(dictionary: Long) {
         initSession(dictionary, null, 0)
@@ -57,6 +67,10 @@ class DicTraverseSession(locale: Locale?, dictionary: Long, dictSize: Long) {
     }
 
     private fun closeInternal() {
+        if (flickSession != 0L) {
+            BundledTyping.releaseDicTraverseSessionNative(flickSession)
+            flickSession = 0L
+        }
         if (mNativeDicTraverseSession != 0L) {
             releaseDicTraverseSessionNative(mNativeDicTraverseSession)
             mNativeDicTraverseSession = 0L

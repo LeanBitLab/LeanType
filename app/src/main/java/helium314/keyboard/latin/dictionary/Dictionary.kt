@@ -6,6 +6,7 @@
 
 package helium314.keyboard.latin.dictionary
 
+import com.android.inputmethod.keyboard.ProximityInfo
 import java.util.Collections
 import java.util.Locale
 import helium314.keyboard.latin.NgramContext
@@ -31,7 +32,7 @@ abstract class Dictionary(
      * Searches for suggestions for a given context.
      * @param composedData the key sequence to match with coordinate info
      * @param ngramContext the context for n-gram.
-     * @param proximityInfoHandle the handle for key proximity. Is ignored by some implementations.
+     * @param proximityInfo the layout geometry for this lookup. Is ignored by some implementations.
      * @param settingsValuesForSuggestion the settings values used for the suggestion.
      * @param sessionId the session id.
      * @param weightForLocale the weight given to this locale, to multiply the output scores for
@@ -44,7 +45,7 @@ abstract class Dictionary(
     abstract fun getSuggestions(
         composedData: ComposedData,
         ngramContext: NgramContext,
-        proximityInfoHandle: Long,
+        proximityInfo: ProximityInfo,
         settingsValuesForSuggestion: SettingsValuesForSuggestion,
         sessionId: Int,
         weightForLocale: Float,
@@ -173,7 +174,7 @@ abstract class Dictionary(
         override fun getSuggestions(
             composedData: ComposedData,
             ngramContext: NgramContext,
-            proximityInfoHandle: Long,
+            proximityInfo: ProximityInfo,
             settingsValuesForSuggestion: SettingsValuesForSuggestion,
             sessionId: Int,
             weightForLocale: Float,
@@ -212,6 +213,7 @@ abstract class Dictionary(
         // The following types of dictionary have actual functional instances. We don't need final
         // phony dictionary instances for them.
         const val TYPE_MAIN = "main"
+        const val TYPE_NGRAM = "ngram"
         const val TYPE_APPS = "apps"
         // User dictionary, the system-managed one.
         const val TYPE_USER = "user"

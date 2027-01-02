@@ -27,9 +27,11 @@ class WordAttributes {
               mIsPossiblyOffensive(false) {}
 
     WordAttributes(const int probability, const bool isBlacklisted, const bool isNotAWord,
-            const bool isPossiblyOffensive)
+            const bool isPossiblyOffensive, const bool hasBigram = false)
             : mProbability(probability), mIsBlacklisted(isBlacklisted), mIsNotAWord(isNotAWord),
-              mIsPossiblyOffensive(isPossiblyOffensive) {}
+              mIsPossiblyOffensive(isPossiblyOffensive), mHasBigram(hasBigram) {}
+
+    bool hasBigram() const { return mHasBigram; }
 
     int getProbability() const {
         return mProbability;
@@ -62,6 +64,7 @@ class WordAttributes {
     bool mIsBlacklisted;
     bool mIsNotAWord;
     bool mIsPossiblyOffensive;
+    bool mHasBigram = false;
 };
 
  // namespace

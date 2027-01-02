@@ -16,6 +16,7 @@
 
 #include "utils/char_utils.h"
 
+#include <array>
 #include <cstdlib>
 
 #include "defines.h"
@@ -77,7 +78,7 @@ extern "C" int main() {
  *    $ ./char_utils
  *    $
  */
-static const struct LatinCapitalSmallPair SORTED_CHAR_MAP[] = {
+static constexpr LatinCapitalSmallPair SORTED_CHAR_MAP[] = {
     { 0x00C0, 0x00E0 },  // LATIN CAPITAL LETTER A WITH GRAVE
     { 0x00C1, 0x00E1 },  // LATIN CAPITAL LETTER A WITH ACUTE
     { 0x00C2, 0x00E2 },  // LATIN CAPITAL LETTER A WITH CIRCUMFLEX
@@ -1058,6 +1059,16 @@ static int compare_pair_capital(const void *a, const void *b) {
 }
 
 /* static */ int CharUtils::latin_tolower(const int c) {
+    // Derive a direct lookup for the Latin, Greek and Cyrillic blocks from the same map.
+    static constexpr auto lower = [] {
+        std::array<unsigned short, BASE_CHARS_SIZE> table{};
+        for (unsigned i = 0; i < table.size(); ++i) table[i] = i;
+        for (const auto &pair : SORTED_CHAR_MAP) {
+            if (pair.capital < table.size()) table[pair.capital] = pair.small;
+        }
+        return table;
+    }();
+    if (static_cast<unsigned>(c) < lower.size()) return lower[c];
     struct LatinCapitalSmallPair *p =
             static_cast<struct LatinCapitalSmallPair *>(bsearch(&c, SORTED_CHAR_MAP,
                     NELEMS(SORTED_CHAR_MAP), sizeof(SORTED_CHAR_MAP[0]), compare_pair_capital));

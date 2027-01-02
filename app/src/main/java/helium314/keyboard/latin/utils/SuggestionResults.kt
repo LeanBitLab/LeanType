@@ -21,6 +21,8 @@ class SuggestionResults private constructor(
     val mFirstSuggestionExceedsConfidenceThreshold: Boolean
 ) : TreeSet<SuggestedWordInfo>(comparator) {
 
+    internal var mainDictionaryWeight = 1f
+
     val mRawSuggestions: ArrayList<SuggestedWordInfo>? =
         if (ProductionFlags.INCLUDE_RAW_SUGGESTIONS) ArrayList() else null
 
@@ -42,6 +44,7 @@ class SuggestionResults private constructor(
         other.mIsBeginningOfSentence,
         other.mFirstSuggestionExceedsConfidenceThreshold
     ) {
+        mainDictionaryWeight = other.mainDictionaryWeight
         addAll(other)
         if (this.mRawSuggestions != null && other.mRawSuggestions != null) {
             this.mRawSuggestions.addAll(other.mRawSuggestions)

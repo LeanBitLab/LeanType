@@ -56,8 +56,11 @@ static const JNINativeMethod sMethods[] = {
     }
 };
 
-int register_ProximityInfo(JNIEnv *env) {
+int register_ProximityInfo(JNIEnv *env, jclass flickClass) {
     const char *const kClassPathName = "com/android/inputmethod/keyboard/ProximityInfo";
+    if (flickClass) {
+        return env->RegisterNatives(flickClass, sMethods, NELEMS(sMethods)) == JNI_OK;
+    }
     return registerNativeMethods(env, kClassPathName, sMethods, NELEMS(sMethods));
 }
 } // namespace latinime

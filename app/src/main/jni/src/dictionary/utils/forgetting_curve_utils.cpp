@@ -201,7 +201,9 @@ ForgettingCurveUtils::ProbabilityTable::ProbabilityTable() : mTables() {
                     mTables[tableId][level][timeStepCount] = NOT_A_PROBABILITY;
                     continue;
                 }
-                const float probability = initialProbability
+                // Integer division rounds low levels of the weak table to zero.
+                // Avoid powf(0 / 0, exponent) before applying the visible floor.
+                const float probability = endProbability <= 0 ? (timeStepCount == 0 ? initialProbability : 1.f) : initialProbability
                         * powf(initialProbability / endProbability,
                                 -1.0f * static_cast<float>(timeStepCount)
                                         / static_cast<float>(MAX_ELAPSED_TIME_STEP_COUNT + 1));

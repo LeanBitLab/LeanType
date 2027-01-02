@@ -176,6 +176,7 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
         val keyboardHeight = ResourceUtils.getKeyboardHeight(themeContext.resources, settingsValues)
         val oneHandedModeEnabled = settingsValues.mOneHandedModeEnabled
         val richImm = mRichImm ?: RichInputMethodManager.getInstance()
+        mLatinIME?.inputLogic?.wordComposer?.invalidateDirections()
         mKeyboardLayoutSet = builder.setKeyboardGeometry(keyboardWidth, keyboardHeight)
             .setSubtype(richImm.currentSubtype)
             .setKeyboardOptions(settingsValues)

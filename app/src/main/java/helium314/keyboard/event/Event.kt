@@ -55,7 +55,8 @@ class Event private constructor(
     // Some flags that can't go into the key code. It's a bit field of FLAG_*
     private val flags: Int = FLAG_NONE,
     // The next event, if any. Null if there is no next event yet.
-    val nextEvent: Event? = null
+    val nextEvent: Event? = null,
+    internal val directionalAlternatives: IntArray? = null
     // This logic may need to be refined in the future
 ) {
     init {
@@ -146,7 +147,8 @@ class Event private constructor(
         // This event is a combining character, usually a hangul input.
         private const val FLAG_COMBINING = 0x8
 
-        fun createSoftwareKeypressEvent(codePoint: Int, keyCode: Int, metaState: Int, x: Int, y: Int, isKeyRepeat: Boolean) =
+        fun createSoftwareKeypressEvent(codePoint: Int, keyCode: Int, metaState: Int, x: Int, y: Int, isKeyRepeat: Boolean,
+                                        alternatives: IntArray? = null) =
             Event(
                 eventType = EVENT_TYPE_INPUT_KEYPRESS,
                 codePoint = codePoint,
@@ -154,16 +156,18 @@ class Event private constructor(
                 metaState = metaState,
                 x = x,
                 y = y,
+                directionalAlternatives = alternatives,
                 flags = if (isKeyRepeat) FLAG_REPEAT else FLAG_NONE
             )
 
         // A helper method to split the code point and the key code.
         // todo: Ultimately, they should not be squashed into the same variable, and this method should be removed.
-        fun createSoftwareKeypressEvent(keyCodeOrCodePoint: Int, metaState: Int, keyX: Int, keyY: Int, isKeyRepeat: Boolean) =
+        fun createSoftwareKeypressEvent(keyCodeOrCodePoint: Int, metaState: Int, keyX: Int, keyY: Int, isKeyRepeat: Boolean,
+                                        alternatives: IntArray? = null) =
             if (keyCodeOrCodePoint <= 0) {
                 createSoftwareKeypressEvent(NOT_A_CODE_POINT, keyCodeOrCodePoint, metaState, keyX, keyY, isKeyRepeat)
             } else {
-                createSoftwareKeypressEvent(keyCodeOrCodePoint, NOT_A_KEY_CODE, metaState, keyX, keyY, isKeyRepeat)
+                createSoftwareKeypressEvent(keyCodeOrCodePoint, NOT_A_KEY_CODE, metaState, keyX, keyY, isKeyRepeat, alternatives)
             }
 
         fun createHardwareKeypressEvent(codePoint: Int, keyCode: Int, metaState: Int, next: Event?, isKeyRepeat: Boolean) =

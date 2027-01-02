@@ -9,6 +9,7 @@ package helium314.keyboard.latin.utils
 import android.annotation.SuppressLint
 import android.os.Build
 import android.text.TextUtils
+import com.android.inputmethod.latin.BundledTyping
 import helium314.keyboard.latin.App
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.settings.Settings
@@ -39,6 +40,8 @@ object JniUtils {
     var sHaveGestureLib: Boolean = false
 
     var sHaveNativeGestureLib: Boolean = false
+
+    internal val hasSeparateFlickDecoder: Boolean
 
     init {
         @SuppressLint("SdCardPath")
@@ -87,15 +90,16 @@ object JniUtils {
             }
         }
 
-        if (!sHaveGestureLib) {
-            try {
-                System.loadLibrary(JNI_LIB_NAME)
-                sHaveGestureLib = true
-                sHaveNativeGestureLib = false
-            } catch (ul: UnsatisfiedLinkError) {
-                Log.w(TAG, "Could not load native library $JNI_LIB_NAME", ul)
-            }
+        // A glide library uses the original five options and cannot interpret flicks.
+        val loaded = try {
+            System.loadLibrary(JNI_LIB_NAME)
+            BundledTyping.registerNatives(flickOnly = sHaveNativeGestureLib)
+        } catch (error: LinkageError) {
+            Log.w(TAG, "Could not load native library $JNI_LIB_NAME", error)
+            false
         }
+        hasSeparateFlickDecoder = sHaveNativeGestureLib && loaded
+        sHaveGestureLib = sHaveNativeGestureLib || loaded
     }
 
     fun loadNativeLibrary() {

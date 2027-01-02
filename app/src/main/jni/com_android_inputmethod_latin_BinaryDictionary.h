@@ -20,6 +20,6 @@
 #include "jni.h"
 
 namespace latinime {
-int register_BinaryDictionary(JNIEnv *env);
+int register_BinaryDictionary(JNIEnv *env, jclass flickClass);
 } // namespace latinime
 #endif // _COM_ANDROID_INPUTMETHOD_LATIN_BINARYDICTIONARY_H

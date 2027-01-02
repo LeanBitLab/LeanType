@@ -18,6 +18,7 @@
 
 #include "com_android_inputmethod_latin_BinaryDictionary.h"
 
+#include <algorithm>
 #include <cstring> // for memset()
 #include <vector>
 
@@ -185,6 +186,7 @@ static void latinime_BinaryDictionary_getSuggestions(JNIEnv *env, jclass clazz, 
         jintArray outAutoCommitFirstWordConfidenceArray,
         jfloatArray inOutWeightOfLangModelVsSpatialModel) {
     Dictionary *dictionary = reinterpret_cast<Dictionary *>(dict);
+    if (!outSuggestionCount || env->GetArrayLength(outSuggestionCount) < 1) return;
     // Assign 0 to outSuggestionCount here in case of returning earlier in this method.
     JniDataUtils::putIntToArray(env, outSuggestionCount, 0 /* index */, 0);
     if (!dictionary) {
@@ -196,11 +198,20 @@ static void latinime_BinaryDictionary_getSuggestions(JNIEnv *env, jclass clazz, 
     if (!traverseSession) {
         return;
     }
-    // Input values
-    int xCoordinates[inputSize];
-    int yCoordinates[inputSize];
-    int times[inputSize];
-    int pointerIds[inputSize];
+    // Validate the tail length and all input spans before sizing stack arrays. Real
+    // gestures can have more samples than typing. Bound even malformed gesture calls.
+    if (!suggestOptions || env->GetArrayLength(suggestOptions) < 5
+            || inputSize < 0 || inputSize > 4096
+            || !inputCodePointsArray || env->GetArrayLength(inputCodePointsArray) != MAX_WORD_LENGTH
+            || !xCoordinatesArray || !yCoordinatesArray || !timesArray || !pointerIdsArray
+            || env->GetArrayLength(xCoordinatesArray) < inputSize
+            || env->GetArrayLength(yCoordinatesArray) < inputSize
+            || env->GetArrayLength(timesArray) < inputSize
+            || env->GetArrayLength(pointerIdsArray) < inputSize) return;
+    int xCoordinates[inputSize + 1];
+    int yCoordinates[inputSize + 1];
+    int times[inputSize + 1];
+    int pointerIds[inputSize + 1];
     const jsize inputCodePointsLength = env->GetArrayLength(inputCodePointsArray);
     int inputCodePoints[inputCodePointsLength];
     env->GetIntArrayRegion(xCoordinatesArray, 0, inputSize, xCoordinates);
@@ -209,10 +220,14 @@ static void latinime_BinaryDictionary_getSuggestions(JNIEnv *env, jclass clazz, 
     env->GetIntArrayRegion(pointerIdsArray, 0, inputSize, pointerIds);
     env->GetIntArrayRegion(inputCodePointsArray, 0, inputCodePointsLength, inputCodePoints);
 
-    const jsize numberOfOptions = env->GetArrayLength(suggestOptions);
+    // A dictionary session reuses its largest buffer. Only copy the active input prefix.
+    const jsize numberOfOptions = std::min<jsize>(env->GetArrayLength(suggestOptions),
+            SuggestOptions::sizeForInput(inputSize));
     int options[numberOfOptions];
     env->GetIntArrayRegion(suggestOptions, 0, numberOfOptions, options);
     SuggestOptions givenSuggestOptions(options, numberOfOptions);
+    if (!givenSuggestOptions.isGesture() && inputSize >= MAX_WORD_LENGTH) return;
+    if ((inputSize > 0 || givenSuggestOptions.isGesture()) && !pInfo) return;
 
     // Output values
     /* By the way, let's check the output array length here to make sure */
@@ -630,21 +645,31 @@ static bool latinime_BinaryDictionary_migrateNative(JNIEnv *env, jclass clazz, j
     return true;
 }
 
-static const JNINativeMethod sMethods[] = {
+// An imported library owns the ordinary JNI methods. In that mode the
+// bundled decoder only needs a separate, read-only dictionary.
+static const JNINativeMethod sLookupMethods[] = {
     {
         const_cast<char *>("openNative"),
         const_cast<char *>("(Ljava/lang/String;JJZ)J"),
         reinterpret_cast<void *>(latinime_BinaryDictionary_open)
     },
     {
-        const_cast<char *>("createOnMemoryNative"),
-        const_cast<char *>("(JLjava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)J"),
-        reinterpret_cast<void *>(latinime_BinaryDictionary_createOnMemory)
-    },
-    {
         const_cast<char *>("closeNative"),
         const_cast<char *>("(J)V"),
         reinterpret_cast<void *>(latinime_BinaryDictionary_close)
+    },
+    {
+        const_cast<char *>("getSuggestionsNative"),
+        const_cast<char *>("(JJJ[I[I[I[I[II[I[[I[ZI[I[I[I[I[I[I[F)V"),
+        reinterpret_cast<void *>(latinime_BinaryDictionary_getSuggestions)
+    }
+};
+
+static const JNINativeMethod sMethods[] = {
+    {
+        const_cast<char *>("createOnMemoryNative"),
+        const_cast<char *>("(JLjava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)J"),
+        reinterpret_cast<void *>(latinime_BinaryDictionary_createOnMemory)
     },
     {
         const_cast<char *>("getFormatVersionNative"),
@@ -670,11 +695,6 @@ static const JNINativeMethod sMethods[] = {
         const_cast<char *>("flushWithGCNative"),
         const_cast<char *>("(JLjava/lang/String;)Z"),
         reinterpret_cast<void *>(latinime_BinaryDictionary_flushWithGC)
-    },
-    {
-        const_cast<char *>("getSuggestionsNative"),
-        const_cast<char *>("(JJJ[I[I[I[I[II[I[[I[ZI[I[I[I[I[I[I[F)V"),
-        reinterpret_cast<void *>(latinime_BinaryDictionary_getSuggestions)
     },
     {
         const_cast<char *>("getProbabilityNative"),
@@ -756,8 +776,12 @@ static const JNINativeMethod sMethods[] = {
     }
 };
 
-int register_BinaryDictionary(JNIEnv *env) {
+int register_BinaryDictionary(JNIEnv *env, jclass flickClass) {
     const char *const kClassPathName = "com/android/inputmethod/latin/BinaryDictionary";
-    return registerNativeMethods(env, kClassPathName, sMethods, NELEMS(sMethods));
+    if (flickClass) {
+        return env->RegisterNatives(flickClass, sLookupMethods, NELEMS(sLookupMethods)) == JNI_OK;
+    }
+    return registerNativeMethods(env, kClassPathName, sLookupMethods, NELEMS(sLookupMethods))
+            && registerNativeMethods(env, kClassPathName, sMethods, NELEMS(sMethods));
 }
 } // namespace latinime
