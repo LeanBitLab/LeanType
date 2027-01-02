@@ -802,23 +802,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                     else -> Triple(1.00f, 1.00f, 1.00f)
                 }
 
-                // ==========================================
-                // Contextual Gating (MainDict vs UserHistory)
-                // Dampen history unigrams for next-word predictions if MainDict has a strong contextual bigram.
-                // ==========================================
-                var effectiveHistoryWeight = historyWeight
-                if (dictType == Dictionary.TYPE_USER_HISTORY && ngramContext.isValid && composedData.mTypedWord.isEmpty()) {
-                    val maxMainScore = suggestions
-                        .filter { it.mSourceDict?.mDictType == Dictionary.TYPE_MAIN }
-                        .maxOfOrNull { it.mScore } ?: 0
-                    if (maxMainScore > 180) {
-                        effectiveHistoryWeight *= 0.70f
-                    }
-                }
-
                 val dictWeight = when (dictType) {
                     Dictionary.TYPE_MAIN -> mainWeight
-                    Dictionary.TYPE_USER_HISTORY -> effectiveHistoryWeight
+                    Dictionary.TYPE_USER_HISTORY -> historyWeight
                     Dictionary.TYPE_USER -> userWeight
                     else -> 1.00f
                 }
