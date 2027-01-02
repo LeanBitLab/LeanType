@@ -20,12 +20,19 @@ that delimiter. The ordinary threshold, rejection and undo controls
 still apply. For example, on Two-Hands English a downward flick and a
 down-left flick on the same key can distinguish `b}t` from `but`.
 
-For a slash, only the same flick direction on a neighboring key can
-supply the replacement letter. The start must be within half a key of
-its touch area. The editor waits for at least two following letters
-on the same layout before checking the full word. This keeps short forms
-such as `w/o` literal. A plain slash without a measured flick cannot
-trigger this repair.
+For a slash or backslash, only the same flick direction on a neighboring
+key can supply a replacement letter. The start must be within half a key
+of its touch area. An interior separator can rejoin its prefix after at
+least two following letters on the same layout. This keeps short forms
+such as `w/o` literal. At the start of a token, the editor keeps the
+separator in the composing word so the decoder sees the original stroke.
+A known word after that separator stays intact. A separator without a
+measured flick cannot trigger either repair.
+
+On Two Hands English, `/` and `u` are southwest flicks, while `\` and
+`w` are southeast flicks. This lets the same rule recover `just` from
+`j/st` and `whatever` from `\hatever`, without treating `/hatever` as
+the same input.
 
 For a tap that approaches the flick boundary and retreats, the last point
 can be near zero. Each pointer keeps its furthest displacement and squared

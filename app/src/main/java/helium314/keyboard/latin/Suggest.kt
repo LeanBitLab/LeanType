@@ -9,6 +9,7 @@ import android.text.TextUtils
 import android.util.LruCache
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import helium314.keyboard.keyboard.Keyboard
+import helium314.keyboard.keyboard.SwipeTypingProximity
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.DirectionalRanker.Decision
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
@@ -484,6 +485,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                     return true to true
                 }
             }
+
+            // Preserve a valid command or path component even if replacing its separator
+            // would also produce a dictionary word.
+            if (directionalCorrection == Decision.REPAIR_DELIMITER &&
+                SwipeTypingProximity.isPathSeparator(consideredWord.first().code) &&
+                mDictionaryFacilitator.isValidSpellingWord(consideredWord.substring(1))) return true to false
 
             // Short words not in the dictionary (e.g. Ab, yt, tg, idk) are often slang or abbreviations: only
             // correct them if there is other evidence than a similar common word, see ShortWordGuard

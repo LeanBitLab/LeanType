@@ -315,7 +315,9 @@ internal object DirectionalRanker {
             val code = typed[symbol].code
             if (!SwipeTypingProximity.isFlickDelimiter(code)) return Decision.DEFAULT
             // Only repair the delimiter itself. Never expand or edit surrounding letters.
-            return if (symbol in 1 until typed.lastIndex && literal == null &&
+            val eligible = if (SwipeTypingProximity.isPathSeparator(code)) symbol < typed.lastIndex - 1
+                else symbol in 1 until typed.lastIndex
+            return if (eligible && literal == null &&
                 first.mSourceDict.mDictType == Dictionary.TYPE_MAIN && first.isAppropriateForAutoCorrection &&
                 first.mWord.length == typed.length && first.mWord.all { it.isLetter() } &&
                 first.mWord[symbol].lowercaseChar().code == SwipeTypingProximity.delimiterAlternative(data, symbol, code) &&

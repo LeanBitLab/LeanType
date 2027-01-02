@@ -1940,14 +1940,17 @@ class InputLogicTest {
         valid.add("just")
         valid.add("must")
         valid.add("jump")
+        val repairs = listOf("b}t" to "but", "j/st" to "just", "m/st" to "must", "j/mp" to "jump",
+            "\\hatever" to "whatever", "\\orld" to "world")
         try {
-            for ((sample, replacement) in listOf("b}t" to "but", "j/st" to "just", "m/st" to "must", "j/mp" to "jump")) {
+            for ((sample, replacement) in repairs) {
                 for (spaces in listOf(true, false)) {
                     start(spaces)
-                    sample.forEach { flick(it, if (it == '/' || it == '}') 'u' else null) }
+                    val symbol = sample.indexOfFirst { !it.isLetter() }
+                    sample.forEachIndexed { i, c -> flick(c, if (i == symbol) replacement[i] else null) }
                     assertEquals(sample, composer.typedWord)
                     val row = checkNotNull(composer.getComposedDataSnapshot().directions)
-                    assertEquals(64, SwipeTypingProximity.costByte(row, 1, 'u'.code))
+                    assertEquals(64, SwipeTypingProximity.costByte(row, symbol, replacement[symbol].code))
                     val typed = SuggestedWordInfo(sample, "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
                     val word = SuggestedWordInfo(replacement, "", 0, 0, Mockito.mock(Dictionary::class.java), 0, 0)
                     val result = SuggestedWords(arrayListOf(typed, word), null, typed, false, true, false, 0, 0)

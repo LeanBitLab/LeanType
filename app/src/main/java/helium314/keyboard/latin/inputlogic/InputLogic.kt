@@ -1189,9 +1189,16 @@ class InputLogic(
             return
         }
 
+        // With no prefix to commit, keep a flicked path separator in the composition.
+        // Otherwise the decoder sees only the suffix and can insert an extra letter after it.
+        val leadingFlick = SwipeTypingProximity.isPathSeparator(codePoint) && event.directionalAlternatives != null &&
+            sv.mAutoCorrectEnabled && sv.mInputAttributes.mIsGeneralTextInput && !sv.isDirectCommitApp &&
+            DirectionalRanker.supports(sv.mLocale.language) && !mWordComposer.isComposingWord() &&
+            !mConnection.hasSelection() && (mConnection.codePointBeforeCursor == Constants.NOT_A_CODE ||
+                Character.isWhitespace(mConnection.codePointBeforeCursor))
         if (Character.getType(codePoint) == Character.OTHER_SYMBOL.toInt()
             || (Character.getType(codePoint) == Character.UNASSIGNED.toInt() && StringUtils.mightBeEmoji(codePoint))
-            || (sv.isWordSeparator(codePoint)
+            || (!leadingFlick && sv.isWordSeparator(codePoint)
                 && (Character.isWhitespace(codePoint)
                     || !textBeforeCursorMayBeUrlOrSimilar(sv, false)
                     || (codePoint == '/'.code && mWordComposer.lastChar() == '/')))
@@ -1207,7 +1214,7 @@ class InputLogic(
                     commitTyped(sv, LastComposedWord.NOT_A_SEPARATOR)
                 }
             }
-            handleNonSeparatorEvent(event, sv, inputTransaction)
+            handleNonSeparatorEvent(event, sv, inputTransaction, leadingFlick)
         }
     }
 
@@ -1274,7 +1281,8 @@ class InputLogic(
     private fun handleNonSeparatorEvent(
         event: Event,
         settingsValues: SettingsValues,
-        inputTransaction: InputTransaction
+        inputTransaction: InputTransaction,
+        leadingFlick: Boolean
     ) {
         val codePoint = event.codePoint
         var isComposingWord = mWordComposer.isComposingWord()
@@ -1321,7 +1329,7 @@ class InputLogic(
         }
 
         if (!isComposingWord
-            && settingsValues.isWordCodePoint(codePoint)
+            && (leadingFlick || settingsValues.isWordCodePoint(codePoint))
             && settingsValues.needsToLookupSuggestions()
             && !settingsValues.isDirectCommitApp
             && (!settingsValues.mSpacingAndPunctuations.mCurrentLanguageHasSpaces
