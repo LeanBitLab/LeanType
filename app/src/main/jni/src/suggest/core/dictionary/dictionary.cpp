@@ -84,8 +84,14 @@ void Dictionary::NgramListenerForPrediction::onVisitEntry(const int ngramProbabi
     if (wordAttributes.getProbability() == NOT_A_PROBABILITY) {
         return;
     }
+    // Count only words that contributed to this probability. A sentence boundary
+    // may be the oldest part of the match, but is not an additional word.
+    int matched = wordAttributes.getMatchedPrevWordCount();
+    if (matched > 0 && mNgramContext->isNthPrevWordBeginningOfSentence(matched)) {
+        --matched;
+    }
     mSuggestionResults->addPrediction(targetWordCodePoints, codePointCount,
-            wordAttributes.getProbability());
+            wordAttributes.getProbability(), matched);
 }
 
 void Dictionary::getPredictions(const NgramContext *const ngramContext,

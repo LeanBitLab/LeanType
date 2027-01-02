@@ -212,6 +212,7 @@ abstract class Dictionary(
         // The following types of dictionary have actual functional instances. We don't need final
         // phony dictionary instances for them.
         const val TYPE_MAIN = "main"
+        const val TYPE_NGRAM = "ngram"
         const val TYPE_APPS = "apps"
         // User dictionary, the system-managed one.
         const val TYPE_USER = "user"

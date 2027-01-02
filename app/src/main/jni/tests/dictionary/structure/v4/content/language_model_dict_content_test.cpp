@@ -107,6 +107,9 @@ TEST(LanguageModelDictContentTest, TestGetWordProbability) {
             &bigramProbabilityEntry);
     EXPECT_EQ(bigramProbability, languageModelDictContent.getWordAttributes(prevWordIds, wordId,
             false /* mustMatchAllPrevWords */, nullptr /* headerPolicy */).getProbability());
+    // Only the last word matched even though two words were supplied.
+    EXPECT_EQ(1, languageModelDictContent.getWordAttributes(prevWordIds, wordId,
+            false, nullptr).getMatchedPrevWordCount());
     const ProbabilityEntry trigramProbabilityEntry(flag, trigramProbability);
     languageModelDictContent.setNgramProbabilityEntry(prevWordIds.limit(1),
             prevWordIds[1], &probabilityEntry);
@@ -114,6 +117,10 @@ TEST(LanguageModelDictContentTest, TestGetWordProbability) {
             &trigramProbabilityEntry);
     EXPECT_EQ(trigramProbability, languageModelDictContent.getWordAttributes(prevWordIds, wordId,
             false /* mustMatchAllPrevWords */, nullptr /* headerPolicy */).getProbability());
+    EXPECT_EQ(2, languageModelDictContent.getWordAttributes(prevWordIds, wordId,
+            false, nullptr).getMatchedPrevWordCount());
+    EXPECT_EQ(0, languageModelDictContent.getWordAttributes(WordIdArrayView(), wordId,
+            false, nullptr).getMatchedPrevWordCount());
 }
 
 }  // namespace

@@ -21,6 +21,14 @@
 
 class WordAttributes {
  public:
+    WordAttributes(const int probability, const bool isBlacklisted, const bool isNotAWord,
+            const bool isPossiblyOffensive, const int matchedPrevWordCount)
+            : WordAttributes(probability, isBlacklisted, isNotAWord, isPossiblyOffensive) {
+        mMatchedPrevWordCount = matchedPrevWordCount;
+    }
+
+    int getMatchedPrevWordCount() const { return mMatchedPrevWordCount; }
+
     // Invalid word attributes.
     WordAttributes()
             : mProbability(NOT_A_PROBABILITY), mIsBlacklisted(false), mIsNotAWord(false),
@@ -60,6 +68,7 @@ class WordAttributes {
 
     int mProbability;
     bool mIsBlacklisted;
+    unsigned char mMatchedPrevWordCount = 0;
     bool mIsNotAWord;
     bool mIsPossiblyOffensive;
 };

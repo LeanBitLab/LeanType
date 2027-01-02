@@ -38,7 +38,8 @@ class SuggestionResults {
             jintArray outScoresArray, jintArray outSpaceIndicesArray, jintArray outTypesArray,
             jintArray outAutoCommitFirstWordConfidenceArray,
             jfloatArray outWeightOfLangModelVsSpatialModel);
-    void addPrediction(const int *const codePoints, const int codePointCount, const int score);
+    void addPrediction(const int *const codePoints, const int codePointCount, const int score,
+            const int matchedPrevWordCount);
     void addSuggestion(const int *const codePoints, const int codePointCount,
             const int score, const int type, const int indexToPartialCommit,
             const int autocimmitFirstWordConfindence);

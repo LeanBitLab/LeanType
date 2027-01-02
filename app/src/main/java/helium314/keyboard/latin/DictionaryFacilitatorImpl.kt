@@ -756,6 +756,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                     dictionarySuggestions = backoffSuggestions
                 }
             }
+            if (dictType == Dictionary.TYPE_USER_HISTORY && !dictionarySuggestions.isNullOrEmpty() &&
+                composedData.mTypedWord.isEmpty() && !composedData.mIsBatchMode &&
+                !ngramContext.getNthPrevWord(2).isNullOrEmpty()
+            ) {
+                discountShorterMatches(dictionarySuggestions, suggestions)
+            }
             if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT && composedData.mTypedWord.isEmpty()) {
                 Log.i("ScoreAudit", "source=$dictType count=${dictionarySuggestions?.size ?: 0} isBOS=${ngramContext.isBeginningOfSentenceContext}")
             }
@@ -918,6 +924,29 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             }
         }
         return suggestions
+    }
+
+    // Compare the actual matches after backoff, within this locale. Apply the existing
+    // history discount before the balance multiplier and personal bonus.
+    private fun discountShorterMatches(history: ArrayList<SuggestedWordInfo>, accepted: List<SuggestedWordInfo>) {
+        var longest = 0
+        for (item in accepted) {
+            if (item.mScore <= 180) continue
+            when (item.mSourceDict.mDictType) {
+                Dictionary.TYPE_MAIN -> return // Already discounted by the main dictionary rule.
+                Dictionary.TYPE_NGRAM -> longest = maxOf(longest, item.matchedPrevWordCount)
+            }
+        }
+        if (longest < 2) return
+        for (i in history.indices) {
+            val item = history[i]
+            // Zero means no known context match. Leave legacy predictions alone.
+            if (item.matchedPrevWordCount !in 1 until longest) continue
+            history[i] = SuggestedWordInfo(
+                item.mWord, item.mPrevWordsContext, (item.mScore * 0.70f).toInt(), item.mKindAndFlags,
+                item.mSourceDict, item.mIndexOfTouchPointOfSecondWord, item.mAutoCommitFirstWordConfidence
+            )
+        }
     }
 
     private fun getLanguageFallbackUnigrams(locale: Locale): List<String> {
