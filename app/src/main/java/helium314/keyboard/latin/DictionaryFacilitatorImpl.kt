@@ -647,7 +647,24 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
     }
 
-    // TODO: Revise the way to fusion suggestion results.
+    private enum class Weights(val main: Float, val history: Float, val user: Float, val predictionBoost: Int) {
+        DICTIONARY(1.10f, 0.75f, 1f, 0),
+        CONSERVATIVE(1.05f, 0.85f, 1f, 16),
+        BALANCED(1f, 1f, 1f, 32),
+        PERSONALIZED(0.95f, 1.15f, 1.20f, 48),
+        HIGHLY_PERSONALIZED(0.90f, 1.30f, 1.40f, 64);
+
+        companion object {
+            fun forBalance(balance: Int) = when (balance) {
+                Settings.SUGGESTION_BALANCE_DICTIONARY_FOCUSED -> Weights.DICTIONARY
+                Settings.SUGGESTION_BALANCE_CONSERVATIVE -> Weights.CONSERVATIVE
+                Settings.SUGGESTION_BALANCE_PERSONALIZED -> Weights.PERSONALIZED
+                Settings.SUGGESTION_BALANCE_HIGHLY_PERSONALIZED -> Weights.HIGHLY_PERSONALIZED
+                else -> Weights.BALANCED
+            }
+        }
+    }
+
     override fun getSuggestionResults(
         composedData: ComposedData, ngramContext: NgramContext, keyboard: Keyboard,
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int, inputStyle: Int
@@ -710,18 +727,22 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         return suggestionResults
     }
 
+    private fun SuggestedWordInfo.withScore(score: Int): SuggestedWordInfo {
+        if (score == mScore) return this
+        return SuggestedWordInfo(
+            mWord, mPrevWordsContext, score, mKindAndFlags, mSourceDict,
+            mIndexOfTouchPointOfSecondWord, mAutoCommitFirstWordConfidence,
+            mDisplayLabel, mShortcutPrefixLength, mImageUri
+        ).also { it.debugString = debugString }
+    }
+
     private fun pruneNextWordCandidates(results: SuggestionResults) {
         if (results.size <= 3) return
-        val bestScore = results.first().mScore
-        val beamThreshold = bestScore - BEAM_DELTA
-        val toRemove = mutableListOf<SuggestedWordInfo>()
-        results.forEachIndexed { index, info ->
-            if (index >= 3 && info.mScore < beamThreshold) {
-                toRemove.add(info)
-            }
-        }
-        for (item in toRemove) {
-            results.remove(item)
+        // Results are sorted by descending score. Keep at least the best three.
+        val threshold = results.first().mScore - BEAM_DELTA
+        val weakest = results.descendingIterator()
+        while (results.size > 3 && weakest.next().mScore < threshold) {
+            weakest.remove()
         }
     }
 
@@ -731,7 +752,18 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         proximityInfoHandle: Long, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
     ): List<SuggestedWordInfo> {
         val suggestions = ArrayList<SuggestedWordInfo>()
-        val isPrediction = composedData.mTypedWord.isEmpty() && !composedData.mIsBatchMode
+        val settings = Settings.getValues()
+        val weights = Weights.forBalance(settings.mSuggestionBalance)
+        val emptyInput = composedData.mTypedWord.isEmpty()
+        val isPrediction = emptyInput && !composedData.mIsBatchMode
+        val hideEmojis = composedData.mIsBatchMode || !settings.mSuggestEmojis
+        val personalBoost = when {
+            !emptyInput -> 0
+            settings.mPrioritizePersonalSuggestions ->
+                maxOf(weights.predictionBoost, minOf(MAX_PERSONALIZATION_BOOST, settings.mNextWordBoostLevel))
+            isPrediction -> 0
+            else -> weights.predictionBoost // A glide also starts with an empty typed word.
+        }
         if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT && composedData.mTypedWord.isEmpty()) {
             val prevWords = (0 until ngramContext.prevWordCount).map { i ->
                 val w = ngramContext.getNthPrevWord(i + 1)
@@ -760,7 +792,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT && composedData.mTypedWord.isEmpty()) {
                 Log.i("ScoreAudit", "source=$dictType count=${dictionarySuggestions?.size ?: 0} isBOS=${ngramContext.isBeginningOfSentenceContext}")
             }
-            if (dictionarySuggestions == null) continue
+            if (dictionarySuggestions.isNullOrEmpty()) continue
 
             // For some reason "garbage" words are produced when glide typing. For user history
             // and main dictionaries we can filter them out by checking whether the dictionary
@@ -769,17 +801,27 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             // (if the main dict contains shortcuts to non-words, this will break!)
             val checkForGarbage = composedData.mIsBatchMode && (dictType == Dictionary.TYPE_USER_HISTORY || dictType == Dictionary.TYPE_MAIN)
 
-            // A language pack can supply predictions separately from the main word list.
-            // Only consider candidates that survived filtering in this locale.
-            val strongPrediction = dictType == Dictionary.TYPE_USER_HISTORY && composedData.mTypedWord.isEmpty() &&
-                suggestions.any {
-                    it.mScore > 180 && (it.mSourceDict.mDictType == Dictionary.TYPE_MAIN ||
-                        isPrediction && it.mSourceDict.mDictType == Dictionary.TYPE_NGRAM)
+            // Only accepted, locale-specific predictions can reduce the weight of learned words.
+            val weight = when (dictType) {
+                Dictionary.TYPE_MAIN -> weights.main
+                Dictionary.TYPE_USER -> weights.user
+                Dictionary.TYPE_USER_HISTORY -> {
+                    val strongContext = emptyInput && ngramContext.isValid && suggestions.any {
+                        it.mScore > 180 && (it.mSourceDict.mDictType == Dictionary.TYPE_MAIN ||
+                            isPrediction && it.mSourceDict.mDictType == Dictionary.TYPE_NGRAM)
+                    }
+                    if (strongContext) weights.history * 0.70f else weights.history
                 }
+                else -> 1f
+            }
+            val boost = when (dictType) {
+                Dictionary.TYPE_USER_HISTORY, Dictionary.TYPE_USER -> personalBoost
+                else -> 0
+            }
 
             for (info in dictionarySuggestions) {
                 val word = info.word
-                if ((composedData.mIsBatchMode || !Settings.getValues().mSuggestEmojis) && (info.isEmoji || info.mSourceDict?.mDictType == Dictionary.TYPE_EMOJI))
+                if (hideEmojis && (info.isEmoji || info.mSourceDict.mDictType == Dictionary.TYPE_EMOJI))
                     continue
                 // don't add blacklisted words and unsupported emojis. A blocked main dictionary word is only hidden
                 // from next-word predictions: while typing or gesturing it is still suggested and an auto-correct
@@ -800,76 +842,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 if (word.length == 1 && info.mSourceDict.mDictType == Dictionary.TYPE_EMOJI && !StringUtils.mightBeEmoji(word[0].code))
                     continue
 
-                val settingsValues = Settings.getValues()
-                val balance = settingsValues.mSuggestionBalance
-                val (mainWeight, historyWeight, userWeight) = when (balance) {
-                    Settings.SUGGESTION_BALANCE_DICTIONARY_FOCUSED -> Triple(1.10f, 0.75f, 1.00f)
-                    Settings.SUGGESTION_BALANCE_CONSERVATIVE -> Triple(1.05f, 0.85f, 1.00f)
-                    Settings.SUGGESTION_BALANCE_PERSONALIZED -> Triple(0.95f, 1.15f, 1.20f)
-                    Settings.SUGGESTION_BALANCE_HIGHLY_PERSONALIZED -> Triple(0.90f, 1.30f, 1.40f)
-                    else -> Triple(1.00f, 1.00f, 1.00f)
+                val weighted = if (weight == 1f) info.mScore else (info.mScore * weight).toInt()
+                val score = weighted + boost
+                if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT && emptyInput) {
+                    Log.i("ScoreAudit", "source=$dictType raw=${info.mScore} weighted=$weighted boost=$boost boosted=$score isBOS=${ngramContext.isBeginningOfSentenceContext}")
                 }
-
-                // ==========================================
-                // Contextual Gating (MainDict vs UserHistory)
-                // Dampen history unigrams for next-word predictions if MainDict has a strong contextual bigram.
-                // ==========================================
-                var effectiveHistoryWeight = historyWeight
-                if (dictType == Dictionary.TYPE_USER_HISTORY && ngramContext.isValid && composedData.mTypedWord.isEmpty()) {
-                    if (strongPrediction) {
-                        effectiveHistoryWeight *= 0.70f
-                    }
-                }
-
-                val dictWeight = when (dictType) {
-                    Dictionary.TYPE_MAIN -> mainWeight
-                    Dictionary.TYPE_USER_HISTORY -> effectiveHistoryWeight
-                    Dictionary.TYPE_USER -> userWeight
-                    else -> 1.00f
-                }
-
-                if (composedData.mTypedWord.isEmpty() && (dictType == Dictionary.TYPE_USER_HISTORY || dictType == Dictionary.TYPE_USER)) {
-                    val baseBoost = when (balance) {
-                        Settings.SUGGESTION_BALANCE_DICTIONARY_FOCUSED -> 0
-                        Settings.SUGGESTION_BALANCE_CONSERVATIVE -> 16
-                        Settings.SUGGESTION_BALANCE_PERSONALIZED -> 48
-                        Settings.SUGGESTION_BALANCE_HIGHLY_PERSONALIZED -> 64
-                        else -> 32
-                    }
-                    val boost = if (settingsValues.mPrioritizePersonalSuggestions) {
-                        maxOf(baseBoost, minOf(MAX_PERSONALIZATION_BOOST, settingsValues.mNextWordBoostLevel))
-                    } else if (isPrediction) {
-                        0
-                    } else {
-                        // A glide also starts with an empty typed word. Keep its existing scoring.
-                        baseBoost
-                    }
-                    val rawScore = (info.mScore * dictWeight).toInt()
-                    val boostedScore = rawScore + boost
-                    if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT) {
-                        Log.i("ScoreAudit", "source=$dictType raw=${info.mScore} weighted=$rawScore boost=$boost boosted=$boostedScore isBOS=${ngramContext.isBeginningOfSentenceContext}")
-                    }
-                    val boostedInfo = SuggestedWordInfo(
-                        info.mWord, info.mPrevWordsContext, boostedScore, info.mKindAndFlags,
-                        info.mSourceDict, info.mIndexOfTouchPointOfSecondWord, info.mAutoCommitFirstWordConfidence
-                    )
-                    suggestions.add(boostedInfo)
-                } else {
-                    val weightedScore = (info.mScore * dictWeight).toInt()
-                    if (BuildConfig.DEBUG && DebugFlags.SCORE_AUDIT && composedData.mTypedWord.isEmpty()) {
-                        Log.i("ScoreAudit", "source=$dictType raw=${info.mScore} weighted=$weightedScore isBOS=${ngramContext.isBeginningOfSentenceContext}")
-                    }
-                    if (dictWeight == 1.00f) {
-                        suggestions.add(info)
-                    } else {
-                        suggestions.add(
-                            SuggestedWordInfo(
-                                info.mWord, info.mPrevWordsContext, weightedScore, info.mKindAndFlags,
-                                info.mSourceDict, info.mIndexOfTouchPointOfSecondWord, info.mAutoCommitFirstWordConfidence
-                            )
-                        )
-                    }
-                }
+                suggestions.add(info.withScore(score))
             }
         }
         if (composedData.mTypedWord.isEmpty() && suggestions.isEmpty() && !ngramContext.isBeginningOfSentenceContext) {
