@@ -37,6 +37,24 @@ import helium314.keyboard.latin.utils.isDarkColor
 import java.util.EnumMap
 import androidx.core.graphics.drawable.toDrawable
 
+// Match the 60% opacity of an unselected flick in the theme picker.
+private fun flickSwatch(text: Int) = ColorUtils.setAlphaComponent(text, 153)
+
+/** Unselected letters and digits share a tint. Symbols have a quieter one. */
+class FlickLabelColors(
+    @get:ColorInt val letters: Int?,
+    @get:ColorInt val symbols: Int?,
+    val pressed: FlickLabelColors? = null,
+) {
+    internal fun forKey(isPressed: Boolean) = if (isPressed) pressed ?: this else this
+
+    @ColorInt internal fun color(label: String?): Int? = when {
+        label.isNullOrEmpty() -> null
+        Character.isLetterOrDigit(label.codePointAt(0)) -> letters
+        else -> symbols
+    }
+}
+
 interface Colors {
     // these theme parameters should no be in here, but are still used
     /** used in KeyboardView for label placement */
@@ -55,6 +73,13 @@ interface Colors {
 
     /** get the pressed state colorInt */
     @ColorInt fun getPressedColor(color: ColorType): Int
+
+    val flickLabels: FlickLabelColors? get() = null
+
+    /** Null keeps the normal hint tint for this key, including the contrast adjustment on hex keys. */
+    @ColorInt fun flickLabelColor(label: String, pressed: Boolean = false): Int? {
+        return flickLabels?.forKey(pressed)?.color(label)
+    }
 
     /** apply a color to the [drawable], may be through color filter or tint (with or without state list) */
     fun setColor(drawable: Drawable?, color: ColorType)
@@ -358,6 +383,10 @@ class DynamicColors(
         KEY_TEXT, REMOVE_SUGGESTION_ICON, EMOJI_KEY_TEXT, KEY_PREVIEW_TEXT,
             KEY_ICON, ONE_HANDED_MODE_BUTTON, EMOJI_CATEGORY, TOOL_BAR_KEY, FUNCTIONAL_KEY_TEXT,
             POPUP_KEY_TEXT, POPUP_KEY_ICON -> keyText
+        SWIPE_KEY_LETTERS_AND_DIGITS -> flickLabels?.letters ?: flickSwatch(keyText)
+        SWIPE_KEY_SYMBOLS -> flickLabels?.symbols ?: flickSwatch(keyText)
+        PRESSED_KEY_BACKGROUND -> getPressedColor(KEY_BACKGROUND)
+        PRESSED_FUNCTIONAL_KEY_BACKGROUND -> getPressedColor(FUNCTIONAL_KEY_BACKGROUND)
         KEY_HINT_TEXT -> keyHintText
         SPACE_BAR_TEXT -> spaceBarText
         FUNCTIONAL_KEY_BACKGROUND -> functionalKey
@@ -602,6 +631,10 @@ class DefaultColors (
         GESTURE_TRAIL -> gesture
         KEY_TEXT, REMOVE_SUGGESTION_ICON, FUNCTIONAL_KEY_TEXT, KEY_ICON, EMOJI_KEY_TEXT,
             POPUP_KEY_TEXT, POPUP_KEY_ICON, KEY_PREVIEW_TEXT -> keyText
+        SWIPE_KEY_LETTERS_AND_DIGITS -> flickLabels?.letters ?: flickSwatch(keyText)
+        SWIPE_KEY_SYMBOLS -> flickLabels?.symbols ?: flickSwatch(keyText)
+        PRESSED_KEY_BACKGROUND -> getPressedColor(KEY_BACKGROUND)
+        PRESSED_FUNCTIONAL_KEY_BACKGROUND -> getPressedColor(FUNCTIONAL_KEY_BACKGROUND)
         KEY_HINT_TEXT -> keyHintText
         SPACE_BAR_TEXT -> spaceBarText
         FUNCTIONAL_KEY_BACKGROUND -> functionalKey
@@ -714,12 +747,27 @@ class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val them
     private val colorFilters = hashMapOf<ColorType, ColorFilter>()
     private val toolbarKeyStateList by lazy { ColorStateList.valueOf(get(ColorType.TOOL_BAR_KEY)) }
 
+    private val pressedKey = colorMap[PRESSED_KEY_BACKGROUND] ?: defaultPressedColor(KEY_BACKGROUND, KEY_TEXT)
+    private val pressedFunctionalKey = colorMap[PRESSED_FUNCTIONAL_KEY_BACKGROUND]
+        ?: defaultPressedColor(FUNCTIONAL_KEY_BACKGROUND, FUNCTIONAL_KEY_TEXT)
+
+    private fun defaultPressedColor(key: ColorType, text: ColorType): Int {
+        val normal = get(if (hasKeyBorders) key else MAIN_BACKGROUND)
+        val pressed = if (hasKeyBorders) brightenOrDarken(normal, true) else get(KEY_BACKGROUND)
+        return visiblePressedColor(pressed, normal, get(text), themeStyle)
+    }
+
+    override val flickLabels = FlickLabelColors(colorMap[SWIPE_KEY_LETTERS_AND_DIGITS], colorMap[SWIPE_KEY_SYMBOLS])
+
     override fun get(color: ColorType): Int {
-        if (color == ColorType.ACTION_KEY_ICON && !colorMap.containsKey(ColorType.ACTION_KEY_ICON)) {
-            val accent = get(ColorType.ACTION_KEY_BACKGROUND)
-            return if (isLightAccent(accent, get(ColorType.MAIN_BACKGROUND))) Color.DKGRAY else Color.WHITE
+        return colorMap[color] ?: when (color) {
+            ACTION_KEY_ICON -> if (isLightAccent(get(ACTION_KEY_BACKGROUND), get(MAIN_BACKGROUND)))
+                Color.DKGRAY else Color.WHITE
+            PRESSED_KEY_BACKGROUND -> pressedKey
+            PRESSED_FUNCTIONAL_KEY_BACKGROUND -> pressedFunctionalKey
+            SWIPE_KEY_LETTERS_AND_DIGITS, SWIPE_KEY_SYMBOLS -> flickSwatch(get(KEY_TEXT))
+            else -> color.default()
         }
-        return colorMap[color] ?: color.default()
     }
 
     override fun setColor(drawable: Drawable?, color: ColorType) {
@@ -734,8 +782,7 @@ class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val them
             }
             ColorType.KEY_BACKGROUND,
             ColorType.FUNCTIONAL_KEY_BACKGROUND -> stateListMap.getOrPut(color) {
-                if (hasKeyBorders) pressedStateList(brightenOrDarken(get(color), true), get(color))
-                else pressedStateList(get(ColorType.KEY_BACKGROUND), Color.TRANSPARENT)
+                pressedStateList(getPressedColor(color), if (hasKeyBorders) get(color) else Color.TRANSPARENT)
             }
             ColorType.SPACE_BAR_BACKGROUND -> stateListMap.getOrPut(color) {
                 if (hasKeyBorders) pressedStateList(brightenOrDarken(get(color), true), get(color))
@@ -797,14 +844,11 @@ class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val them
     }
 
     override fun getPressedColor(color: ColorType): Int {
-        if (!hasKeyBorders) {
-            if (color == ColorType.KEY_BACKGROUND || color == ColorType.FUNCTIONAL_KEY_BACKGROUND) {
-                return get(ColorType.KEY_BACKGROUND)
-            }
-            if (color == ColorType.SPACE_BAR_BACKGROUND) {
-                val borderlessSpaceBar = androidx.core.graphics.ColorUtils.blendARGB(get(ColorType.MAIN_BACKGROUND), get(ColorType.SPACE_BAR_BACKGROUND), 0.45f)
-                return brightenOrDarken(borderlessSpaceBar, true)
-            }
+        if (color == KEY_BACKGROUND) return pressedKey
+        if (color == FUNCTIONAL_KEY_BACKGROUND) return pressedFunctionalKey
+        if (!hasKeyBorders && color == SPACE_BAR_BACKGROUND) {
+            val borderlessSpaceBar = ColorUtils.blendARGB(get(MAIN_BACKGROUND), get(SPACE_BAR_BACKGROUND), 0.45f)
+            return brightenOrDarken(borderlessSpaceBar, true)
         }
         return brightenOrDarken(get(color), true)
     }
@@ -900,6 +944,10 @@ enum class ColorType {
     EDIT_MODE_NAV_BACKGROUND,
     EDIT_MODE_JUMP_BACKGROUND,
     MAIN_BACKGROUND,
+    PRESSED_KEY_BACKGROUND,
+    PRESSED_FUNCTIONAL_KEY_BACKGROUND,
+    SWIPE_KEY_LETTERS_AND_DIGITS,
+    SWIPE_KEY_SYMBOLS,
 }
 
 // this is not used any more, but we keep in case a colorMap does not get filled for whatever reason

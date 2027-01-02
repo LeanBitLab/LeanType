@@ -7,7 +7,10 @@ import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
+import java.util.EnumMap
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -60,6 +63,55 @@ class PressedKeyColorTest {
             KeyboardTheme.copyTheme(KeyboardTheme.THEME_CLEAN_DARK, "copy", context, false)
             KeyboardTheme.writeUserColors(prefs, "copy", KeyboardTheme.readUserColors(prefs, "copy")
                 .map { ColorSetting(it.name, it.auto, changes[it.name] ?: it.color) })
+            assertEquals(emptyList<String>(), problems("copy", style, borders, false))
+        }
+    }
+
+    @Test
+    fun editingACopyKeepsOnlyExplicitOverrides() {
+        KeyboardTheme.copyTheme(KeyboardTheme.THEME_CLEAN_DARK, "mine", context, false)
+        assertTrue(KeyboardTheme.readUserAllColors(prefs, "mine", null).isEmpty())
+        val overrides = EnumMap<ColorType, Int>(ColorType::class.java).apply {
+            put(ColorType.PRESSED_KEY_BACKGROUND, 0)
+            put(ColorType.PRESSED_FUNCTIONAL_KEY_BACKGROUND, 0x70445566)
+            put(ColorType.SWIPE_KEY_LETTERS_AND_DIGITS, 0xff125678.toInt())
+            put(ColorType.SWIPE_KEY_SYMBOLS, 0x66334455)
+        }
+        KeyboardTheme.writeUserMoreColors(prefs, "mine", 2)
+        KeyboardTheme.writeUserAllColors(prefs, "mine", overrides)
+        KeyboardTheme.copyTheme("mine", "copy", context, false)
+        assertEquals(overrides, KeyboardTheme.readUserAllColors(prefs, "copy", null))
+        forAllStyles { _, _ ->
+            val colors = KeyboardTheme.getThemeColorsForPreview("copy", context, false)
+            assertEquals(0, colors.getPressedColor(ColorType.KEY_BACKGROUND))
+            assertEquals(0x70445566, colors.getPressedColor(ColorType.FUNCTIONAL_KEY_BACKGROUND))
+            assertEquals(0xff125678.toInt(), colors.flickLabelColor("ä"))
+            assertEquals(0xff125678.toInt(), colors.flickLabelColor("7"))
+            assertEquals(0x66334455, colors.flickLabelColor("?"))
+        }
+
+        overrides.remove(ColorType.PRESSED_KEY_BACKGROUND)
+        KeyboardTheme.writeUserAllColors(prefs, "copy", overrides)
+        val reset = KeyboardTheme.getThemeColorsForPreview("copy", context, false)
+        assertEquals(0x70445566, reset.getPressedColor(ColorType.FUNCTIONAL_KEY_BACKGROUND))
+        assertTrue(reset.getPressedColor(ColorType.KEY_BACKGROUND) != 0)
+    }
+
+    @Test
+    fun oldColorMapsDerivePressedColorsFromTheEditedKeyFaces() {
+        KeyboardTheme.writeUserMoreColors(prefs, "copy", 2)
+        val overrides = EnumMap<ColorType, Int>(ColorType::class.java)
+        overrides[ColorType.KEY_TEXT] = 0xff000000.toInt()
+        overrides[ColorType.FUNCTIONAL_KEY_TEXT] = 0xff000000.toInt()
+        overrides[ColorType.KEY_BACKGROUND] = 0xffffffff.toInt()
+        overrides[ColorType.FUNCTIONAL_KEY_BACKGROUND] = 0xffdddddd.toInt()
+        overrides[ColorType.MAIN_BACKGROUND] = 0xffffffff.toInt()
+        KeyboardTheme.writeUserAllColors(prefs, "copy", overrides)
+        forAllStyles { style, borders ->
+            val colors = KeyboardTheme.getThemeColorsForPreview("copy", context, false)
+            assertNull(colors.flickLabelColor("ä"))
+            assertNull(colors.flickLabelColor("?"))
+            assertEquals(colors.getPressedColor(ColorType.KEY_BACKGROUND), colors.get(ColorType.PRESSED_KEY_BACKGROUND))
             assertEquals(emptyList<String>(), problems("copy", style, borders, false))
         }
     }
