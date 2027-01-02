@@ -17,6 +17,7 @@ import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue.KEYBOARD_LAYOUT_SET
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.InputTypeUtils
+import helium314.keyboard.latin.utils.LayoutUtils
 import java.util.Locale
 import java.util.Objects
 
@@ -44,6 +45,7 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
     val mHasShortcutKey: Boolean = params.mVoiceInputKeyEnabled
     val mIsSplitLayout: Boolean = params.mIsSplitLayoutEnabled
     val mOneHandedModeEnabled: Boolean = params.mOneHandedModeEnabled
+    val isCompactLayout: Boolean = mOneHandedModeEnabled || params.mFloatingModeEnabled
     val mInternalAction: KeyboardLayoutSet.InternalAction? = params.mInternalAction
 
     private val mHashCode: Int = computeHashCode(this)
@@ -69,6 +71,8 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
                 && other.navigatePrevious() == navigatePrevious()
                 && other.mSubtype == mSubtype
                 && other.mIsSplitLayout == mIsSplitLayout
+                && other.isCompactLayout == isCompactLayout
+                && other.mOneHandedModeEnabled == mOneHandedModeEnabled
                 && Objects.equals(other.mInternalAction, mInternalAction)
     }
 
@@ -78,18 +82,22 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
     val isAlphabetKeyboard: Boolean
         get() = isAlphabetKeyboard(mElementId)
 
+    val isTwoHands: Boolean
+        get() = mSubtype.mainLayoutName == LayoutUtils.TWO_HANDS
+
     val isHexagonal: Boolean
-        get() = isAlphabetKeyboard && (
-            mSubtype.mainLayoutName.contains("hex", ignoreCase = true)
-                || LayoutParser.isHexLayout(mSubtype.mainLayoutName, mContext)
-        )
+        get() = isAlphabetKeyboard && LayoutParser.isHexLayout(mSubtype.mainLayoutName, mContext)
 
     /** A kana grid is complete as written: nothing is added to it, it is not split, and swiping it types no words */
     val isKanaGrid: Boolean
         get() = isAlphabetKeyboard && LayoutParser.isKanaGridLayout(mSubtype.mainLayoutName, mContext)
 
-    /** Whether the keys have flicks. A kana grid also has them without flick typing, unless swipes on all keys do something else. */
-    val isFlick: Boolean by lazy { mFlickTyping || !mFullKeyboardSwipe && isKanaGrid }
+    /** Layouts that need flicks to reach their letters take priority over word gestures. */
+    val isFlick: Boolean by lazy {
+        !mFullKeyboardSwipe && (mFlickTyping || isKanaGrid ||
+            LayoutParser.requiresFlick(mSubtype.mainLayoutName, mContext))
+    }
+    val supportsGlide: Boolean get() = isAlphabetKeyboard && !mFullKeyboardSwipe && !isFlick
 
     /** Whether this keyboard is really split: hexagonal, kana and number layouts stay whole when split mode is on. */
     val isSplit: Boolean
@@ -258,6 +266,8 @@ class KeyboardId(elementId: Int, params: KeyboardLayoutSet.Params) {
                 id.navigatePrevious(),
                 id.mSubtype,
                 id.mIsSplitLayout,
+                id.isCompactLayout,
+                id.mOneHandedModeEnabled,
                 id.mInternalAction
             ).contentHashCode()
         }

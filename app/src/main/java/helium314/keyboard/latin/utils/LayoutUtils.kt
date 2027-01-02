@@ -14,11 +14,15 @@ import java.util.Locale
 object LayoutUtils {
     /** Japanese 12-key kana grid, see [helium314.keyboard.keyboard.internal.keyboard_parser.KeyboardParser] */
     const val JAPANESE_12KEY = "japanese_12key"
+    internal const val TWO_HANDS_PREFIX = "thumbkey_twohands_"
+    internal const val TWO_HANDS = TWO_HANDS_PREFIX + "english"
 
     fun getAvailableLayouts(layoutType: LayoutType, context: Context, locale: Locale? = null): Collection<String> {
         if (layoutType != LayoutType.MAIN) {
             if (layoutType.name.startsWith("CUSTOM")) return emptyList()
-            return context.assets.list(layoutType.folder)?.map { it.substringBefore(".") }.orEmpty()
+            return context.assets.list(layoutType.folder)?.mapNotNull {
+                selectableLayout(layoutType, it.substringBefore("."))
+            }.orEmpty()
         }
         if (locale == null)
             return SubtypeSettings.getAllAvailableSubtypes()
@@ -38,6 +42,15 @@ object LayoutUtils {
         return layouts
     }
 
+    private const val TWO_HANDS_FUNCTIONAL = TWO_HANDS_PREFIX + "functional"
+
+    // The matching functional keys complete the mirrored rows and cannot stand on their own.
+    internal fun fixedFunctionalLayout(mainLayout: String?): String? =
+        if (mainLayout == TWO_HANDS) TWO_HANDS_FUNCTIONAL else null
+
+    internal fun selectableLayout(type: LayoutType, name: String?): String? =
+        name?.takeUnless { type == LayoutType.FUNCTIONAL && it == TWO_HANDS_FUNCTIONAL }
+
     fun getLMainLayoutsForLocales(locales: List<Locale>, context: Context): Collection<String> =
         locales.flatMapTo(HashSet()) { getAvailableLayouts(LayoutType.MAIN, context, it) }.sorted()
 
@@ -47,10 +60,10 @@ object LayoutUtils {
             return getContent(LayoutType.SYMBOLS, "symbols", context)
         }
         val layouts = context.assets.list(layoutType.folder) ?: emptyArray()
-        layouts.firstOrNull { it.startsWith("$layoutName.") }
-            ?.let { return context.assets.open(layoutType.folder + File.separator + it).reader().readText() }
-        val fallback = layouts.first { it.startsWith(layoutType.default) } // must exist!
-        return context.assets.open(layoutType.folder + File.separator + fallback).reader().readText()
+        val prefix = "$layoutName."
+        val file = layouts.firstOrNull { it.startsWith(prefix) }
+            ?: layouts.first { it.startsWith(layoutType.default) }
+        return context.assets.open(layoutType.folder + File.separator + file).reader().use { it.readText() }
     }
 
     fun getContentWithPlus(mainLayoutName: String, locale: Locale, context: Context): String {

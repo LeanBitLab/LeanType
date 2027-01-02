@@ -65,7 +65,7 @@ fun LayoutPickerDialog(
     if ((b?.value ?: 0) < 0)
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
 
-    val currentLayout = prefs.getString(prefKey, defaultLayoutName) ?: defaultLayoutName
+    val currentLayout = LayoutUtils.selectableLayout(layoutType, prefs.getString(prefKey, null)) ?: defaultLayoutName
     val isArabicSymbols = prefKey.endsWith("ARABIC")
     val internalLayouts = if (isArabicSymbols) {
         listOf("symbols_arabic")

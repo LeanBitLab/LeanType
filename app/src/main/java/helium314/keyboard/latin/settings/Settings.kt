@@ -40,6 +40,7 @@ import helium314.keyboard.latin.utils.FastBlurEngine
 import helium314.keyboard.latin.utils.WallpaperFetcher
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.LayoutType
+import helium314.keyboard.latin.utils.LayoutUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.runInLocale
@@ -140,7 +141,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
 
     fun toggleAutoCorrect() {
         val prefs = mPrefs ?: return
-        val oldValue = prefs.getBoolean(PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION)
+        val oldValue = readAutoCorrection(prefs)
         prefs.edit().putBoolean(PREF_AUTO_CORRECTION, !oldValue).apply()
     }
 
@@ -670,6 +671,13 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
             return runCatching { ToolbarMode.valueOf(raw) }.getOrDefault(ToolbarMode.valueOf(Defaults.PREF_TOOLBAR_MODE))
         }
 
+        internal fun readAutoCorrection(prefs: SharedPreferences): Boolean {
+            if (prefs.contains(PREF_AUTO_CORRECTION))
+                return prefs.getBoolean(PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION)
+            return Defaults.PREF_AUTO_CORRECTION || prefs.getString(PREF_SELECTED_SUBTYPE, null)
+                ?.toSettingsSubtype()?.mainLayoutName() == LayoutUtils.TWO_HANDS
+        }
+
         fun readHorizontalSpaceSwipe(prefs: SharedPreferences): Int {
             return when (prefs.getString(PREF_SPACE_HORIZONTAL_SWIPE, Defaults.PREF_SPACE_HORIZONTAL_SWIPE)) {
                 "move_cursor" -> KeyboardActionListener.SWIPE_MOVE_CURSOR
@@ -1036,7 +1044,7 @@ class Settings private constructor() : SharedPreferences.OnSharedPreferenceChang
         fun getCustomEmojiFontFile(context: Context): File = File(DeviceProtectedUtils.getFilesDir(context), "custom_emoji_font")
 
         fun readDefaultLayoutName(type: LayoutType, prefs: SharedPreferences): String =
-            prefs.getString(PREF_LAYOUT_PREFIX + type.name, type.default) ?: type.default
+            LayoutUtils.selectableLayout(type, prefs.getString(PREF_LAYOUT_PREFIX + type.name, null)) ?: type.default
 
         fun writeDefaultLayoutName(name: String?, type: LayoutType, prefs: SharedPreferences) {
             if (name == null)
