@@ -112,6 +112,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val trailingSingleQuotesCount = StringUtils.getTrailingSingleQuotesCount(typedWordString)
         val suggestionsContainer = getTransformedSuggestedWordInfoList(wordComposer, suggestionResults,
             trailingSingleQuotesCount, mDictionaryFacilitator.mainLocale, keyboard)
+        preferDictionaryCasing(typedWordString, suggestionsContainer)
         val keyboardShiftMode = keyboard.mId.keyboardCapsMode
         val capitalizedTypedWord = capitalize(typedWordString, keyboardShiftMode == WordComposer.CAPS_MODE_MANUAL_SHIFT_LOCKED,
             keyboardShiftMode == WordComposer.CAPS_MODE_MANUAL_SHIFTED, mDictionaryFacilitator.mainLocale)
@@ -280,6 +281,56 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         return true
     }
 
+    // A learned lowercase spelling can hide the dictionary's initial capital in removeTitleCaseVariants.
+    // Resolve that pair before deduplication, including when both are suggestions for a typo.
+    internal fun preferDictionaryCasing(typed: String, candidates: MutableList<SuggestedWordInfo>) {
+        if (typed.firstOrNull()?.isLowerCase() != true || typed.any { it.isUpperCase() }) return
+        var next = candidates.size
+        var hasHistory = false
+        for (i in candidates.indices) {
+            val info = candidates[i]
+            if (isExactShortcut(info) || info.isKindOf(SuggestedWordInfo.KIND_WHITELIST)) return
+            if (info.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY) hasHistory = true
+            if (next == candidates.size && info.mWord.firstOrNull()?.isUpperCase() == true) next = i
+        }
+        if (next == candidates.size) return
+        val locale = mDictionaryFacilitator.currentLocale
+        val literal = typed.replace('’', '\'')
+        // Resolve in rank order. The first eligible match absorbs its duplicates in place.
+        while (next < candidates.size) {
+            val match = candidates[next++]
+            if (match.mWord.firstOrNull()?.isUpperCase() != true || match.mSourceDict.mDictType != Dictionary.TYPE_MAIN ||
+                match.mSourceDict.mLocale != locale || !match.isKindOf(SuggestedWordInfo.KIND_CORRECTION) ||
+                !match.isAppropriateForAutoCorrection) continue
+            val lower = match.mWord.lowercase(locale)
+            val sameWord = literal == lower.replace('’', '\'')
+            if (!sameWord && (!hasHistory || candidates.none {
+                    it.mWord == lower && it.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY
+                })) continue
+            if (StringUtils.capitalizeFirstCodePoint(lower, locale) != match.mWord) continue
+            if (candidates.any { (it.mWord == lower || sameWord && it.mWord == typed) &&
+                    it.mSourceDict.mDictType != Dictionary.TYPE_USER_HISTORY }) continue
+            if (mDictionaryFacilitator.isValidSuggestionWord(lower) ||
+                sameWord && lower != typed && mDictionaryFacilitator.isValidSuggestionWord(typed)) continue
+
+            val display = if (sameWord) StringUtils.capitalizeFirstCodePoint(typed, locale) else match.mWord
+            if (mDictionaryFacilitator.isBlacklisted(display)) continue
+            // Keep the capitalized suggestion's position, score and flags, and the user's apostrophe.
+            val first = candidates.indexOfFirst { it.mWord == match.mWord || it.mWord == display }
+            candidates[first] = if (display == match.mWord) match else SuggestedWordInfo(display,
+                match.mPrevWordsContext, match.mScore, match.mKindAndFlags, match.mSourceDict,
+                match.mIndexOfTouchPointOfSecondWord, match.mAutoCommitFirstWordConfidence)
+            for (index in candidates.indices.reversed()) {
+                if (index == first) continue
+                val word = candidates[index].mWord
+                if (word == lower || word == match.mWord || word == display || sameWord && word == typed) {
+                    candidates.removeAt(index)
+                    if (index < next) next--
+                }
+            }
+        }
+    }
+
     /** Letters on the keys right below the number key of [digit], none without a number row */
     private fun lettersBelow(keyboard: Keyboard, digit: Char): List<Char> {
         val key = keyboard.getKey(digit.code) ?: return emptyList()
@@ -397,6 +448,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 return true to true
             }
 
+            if (RevertedCorrectionHistory.isRecentlyReverted(consideredWord, firstSuggestion.mWord)) {
+                return true to false
+            }
             val lowerConsidered = consideredWord.lowercase(Locale.ROOT)
             val expectedContraction = COMMON_CONTRACTIONS[lowerConsidered]
             if (expectedContraction != null && typedWordInfo == null) {
@@ -443,11 +497,6 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             // if the dictionary only knows "BTW". It stays available as suggestion.
             if (isAllCapsVariant(consideredWord, firstSuggestion.mWord) && !wordComposer.isAllUpperCase()
                 && !isWantedAllCaps(firstSuggestion) && !isExactShortcut(firstSuggestion)) {
-                return true to false
-            }
-
-            // Suppress repeating auto-corrections recently reverted by the user (Issue #415)
-            if (RevertedCorrectionHistory.isRecentlyReverted(consideredWord, firstSuggestion.mWord)) {
                 return true to false
             }
 

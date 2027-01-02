@@ -25,6 +25,15 @@ object RevertedCorrectionHistory {
 
     private fun normalize(word: CharSequence?) = word?.toString()?.trim()?.lowercase(Locale.ROOT).orEmpty()
 
+    // Keep spelling rejections case-insensitive, but distinguish the direction of a case change.
+    private fun candidateKey(typed: CharSequence?, candidate: CharSequence?, key: String): String {
+        val normalized = normalize(candidate)
+        if (normalized != key) return normalized
+        val from = typed?.toString()?.trim()
+        val to = candidate?.toString()?.trim()
+        return if (from == to) key else "$from\u0000$to"
+    }
+
     private var prefs: SharedPreferences? = null
 
     fun init(context: Context) {
@@ -35,7 +44,9 @@ object RevertedCorrectionHistory {
 
     /** the stored form of an accent swap between short words, null for other corrections */
     private fun accentSwap(typed: String, candidate: String): String? =
-        if (typed.length in 1..2 && typed != candidate && withoutAccents(typed) == withoutAccents(candidate))
+        if (typed.length in 1..2 && typed != candidate &&
+            (typed.any { it.code > 127 } || candidate.any { it.code > 127 }) &&
+            withoutAccents(typed) == withoutAccents(candidate))
             "$typed $candidate"
         else null
 
@@ -46,7 +57,7 @@ object RevertedCorrectionHistory {
     @Synchronized
     fun record(typedWord: CharSequence?, revertedCandidate: CharSequence?, remember: Boolean = true) {
         val key = normalize(typedWord)
-        val candidate = normalize(revertedCandidate)
+        val candidate = candidateKey(typedWord, revertedCandidate, key)
         if (key.isEmpty() || candidate.isEmpty() || key == candidate) return
         cache.put(key, cache.get(key).orEmpty() + candidate)
         val swap = accentSwap(key, candidate)
@@ -58,8 +69,10 @@ object RevertedCorrectionHistory {
     fun isRecentlyReverted(typedWord: CharSequence?, candidateWord: CharSequence?): Boolean {
         val key = normalize(typedWord)
         if (key.isEmpty()) return false
-        val candidate = normalize(candidateWord)
-        if (cache.get(key)?.contains(candidate) == true) return true
+        val rejected = cache.get(key)
+        if (rejected == null && key.length > 2) return false
+        val candidate = candidateKey(typedWord, candidateWord, key)
+        if (rejected?.contains(candidate) == true) return true
         val swap = accentSwap(key, candidate)
         return swap != null && swap in rejectedAccentSwaps()
     }
@@ -70,7 +83,7 @@ object RevertedCorrectionHistory {
         val key = normalize(typedWord)
         if (key.isEmpty()) return
         val rejected = cache.get(key) ?: return
-        val remaining = rejected - normalize(candidateWord)
+        val remaining = rejected - candidateKey(typedWord, candidateWord, key)
         if (remaining.isEmpty()) cache.remove(key) else cache.put(key, remaining)
     }
 

@@ -14,6 +14,7 @@ import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
+import helium314.keyboard.latin.utils.RevertedCorrectionHistory
 import helium314.keyboard.latin.utils.SuggestionResults
 import helium314.keyboard.latin.utils.prefs
 import org.junit.runner.RunWith
@@ -55,6 +56,98 @@ class SuggestTest {
         DeviceProtectedUtils.getSharedPreferences(latinIME)
             .edit { putBoolean(Settings.PREF_AUTO_CORRECTION, true) } // need to enable, off by default
     }
+
+    @Test fun `dictionary casing follows the locale and preserves unrelated rankings`() {
+        for ((locale, typed, expected) in listOf(
+            Triple(Locale.GERMANY, "haus", "Haus"),
+            Triple(Locale.forLanguageTag("tr"), "izmir", "İzmir"),
+            Triple(Locale.forLanguageTag("uk"), "київ", "Київ"),
+            Triple(Locale.FRENCH, "d’azur", "D’azur"),
+            Triple(Locale.US, "virel", "Virel"),
+            Triple(Locale.US, "tala’ven", "Tala’ven")
+        )) {
+            val main = Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, locale)
+            val history = Dictionary.PhonyDictionary(Dictionary.TYPE_USER_HISTORY, locale)
+            val engine = Suggest(SingleDictionaryFacilitator(main))
+            val spelling = expected.replace('’', '\'')
+            val stronger = entry("another", main, 900_000)
+            val candidates = mutableListOf(entry(typed, history), stronger, entry(spelling, main), entry(spelling, main, 10))
+            engine.preferDictionaryCasing(typed, candidates)
+            assertEquals(listOf("another", expected), candidates.map { it.mWord })
+            assertEquals(600_000, candidates.last().mScore)
+            assertEquals(main, candidates.last().mSourceDict)
+        }
+    }
+
+    @Test fun `learned lowercase spellings do not suppress dictionary contraction casing`() {
+        val main = Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, Locale.US)
+        val history = Dictionary.PhonyDictionary(Dictionary.TYPE_USER_HISTORY, Locale.US)
+        val engine = Suggest(SingleDictionaryFacilitator(main))
+        for ((typed, expected) in listOf("i'm" to "I'm", "i’ve" to "I’ve", "i'd" to "I'd", "i’ll" to "I’ll",
+            "im" to "I'm", "ive" to "I've")) {
+            val match = entry(expected.replace('’', '\''), main)
+            val candidates = mutableListOf(entry(match.mWord.lowercase(), history), match)
+            engine.preferDictionaryCasing(typed, candidates)
+            assertEquals(listOf(expected), candidates.map { it.mWord })
+            assertEquals(match.mScore, candidates.first().mScore)
+            assertEquals(main, candidates.first().mSourceDict)
+        }
+    }
+
+    @Test fun `casing resolves adjacent pairs in rank order and respects a late shortcut`() {
+        val main = Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, Locale.US)
+        val history = Dictionary.PhonyDictionary(Dictionary.TYPE_USER_HISTORY, Locale.US)
+        val engine = Suggest(SingleDictionaryFacilitator(main))
+        val first = entry("Virel", main)
+        val second = entry("Liora", main)
+        val candidates = mutableListOf(entry("virel", history), first, entry("Virel", main, 10),
+            second, entry("liora", history), exactShortcut("shortcut", 1_000_000, Locale.US))
+        val original = candidates.toList()
+        engine.preferDictionaryCasing("virel", candidates)
+        assertEquals(original, candidates)
+        candidates.removeAt(candidates.lastIndex)
+        engine.preferDictionaryCasing("virel", candidates)
+        assertEquals(listOf(first, second), candidates)
+    }
+
+    @Test fun `dictionary casing protects valid spellings personal entries and shortcuts`() {
+        val main = Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, Locale.US)
+        val engine = Suggest(SingleDictionaryFacilitator(main))
+        val match = entry("I'm", main)
+        for (type in listOf(Dictionary.TYPE_MAIN, Dictionary.TYPE_USER, Dictionary.TYPE_APPS)) {
+            val literal = entry("i'm", Dictionary.PhonyDictionary(type, Locale.US))
+            val candidates = mutableListOf(literal, match)
+            engine.preferDictionaryCasing("i'm", candidates)
+            assertEquals(listOf(literal, match), candidates)
+        }
+        for (word in listOf("the", "we're", "don't", "o'neil", "i'M", "i'")) {
+            val candidates = mutableListOf(match)
+            engine.preferDictionaryCasing(word, candidates)
+            assertEquals(listOf(match), candidates)
+        }
+        val shortcut = exactShortcut("shortcut", 1_000_000, Locale.US)
+        val candidates = mutableListOf(shortcut, match)
+        engine.preferDictionaryCasing("i'm", candidates)
+        assertEquals(listOf(shortcut, match), candidates)
+    }
+
+    @Test fun `case repair preserves acronyms mixed case and independently valid lowercase words`() {
+        val main = object : Dictionary.PhonyDictionary(Dictionary.TYPE_MAIN, Locale.US) {
+            override fun isInDictionary(word: String) = word == "may"
+        }
+        val history = Dictionary.PhonyDictionary(Dictionary.TYPE_USER_HISTORY, Locale.US)
+        val engine = Suggest(SingleDictionaryFacilitator(main))
+        for ((typed, candidate) in listOf("us" to "US", "macbook" to "MacBook", "mAy" to "May", "may" to "May")) {
+            val original = listOf(entry(typed, history), entry(candidate, main))
+            val candidates = original.toMutableList()
+            engine.preferDictionaryCasing(typed, candidates)
+            assertEquals(original, candidates)
+        }
+    }
+
+    private fun entry(word: String, dictionary: Dictionary, score: Int = 600_000) = SuggestedWordInfo(word, "", score,
+        SuggestedWordInfo.KIND_CORRECTION or SuggestedWordInfo.KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION,
+        dictionary, 0, 0)
 
     @Test fun `words with digits are only autocorrected if the setting is on`() {
         fun isCorrected() = shouldBeAutoCorrected(
@@ -538,6 +631,21 @@ class SuggestTest {
         Suggest.promoteMissingApostropheContraction("didnt", null, candidates)
         val result = shouldBeAutoCorrected("didnt", candidates, null, null, Locale.ENGLISH, thresholdModest)
         assert(result.last())
+    }
+
+    @Test fun `undo applies to capitalization with and without a typed apostrophe`() {
+        val candidates = listOf(suggestion("I'm", 900000, Locale.ENGLISH))
+        for (typed in listOf("i'm", "im")) {
+            fun corrects() = shouldBeAutoCorrected(typed, candidates, null, null, Locale.ENGLISH, thresholdModest).last()
+            assertTrue(corrects())
+            RevertedCorrectionHistory.record(typed, "I'm", remember = false)
+            try {
+                assertEquals(false, corrects())
+            } finally {
+                RevertedCorrectionHistory.remove(typed, "I'm")
+            }
+            assertTrue(corrects())
+        }
     }
 
     @Test fun `lowercase word that only exists capitalized is corrected, like German nouns`() {

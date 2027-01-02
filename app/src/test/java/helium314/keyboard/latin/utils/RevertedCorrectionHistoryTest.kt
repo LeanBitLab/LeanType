@@ -39,6 +39,16 @@ class RevertedCorrectionHistoryTest {
     }
 
     @Test
+    fun caseOnlyRejectionKeepsItsDirectionAndCanBeRemoved() {
+        RevertedCorrectionHistory.record("i'll", "I'll", remember = false)
+        assertTrue(RevertedCorrectionHistory.isRecentlyReverted("i'll", "I'll"))
+        assertFalse(RevertedCorrectionHistory.isRecentlyReverted("I'll", "i'll"))
+        assertFalse(RevertedCorrectionHistory.isRecentlyReverted("i'll", "i'll"))
+        RevertedCorrectionHistory.remove("i'll", "I'll")
+        assertFalse(RevertedCorrectionHistory.isRecentlyReverted("i'll", "I'll"))
+    }
+
+    @Test
     fun testRemove() {
         RevertedCorrectionHistory.record("thier", "their")
         assertTrue(RevertedCorrectionHistory.isRecentlyReverted("thier", "their"))
