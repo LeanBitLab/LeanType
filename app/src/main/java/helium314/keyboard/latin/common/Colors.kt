@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.res.TypedArray
+import helium314.keyboard.keyboard.Key
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.PorterDuff
@@ -24,6 +25,7 @@ import androidx.core.graphics.BlendModeCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.graphics.drawable.toBitmap
+import helium314.keyboard.keyboard.KeyboardTheme.Companion.DEFAULT_TRAINING_ALPHA
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_HOLO
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_MATERIAL
 import helium314.keyboard.latin.common.ColorType.*
@@ -33,6 +35,7 @@ import helium314.keyboard.latin.utils.brighten
 import helium314.keyboard.latin.utils.brightenOrDarken
 import helium314.keyboard.latin.utils.darken
 import helium314.keyboard.latin.utils.isBrightColor
+import helium314.keyboard.latin.utils.isGoodContrast
 import helium314.keyboard.latin.utils.isDarkColor
 import java.util.EnumMap
 import androidx.core.graphics.drawable.toDrawable
@@ -46,12 +49,17 @@ interface Colors {
     /** whether the user set an image behind the keyboard, and the strip does not cover it with an opaque color */
     val stripShowsImage: Boolean
 
+    /** Null keeps the automatic contrast choice for each key. An explicit color includes alpha. */
+    val trainingFeedback: Int? get() = null
+
     /** use to check whether colors have changed, for colors (in)directly derived from context,
      *  e.g. night mode or potentially changing system colors */
     fun haveColorsChanged(context: Context): Boolean = false
 
     /** get the colorInt */
     @ColorInt fun get(color: ColorType): Int
+
+    @ColorInt fun trainingFeedbackColor(key: Key): Int = 0x99FF3B30.toInt()
 
     /** get the pressed state colorInt */
     @ColorInt fun getPressedColor(color: ColorType): Int
@@ -443,6 +451,8 @@ class DynamicColors(
         }
      }
 
+    override fun trainingFeedbackColor(key: Key) = feedbackColor(key)
+
     override fun getPressedColor(color: ColorType): Int {
         if (color == ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND) {
             return if (themeStyle == STYLE_HOLO) adjustedBackground else accent
@@ -686,6 +696,8 @@ class DefaultColors (
         else -> colorFilter(get(color)) // create color filter (not great for performance, so the frequently used filters should be stored)
     }
 
+    override fun trainingFeedbackColor(key: Key) = feedbackColor(key)
+
     override fun getPressedColor(color: ColorType): Int {
         if (color == ColorType.POPUP_KEYS_BACKGROUND || color == ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND) {
             return doubleAdjustedBackground
@@ -796,6 +808,8 @@ class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val them
         }
     }
 
+    override fun trainingFeedbackColor(key: Key) = feedbackColor(key)
+
     override fun getPressedColor(color: ColorType): Int {
         if (!hasKeyBorders) {
             if (color == ColorType.KEY_BACKGROUND || color == ColorType.FUNCTIONAL_KEY_BACKGROUND) {
@@ -904,3 +918,20 @@ enum class ColorType {
 
 // this is not used any more, but we keep in case a colorMap does not get filled for whatever reason
 fun ColorType.default() = ColorUtils.setAlphaComponent(name.hashCode() and 0xffffff, 255)
+
+private fun Colors.feedbackColor(key: Key): Int = trainingFeedback
+    ?: ColorUtils.setAlphaComponent(trainingTint(key), DEFAULT_TRAINING_ALPHA)
+
+private fun Colors.trainingTint(key: Key): Int {
+    // Action keys already use the accent. Their own icon color contrasts with it.
+    if (key.hasActionKeyBackground()) return get(ColorType.ACTION_KEY_ICON)
+    val background = when {
+        key.code == Constants.CODE_SPACE -> ColorType.SPACE_BAR_BACKGROUND
+        !hasKeyBorders -> ColorType.MAIN_BACKGROUND
+        key.hasFunctionalBackground() -> ColorType.FUNCTIONAL_KEY_BACKGROUND
+        else -> ColorType.KEY_BACKGROUND
+    }
+    val accent = get(ColorType.ACTION_KEY_BACKGROUND)
+    if (isGoodContrast(accent, get(background))) return accent
+    return get(if (key.hasFunctionalBackground()) ColorType.FUNCTIONAL_KEY_TEXT else ColorType.KEY_TEXT)
+}

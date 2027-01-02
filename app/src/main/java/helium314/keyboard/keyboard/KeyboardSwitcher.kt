@@ -394,6 +394,7 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
     }
 
     fun bumpEditorSession() {
+        mKeyboardView?.training?.reset()
         editorSession++
     }
 

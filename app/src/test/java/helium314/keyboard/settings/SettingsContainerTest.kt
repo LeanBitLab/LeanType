@@ -3,6 +3,7 @@ package helium314.keyboard.settings
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.settings.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -43,12 +44,24 @@ class SettingsContainerTest {
             SettingsWithoutKey.APP_QUIRKS to SettingsDestination.Advanced,
             SettingsWithoutKey.KEYPRESS_AUDIO to SettingsDestination.Preferences,
             SettingsWithoutKey.BACKUP_RESTORE to SettingsDestination.Advanced,
-            helium314.keyboard.latin.settings.Settings.PREF_SAVE_SUBTYPE_PER_APP to SettingsDestination.Languages,
-            helium314.keyboard.latin.settings.Settings.PREF_LANGUAGE_SWIPE_DISTANCE to SettingsDestination.GestureTyping,
-            helium314.keyboard.latin.settings.Settings.PREF_CUSTOM_CURRENCY_KEY to SettingsDestination.Preferences,
-            helium314.keyboard.latin.settings.Settings.PREF_TIMESTAMP_FORMAT to SettingsDestination.Preferences,
+            Settings.PREF_SAVE_SUBTYPE_PER_APP to SettingsDestination.Languages,
+            Settings.PREF_LANGUAGE_SWIPE_DISTANCE to SettingsDestination.GestureTyping,
+            Settings.PREF_CUSTOM_CURRENCY_KEY to SettingsDestination.Preferences,
+            Settings.PREF_TIMESTAMP_FORMAT to SettingsDestination.Preferences,
+            Settings.PREF_BACKSPACE_REPEAT_DELETES_WORDS to SettingsDestination.Preferences,
+            Settings.PREF_SPACE_VERTICAL_SWIPE to SettingsDestination.GestureTyping,
+            Settings.PREF_AUTO_CORRECTION to SettingsDestination.TextCorrection,
         )
         expected.forEach { (key, destination) -> assertEquals(key, destination, container.screenOf(key)) }
+    }
+
+    @Test
+    fun trainingIsSearchableUnderLanguages() {
+        val key = Settings.PREF_THUMBKEY_TRAINING_MODE
+        assertEquals(SettingsDestination.Languages, container.screenOf(key))
+        for (term in listOf("practice", "alternation")) {
+            assertTrue(container.filter(term).any { it.key == key })
+        }
     }
 
     @Test

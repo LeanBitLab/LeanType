@@ -846,6 +846,8 @@ class LatinIME : InputMethodService(),
         subtypeState.onSubtypeChanged(isAutomatic)
         StatsUtils.onSubtypeChanged(oldSubtype, subtype)
         richImm.onSubtypeChanged(subtype)
+        // The autocorrect default can change even when the locale and script stay the same.
+        sSettingsDirty = true
         inputLogic.onSubtypeChanged(SubtypeLocaleUtils.getCombiningRulesExtraValue(subtype), settings.current)
         loadKeyboard()
         // for another language this happens when its dictionaries are loaded
@@ -1191,6 +1193,7 @@ class LatinIME : InputMethodService(),
     }
 
     private fun cleanupInternalStateForFinishInput() {
+        keyboardSwitcher.mainKeyboardView?.training?.reset()
         handler.cancelUpdateSuggestionStrip()
         inputLogic.finishInput()
         keyboardActionListener.resetMetaState()
@@ -2232,6 +2235,7 @@ class LatinIME : InputMethodService(),
         }
         
         if (inputTransaction.didAffectContents()) {
+            keyboardSwitcher.mainKeyboardView?.training?.onInput(inputTransaction)
             subtypeState.setCurrentSubtypeHasBeenUsed()
         }
     }

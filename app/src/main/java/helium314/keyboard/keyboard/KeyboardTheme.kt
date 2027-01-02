@@ -148,6 +148,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
             KeyboardTheme(THEME_ID_ROUNDED_BASE_BORDER, R.style.KeyboardTheme_Rounded_Base_Border)
         )
 
+        internal const val DEFAULT_TRAINING_ALPHA = 0x99
+
         // named colors, with names from old settings
         const val COLOR_ACCENT = "accent"
         const val COLOR_GESTURE = "gesture"
