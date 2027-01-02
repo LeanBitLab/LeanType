@@ -741,6 +741,7 @@ internal fun getCategoryForPrefKey(key: String): BackupCategory {
     val themeKeys = setOf(
         "theme_style", "icon_style", "theme_colors", "theme_colors_night",
         "theme_key_borders", "theme_auto_day_night", "custom_icon_names",
+        "letter_font_weight", "symbol_font_weight",
         "navbar_color", "font_scale", "secondary_font_scale", "emoji_font_scale", "narrow_key_gaps",
         "narrow_key_gaps_level", "emoji_key_fit", "emoji_skin_tone", "space_bar_text"
     )
@@ -751,6 +752,7 @@ internal fun getCategoryForPrefKey(key: String): BackupCategory {
         || key.startsWith("keyboard_height_scale")
         || key.startsWith("bottom_padding_scale")
         || key.startsWith("side_padding_scale")
+        || key == Settings.PREF_FLICK_FONT_WEIGHT
         || key.startsWith("split_spacer_scale")
     ) {
         return BackupCategory.THEME_APPEARANCE

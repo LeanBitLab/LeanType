@@ -18,6 +18,7 @@ import helium314.keyboard.compat.AppQuirksManager
 import kotlin.math.roundToInt
 import helium314.keyboard.compat.locale
 import helium314.keyboard.keyboard.KeyboardActionListener
+import helium314.keyboard.keyboard.KeyLabelWeights
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.keyboard.internal.keyboard_parser.POPUP_KEYS_NORMAL
 import helium314.keyboard.latin.InputAttributes
@@ -202,8 +203,12 @@ open class SettingsValues(
     val mAbcOnReopen: Boolean
     val mRemoveRedundantPopups: Boolean
     val mSpaceBarText: String
+    internal val mKeyLabelWeights: KeyLabelWeights?
     val mFontSizeMultiplier: Float
     val mSecondaryFontScale: Float
+    internal var mFlickLabelWeights: KeyLabelWeights? = null
+        private set
+        get() = field ?: mKeyLabelWeights
     val mFontSizeMultiplierEmoji: Float
     val mClipboardFontScale: Float
     val mEmojiKeyFit: Boolean
@@ -539,8 +544,13 @@ open class SettingsValues(
         mAbcOnReopen = prefs.getBoolean(Settings.PREF_ABC_ON_REOPEN, Defaults.PREF_ABC_ON_REOPEN)
         mRemoveRedundantPopups = prefs.getBoolean(Settings.PREF_REMOVE_REDUNDANT_POPUPS, Defaults.PREF_REMOVE_REDUNDANT_POPUPS)
         mSpaceBarText = prefs.getString(Settings.PREF_SPACE_BAR_TEXT, Defaults.PREF_SPACE_BAR_TEXT) ?: Defaults.PREF_SPACE_BAR_TEXT
+        val letters = prefs.getInt(Settings.PREF_LETTER_FONT_WEIGHT, Defaults.PREF_KEY_FONT_WEIGHT)
+        val symbols = prefs.getInt(Settings.PREF_SYMBOL_FONT_WEIGHT, Defaults.PREF_KEY_FONT_WEIGHT)
+        mKeyLabelWeights = if (letters == 0 && symbols == 0) null else KeyLabelWeights(letters, symbols)
         mFontSizeMultiplier = prefs.getFloat(Settings.PREF_FONT_SCALE, Defaults.PREF_FONT_SCALE)
         mSecondaryFontScale = prefs.getFloat(Settings.PREF_SECONDARY_FONT_SCALE, Defaults.PREF_SECONDARY_FONT_SCALE)
+        val weight = prefs.getInt(Settings.PREF_FLICK_FONT_WEIGHT, Defaults.PREF_KEY_FONT_WEIGHT)
+        if (weight in 100..900) mFlickLabelWeights = KeyLabelWeights(weight, weight)
         mFontSizeMultiplierEmoji = prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, Defaults.PREF_EMOJI_FONT_SCALE)
         mClipboardFontScale = prefs.getFloat(Settings.PREF_CLIPBOARD_FONT_SCALE, Defaults.PREF_CLIPBOARD_FONT_SCALE)
         mEmojiKeyFit = prefs.getBoolean(Settings.PREF_EMOJI_KEY_FIT, Defaults.PREF_EMOJI_KEY_FIT)

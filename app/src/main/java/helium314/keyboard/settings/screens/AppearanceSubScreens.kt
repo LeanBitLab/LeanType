@@ -142,7 +142,10 @@ fun KeyAppearanceScreen(onClickBack: () -> Unit) {
     if (prefChanged.value < 0) return
     val showHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)
     val items = listOf(
+        Settings.PREF_LETTER_FONT_WEIGHT,
+        Settings.PREF_SYMBOL_FONT_WEIGHT,
         Settings.PREF_SHOW_HINTS,
+        Settings.PREF_FLICK_FONT_WEIGHT,
         if (showHints) Settings.PREF_POPUP_KEYS_LABELS_ORDER else null,
         Settings.PREF_POPUP_KEYS_ORDER,
         Settings.PREF_SHOW_POPUP_HINTS,

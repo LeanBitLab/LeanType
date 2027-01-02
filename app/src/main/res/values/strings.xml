@@ -904,10 +904,26 @@
     <string name="prefs_bottom_padding_scale">Bottom padding scale</string>
     <!-- Title of the setting for setting side padding -->
     <string name="prefs_side_padding_scale">Side padding scale</string>
+    <string-array name="key_font_weights">
+        <item>@string/button_default</item>
+        <item>100 · Thin</item>
+        <item>200 · Extra light</item>
+        <item>300 · Light</item>
+        <item>400 · Regular</item>
+        <item>500 · Medium</item>
+        <item>600 · Semi-bold</item>
+        <item>700 · Bold</item>
+        <item>800 · Extra bold</item>
+        <item>900 · Black</item>
+    </string-array>
     <!-- Title of the setting for adjusting font size on the keyboard -->
     <string name="prefs_font_scale">Keyboard font scale</string>
     <string name="prefs_secondary_font_scale">Secondary character font scale</string>
+    <string name="letter_font_weight">Letter and digit font weight</string>
+    <string name="symbol_font_weight">Symbol font weight</string>
     <string name="clipboard_font_scale">Clipboard history font scale</string>
+    <string name="flick_font_weight">Flick label font weight</string>
+    <string name="flick_font_weight_summary">Set the weight of the small labels around a key. Default follows the letter and symbol weights.</string>
     <!-- Title of the setting for adjusting font size in emoji view -->
     <string name="prefs_emoji_font_scale">Emoji view font scale</string>
     <!-- Title of the setting for adjusting emoji key size to fit emoji size in emoji view -->

@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.internal.KeyPreviewView
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
@@ -361,6 +362,18 @@ fun createKeyBorderSettings(context: Context) = listOf(
     },
 )
 
+@Composable
+private fun KeyFontWeight(setting: Setting) {
+    val labels = androidx.compose.ui.res.stringArrayResource(R.array.key_font_weights)
+    val items = labels.mapIndexed { index, label -> label to index * 100 }
+    // Before Android 9 only normal and bold styles are available.
+    val choices = if (android.os.Build.VERSION.SDK_INT >= 28) items else listOf(items[0], items[4], items[7])
+    ListPreference(setting, choices, Defaults.PREF_KEY_FONT_WEIGHT) {
+        KeyPreviewView.clearTextCache()
+        KeyboardSwitcher.getInstance().setThemeNeedsReload()
+    }
+}
+
 fun createSizeLayoutSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, R.string.prefs_keyboard_height_scale) { setting ->
         MultiSliderPreference(
@@ -532,9 +545,12 @@ fun createFoldableSettings(context: Context) = listOf(
 )
 
 fun createKeyAppearanceSettings(context: Context) = listOf(
+    Setting(context, Settings.PREF_LETTER_FONT_WEIGHT, R.string.letter_font_weight) { KeyFontWeight(it) },
+    Setting(context, Settings.PREF_SYMBOL_FONT_WEIGHT, R.string.symbol_font_weight) { KeyFontWeight(it) },
     Setting(context, Settings.PREF_SHOW_HINTS, R.string.show_hints, R.string.show_hints_summary) {
         SwitchPreference(it, Defaults.PREF_SHOW_HINTS) { KeyboardSwitcher.getInstance().reloadKeyboard() }
     },
+    Setting(context, Settings.PREF_FLICK_FONT_WEIGHT, R.string.flick_font_weight, R.string.flick_font_weight_summary) { KeyFontWeight(it) },
     Setting(context, Settings.PREF_POPUP_KEYS_LABELS_ORDER, R.string.hint_source) {
         ReorderSwitchPreference(it, Defaults.PREF_POPUP_KEYS_LABELS_ORDER, addMissing = ::withMoreSymbols)
     },

@@ -27,6 +27,7 @@ open class KeyPreviewView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : TextView(context, attrs, defStyleAttr) {
 
+    private var baseTypeface: Typeface? = null
     private val mBackgroundPadding = Rect()
     private val mTypeface: Typeface? = Settings.getInstance().customTypeface
 
@@ -41,6 +42,7 @@ open class KeyPreviewView @JvmOverloads constructor(
         previewWidth: Int = -1,
         bubbleHeight: Int = -1
     ) {
+        baseTypeface = null
         if (key.iconName != null) {
             setCompoundDrawables(key.getPreviewIcon(iconsSet), null, null, null)
             text = null
@@ -59,6 +61,11 @@ open class KeyPreviewView @JvmOverloads constructor(
     }
 
     private fun setTextAndScaleX(text: String?, contentWidth: Int = -1) {
+        Settings.getValues().mKeyLabelWeights?.let { weights ->
+            // A preview may change labels several times during the same press.
+            val base = baseTypeface ?: typeface.also { baseTypeface = it }
+            typeface = weights.select(text, base)
+        }
         setTextScaleX(1.0f)
         setText(text)
         if (text == null || sNoScaleXTextSet.contains(text)) {
