@@ -58,6 +58,10 @@ class KeyPreviewChoreographer(private val mParams: KeyPreviewDrawParams) {
 
     fun showFlick(key: Key, flick: KeyFlick?, icon: Drawable?) {
         val view = mShowingKeyPreviewViews[key] ?: return
+        if (key.layoutFlicks != null) {
+            view.setSwipeLabel(if (flick == null) key.previewLabel else flick.description(view.context))
+            return
+        }
         // as text, because a compound drawable is not centered
         view.text = if (icon != null) SpannableString(" ").apply { setSpan(ImageSpan(icon, ImageSpan.ALIGN_BASELINE), 0, 1, 0) }
             else if (flick == null) key.previewLabel else flick.label

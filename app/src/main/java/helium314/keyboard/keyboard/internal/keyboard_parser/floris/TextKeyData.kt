@@ -52,6 +52,7 @@ sealed interface KeyData : AbstractKeyData {
     val popup: PopupSet<out AbstractKeyData> // not nullable because can't add number otherwise
     val width: Float // in percent of keyboard width, 0 is default (depends on key), -1 is fill (like space bar)
     val labelFlags: Int
+    val duplicateOnSplit: Boolean get() = false
     val hexVariant: Int get() = helium314.keyboard.keyboard.HexVariant.FULL
 
     fun copy(newType: KeyType? = type, newCode: Int = code, newLabel: String = label, newGroupId: Int = groupId,
@@ -406,10 +407,12 @@ sealed interface KeyData : AbstractKeyData {
             params.isHexagonal && (newLabel == KeyLabel.DELETE || keyParams.mCode == KeyCode.DELETE) && newWidth < 0.1f -> helium314.keyboard.keyboard.HexVariant.HALF_RIGHT
             else -> helium314.keyboard.keyboard.HexVariant.FULL
         }
-        if (params.mId.isFlick && params.mId.isAlphaOrSymbolKeyboard && !params.mId.isKanaGrid) {
+        if (params.mId.isFlick && keyParams.flicks == null && params.mId.isAlphaOrSymbolKeyboard &&
+            !params.mId.isTwoHands && !params.mId.isKanaGrid) {
             KeyFlick.actionsFor(label, label == KeyLabel.COMMA || groupId == GROUP_COMMA, label == KeyLabel.PERIOD || groupId == GROUP_PERIOD)
-                ?.let { keyParams.addFlicks(it) }
+                ?.let(keyParams::setDefaultFlicks)
         }
+        keyParams.duplicateOnSplit = duplicateOnSplit
         return keyParams
     }
 
@@ -517,7 +520,8 @@ class TextKeyData(
     override val popup: PopupSet<out AbstractKeyData> = SimplePopups(null),
     override val width: Float = 0f,
     override val labelFlags: Int = 0,
-    override val hexVariant: Int = helium314.keyboard.keyboard.HexVariant.FULL
+    override val hexVariant: Int = helium314.keyboard.keyboard.HexVariant.FULL,
+    override val duplicateOnSplit: Boolean = false
 ) : KeyData {
     override fun asString(isForDisplay: Boolean): String {
         return buildString {
@@ -544,7 +548,7 @@ class TextKeyData(
         newPopup: PopupSet<out AbstractKeyData>,
         newWidth: Float,
         newLabelFlags: Int
-    ) = TextKeyData(newType, newCode, newLabel, newGroupId, newPopup, newWidth, newLabelFlags, hexVariant)
+    ) = TextKeyData(newType, newCode, newLabel, newGroupId, newPopup, newWidth, newLabelFlags, hexVariant, duplicateOnSplit)
 
 }
 

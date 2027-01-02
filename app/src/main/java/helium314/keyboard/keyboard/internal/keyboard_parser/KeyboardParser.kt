@@ -20,6 +20,7 @@ import helium314.keyboard.latin.common.isEmoji
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
+import helium314.keyboard.latin.utils.LayoutUtils
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.POPUP_KEYS_NUMBER
 import helium314.keyboard.latin.utils.replaceFirst
@@ -124,15 +125,17 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         val isKanaGrid = params.mId.isKanaGrid
         val isCompleteGrid = params.isHexagonal || isKanaGrid
 
-        val numberRows = getNumberRows()
-        val numberRow = numberRows.first()
-        if (!isCompleteGrid) {
-            addNumberRowOrPopupKeys(baseKeys, numberRow)
+        // Two-Hands already assigns digits and symbols to flicks. Keep an explicitly enabled number row.
+        val addPopups = !isCompleteGrid && (params.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS ||
+            params.mId.isAlphabetKeyboard && layoutName != LayoutUtils.TWO_HANDS)
+        val addNumberRow = !isCompleteGrid && params.mId.isAlphaOrSymbolKeyboard && (params.mId.mNumberRowEnabled
+            || (params.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS && params.mId.mNumberRowInSymbols && !params.mId.mCompactNumberRowInSymbols))
+        val numberRows = if (addPopups || addNumberRow) getNumberRows() else emptyList()
+        if (addPopups) {
+            addNumberRowOrPopupKeys(baseKeys, numberRows.first())
+            if (params.mId.isAlphabetKeyboard) addSymbolPopupKeys(baseKeys)
         }
-        if (!isCompleteGrid && params.mId.isAlphabetKeyboard)
-            addSymbolPopupKeys(baseKeys)
-        if (!isCompleteGrid && params.mId.isAlphaOrSymbolKeyboard && (params.mId.mNumberRowEnabled
-                || (params.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS && params.mId.mNumberRowInSymbols && !params.mId.mCompactNumberRowInSymbols))) {
+        if (addNumberRow) {
             val newLabelFlags = defaultLabelFlags or
                     if (Settings.getValues().mShowNumberRowHints) 0 else Key.LABEL_FLAGS_DISABLE_HINT_LABEL
             numberRows.forEachIndexed { rowIndex, row ->
@@ -333,7 +336,8 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
     }
 
     /** directives like !fixedOrder!3 are only for the popup keys they are defined with */
-    private fun isPopupKeysDirective(label: String) = label.startsWith(Key.POPUP_KEYS_AUTO_ORDER) || label.startsWith(Key.POPUP_KEYS_FIXED_ORDER)
+    private fun isPopupKeysDirective(label: String) = label.startsWith(helium314.keyboard.keyboard.KeyFlick.PREFIX) ||
+        label.startsWith(Key.POPUP_KEYS_AUTO_ORDER) || label.startsWith(Key.POPUP_KEYS_FIXED_ORDER)
         || (label.length > 2 && label.startsWith("!") && label.endsWith("!"))
 
     private fun addSymbolPopupKeys(baseKeys: MutableList<MutableList<KeyData>>) {

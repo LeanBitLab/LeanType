@@ -307,6 +307,7 @@ open class PopupKeysKeyboardView @JvmOverloads constructor(
     }
 
     override fun dismissPopupKeysPanel() {
+        mListener = null
         if (isShowingInParent) {
             val accessibilityDelegate = mAccessibilityDelegate
             if (accessibilityDelegate != null && AccessibilityUtils.instance.isAccessibilityEnabled) {
